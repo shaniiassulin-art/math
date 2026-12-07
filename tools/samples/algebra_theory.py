@@ -921,3 +921,8 @@ import os as _os
 _g = {}
 exec(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'algebra_theory_2.py'), encoding='utf-8').read(), _g)
 SAMPLES.update(_g['SAMPLES'])
+
+# יחידות ו-ט (מרחב וקטורי, קבוצה פורשת, תלות לינארית, בסיס) - בקובץ נפרד
+_g = {}
+exec(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'algebra_theory_3.py'), encoding='utf-8').read(), _g)
+SAMPLES.update(_g['SAMPLES'])

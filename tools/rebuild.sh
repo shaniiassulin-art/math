@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 python3 -c 'import latex2mathml' 2>/dev/null || pip install -q --break-system-packages latex2mathml
 git checkout 63ea96c -- algebra-solutions/index.html algebra-theory/index.html calculus-1/index.html
-python3 tools/theory_base.py                    # טקסטים קבועים באתר התיאורטי (5 מצגות)
+python3 tools/theory_base.py                    # טקסטים קבועים באתר התיאורטי (9 מצגות)
 python3 tools/files_section.py algebra-theory   # קבצי הקורס באתר התיאורטי - המצגות ודף הנוסחאות
 python3 tools/files_section.py calculus-1        # קבצי הקורס: כל תרגילי הבית ודף הנוסחאות
 python3 tools/files_section.py algebra-solutions # קבצי הקורס: כל תרגילי הכיתה והבית ודף הנוסחאות
