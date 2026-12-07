@@ -1,6 +1,6 @@
 {
   "section_title": "קבצי הקורס",
-  "section_intro": "המצגות המקוריות של הקורס, בדיוק כפי שהן. בחרי מצגת.",
+  "section_intro": "המצגות המקוריות של הקורס ודף הנוסחאות למבחן, בדיוק כפי שהם. בחרי מצגת או את דף הנוסחאות.",
   "files": [
     {
       "id": "complex-numbers",
@@ -311,6 +311,114 @@
           ]
         }
       ]
+    },
+    {
+      "id": "vector-spaces",
+      "kind": "slides",
+      "title": "מרחב וקטורי מעל IR - לימודי הנדסה (דידיה ברכץ)",
+      "pdf": "vector-spaces.pdf",
+      "pages": 54,
+      "short": "מרחב וקטורי",
+      "topics": [
+        {
+          "from": 3,
+          "title": "פרק 1 - מרחב וקטורי: הגדרה ודוגמאות",
+          "links": []
+        },
+        {
+          "from": 26,
+          "title": "פרק 2 - תת מרחב וקטורי",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "spanning-sets",
+      "kind": "slides",
+      "title": "קבוצה פורשת - לימודי הנדסה (דידיה ברכץ)",
+      "pdf": "spanning-sets.pdf",
+      "pages": 46,
+      "short": "קבוצה פורשת",
+      "topics": [
+        {
+          "from": 2,
+          "title": "פרק 1 - צירוף לינארי",
+          "links": []
+        },
+        {
+          "from": 12,
+          "title": "פרק 2 - המרחב הנפרש על ידי קבוצת וקטורים",
+          "links": []
+        },
+        {
+          "from": 30,
+          "title": "פרק 3 - קבוצת וקטורים פורשת",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "linear-dependence",
+      "kind": "slides",
+      "title": "קבוצת וקטורים תלויה / בלתי תלויה לינארית - לימודי הנדסה (דידיה ברכץ)",
+      "pdf": "linear-dependence.pdf",
+      "pages": 37,
+      "short": "תלות לינארית",
+      "topics": [
+        {
+          "from": 2,
+          "title": "הגדרה ודוגמאות",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "basis",
+      "kind": "slides",
+      "title": "בסיס - לימודי הנדסה (דידיה ברכץ)",
+      "pdf": "basis.pdf",
+      "pages": 36,
+      "short": "בסיס",
+      "topics": [
+        {
+          "from": 2,
+          "title": "פרק 1 - הגדרה ודוגמאות",
+          "links": []
+        },
+        {
+          "from": 17,
+          "title": "פרק 2 - קואורדינטות של וקטור בבסיס",
+          "links": []
+        },
+        {
+          "from": 28,
+          "title": "פרק 3 - איך מוצאים בסיס של Span",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "formulas",
+      "kind": "sheet",
+      "title": "דף נוסחאות למבחן - אלגברה לינארית, תשפ״ז",
+      "short": "דף נוסחאות למבחן",
+      "pdf": "formulas.pdf",
+      "layout": {
+        "w": 595.32,
+        "h": 841.92,
+        "pages": 2,
+        "parts": {},
+        "end": [
+          2,
+          841.92
+        ],
+        "crop": [
+          0,
+          595.32
+        ],
+        "boxes_checked": true,
+        "extra_by_bands": true
+      }
     }
   ]
 }

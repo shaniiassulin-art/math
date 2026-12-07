@@ -1050,7 +1050,7 @@ def apply(site, page):
         out.append(page[last:ins]); out.append(render(hid, data[hid], tips.get(hid, ()))); last = ins
     out.append(page[last:])
     page = ''.join(out)
-    RV = {'algebra-solutions': 'review_algebra', 'calculus-1': 'review_calculus'}
+    RV = {'algebra-solutions': 'review_algebra', 'algebra-theory': 'review_algebra', 'calculus-1': 'review_calculus'}
     if site in RV:          # מבחני חזרה: עמוד נפרד לפני קבצי הקורס
         import review
         page = re.sub(r'\n?\s*<!-- review:start -->.*?<!-- review:end -->\n?', '', page, flags=re.S)

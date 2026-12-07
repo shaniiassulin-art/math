@@ -289,12 +289,14 @@ def linked_parts(f, cfg):
     return out
 
 
-TYPE_LABELS = {'q': 'שאלות', 's': 'פתרונות', 'p': 'מצגות'}
+TYPE_LABELS = {'q': 'שאלות', 's': 'פתרונות', 'p': 'מצגות', 'f': 'דפי נוסחאות'}
 
 
 def file_type(f):
     if f.get('kind') == 'slides':
         return 'p'
+    if f.get('kind') == 'sheet':
+        return 'f'
     return 's' if f['id'].endswith('-solution') else 'q'
 
 
@@ -475,7 +477,11 @@ def main(site):
     cfg_path = os.path.join(d, 'files', 'files.json')
     cfg = json.load(open(cfg_path, encoding='utf-8'))
     for f in cfg['files']:
-        if f.get('kind') == 'slides':
+        if f.get('kind') == 'sheet' and 'layout' not in f:
+            pages = _lines(os.path.join(d, 'files', f['pdf']))
+            W, H = pages[0][0], pages[0][1]
+            f['layout'] = {'w': W, 'h': H, 'pages': len(pages), 'parts': {}, 'end': [len(pages), H], 'crop': [0, W], 'boxes_checked': True, 'extra_by_bands': True}
+        if f.get('kind') in ('slides', 'sheet'):
             continue
         if 'layout' not in f or '--relocate' in sys.argv:
             f['layout'] = locate(os.path.join(d, 'files', f['pdf']), f.get('questions'))
@@ -484,7 +490,7 @@ def main(site):
         if 'cuts' not in f['layout'] or '--relocate' in sys.argv:
             f['layout']['cuts'], f['layout']['split_cut'] = cut_points(d, f)
     for f in cfg['files']:
-        if f.get('kind') == 'slides':
+        if f.get('kind') in ('slides', 'sheet'):
             continue
         if not f['layout'].get('extra_by_bands') or '--relocate' in sys.argv:
             extra_by_bands(d, f, cfg)
@@ -504,6 +510,9 @@ def main(site):
     for f in cfg['files']:
         if f.get('kind') == 'slides':
             print(f"  {f['id']:20} slides={f['pages']}, topics={len(f['topics'])}")
+            continue
+        if f.get('kind') == 'sheet':
+            print(f"  {f['id']:20} formula sheet, pages={f['layout']['pages']}")
             continue
         print(f"  {f['id']:20} " + ', '.join(f"{k}={len(v)}" for k, v in parts_of(f['layout']).items()) + f"  links: {sorted(linked_parts(f, cfg)) or '-'}")
 
