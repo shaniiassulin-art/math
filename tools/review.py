@@ -85,7 +85,7 @@ def section(render_one, mathify, mod='review_algebra'):
         if op:      # the options go in after separate_regions, so the long formulas stay whole, one option per line
             ph = f'<!--rvopts:{q["id"]}-->'
             repl[ph] = '<div class="rv-opts">' + ''.join(
-                f'<div class="rv-opt"><b>{l}.</b> <span class="rv-ox">{mathify(x)}</span></div>' for l, x in zip('אבגד', op.split('|||'))) + '</div>'
+                f'<div class="rv-opt"><b>{l}.</b> <span class="rv-ox">{mathify(x)}</span></div>' for l, x in zip('אבגדהוזח', op.split('|||'))) + '</div>'
             box = box.replace('</p>', '</p>' + ph, 1)
         chips = (f'<span class="rv-tag rv-lv rv-lv-{q["level"]}">רמה {LV[q["level"]]}</span>'
                  + (f'<span class="rv-tag rv-mc">אמריקאית</span>' if q.get('mc') else '')
