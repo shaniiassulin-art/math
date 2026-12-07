@@ -14,7 +14,7 @@ DIA = importlib.util.module_from_spec(_d); _d.loader.exec_module(DIA)
 _s = importlib.util.spec_from_file_location('samples_u', os.path.join(HERE, 'samples.py'))
 S = importlib.util.module_from_spec(_s); _s.loader.exec_module(S)
 
-SITES = {'calculus-1': ['calculus_12', 'calculus_34'], 'algebra-solutions': ['algebra_solutions_u'],
+SITES = {'calculus-1': ['calculus_12', 'calculus_34'], 'algebra-solutions': ['algebra_solutions_u', 'algebra_solutions_u2'],
          'algebra-theory': ['algebra_theory_u', 'algebra_theory_u2', 'algebra_theory_u3']}
 
 

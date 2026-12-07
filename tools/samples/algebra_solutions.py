@@ -722,3 +722,9 @@ SAMPLES['ex2-s7'] = [_S['ex2-s7'],
      (r'חילוק ומנה', [r'↓ $P(z)=(z^2-2z+5)(z^2-2z-1)$', r'↓ $z=1\pm\sqrt2$'])],
     r'$1\pm2i,\ 1\pm\sqrt2$', dia=[(2, 'points:1:2:a:1:-2:ā')]),
 ]
+
+# יחידות 3-9 (תרגיל הקדמה, תרגילי כיתה 3-7 ובית 3-8) - בקובץ נפרד
+import os as _os
+_g = {}
+exec(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'algebra_solutions_2.py'), encoding='utf-8').read(), _g)
+SAMPLES.update(_g['SAMPLES'])
