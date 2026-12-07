@@ -1681,3 +1681,9 @@ SAMPLES['ex2-s11'] = [
      (r'בדיקה', [r'גם $x$ וגם $-x$ הן "על" $\mathbb R$.'])],
     r'א. $x$ ו-$x$. ב. $x$ ו-$-x$.'),
 ]
+
+# יחידות 5-10 (תרגילי בית 5-10) - בקובץ נפרד
+import os as _os
+_g = {}
+exec(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'calculus_2.py'), encoding='utf-8').read(), _g)
+SAMPLES.update(_g['SAMPLES'])
