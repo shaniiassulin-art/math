@@ -24,7 +24,8 @@ class Plot:
         self.sy = self.s * ys
         self.h = (ymax - ymin) * self.sy + 2 * pad
         Plot._n += 1
-        self.cid = f'clp{Plot._n}'
+        # השם לפי מידות אזור החיתוך: שני שרטוטים חולקים שם רק אם האזור זהה (המספור לבד חזר על עצמו בין קבצים)
+        self.cid = 'clp%dx%sp%d' % (round(w), ('%.1f' % self.h).replace('.', '_'), round(pad))
         self.pad = pad
         self.el = []
         self.title = title

@@ -160,6 +160,13 @@
   .fsv-pages{ flex:1; overflow:auto; -webkit-overflow-scrolling:touch; background:#E9E5DB; padding:8px; }
   .fsv-pages img{ display:block; width:calc(var(--z, 1) * 100%); max-width:calc(var(--z, 1) * 960px); margin:0 auto 8px; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.15); }
   .fsv-zoom{ min-height:40px; padding:0 12px; border-radius:10px; border:1.5px solid rgba(255,255,255,.5); background:transparent; color:#fff; font-family:inherit; font-weight:800; cursor:pointer; }
+
+  .pl-more{ font-family:inherit; color:var(--indigo-2, #1F2A47); }
+  .pl-panel{ margin:0 0 12px; padding:14px; border-radius:14px; background:#fff; border:1.5px solid var(--pl-line); display:grid; gap:8px; }
+  .pl-panel[hidden]{ display:none; }
+  .pl-panel p{ margin:0; }
+  .pl-row{ display:flex; flex-wrap:wrap; gap:8px; }
+  .pl-extra{ margin:0 0 10px; }
 </style>
 <script>
 (function(){
@@ -558,6 +565,49 @@
   }
 
 
+
+  // =====================================================================================
+  // ---------- גיבוי והעברה ----------
+  var panel = document.getElementById('plSavePanel'), msg = document.getElementById('plSaveMsg');
+  document.getElementById('plSave').addEventListener('click', function(){ panel.hidden = !panel.hidden; msg.textContent = ''; });
+  function download(name, text, type){
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type: type}));
+    a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  document.getElementById('plExport').addEventListener('click', function(){
+    var d = new Date(), stamp = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    download('לוח-למידה-גיבוי-' + stamp + '.json', JSON.stringify({v: 2, at: Date.now(), done: load(KEY, {}), res: load(RES, {})}), 'application/json');
+    msg.textContent = '✅ הקובץ ירד. אפשר לשלוח אותו לעצמך ולפתוח אותו בלוח במכשיר השני.';
+  });
+  document.getElementById('plImport').addEventListener('change', function(){
+    var f = this.files && this.files[0]; this.value = ''; if(!f) return;
+    f.text().then(function(t){
+      var j = JSON.parse(t); if(!j || j.v !== 2 || typeof j.done !== 'object' || typeof j.res !== 'object') throw new Error('format');
+      var d1 = load(KEY, {}), r1 = load(RES, {}), nd = 0, nr = 0;
+      Object.keys(j.done).forEach(function(k){ if(!d1[k]){ d1[k] = 1; nd++; } });
+      Object.keys(j.res).forEach(function(k){ var x = j.res[k]; if(x && typeof x.at === 'number' && (!r1[k] || r1[k].at < x.at)){ r1[k] = x; nr++; } });
+      store(KEY, d1); store(RES, r1); done = d1; res = r1; paint();
+      msg.textContent = '✅ שוחזר: ' + nd + ' סימונים ו-' + nr + ' מבחנים.';
+    }).catch(function(){ msg.textContent = 'הקובץ הזה לא נראה כמו גיבוי של הלוח.'; });
+  });
+
+  // ---------- קובץ יומן (ics) ----------
+  document.getElementById('plCal').addEventListener('click', function(){
+    var url = location.origin + location.pathname;
+    var e = function(t){ return String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); };
+    var fold = function(line){ var cs = Array.from(line), out = []; for(var i = 0; i < cs.length; i += 30) out.push((i ? ' ' : '') + cs.slice(i, i + 30).join('')); return out.join('\r\n'); };
+    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//math-study-plan//HE', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:לוח למידה - חדו״א ואלגברה'];
+    (DATA.cal || []).forEach(function(c){
+      var d = c.date.replace(/-/g, ''), nx = new Date(c.date + 'T12:00'); nx.setDate(nx.getDate() + 1);
+      var d2 = nx.getFullYear() + pad(nx.getMonth() + 1) + pad(nx.getDate());
+      L.push('BEGIN:VEVENT', 'UID:plan-' + d + '@math-study', 'DTSTAMP:' + d + 'T000000Z', 'DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + d2,
+        fold('SUMMARY:' + e('📚 לוח למידה: חדו״א + אלגברה')),
+        fold('DESCRIPTION:' + e('חדו״א: ' + c.C + '\nאלגברה: ' + c.A + '\n\n' + url + '#plan-' + c.date)),
+        fold('URL:' + url + '#plan-' + c.date), 'END:VEVENT');
+    });
+    L.push('END:VCALENDAR');
+    download('לוח-למידה.ics', L.join('\r\n') + '\r\n', 'text/calendar');
+  });
   // =====================================================================================
   // ---------- דף הנוסחאות ----------
   var fsv = document.createElement('div'); fsv.className = 'fsv'; fsv.hidden = true;

@@ -427,7 +427,15 @@ def build(site, data):
                    f'<div class="pl-bar"><i></i></div><div class="pl-pn"></div></div>' for k in ['C', 'A'])
          + '</div>',
          '<div class="pl-tools"><button type="button" class="pl-btn" id="plToday">📍 היום</button>'
-         '<label class="pl-chip"><input type="checkbox" id="plOpen"><span>רק מה שעוד לא עשיתי</span></label></div>']
+         '<label class="pl-chip"><input type="checkbox" id="plOpen"><span>רק מה שעוד לא עשיתי</span></label></div>'
+         '<div class="pl-row pl-extra"><button type="button" class="pl-chip pl-more" id="plCal">📅 להוסיף ליומן</button>'
+         '<button type="button" class="pl-chip pl-more" id="plSave">💾 גיבוי / העברה למכשיר אחר</button></div>'
+         '<div class="pl-panel" id="plSavePanel" hidden><b>💾 גיבוי ההתקדמות והעברה למכשיר אחר</b>'
+         '<p class="pl-how">הסימונים והציונים נשמרים רק בדפדפן הזה. כדי להמשיך בטלפון אחרי המחשב (או להפך): מורידים כאן קובץ, ופותחים אותו בלוח שבמכשיר השני. '
+         'שחזור לא מוחק כלום - הוא מוסיף את מה שבקובץ, ולכל מבחן נשמרת הבדיקה האחרונה.</p>'
+         '<div class="pl-row"><button type="button" class="pl-btn" id="plExport">⬇️ הורדת קובץ גיבוי</button>'
+         '<label class="pl-chip"><input type="file" accept=".json,application/json" id="plImport" hidden>⬆️ שחזור מקובץ</label></div>'
+         '<p class="pl-how" id="plSaveMsg" aria-live="polite"></p></div>']
     for i, day in enumerate(DAYS):
         if i % 5 == 0:
             if i: h.append('</div>')
@@ -440,7 +448,19 @@ def build(site, data):
     # רק מה שהמבחנים של האתר הזה צריכים
     mine = {key: t for key, t in tests.items() if t['subj'] == here}
     need = {i for t in mine.values() for i in t['items']}
-    pdata = dict(subj=here, name=SUBJ[here]['name'], tests=mine, items={i: items[i] for i in need}, fsPages=FS_PAGES[here])
+    def summary(k, i):
+        d = days[k][i]
+        if d['t'] == 'learn':
+            rng = ' + '.join(f'יחידה {u}' + (f' סעיפים {a}–{z}' if not (a == 1 and z == len(units[k][u]['secs'])) else ' כולה') for u, a, z in d['spec'])
+            out = ['חימום 5 דקות'] if d.get('warm') else []
+            out.append('ללמוד ' + rng)
+            if d['test']: out.append(f'מבחן יומי ({len(tests[d["test"]]["items"])} שאלות)')
+            if d.get('weekly'): out.append('מבחן טעויות שבועי')
+            return ', '.join(out)
+        return {'exam': lambda: 'מבחן מלא: ' + d['title'], 'mistakes': lambda: 'מבחן טעויות + דף הנוסחאות',
+                'review': lambda: 'סיכומי היחידות + דף הנוסחאות', 'catchup': lambda: 'יום השלמות + דף הנוסחאות'}[d['t']]()
+    cal = [dict(date=day.isoformat(), C=summary('C', i), A=summary('A', i)) for i, day in enumerate(DAYS)]
+    pdata = dict(subj=here, name=SUBJ[here]['name'], tests=mine, items={i: items[i] for i in need}, fsPages=FS_PAGES[here], cal=cal)
     h.append('<script type="application/json" id="planData">' + json.dumps(pdata, ensure_ascii=False).replace('</', '<\\/') + '</script>')
     h.append('</section><!-- plan:end -->\n')
     return ''.join(h)
