@@ -13,4 +13,5 @@ python3 tools/units.py
 timeout 300 python3 tools/samples.py
 timeout 300 python3 tools/samples.py
 python3 build_hub.py
+python3 tools/plan.py                           # לוח למידה (חדו״א ואלגברה במקביל) באתר החדו״א ובאתר התרגול
 node tools/exam_images.js                       # תמונות השאלות לקובץ ה-PDF של המבחן
