@@ -48,17 +48,37 @@ LEARN = {
           (3, 1, 4), (4, 1, 4), [(4, 5, 7), (5, 1, 2)], (5, 3, 5), (6, 1, 3),
           (6, 4, 6), (7, 1, 3), (7, 4, 6), [(8, 1, 3), (9, 1, 2)], (9, 3, 7)],
 }
-# שאלות ממבחנים בתוך המבחן היומי (חדו״א, שבועות 1-3): יום -> נושא. רק ממבחני תשפ״א-תשפ״ג, כדי שמבחני שבוע 4 יהיו חדשים.
-EXAM_TOPIC_DAYS = {7: 'limits', 8: 'cont', 10: 'deriv', 11: 'mvt', 13: 'analysis', 14: 'indef'}
-EARLY_EXAMS = {'21A', '22A', '22B', '23A', '23B'}
-# שבוע 4
+# המבחן היומי: רק שאלות ממבחנים קודמים (לא מהקבצים - הדוגמאות במדריך הן כבר השאלות מהקבצים).
+# כל שאלה נכנסת ביום שבו מסיימים את הסעיפים שהיא צריכה (need_unit). יותר מ-CAP באותו יום - עוברות ליום הבא.
+DAILY_EXAMS = {'C': {'21A', '22A', '22B', '23A', '23B'}, 'A': {'A', 'B'}}
+# שבוע 4 - מבחנים שלא היו במבחנים היומיים
 FINAL = {
     'C': [('exam', ['25A'], 'מועד א תשפ״ה'), ('exam', ['24A'], 'מועד א תשפ״ד'), ('exam', ['24S'], 'מבחן דוגמה תשפ״ד'),
           ('exam', ['26Q', '27Q'], 'שני בחני האמצע'), ('mistakes', None, 'מבחן טעויות')],
-    'A': [('exam', ['S'], 'מבחן הדוגמה'), ('exam', ['A'], 'מועד א'), ('exam', ['B'], 'מועד ב'),
-          ('review', None, 'חזרה'), ('mistakes', None, 'מבחן טעויות')],
+    'A': [('exam', ['S'], 'מבחן הדוגמה'), ('mistakes', None, 'מבחן טעויות'), ('review', None, 'חזרה'),
+          ('catchup', None, 'השלמות'), ('mistakes', None, 'מבחן טעויות - סבב שני')],
 }
-CAP = 5
+CAP = 6
+
+
+def need_unit(k, q):
+    """היחידה במדריך שצריך לסיים לפני השאלה: לפי הנושאים, ולפי השיטות שהפתרון משתמש בהן"""
+    txt = q['q'] + ' ' + ' '.join(t + ' ' + ' '.join(ls) for t, ls in q['steps']) + q['ans']
+    T = set(q['topics'])
+    has = lambda *ws: any(w in txt for w in ws)
+    if k == 'C':
+        u = max({'func': 2, 'limits': 3, 'cont': 4, 'deriv': 6, 'mvt': 7, 'analysis': 8, 'indef': 10}[t] for t in T)
+        if T & {'limits', 'cont'} and has('e^', '1^\\infty', '\\ln', '\\sin', 'e}'): u = max(u, 4)      # e, ln, הגבול הטריגונומטרי
+        if has('ערך הביניים', 'ויירשטראס'): u = max(u, 5)
+        if T & {'limits', 'cont'} and has('\\prime', 'נגזרת', 'משיק'): u = max(u, 6)
+        if has('רול', 'לגרנז', 'לגראנז'): u = max(u, 7)
+        if has('לופיטל', 'קמיר', 'פיתול', 'אסימפטוט'): u = max(u, 8)
+        if 'analysis' in T and has('קיצון', 'חקירה', 'עלייה', 'ירידה') and not has('אסימפטוט'): u = max(u, 9)
+        return u
+    u = max({'complex': 2, 'matrices': 4, 'systems': 5, 'det': 7, 'spaces': 9}[t] for t in T)
+    if 'matrices' in T and has('הפיכ', '^{-1}', 'הופכית'): u = max(u, 6)
+    if 'spaces' in T and not has('Span', 'פורש', 'תלוי', 'צירוף'): u = max(u, 8)
+    return u
 WEEKS = ['פונקציות וגבולות · מספרים מרוכבים ופולינומים',
          'רציפות ונגזרות · מטריצות ומערכות לינאריות',
          'משפטי הנגזרת, חקירה ואינטגרל · הופכית, דטרמיננטות ומרחבים',
@@ -182,68 +202,42 @@ def build_data():
     for k in SUBJ:
         m = review.data(SUBJ[k]['rv'])
         learned = lambda q: set(q['topics']) <= SUBJ[k]['learned']
-        used_ex = set()
-        tested = {}                                    # (f,p,n) -> subs שכבר נבדקו
+        # היום שבו נגמרת כל יחידה
+        unit_end = {}
+        for i, spec in enumerate(LEARN[k]):
+            for u, a, b in (spec if isinstance(spec, list) else [spec]):
+                if b == len(units[k][u]['secs']): unit_end[u] = i
+        due = {}
+        for q in m.Q:
+            if q['exam'] in DAILY_EXAMS[k] and learned(q):
+                due.setdefault(unit_end[need_unit(k, q)], []).append(q)
+        carry = []
         for i, spec in enumerate(LEARN[k]):
             spec = spec if isinstance(spec, list) else [spec]
             secs = []
             for u, a, b in spec:
                 secs += [(u, j + 1, sid, t) for j, (sid, t) in enumerate(units[k][u]['secs']) if a <= j + 1 <= b]
-            # מועמדים למבחן: שאלות "התרגיל" (חדו״א) / תרגיל הבית (אלגברה), לפי הסדר של הסעיפים
-            per_sec, practice = [], {}
-            for u, j, sid, t in secs:
-                cand = []
-                for f, p, n, s in srcs[(k, sid)]:
-                    key = (f, p, n)
-                    test_kind = (k == 'C' and p == 'main') or (k == 'A' and (f.startswith('home') or f == 'intro'))
-                    if test_kind:
-                        if key in tested and (tested[key] == '' or (s and set(norm_subs(s).split(',')) <= set(tested[key].split(',')))):
-                            continue
-                        if key in tested and s and tested[key]:
-                            s = ','.join(x for x in norm_subs(s).split(',') if x not in tested[key].split(','))
-                        cand.append((key, s))
-                    else:
-                        practice[key] = merge_subs(practice.get(key, s), s) if key in practice else s
-                per_sec.append(cand)
-            cap = CAP - (1 if i in EXAM_TOPIC_DAYS and k == 'C' else 0)
-            chosen = {}
-            r = 0
-            while len(chosen) < cap and any(len(c) > r for c in per_sec):
-                for c in per_sec:
-                    if len(c) > r and len(chosen) < cap:
-                        key, s = c[r]
-                        chosen[key] = merge_subs(chosen[key], s) if key in chosen else s
-                r += 1
-            # אותה שאלה עם סעיפים נוספים באותו יום - מצרפים
-            for c in per_sec:
-                for key, s in c:
-                    if key in chosen: chosen[key] = merge_subs(chosen[key], s)
-                    else: practice[key] = merge_subs(practice[key], s) if key in practice else s
-            for key, s in chosen.items():
-                tested[key] = merge_subs(tested[key], s) if key in tested else s
-            ids = [hw_item(k, f, p, n, s) for (f, p, n), s in sorted(chosen.items(), key=lambda kv: (kv[0][0].split('-')[0], int(re.sub(r'\D', '', kv[0][0]) or 0), kv[0][1] != 'main', kv[0][2]))]
-            if k == 'C' and i in EXAM_TOPIC_DAYS:
-                t = EXAM_TOPIC_DAYS[i]
-                pool = [q for q in m.Q if q['exam'] in EARLY_EXAMS and t in q['topics'] and learned(q) and q['id'] not in used_ex]
-                pool.sort(key=lambda q: (not q.get('mc'), q['exam'], q['id']))
-                for q in pool[:3]:
-                    used_ex.add(q['id']); ids.append(ex_item(k, q, m))
-            prac = [hw_item(k, f, p, n, s) for (f, p, n), s in sorted(practice.items(), key=lambda kv: (kv[0][0], kv[0][1] != 'main', kv[0][2]))]
+            today = carry + sorted(due.get(i, []), key=lambda q: (not q.get('mc'), q['id']))
+            pick, carry = today[:CAP], today[CAP:]
+            pick.sort(key=lambda q: (not q.get('mc'), q['id']))
             key = f'{DAYS[i].isoformat()}-{k}'
-            tests[key] = dict(subj=k, kind='hw', items=ids, title='מבחן יומי')
-            days[k].append(dict(t='learn', secs=[(u, j, sid, tt) for u, j, sid, tt in secs], spec=spec, test=key, practice=prac))
+            if pick:
+                tests[key] = dict(subj=k, kind='daily', items=[ex_item(k, q, m) for q in pick], title='מבחן יומי')
+            days[k].append(dict(t='learn', secs=secs, spec=spec, test=key if pick else None))
+        assert not carry, (k, [q['id'] for q in carry])
         for j, (kind, ex, title) in enumerate(FINAL[k]):
             day = DAYS[15 + j]
             key = f'{day.isoformat()}-{k}'
             if kind == 'exam':
-                qs = [q for q in m.Q if (set([q['exam']] + q.get('also', [])) & set(ex)) and learned(q) and q['id'] not in used_ex]
+                used = {i for t in tests.values() if t['subj'] == k for i in t['items']}
+                qs = [q for q in m.Q if (set([q['exam']] + q.get('also', [])) & set(ex)) and learned(q) and q['id'] not in used]
                 tests[key] = dict(subj=k, kind='exam', items=[ex_item(k, q, m) for q in qs], title=title)
                 days[k].append(dict(t='exam', test=key, title=title))
             elif kind == 'mistakes':
                 tests[key] = dict(subj=k, kind='mistakes', items=[], title=title)
                 days[k].append(dict(t='mistakes', test=key, title=title))
             else:
-                days[k].append(dict(t='review'))
+                days[k].append(dict(t=kind))
     return units, items, tests, days
 
 
@@ -278,8 +272,7 @@ def build(site, data):
         elif t['kind'] == 'exam':
             what = f'{len(t["items"])} שאלות ({n_mc} אמריקאיות) · בתנאי מבחן, עם דף הנוסחאות בלבד'
         else:
-            src = sorted({items[i]['fl'] for i in t['items'] if items[i]['k'] == 'hw'})
-            what = f'{n_hw} שאלות מ{" ומ".join(src)}' + (f' + {n_ex} שאלות ממבחנים ({n_mc} אמריקאיות)' if n_ex else '')
+            what = f'{n_ex} שאלות ממבחנים קודמים' + (f' ({n_mc} אמריקאיות)' if n_mc else '') + ' על מה שכבר למדת'
         btn = (f'<button type="button" class="pl-test-btn" data-test="{key}">להתחלת המבחן</button>' if k == here else
                f'<a class="pl-test-btn" href="{base(k)}?test={key}#plan-{key[:10]}">למבחן {SUBJ[k]["other"]} ↗</a>')
         return (f'<li class="pl-task pl-test" data-id="{key}" data-test="{key}"><span class="pl-st" aria-hidden="true"></span><div class="pl-body">'
@@ -299,11 +292,12 @@ def build(site, data):
                          f'<span class="pl-t">1. 📖 ללמוד במדריך · {rng}</span>'
                          f'<div class="pl-how">בכל סעיף: קוראים את ההסבר, פותרים לבד את שאלת הדוגמה, ורק אז פותחים את הפתרון.</div>'
                          f'<ol class="pl-secs">{lis}</ol></div></li>')
-            steps.append(test_line(k, d['test']).replace('📝 מבחן יומי', '2. 📝 מבחן יומי'))
-            if d['practice']:
-                steps.append(f'<li class="pl-task pl-opt" data-id="{key}-prac"><label class="pl-cb"><input type="checkbox" aria-label="בוצע"></label><div class="pl-body">'
-                             f'<span class="pl-t">3. ✏️ אם נשאר זמן: עוד תרגול מאותם סעיפים</span>'
-                             f'<div class="pl-how">לא חלק מהמבחן. פותרים ובודקים לבד מול קובץ הפתרון.</div>{files_line(k, d["practice"])}</div></li>')
+            if d['test']:
+                steps.append(test_line(k, d['test']).replace('📝 מבחן יומי', '2. 📝 מבחן יומי'))
+            else:
+                steps.append('<li class="pl-none"><span class="pl-st pl-st-none" aria-hidden="true"></span><div class="pl-body">'
+                             '<span class="pl-t">2. 📝 אין היום מבחן</span>'
+                             '<div class="pl-how">אין במבחנים הקודמים שאלות שמתאימות לסעיפים של היום. השאלות עליהם יופיעו במבחנים של הימים הבאים.</div></div></li>')
         elif d['t'] in ('exam', 'mistakes'):
             steps.append(test_line(k, d['test']))
             steps.append(f'<li class="pl-task" data-id="{key}-redo"><label class="pl-cb"><input type="checkbox" aria-label="בוצע"></label><div class="pl-body">'
@@ -311,6 +305,11 @@ def build(site, data):
                          f'<div class="pl-how">לפי המשוב, ואז להשוות לפתרון המלא.</div></div></li>')
             if d['t'] == 'mistakes':
                 steps.append(sheet_task(k, key))
+        elif d['t'] == 'catchup':
+            steps.append(f'<li class="pl-task" data-id="{key}-catch"><label class="pl-cb"><input type="checkbox" aria-label="בוצע"></label><div class="pl-body">'
+                         f'<span class="pl-t">🧩 יום השלמות</span>'
+                         f'<div class="pl-how">כל משימה בלוח שעוד לא הושלמה. הכפתור "רק מה שעוד לא עשיתי" למעלה מראה אותן.</div></div></li>')
+            steps.append(sheet_task(k, key))
         else:
             steps.append(sheet_task(k, key))
             last = max(units[k])
@@ -331,10 +330,10 @@ def build(site, data):
          '<h2 id="planTitle">🗓️ לוח למידה · 20.12–14.1</h2>',
          '<p class="pl-intro">חדו״א 1 ואלגברה לינארית במקביל, בימים א׳–ה׳. בכל יום, בכל קורס:</p>',
          '<ol class="pl-rules"><li><b>📖 ללמוד</b> את הסעיפים של היום במדריך.</li>'
-         '<li><b>📝 מבחן יומי</b> על אותם סעיפים: השאלות מתרגילי הבית. פותרים על דף, מצלמים ומגישים. '
-         'הבדיקה היא מול קובץ הפתרון הרשמי, ומקבלים ציון ומשוב לכל שאלה. אחרי הבדיקה המשימה מסומנת כבוצעה.</li>'
-         '<li><b>✏️ אם נשאר זמן</b> - עוד שאלות מאותם סעיפים, בבדיקה עצמית.</li></ol>'
-         '<p class="pl-intro">בשבוע האחרון: מבחן מלא בכל יום, ובסוף מבחן טעויות. הבדיקה משתמשת במפתח של "✨ חיפוש חכם".</p>',
+         '<li><b>📝 מבחן יומי</b> משאלות ממבחנים קודמים שמתאימות למה שכבר למדת - לא השאלות שבמדריך. '
+         'כל שאלה מופיעה ביום שבו מסיימים את הסעיפים שהיא צריכה, ובימים שאין שאלות כאלה כתוב שאין מבחן. '
+         'פותרים על דף, מצלמים ומגישים (באמריקאיות בוחרים תשובה בדף). הבדיקה היא מול הפתרון של המבחן, ומקבלים ציון ומשוב לכל שאלה.</li></ol>'
+         '<p class="pl-intro">בשבוע האחרון: מבחנים מלאים שלא הופיעו במבחנים היומיים, ומבחן טעויות - כל שאלה שקיבלה פחות מ-70. בדיקת הפתרונות הכתובים משתמשת במפתח של "✨ חיפוש חכם".</p>',
          '<div class="pl-top">'
          + ''.join(f'<div class="pl-prog" data-s="{k}"><div class="pl-prog-h">{SUBJ[k]["icon"]} {SUBJ[k]["name"]} <b class="pl-pc">0%</b></div>'
                    f'<div class="pl-bar"><i></i></div><div class="pl-pn"></div></div>' for k in ['C', 'A'])

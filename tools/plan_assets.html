@@ -47,6 +47,9 @@
   .pl-st::before{ content:""; width:18px; height:18px; border-radius:50%; border:2px solid #B9C4C0; box-sizing:border-box; }
   .pl-task.done .pl-st::before{ content:"✓"; display:flex; align-items:center; justify-content:center; background:var(--pl); border-color:var(--pl); color:#fff; font-size:.75rem; font-weight:900; }
   .pl-body{ min-width:0; flex:1; line-height:1.5; }
+  .pl-none{ display:flex; gap:10px; align-items:flex-start; }
+  .pl-none .pl-t{ color:var(--ink-soft, #5B5F6B); }
+  .pl-st-none::before{ border-style:dashed; }
   .pl-go, .pl-t{ font-weight:800; color:var(--indigo-2, #1F2A47); }
   .pl-go{ text-decoration:none; border-bottom:1.5px solid var(--pl-line); }
   .pl-sub{ font-weight:600; color:var(--ink-soft, #5B5F6B); font-size:.9rem; }
@@ -444,12 +447,13 @@
   function prompt(open){
     var lines = open.map(function(id){
       var it = DATA.items[id];
-      if(it.k === 'hw') return '- id "' + id + '": questions file "' + it.fl + '", ' + (it.part === 'extra' ? 'in the section titled "תרגול נוסף" (extra practice) of that file, ' : '')
+      var no = 'test item #' + (cur.items.indexOf(id) + 1) + ', ';
+      if(it.k === 'hw') return '- ' + no + 'id "' + id + '": questions file "' + it.fl + '", ' + (it.part === 'extra' ? 'in the section titled "תרגול נוסף" (extra practice) of that file, ' : '')
         + 'question ' + it.n + (it.subs ? ', ONLY sub-parts ' + it.subs : ' (all of its sub-parts)') + '. Grade against the OFFICIAL SOLUTION FILE of "' + it.fl + '".';
-      return '- id "' + id + '": exam question "' + it.label + '" (its text and official solution are given below).';
+      return '- ' + no + 'id "' + id + '": exam question "' + it.label + '" (its text and official solution are given below).';
     });
     return 'You are a strict but fair teaching assistant grading a university student\'s handwritten answers in ' + DATA.name + ' (Hebrew-language course).\n'
-      + 'The student numbered her answers 1..' + cur.items.length + ' in the order of this list (number 1 = first item), and may also use the original question numbers.\n'
+      + 'The student labeled each answer with its test item number (#1..#' + cur.items.length + '), and may also use the original exam question numbers. Multiple-choice items were answered on screen and are not part of this grading.\n'
       + 'Grade ONLY these items, and ONLY against the official solution provided for each:\n' + lines.join('\n') + '\n\n'
       + 'Rules:\n- Find the student\'s answer to each item in the attached answer pages. If there is no answer for an item, verdict "missing", score 0.\n'
       + '- Correct = the final result matches the official solution and the reasoning is valid. A different valid method is fine.\n'
