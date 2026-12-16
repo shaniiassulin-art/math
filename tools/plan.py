@@ -241,6 +241,67 @@ def build_data():
     return units, items, tests, days
 
 
+
+# ---------------------------------------------------------------- דף הנוסחאות: איפה כל סעיף במדריך משתמש בו
+# (סעיף -> [(עמוד, מה מחפשים)]). בסעיף במדריך נוסף כפתור "📄 בדף הנוסחאות", שפותח את העמוד הזה בדף האמיתי.
+_L = 'I. גבולות מיוחדים'
+_TRIG = 'VIII. נוסחאות טריגונומטריות'
+_IX = 'IX. נגזרות ואינטגרלים של פונקציות אלמנטריות'
+_INV = '10–12, 14. מונוטוניות, קמירות, נקודת פיתול ואסימפטוטות'
+FORMULAS = {
+    'C': {
+        'ex1-s3': [(2, _TRIG + ': tg ו-cot')],
+        'ex4-s1': [(1, _L)], 'ex4-s2': [(1, _L), (2, _TRIG)], 'ex4-s3': [(1, _L)], 'ex4-s4': [(1, _L)],
+        'ex4-s8': [(1, _L + ' - הגבולות של e')], 'ex4-s10': [(1, _L + ' - הגבולות של e')], 'ex4-s14': [(1, _L + ' - הגבולות של e')],
+        'ex5-s1': [(1, '1. משפט ערך הביניים')], 'ex5-s2': [(1, '1. משפט ערך הביניים')], 'ex5-s3': [(1, '2. משפט ויירשטראס')],
+        'ex6-s1': [(1, '15. משוואת הישר המשיק')], 'ex6-s2': [(1, '3–4. כללי גזירה וכלל השרשרת')], 'ex6-s3': [(1, '3–4. כללי גזירה וכלל השרשרת')],
+        'ex6-s4': [(3, _IX + ' - עמודת הנגזרות')], 'ex6-s6': [(1, '5. נגזרת של פונקציה הפוכה')], 'ex6-s7': [(3, _IX + ' - עמודת הנגזרות')],
+        'ex7-s1': [(1, '6. משפט פרמה')], 'ex7-s2': [(1, '7. משפט לגרנז׳ - המקרה הפרטי: רול')], 'ex7-s3': [(1, '7. משפט לגרנז׳')],
+        'ex7-s4': [(1, '7. משפט לגרנז׳')], 'ex7-s5': [(1, '10. מונוטוניות')], 'ex7-s6': [(1, '10. מונוטוניות')],
+        'ex7-s7': [(1, '9–10. קריטריון לפונקציה קבועה ומונוטוניות')],
+        'ex8-s1': [(1, '6, 10. משפט פרמה ומונוטוניות')], 'ex8-s2': [(1, '8. כלל לופיטל')], 'ex8-s3': [(1, '8. כלל לופיטל')],
+        'ex8-s4': [(1, '11–12. קמירות וקעירות, נקודת פיתול')], 'ex8-s5': [(1, '11–12. קמירות וקעירות, נקודת פיתול')],
+        'ex8-s6': [(1, '14. אסימפטוטה משופעת / אופקית')],
+        'ex9-s1': [(1, _INV)], 'ex9-s2': [(1, '10. מונוטוניות')], 'ex9-s3': [(1, _INV)], 'ex9-s4': [(1, _INV)],
+        'ex10-s1': [(3, _IX + ' - עמודת האינטגרלים')], 'ex10-s2': [(2, _TRIG), (3, _IX + ' - עמודת האינטגרלים')],
+        'ex10-s3': [(2, '16. אינטגרציה בהצבה')], 'ex10-s4': [(2, '16. אינטגרציה בחלקים')],
+    },
+    'A': {
+        'ex1-s1': [(1, '7–8. המספר הצמוד והמודול')], 'ex1-s3': [(1, '8. מודול: z·z̄ = |z|²')], 'ex1-s6': [(1, '7. המספר המרוכב הצמוד')],
+        'ex1-s7': [(1, '8. מודול של מספר מרוכב')], 'ex1-s8': [(1, '7. הצמוד - טענות 1–2: ממשי / מדומה טהור')],
+        'ex1-s9': [(1, '8. מודול של מספר מרוכב')], 'ex1-s10': [(1, '8. מודול של מספר מרוכב')],
+        'ex1-s12': [(1, '9. הצגה קוטבית')], 'ex1-s13': [(1, '9. טענה 2 - נוסחת דה-מואבר')], 'ex1-s14': [(1, '9. טענה 2 - נוסחת דה-מואבר')],
+        'ex2-s1': [(1, '9. טענה 3 - n הפתרונות של zⁿ = w')], 'ex2-s2': [(1, '9. טענה 3 - n הפתרונות של zⁿ = w')],
+        'ex2-s3': [(1, '9. הצגה קוטבית וטענה 3')], 'ex2-s4': [(1, '9. טענה 3 - n הפתרונות של zⁿ = w')],
+        'ex2-s5': [(1, '9. טענה 1 - ארגומנט של מכפלה ומנה')], 'ex2-s8': [(1, '9. טענה 3 - n הפתרונות של zⁿ = w')],
+        'ex4-s6': [(1, '1. מטריצה משוחלפת')],
+        'ex6-s1': [(1, '3. מטריצה ריבועית הפיכה')], 'ex6-s2': [(1, '3. מטריצה ריבועית הפיכה')], 'ex6-s3': [(1, '3. מטריצה ריבועית הפיכה')],
+        'ex6-s4': [(1, '3. משפט: הפיכה אם ורק אם שקולת שורה ל-I')], 'ex6-s5': [(1, '3. (AB)⁻¹ = B⁻¹A⁻¹')],
+        'ex7-s1': [(1, '4. דטרמיננטה של מטריצה ריבועית')], 'ex7-s2': [(1, '4. דטרמיננטה של מטריצה ריבועית')],
+        'ex7-s3': [(1, '4. det(λA), det(A⁻¹)')], 'ex7-s4': [(1, '4. משפט: הפיכה אם ורק אם det ≠ 0')],
+        'ex7-s5': [(1, '3. חישוב A⁻¹ בעזרת adj')],
+        'ex8-s1': [(1, '10. תת-מרחב וקטורי')], 'ex8-s2': [(1, '10. תת-מרחב וקטורי')], 'ex8-s3': [(1, '10. תת-מרחב וקטורי')],
+        'ex9-s4': [(1, '10. תת-מרחב וקטורי')],
+    },
+}
+FS_PAGES = {'C': 3, 'A': 2}
+
+
+def fs_chips(k, sid):
+    return ''.join(f'<button type="button" class="fs-chip" data-fs-page="{p}" data-fs-what="{esc(w)}">📄 בדף הנוסחאות: {esc(w)} · עמ׳ {p}</button>'
+                   for p, w in FORMULAS[k].get(sid, []))
+
+
+def inject_chips(k, page):
+    """כפתורי "בדף הנוסחאות" בסעיפים של המדריך, אחרי שורת המקור"""
+    page = re.sub(r'<!--fs-->.*?<!--/fs-->', '', page, flags=re.S)
+    for sid in FORMULAS[k]:
+        m = re.search(r'<h3 class="q" id="%s">.*?</h3>\s*(<div class="src-tag">.*?</div>)?' % re.escape(sid), page, flags=re.S)
+        assert m, (k, sid)
+        page = page[:m.end()] + '<!--fs--><div class="fs-row">' + fs_chips(k, sid) + '</div><!--/fs-->' + page[m.end():]
+    return page
+
+
 # ---------------------------------------------------------------- HTML
 def build(site, data):
     units, items, tests, days = data
@@ -287,10 +348,12 @@ def build(site, data):
         if d['t'] == 'learn':
             rng = ' + '.join(f'יחידה {u}' + (f', סעיפים {a}–{z}' if not (a == 1 and z == len(units[k][u]['secs'])) else ' כולה')
                              for u, a, z in d['spec'])
-            lis = ''.join(f'<li><a href="{b}#{sid}"><span class="pl-sn">{u}.{j}</span> {esc(t)}</a></li>' for u, j, sid, t in d['secs'])
+            lis = ''.join(f'<li><a href="{b}#{sid}"><span class="pl-sn">{u}.{j}</span> {esc(t)}'
+                          + (' <span class="pl-fs" title="משתמשים בדף הנוסחאות">📄</span>' if sid in FORMULAS[k] else '') + '</a></li>' for u, j, sid, t in d['secs'])
             steps.append(f'<li class="pl-task" data-id="{key}-learn"><label class="pl-cb"><input type="checkbox" aria-label="סיימתי ללמוד"></label><div class="pl-body">'
                          f'<span class="pl-t">1. 📖 ללמוד במדריך · {rng}</span>'
-                         f'<div class="pl-how">בכל סעיף: קוראים את ההסבר, פותרים לבד את שאלת הדוגמה, ורק אז פותחים את הפתרון.</div>'
+                         f'<div class="pl-how">בכל סעיף: קוראים את ההסבר, פותרים לבד את שאלת הדוגמה, ורק אז פותחים את הפתרון. '
+                         f'בסעיף עם 📄 - מוצאים את הנוסחה בדף הנוסחאות (הכפתור בתוך הסעיף).</div>'
                          f'<ol class="pl-secs">{lis}</ol></div></li>')
             if d['test']:
                 steps.append(test_line(k, d['test']).replace('📝 מבחן יומי', '2. 📝 מבחן יומי'))
@@ -352,7 +415,7 @@ def build(site, data):
     # רק מה שהמבחנים של האתר הזה צריכים
     mine = {key: t for key, t in tests.items() if t['subj'] == here}
     need = {i for t in mine.values() for i in t['items']}
-    pdata = dict(subj=here, name=SUBJ[here]['name'], tests=mine, items={i: items[i] for i in need})
+    pdata = dict(subj=here, name=SUBJ[here]['name'], tests=mine, items={i: items[i] for i in need}, fsPages=FS_PAGES[here])
     h.append('<script type="application/json" id="planData">' + json.dumps(pdata, ensure_ascii=False).replace('</', '<\\/') + '</script>')
     h.append('</section><!-- plan:end -->\n')
     return ''.join(h)
@@ -366,6 +429,7 @@ def apply(site, page, data):
     a = page.find('<!-- plan-assets:start -->')
     if a != -1:
         page = page[:a] + page[page.index('<!-- plan-assets:end -->') + len('<!-- plan-assets:end -->\n'):]
+    page = inject_chips([k for k in SUBJ if SUBJ[k]['site'] == site][0], page)
     i = page.index('<!-- review:start -->')
     page = page[:i] + build(site, data).lstrip('\n') + '\n    ' + page[i:]
     i = page.rindex('</body>')
