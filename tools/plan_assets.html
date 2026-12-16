@@ -288,7 +288,7 @@
     var t = DATA.tests[key]; if(t.kind !== 'mistakes') return t.items.slice();
     // מבחן טעויות: כל שאלה שהציון האחרון שלה פחות מ-70
     var last = {};
-    Object.keys(res).filter(function(k){ return DATA.tests[k] && k !== key; }).sort(function(a, b){ return res[a].at - res[b].at; }).forEach(function(k){
+    Object.keys(res).filter(function(k){ return DATA.tests[k] && k !== key && k.slice(0, 10) <= key.slice(0, 10); }).sort(function(a, b){ return res[a].at - res[b].at; }).forEach(function(k){
       var r = res[k]; Object.keys(r.items || {}).forEach(function(id){ last[id] = r.items[id].s; });
     });
     return Object.keys(last).filter(function(id){ return last[id] < 70 && DATA.items[id]; });
@@ -320,6 +320,13 @@
   function showForm(){
     var items = cur.items, t = cur.test;
     mBody.innerHTML = '';
+    var pend = t.kind === 'mistakes' ? Object.keys(DATA.tests).filter(function(k){ return k !== cur.key && DATA.tests[k].kind !== 'mistakes' && k.slice(0, 10) <= cur.key.slice(0, 10) && !res[k]; }) : [];
+    if(!items.length && pend.length){
+      mBody.innerHTML = '<div class="plt-score"><b>⏳</b><p>מבחן הטעויות נבנה מהמבחנים שכבר נבדקו. עוד לא הגשת: '
+        + pend.map(function(k){ return DATA.tests[k].title + ' של ' + fmtDate(new Date(k.slice(0, 10) + 'T12:00').getTime()); }).join(', ')
+        + '. כדאי להגיש אותם קודם, ואז לחזור לכאן.</p></div>';
+      return;
+    }
     if(!items.length){
       mBody.innerHTML = '<div class="plt-score"><b>🎉</b><p>אין שאלות שנכשלו במבחנים הקודמים - אין מה לתקן. אפשר לסמן את המשימה כבוצעה.</p></div>'
         + '<div class="plt-row"><button type="button" class="plt-send" id="pltDoneEmpty">לסמן כבוצע</button></div>';

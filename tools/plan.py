@@ -225,6 +225,20 @@ def build_data():
                 tests[key] = dict(subj=k, kind='daily', items=[ex_item(k, q, m) for q in pick], title='מבחן יומי')
             days[k].append(dict(t='learn', secs=secs, spec=spec, test=key if pick else None))
         assert not carry, (k, [q['id'] for q in carry])
+        # חימום: בתחילת כל יום - סעיף אחד מאתמול וסעיף אחד משבוע שעבר (שליפה מהזיכרון, בלי להסתכל)
+        for i in range(1, len(LEARN[k])):
+            wu = [('מאתמול', days[k][i - 1]['secs'][(i * 3) % len(days[k][i - 1]['secs'])])]
+            if i >= 5:
+                old = days[k][i - 5]['secs']
+                wu.append(('משבוע שעבר', old[(i * 7) % len(old)]))
+            days[k][i]['warm'] = wu
+        # מבחן טעויות שבועי - ביום חמישי, אם כבר היו מבחנים לפניו
+        for i in (4, 9, 14):
+            day = DAYS[i].isoformat()
+            if any(t['subj'] == k and key[:10] < day for key, t in tests.items()):
+                wkey = f'{day}-{k}-w'
+                tests[wkey] = dict(subj=k, kind='mistakes', items=[], title='מבחן טעויות שבועי')
+                days[k][i]['weekly'] = wkey
         for j, (kind, ex, title) in enumerate(FINAL[k]):
             day = DAYS[15 + j]
             key = f'{day.isoformat()}-{k}'
@@ -329,7 +343,7 @@ def build(site, data):
         n_ex = len(t['items']) - n_hw
         n_mc = sum(1 for i in t['items'] if items[i]['k'] == 'ex' and items[i]['mc'])
         if t['kind'] == 'mistakes':
-            what = 'כל השאלות שלא הצליחו במבחנים הקודמים (פחות מ-70)'
+            what = 'כל שאלה מהמבחנים עד היום שהציון האחרון שלה פחות מ-70' + (' - כדי שטעות תחזור אחרי כמה ימים, ולא רק בסוף' if t['title'] == 'מבחן טעויות שבועי' else '')
         elif t['kind'] == 'exam':
             what = f'{len(t["items"])} שאלות ({n_mc} אמריקאיות) · בתנאי מבחן, עם דף הנוסחאות בלבד'
         else:
@@ -350,17 +364,26 @@ def build(site, data):
                              for u, a, z in d['spec'])
             lis = ''.join(f'<li><a href="{b}#{sid}"><span class="pl-sn">{u}.{j}</span> {esc(t)}'
                           + (' <span class="pl-fs" title="משתמשים בדף הנוסחאות">📄</span>' if sid in FORMULAS[k] else '') + '</a></li>' for u, j, sid, t in d['secs'])
+            if d.get('warm'):
+                wl = ''.join(f'<li><a href="{b}#{sid}"><span class="pl-sn">{u}.{j}</span> {esc(t)}</a> <span class="pl-sub">({when})</span></li>'
+                             for when, (u, j, sid, t) in d['warm'])
+                steps.append(f'<li class="pl-task" data-id="{key}-warm"><label class="pl-cb"><input type="checkbox" aria-label="בוצע"></label><div class="pl-body">'
+                             f'<span class="pl-t">§. ⏱️ חימום, 5 דקות</span>'
+                             f'<div class="pl-how">בלי לפתוח את הסעיף: לכתוב על דף איך מזהים את סוג השאלה ומה הצעד הראשון. '
+                             f'אחר כך לפתוח ולהשוות ל"איך מזהים" ול"שלבי הפתרון".</div><ul class="pl-secs">{wl}</ul></div></li>')
             steps.append(f'<li class="pl-task" data-id="{key}-learn"><label class="pl-cb"><input type="checkbox" aria-label="סיימתי ללמוד"></label><div class="pl-body">'
-                         f'<span class="pl-t">1. 📖 ללמוד במדריך · {rng}</span>'
+                         f'<span class="pl-t">§. 📖 ללמוד במדריך · {rng}</span>'
                          f'<div class="pl-how">בכל סעיף: קוראים את ההסבר, פותרים לבד את שאלת הדוגמה, ורק אז פותחים את הפתרון. '
                          f'בסעיף עם 📄 - מוצאים את הנוסחה בדף הנוסחאות (הכפתור בתוך הסעיף).</div>'
                          f'<ol class="pl-secs">{lis}</ol></div></li>')
             if d['test']:
-                steps.append(test_line(k, d['test']).replace('📝 מבחן יומי', '2. 📝 מבחן יומי'))
+                steps.append(test_line(k, d['test']).replace('📝 מבחן יומי', '§. 📝 מבחן יומי'))
             else:
                 steps.append('<li class="pl-none"><span class="pl-st pl-st-none" aria-hidden="true"></span><div class="pl-body">'
-                             '<span class="pl-t">2. 📝 אין היום מבחן</span>'
+                             '<span class="pl-t">§. 📝 אין היום מבחן</span>'
                              '<div class="pl-how">אין במבחנים הקודמים שאלות שמתאימות לסעיפים של היום. השאלות עליהם יופיעו במבחנים של הימים הבאים.</div></div></li>')
+            if d.get('weekly'):
+                steps.append(test_line(k, d['weekly']).replace('📝 מבחן טעויות שבועי', '§. 🔁 מבחן טעויות שבועי'))
         elif d['t'] in ('exam', 'mistakes'):
             steps.append(test_line(k, d['test']))
             steps.append(f'<li class="pl-task" data-id="{key}-redo"><label class="pl-cb"><input type="checkbox" aria-label="בוצע"></label><div class="pl-body">'
@@ -381,6 +404,8 @@ def build(site, data):
                          f'<span class="pl-t">🔁 הסיכום ונקודות המפתח בסוף כל יחידה</span>'
                          f'<div class="pl-files">יחידות {links}</div>'
                          f'<div class="pl-how">לכל סוג שאלה: איך מזהים אותו ומה הצעד הראשון.</div></div></li>')
+        n = iter(range(1, 20))
+        steps = [re.sub('§', lambda _: str(next(n)), x) for x in steps]
         return (f'<div class="pl-col{" pl-here" if k == here else ""}" data-s="{k}"><div class="pl-ch">{SUBJ[k]["icon"]} {SUBJ[k]["name"]}</div>'
                 f'<ul class="pl-tasks">{"".join(steps)}</ul></div>')
 
