@@ -1,0 +1,535 @@
+<!-- plan-assets:start -->
+<style>
+  /* ===== לוח למידה (#plan) ===== */
+  body:not(.plan-mode) .plan-section{ display:none; }
+  body.plan-mode .plan-host > *:not(.plan-section){ display:none !important; }
+  .plan-section, .plt{ --pl:#2A6F63; --pl-soft:#E7F3F0; --pl-line:#BFDCD4; }
+  .plan-section h2{ margin-top:0; }
+  .pl-intro{ color:var(--ink-soft, #5B5F6B); margin:0 0 8px; }
+  .pl-rules{ margin:0 0 10px; padding-inline-start:22px; color:var(--ink-soft, #5B5F6B); display:grid; gap:4px; }
+  .pl-rules b{ color:var(--ink, #23262B); }
+  .pl-back{ display:inline-flex; align-items:center; min-height:44px; margin:0 0 18px; padding:0 16px; border-radius:100px;
+    border:1.5px solid var(--line, #E4DECF); background:#fff; color:var(--indigo-2, #1F2A47); font-family:inherit; font-weight:800; font-size:.95rem; cursor:pointer; }
+  .pl-top{ display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin:16px 0 10px; }
+  .pl-prog{ padding:12px 14px; border-radius:14px; background:#fff; border:1.5px solid var(--line, #E4DECF); }
+  .pl-prog-h{ display:flex; align-items:center; gap:6px; font-weight:800; }
+  .pl-pc{ margin-inline-start:auto; color:var(--pl); }
+  .pl-bar{ height:10px; margin:8px 0 6px; border-radius:100px; background:#EEE9DE; overflow:hidden; }
+  .pl-bar i{ display:block; height:100%; width:0; border-radius:inherit; background:var(--pl); transition:width .3s; }
+  .pl-pn{ font-size:.85rem; color:var(--ink-soft, #5B5F6B); }
+  .pl-tools{ position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 0; background:var(--bg, #FAF6EE); }
+  .pl-btn{ min-height:44px; padding:0 16px; border-radius:100px; border:1.5px solid var(--pl); background:var(--pl); color:#fff; font-family:inherit; font-weight:800; cursor:pointer; }
+  .pl-chip{ display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 14px; border-radius:100px; border:1.5px solid var(--pl-line); background:#fff; cursor:pointer; font-weight:700; }
+  .pl-chip input{ width:18px; height:18px; accent-color:var(--pl); margin:0; }
+  .pl-week{ margin:18px 0 0; }
+  .pl-wh{ margin:0 0 10px; font-size:1.1rem; }
+  .pl-wh span{ font-weight:600; font-size:.9rem; color:var(--ink-soft, #5B5F6B); }
+  .pl-day{ margin:0 0 12px; border-radius:16px; background:#fff; border:1.5px solid var(--line, #E4DECF); overflow:hidden; scroll-margin-top:72px; }
+  .pl-dh{ display:flex; align-items:baseline; gap:8px; padding:10px 14px; border-bottom:1px solid var(--line, #E4DECF); }
+  .pl-dn{ font-weight:800; }
+  .pl-dd{ color:var(--ink-soft, #5B5F6B); font-variant-numeric:tabular-nums; }
+  .pl-badge{ margin-inline-start:auto; font-size:.8rem; font-weight:800; padding:2px 10px; border-radius:100px; }
+  .pl-badge:empty{ display:none; }
+  .pl-day.is-today{ border-color:var(--pl); box-shadow:0 0 0 3px var(--pl-soft); }
+  .pl-day.is-today .pl-badge{ background:var(--pl); color:#fff; }
+  .pl-day.is-done .pl-badge{ background:#E3F4E8; color:#1E6B3A; }
+  .pl-day.is-late .pl-badge{ background:#FFF1D6; color:#8A5A00; }
+  .pl-cols{ display:grid; grid-template-columns:1fr 1fr; }
+  .pl-col{ padding:10px 14px 14px; min-width:0; }
+  .pl-col + .pl-col{ border-inline-start:1px solid var(--line, #E4DECF); }
+  .pl-ch{ font-size:.85rem; font-weight:800; color:var(--ink-soft, #5B5F6B); margin:0 0 8px; }
+  .pl-col.pl-here .pl-ch{ color:var(--pl); }
+  .pl-tasks{ list-style:none; margin:0; padding:0; display:grid; gap:14px; }
+  .pl-task{ display:flex; gap:10px; align-items:flex-start; }
+  .pl-cb, .pl-st{ flex:none; display:flex; align-items:center; justify-content:center; width:32px; height:32px; margin:-4px -6px 0 0; }
+  .pl-cb{ cursor:pointer; }
+  .pl-cb input{ width:20px; height:20px; accent-color:var(--pl); margin:0; cursor:pointer; }
+  .pl-st::before{ content:""; width:18px; height:18px; border-radius:50%; border:2px solid #B9C4C0; box-sizing:border-box; }
+  .pl-task.done .pl-st::before{ content:"✓"; display:flex; align-items:center; justify-content:center; background:var(--pl); border-color:var(--pl); color:#fff; font-size:.75rem; font-weight:900; }
+  .pl-body{ min-width:0; flex:1; line-height:1.5; }
+  .pl-go, .pl-t{ font-weight:800; color:var(--indigo-2, #1F2A47); }
+  .pl-go{ text-decoration:none; border-bottom:1.5px solid var(--pl-line); }
+  .pl-sub{ font-weight:600; color:var(--ink-soft, #5B5F6B); font-size:.9rem; }
+  .pl-how{ font-size:.85rem; color:var(--ink-soft, #5B5F6B); margin-top:2px; }
+  .pl-files{ font-size:.9rem; margin-top:2px; }
+  .pl-files a{ color:var(--pl); font-weight:700; }
+  .pl-secs{ margin:6px 0 0; padding:0; list-style:none; display:grid; gap:2px; font-size:.9rem; }
+  .pl-secs a{ display:block; padding:3px 0; color:inherit; text-decoration:none; }
+  .pl-secs a:hover{ color:var(--pl); }
+  .pl-sn{ display:inline-block; min-width:2.6em; font-weight:800; color:var(--pl); font-variant-numeric:tabular-nums; }
+  .pl-flist{ margin:6px 0 0; padding:0; list-style:none; display:grid; gap:4px; font-size:.9rem; }
+  .pl-fl{ white-space:nowrap; font-size:.85rem; }
+  .pl-fl a{ color:var(--pl); font-weight:700; }
+  .pl-opt .pl-t{ color:var(--ink-soft, #5B5F6B); }
+  .pl-act{ margin-top:6px; }
+  .pl-test-btn{ display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border-radius:100px; border:1.5px solid var(--pl); background:var(--pl); color:#fff !important;
+    font-family:inherit; font-weight:800; font-size:.9rem; cursor:pointer; text-decoration:none; }
+  .pl-task.done .pl-test-btn{ background:#fff; color:var(--pl) !important; }
+  .pl-res{ font-size:.9rem; font-weight:700; }
+  .pl-res:empty{ display:none; }
+  .pl-task.done .pl-t{ color:#7D838C; }
+  .plan-section.only-open .pl-task.done, .plan-section.only-open .pl-opt{ display:none; }
+  .plan-section.only-open .pl-day.is-done, .plan-section.only-open .pl-day.is-future{ display:none; }
+  .plan-section.only-open .pl-week:not(:has(.pl-day:not(.is-done):not(.is-future))){ display:none; }
+  .pl-empty{ padding:16px; border-radius:14px; background:#E3F4E8; color:#1E6B3A; font-weight:700; text-align:center; }
+  .pl-empty[hidden]{ display:none; }
+  @media (max-width:700px){
+    .pl-cols{ grid-template-columns:1fr; }
+    .pl-col + .pl-col{ border-inline-start:0; border-top:1px solid var(--line, #E4DECF); }
+  }
+  .sidebar .plan-open-btn{ display:flex; align-items:center; justify-content:center; width:100%; min-height:46px; margin:0 0 10px !important; border-radius:12px; box-sizing:border-box;
+    padding:8px 12px; border:1.5px solid rgba(255,255,255,.3); background:rgba(255,255,255,.1); color:#fff; font-weight:800; font-size:.95rem; text-decoration:none; }
+  .sidebar .plan-open-btn:hover{ background:rgba(255,255,255,.18); }
+  .pl-hero-link{ display:inline-flex; align-items:center; gap:8px; min-height:44px; margin:6px 0 0; padding:0 16px; border-radius:100px;
+    background:#2A6F63; color:#fff !important; font-weight:800; text-decoration:none; }
+
+  /* ===== חלון המבחן ===== */
+  .plt{ position:fixed; inset:0; z-index:1000; display:flex; align-items:flex-start; justify-content:center; padding:24px 12px; overflow-y:auto; background:rgba(20,26,40,.55); }
+  .plt[hidden]{ display:none; }
+  body.plt-open{ overflow:hidden; }
+  .plt-box{ width:min(760px, 100%); background:var(--bg, #FAF6EE); border-radius:18px; box-shadow:0 20px 60px rgba(0,0,0,.35); overflow:hidden; }
+  .plt-head{ position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:10px; padding:12px 16px; background:var(--pl); color:#fff; }
+  .plt-head b{ flex:1; font-size:1.05rem; }
+  .plt-x{ width:44px; height:44px; border-radius:50%; border:0; background:rgba(255,255,255,.15); color:#fff; font-size:1.2rem; cursor:pointer; }
+  .plt-body{ padding:16px; }
+  .plt-note{ margin:0 0 12px; padding:10px 12px; border-radius:12px; background:#fff; border:1px solid var(--line, #E4DECF); color:var(--ink-soft, #5B5F6B); font-size:.92rem; }
+  .plt-q{ margin:0 0 14px; padding:12px; border-radius:14px; background:#fff; border:1.5px solid var(--line, #E4DECF); }
+  .plt-qh{ display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; margin:0 0 8px; font-weight:800; }
+  .plt-qn{ display:inline-flex; align-items:center; justify-content:center; min-width:28px; height:28px; border-radius:50%; background:var(--pl); color:#fff; font-size:.85rem; }
+  .plt-subs{ font-weight:700; color:#8A5A00; background:#FFF1D6; border-radius:100px; padding:0 10px; font-size:.85rem; }
+  .plt-img canvas{ display:block; width:max(100%, 620px); height:auto; }
+  .plt-img{ border-radius:8px; overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid #EEE9DE; }
+  .plt-open{ font-size:.85rem; color:var(--pl); font-weight:700; }
+  .plt-mc{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .plt-mc label{ display:inline-flex; align-items:center; justify-content:center; min-width:46px; min-height:42px; border-radius:100px; border:1.5px solid var(--pl-line); background:#fff; font-weight:800; cursor:pointer; }
+  .plt-mc input{ position:absolute; opacity:0; pointer-events:none; }
+  .plt-mc label:has(input:checked){ background:var(--pl); border-color:var(--pl); color:#fff; }
+  .plt-mc label:has(input:focus-visible){ outline:3px solid var(--pl-line); }
+  .plt-ex .box-title{ display:none; }
+  .plt-ex .sample-q{ margin:0; }
+  .plt-up{ display:flex; flex-direction:column; gap:10px; margin:6px 0 12px; padding:14px; border-radius:14px; border:2px dashed var(--pl-line); background:#fff; }
+  .plt-upbtn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:0 18px; border-radius:12px; background:var(--pl-soft); color:var(--pl); font-weight:800; cursor:pointer; border:1.5px solid var(--pl-line); }
+  .plt-upbtn input{ position:absolute; opacity:0; width:1px; height:1px; }
+  .plt-thumbs{ display:flex; flex-wrap:wrap; gap:8px; }
+  .plt-thumbs:empty{ display:none; }
+  .plt-th{ position:relative; width:84px; height:110px; border-radius:8px; overflow:hidden; border:1px solid var(--line, #E4DECF); background:#F4F1EA; display:flex; align-items:center; justify-content:center; font-size:.75rem; text-align:center; }
+  .plt-th img{ width:100%; height:100%; object-fit:cover; }
+  .plt-th button{ position:absolute; top:4px; inset-inline-end:4px; width:26px; height:26px; border-radius:50%; border:0; background:rgba(0,0,0,.6); color:#fff; cursor:pointer; }
+  .plt-send{ width:100%; min-height:52px; border-radius:14px; border:0; background:var(--pl); color:#fff; font-family:inherit; font-weight:800; font-size:1.05rem; cursor:pointer; }
+  .plt-send:disabled{ opacity:.6; cursor:wait; }
+  .plt-status{ margin:10px 0 0; font-weight:700; color:var(--ink-soft, #5B5F6B); }
+  .plt-status.err{ color:#9B2C2C; }
+  .plt-status:empty{ display:none; }
+  .plt-score{ display:flex; align-items:center; gap:14px; margin:0 0 12px; padding:14px; border-radius:14px; background:#fff; border:1.5px solid var(--pl-line); }
+  .plt-score b{ font-size:2rem; color:var(--pl); line-height:1; }
+  .plt-score p{ margin:0; }
+  .plt-v{ display:inline-block; padding:1px 10px; border-radius:100px; font-size:.82rem; font-weight:800; }
+  .plt-v.correct{ background:#E3F4E8; color:#1E6B3A; } .plt-v.partial{ background:#FFF1D6; color:#8A5A00; }
+  .plt-v.wrong{ background:#FBE3E3; color:#9B2C2C; } .plt-v.missing{ background:#EEF1F8; color:#2B3A67; }
+  .plt-fb{ margin:6px 0 0; white-space:pre-line; }
+  .plt-links{ margin-top:6px; font-size:.88rem; }
+  .plt-links a{ color:var(--pl); font-weight:700; }
+  .plt-row{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .plt-sec{ min-height:44px; padding:0 16px; border-radius:100px; border:1.5px solid var(--pl); background:#fff; color:var(--pl); font-family:inherit; font-weight:800; cursor:pointer; }
+  @media (max-width:560px){ .plt{ padding:0; } .plt-box{ border-radius:0; min-height:100%; } }
+</style>
+<script>
+(function(){
+  try {
+  var sec = document.getElementById('plan'); if(!sec) return;
+  var DATA = JSON.parse(document.getElementById('planData').textContent);
+  var host = sec.parentElement; host.classList.add('plan-host');
+  var KEY = 'studyPlan_v2', RES = 'studyPlan_v2:tests', OPEN = 'studyPlan_v2:open', AIPREF = 'studyPlan_v2:ai';
+  function load(k, d){ try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch(e){ return d; } }
+  function store(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
+  var done = load(KEY, {}), res = load(RES, {});
+  var pad = function(n){ return (n < 10 ? '0' : '') + n; };
+  var d0 = new Date(), today = d0.getFullYear() + '-' + pad(d0.getMonth() + 1) + '-' + pad(d0.getDate());
+  var days = [].slice.call(sec.querySelectorAll('.pl-day'));
+  var tasks = [].slice.call(sec.querySelectorAll('.pl-task'));
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+
+  // ---------- עמוד נפרד ----------
+  var back = document.createElement('button'); back.type = 'button'; back.className = 'pl-back'; back.textContent = '→ חזרה למדריך';
+  sec.insertBefore(back, sec.firstChild);
+  var anchor = document.querySelector('.sidebar .review-open-btn') || document.querySelector('.sidebar .exam-open-btn') || document.querySelector('.sidebar .ai-open-btn');
+  if(anchor){ var b = document.createElement('a'); b.className = 'plan-open-btn'; b.href = '#plan'; b.textContent = '🗓️ לוח למידה';
+    anchor.parentNode.insertBefore(b, anchor); }
+  var hero = document.querySelector('.hero');
+  if(hero){ var hl = document.createElement('a'); hl.className = 'pl-hero-link'; hl.href = '#plan'; hl.textContent = '🗓️ לוח למידה · 20.12–14.1';
+    var hp = hero.querySelector('p'); (hp || hero).insertAdjacentElement(hp ? 'afterend' : 'beforeend', hl); }
+  var mode = null, lastY = 0, cameIn = false, first = true;
+  function target(){ var h = location.hash.slice(1); return h ? document.getElementById(decodeURIComponent(h)) : null; }
+  function isOn(){ var t = target(); return !!t && (t === sec || sec.contains(t)); }
+  function update(){
+    var on = isOn(); if(on === mode) return;
+    if(on){ if(mode === false){ lastY = window.scrollY; cameIn = true; }
+      document.body.classList.add('plan-mode');
+      var mt = document.getElementById('menuToggle'); if(mt) mt.checked = false;
+      var t = target();
+      setTimeout(function(){ if(t && t !== sec) t.scrollIntoView();
+        else if(today >= days[0].dataset.date && today <= days[days.length - 1].dataset.date) goToday(); else window.scrollTo(0, 0); }, first ? 500 : 0);
+    } else {
+      document.body.classList.remove('plan-mode');
+      var t2 = target();
+      if(mode === true) setTimeout(function(){ if(t2 && t2.scrollIntoView) t2.scrollIntoView(); else window.scrollTo(0, lastY); }, 0);
+    }
+    first = false; mode = on;
+  }
+  back.addEventListener('click', function(){
+    var was = cameIn;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
+    update(); if(!was) window.scrollTo(0, 0);
+  });
+  window.addEventListener('hashchange', function(){ first = false; update(); });
+  window.addEventListener('popstate', update);
+  document.addEventListener('click', function(e){ var a = e.target.closest && e.target.closest('a[href="#plan"]'); if(a){ first = false; setTimeout(update, 0); } });
+
+  // ---------- סימון ----------
+  function isDone(li){ return li.dataset.test ? !!res[li.dataset.test] : !!done[li.dataset.id]; }
+  var empty = document.createElement('p'); empty.className = 'pl-empty'; empty.hidden = true;
+  sec.querySelector('.pl-tools').insertAdjacentElement('afterend', empty);
+  function fmtDate(ts){ var d = new Date(ts); return d.getDate() + '.' + (d.getMonth() + 1); }
+  function paint(){
+    var tot = {C: 0, A: 0}, ok = {C: 0, A: 0};
+    tasks.forEach(function(li){
+      var on = isDone(li), s = li.closest('.pl-col').dataset.s;
+      li.classList.toggle('done', on);
+      var cb = li.querySelector('.pl-cb input'); if(cb) cb.checked = on;
+      if(li.dataset.test){
+        var r = res[li.dataset.test], box = li.querySelector('.pl-res'), btn = li.querySelector('button.pl-test-btn');
+        box.textContent = r ? '✅ נבדק · ציון ' + r.score + ' · ' + fmtDate(r.at) : '';
+        if(btn) btn.textContent = r ? 'משוב / הגשה מחדש' : 'להתחלת המבחן';
+      }
+      if(!li.classList.contains('pl-opt')){ tot[s]++; if(on) ok[s]++; }
+    });
+    days.forEach(function(d){
+      var all = [].slice.call(d.querySelectorAll('.pl-task:not(.pl-opt)')), n = all.filter(isDone).length;
+      var full = n === all.length, past = d.dataset.date < today, now = d.dataset.date === today;
+      d.classList.toggle('is-done', full); d.classList.toggle('is-today', now);
+      d.classList.toggle('is-future', d.dataset.date > today);
+      d.classList.toggle('is-late', past && !full);
+      d.querySelector('.pl-badge').textContent = full ? '✓ הושלם' : now ? 'היום' : past ? (all.length - n) + ' לא הושלמו' : '';
+    });
+    sec.querySelectorAll('.pl-prog').forEach(function(p){
+      var s = p.dataset.s, pc = tot[s] ? Math.round(100 * ok[s] / tot[s]) : 0;
+      p.querySelector('.pl-pc').textContent = pc + '%';
+      p.querySelector('.pl-bar i').style.width = pc + '%';
+      p.querySelector('.pl-pn').textContent = ok[s] + ' מתוך ' + tot[s] + ' משימות';
+    });
+    var only = sec.classList.contains('only-open');
+    var vis = days.some(function(d){ return !d.classList.contains('is-done') && !d.classList.contains('is-future'); });
+    empty.hidden = !(only && !vis);
+    empty.textContent = today < days[0].dataset.date ? 'הלוח מתחיל ב-20.12. אין עדיין משימות פתוחות.' : 'אין משימות פתוחות עד היום. כל הכבוד! 🎉';
+  }
+  tasks.forEach(function(li){
+    var cb = li.querySelector('.pl-cb input'); if(!cb) return;
+    cb.addEventListener('change', function(){ if(this.checked) done[li.dataset.id] = 1; else delete done[li.dataset.id]; store(KEY, done); paint(); });
+  });
+  var openBox = document.getElementById('plOpen');
+  openBox.checked = load(OPEN, 0) === 1;
+  function setOpen(){ sec.classList.toggle('only-open', openBox.checked); store(OPEN, openBox.checked ? 1 : 0); paint(); }
+  openBox.addEventListener('change', setOpen);
+  window.addEventListener('storage', function(e){
+    if(e.key === KEY) done = load(KEY, {});
+    if(e.key === RES) res = load(RES, {});
+    if(e.key === KEY || e.key === RES) paint();
+  });
+  function goToday(){
+    var d = days.filter(function(x){ return x.dataset.date >= today; })[0] || days[days.length - 1];
+    if(d && !d.offsetParent){ openBox.checked = false; setOpen(); }
+    if(d) d.scrollIntoView({block: 'start'});
+  }
+  document.getElementById('plToday').addEventListener('click', goToday);
+
+  // =====================================================================================
+  // ---------- המבחן היומי ----------
+  var modal = document.createElement('div'); modal.className = 'plt'; modal.hidden = true;
+  modal.innerHTML = '<div class="plt-box" role="dialog" aria-modal="true" aria-labelledby="pltTitle"><div class="plt-head"><b id="pltTitle"></b>'
+    + '<button type="button" class="plt-x" aria-label="סגירה">✕</button></div><div class="plt-body"></div></div>';
+  document.body.appendChild(modal);
+  var mBody = modal.querySelector('.plt-body'), mTitle = modal.querySelector('#pltTitle');
+  var cur = null;   // {key, test, items, photos:[], ctrl}
+  function close(){ if(cur && cur.ctrl) cur.ctrl.abort(); modal.hidden = true; document.body.classList.remove('plt-open'); cur = null; }
+  modal.querySelector('.plt-x').addEventListener('click', close);
+  modal.addEventListener('click', function(e){ if(e.target === modal) close(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !modal.hidden) close(); });
+  sec.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('button[data-test]'); if(b) openTest(b.getAttribute('data-test')); });
+
+  function testItems(key){
+    var t = DATA.tests[key]; if(t.kind !== 'mistakes') return t.items.slice();
+    // מבחן טעויות: כל שאלה שהציון האחרון שלה פחות מ-70
+    var last = {};
+    Object.keys(res).filter(function(k){ return DATA.tests[k] && k !== key; }).sort(function(a, b){ return res[a].at - res[b].at; }).forEach(function(k){
+      var r = res[k]; Object.keys(r.items || {}).forEach(function(id){ last[id] = r.items[id].s; });
+    });
+    return Object.keys(last).filter(function(id){ return last[id] < 70 && DATA.items[id]; });
+  }
+  function subsTxt(it){ return it.subs ? 'סעיפים ' + it.subs.split(',').join(', ') : ''; }
+
+  function openTest(key){
+    var t = DATA.tests[key]; if(!t) return;
+    cur = {key: key, test: t, items: testItems(key), photos: []};
+    mTitle.textContent = t.title + ' · ' + DATA.name + ' · ' + fmtDate(new Date(key.slice(0, 10) + 'T12:00').getTime());
+    modal.hidden = false; document.body.classList.add('plt-open'); modal.scrollTop = 0;
+    if(res[key]) showResult(); else showForm();
+  }
+
+  function drawCrop(it, box){
+    var c = it.crop, base = 'files/' + it.f + '-p';
+    c.segs.forEach(function(sg){
+      var cv = document.createElement('canvas'); box.appendChild(cv);
+      var im = new Image(); im.decoding = 'async';
+      im.onload = function(){
+        var s = im.naturalWidth / c.w, sx = c.x[0] * s, sw = (c.x[1] - c.x[0]) * s, sy = sg[1] * s, sh = (sg[2] - sg[1]) * s;
+        cv.width = Math.round(sw); cv.height = Math.max(1, Math.round(sh));
+        cv.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+      };
+      im.src = base + sg[0] + '.webp';
+    });
+  }
+
+  function showForm(){
+    var items = cur.items, t = cur.test;
+    mBody.innerHTML = '';
+    if(!items.length){
+      mBody.innerHTML = '<div class="plt-score"><b>🎉</b><p>אין שאלות שנכשלו במבחנים הקודמים - אין מה לתקן. אפשר לסמן את המשימה כבוצעה.</p></div>'
+        + '<div class="plt-row"><button type="button" class="plt-send" id="pltDoneEmpty">לסמן כבוצע</button></div>';
+      mBody.querySelector('#pltDoneEmpty').addEventListener('click', function(){ save({score: 100, items: {}, summary: 'אין שאלות לתיקון.'}); close(); });
+      return;
+    }
+    var hasOpen = items.some(function(id){ var it = DATA.items[id]; return !(it.k === 'ex' && it.mc); });
+    var note = document.createElement('p'); note.className = 'plt-note';
+    note.textContent = (t.kind === 'exam' ? 'מבחן מלא: בתנאי מבחן, עם דף הנוסחאות בלבד, בלי המדריך ובלי פתרונות. ' : 'פותרים לבד, בלי לפתוח את המדריך או את הפתרונות. ')
+      + (hasOpen ? 'כותבים על דף, ומסמנים ליד כל תשובה את מספר השאלה כאן (1, 2, 3...). בסוף מצלמים את כל הדפים ומעלים למטה. ' : '')
+      + (items.some(function(id){ return DATA.items[id].mc; }) ? 'בשאלות האמריקאיות בוחרים תשובה כאן בדף. ' : '')
+      + 'הבדיקה היא מול הפתרון הרשמי.';
+    mBody.appendChild(note);
+    items.forEach(function(id, i){
+      var it = DATA.items[id], q = document.createElement('div'); q.className = 'plt-q';
+      q.innerHTML = '<div class="plt-qh"><span class="plt-qn">' + (i + 1) + '</span><span>' + esc(it.label) + '</span>'
+        + (it.subs ? '<span class="plt-subs">' + esc(subsTxt(it)) + ' בלבד</span>' : '') + '</div>';
+      if(it.k === 'hw'){
+        if(it.crop){ var bx = document.createElement('div'); bx.className = 'plt-img'; q.appendChild(bx); drawCrop(it, bx); }
+        var a = document.createElement('a'); a.className = 'plt-open'; a.target = '_blank'; a.rel = 'noopener';
+        a.href = 'files/' + it.f + '.pdf' + (it.page ? '#page=' + it.page : '');
+        a.textContent = it.crop ? 'פתיחת הקובץ המקורי ↗' : 'פתיחת השאלה בקובץ ↗ (' + it.fl + (it.part === 'extra' ? ', בחלק "תרגול נוסף"' : '') + ', שאלה ' + it.n + ')';
+        q.appendChild(a);
+      } else {
+        var src = document.getElementById('rv-' + id + '-sample'), ex = document.createElement('div'); ex.className = 'plt-ex';
+        if(src){ var p = src.querySelector('.sample-q'); if(p) ex.appendChild(p.cloneNode(true)); var o = src.querySelector('.rv-opts'); if(o) ex.appendChild(o.cloneNode(true)); }
+        else ex.textContent = it.text;
+        q.appendChild(ex);
+        if(it.mc){
+          var mc = document.createElement('div'); mc.className = 'plt-mc'; mc.setAttribute('role', 'radiogroup'); mc.setAttribute('aria-label', 'התשובה לשאלה ' + (i + 1));
+          'אבגדהוזח'.slice(0, it.nopts || 5).split('').forEach(function(l){
+            var lb = document.createElement('label'); lb.innerHTML = '<input type="radio" name="mc-' + esc(id) + '" value="' + l + '">' + l; mc.appendChild(lb); });
+          q.appendChild(mc);
+        }
+      }
+      mBody.appendChild(q);
+    });
+    if(hasOpen){
+      var up = document.createElement('div'); up.className = 'plt-up';
+      up.innerHTML = '<b>📷 דפי הפתרון שלך</b><label class="plt-upbtn"><input type="file" accept="image/*,application/pdf" multiple>צילום / העלאת דפים</label>'
+        + '<div class="plt-thumbs"></div><span class="pl-how">אפשר כמה תמונות. כדאי צילום ישר, באור טוב, שכל הדף בתוך התמונה.</span>';
+      mBody.appendChild(up);
+      var inp = up.querySelector('input'), th = up.querySelector('.plt-thumbs');
+      inp.addEventListener('change', function(){ [].slice.call(inp.files || []).forEach(function(f){ cur.photos.push(f); }); inp.value = ''; thumbs(th); });
+    }
+    var send = document.createElement('button'); send.type = 'button'; send.className = 'plt-send'; send.textContent = 'הגשה לבדיקה';
+    var st = document.createElement('p'); st.className = 'plt-status'; st.setAttribute('aria-live', 'polite');
+    mBody.appendChild(send); mBody.appendChild(st);
+    send.addEventListener('click', function(){ submit(send, st); });
+  }
+  function thumbs(th){
+    th.innerHTML = '';
+    cur.photos.forEach(function(f, i){
+      var d = document.createElement('div'); d.className = 'plt-th';
+      if(/^image\//.test(f.type)){ var im = document.createElement('img'); im.alt = 'דף ' + (i + 1); im.src = URL.createObjectURL(f); d.appendChild(im); }
+      else d.textContent = f.name;
+      var x = document.createElement('button'); x.type = 'button'; x.setAttribute('aria-label', 'הסרה'); x.textContent = '✕';
+      x.addEventListener('click', function(){ cur.photos.splice(i, 1); thumbs(th); });
+      d.appendChild(x); th.appendChild(d);
+    });
+  }
+
+  // ---------- שליחה ובדיקה ----------
+  function say(st, txt, err){ st.textContent = txt; st.classList.toggle('err', !!err); }
+  function submit(btn, st){
+    var items = cur.items, out = {}, open = [];
+    items.forEach(function(id){
+      var it = DATA.items[id];
+      if(it.k === 'ex' && it.mc){
+        var ch = mBody.querySelector('input[name="mc-' + CSS.escape(id) + '"]:checked'), v = ch ? ch.value : '';
+        out[id] = v === it.ans ? {v: 'correct', s: 100, fb: 'נכון - התשובה היא ' + it.ans + '.'}
+          : {v: v ? 'wrong' : 'missing', s: 0, fb: (v ? 'סימנת ' + v + '. ' : 'לא סומנה תשובה. ') + 'התשובה הנכונה היא ' + it.ans + '. כדאי לעבור על הפתרון המלא.'};
+      } else open.push(id);
+    });
+    if(open.length && !cur.photos.length){ say(st, 'צריך להעלות לפחות תמונה אחת של הפתרון.', true); return; }
+    if(!open.length){ finish(out, ''); return; }
+    var key = ''; try { key = localStorage.getItem('mathGeminiKey_v1') || ''; } catch(e){}
+    if(!key){
+      say(st, 'לבדיקה צריך את המפתח של Google שמוגדר ב"✨ חיפוש חכם". ', true);
+      var k = document.createElement('button'); k.type = 'button'; k.className = 'plt-sec'; k.textContent = 'להגדרת המפתח';
+      k.addEventListener('click', function(){ close(); var a = document.querySelector('[data-ai-open]'); if(a) a.click(); });
+      st.appendChild(k); return;
+    }
+    btn.disabled = true; cur.ctrl = new AbortController();
+    say(st, 'מכינה את הקבצים לבדיקה…');
+    grade(open, cur.photos, key, cur.ctrl.signal, function(t){ say(st, t); }).then(function(r){
+      var got = {}; (r.items || []).forEach(function(x){ if(x && x.id) got[String(x.id)] = x; });
+      open.forEach(function(id){
+        var x = got[id];
+        out[id] = x ? {v: ({correct: 1, partial: 1, wrong: 1, missing: 1}[x.verdict] ? x.verdict : 'partial'), s: Math.max(0, Math.min(100, Math.round(+x.score || 0))), fb: String(x.feedback || '')}
+          : {v: 'missing', s: 0, fb: 'הבדיקה לא החזירה תוצאה לשאלה הזו. אם פתרת אותה, אפשר להגיש שוב.'};
+      });
+      finish(out, String(r.summary || ''));
+    }).catch(function(e){
+      btn.disabled = false;
+      var c = e && e.code;
+      say(st, c === 'bad_key' ? 'Google לא קיבל את המפתח. אפשר לבדוק אותו ב"✨ חיפוש חכם".' :
+        c === 'cancelled' ? '' : c === 'limit' ? 'Google עמוס כרגע או שנגמרה המכסה להיום. אפשר לנסות שוב בעוד כמה דקות.' :
+        c === 'too_big' ? 'הקבצים גדולים מדי לשליחה. אפשר לצלם פחות דפים או באיכות נמוכה יותר.' :
+        'הבדיקה לא הצליחה (' + (c || 'שגיאה') + '). התמונות עדיין כאן - אפשר ללחוץ שוב.', c !== 'cancelled');
+    });
+  }
+  function finish(out, summary){
+    var ids = Object.keys(out), tot = ids.reduce(function(a, id){ return a + out[id].s; }, 0);
+    save({score: ids.length ? Math.round(tot / ids.length) : 0, items: out, summary: summary, order: cur.items});
+    showResult();
+  }
+  function save(r){ r.at = Date.now(); res[cur.key] = r; if(!store(RES, res)) alert('לא הצלחתי לשמור בדפדפן. כדאי לצלם את המשוב.'); paint(); }
+
+  function showResult(){
+    var r = res[cur.key], items = r.order || Object.keys(r.items || {});
+    mBody.innerHTML = '';
+    var sc = document.createElement('div'); sc.className = 'plt-score';
+    sc.innerHTML = '<b>' + r.score + '</b><p><strong>ציון המבחן</strong> · נבדק ב-' + fmtDate(r.at) + (r.summary ? '<br>' + esc(r.summary) : '') + '</p>';
+    mBody.appendChild(sc);
+    var VN = {correct: '✅ נכון', partial: '🟡 חלקי', wrong: '❌ לא נכון', missing: '⚪ לא נמצאה תשובה'};
+    items.forEach(function(id, i){
+      var it = DATA.items[id], x = (r.items || {})[id]; if(!it || !x) return;
+      var q = document.createElement('div'); q.className = 'plt-q';
+      var links = it.k === 'hw'
+        ? '<a href="files/' + esc(it.f) + '-solution.pdf" target="_blank" rel="noopener">הפתרון הרשמי ↗</a>'
+        : '<a href="#rv-' + esc(id) + '-sample" data-close>הפתרון המלא ←</a>';
+      q.innerHTML = '<div class="plt-qh"><span class="plt-qn">' + (i + 1) + '</span><span>' + esc(it.label) + '</span>'
+        + (it.subs ? '<span class="plt-subs">' + esc(subsTxt(it)) + '</span>' : '') + '<span class="plt-v ' + x.v + '">' + VN[x.v] + ' · ' + x.s + '</span></div>'
+        + '<p class="plt-fb">' + esc(x.fb) + '</p><div class="plt-links">' + links + '</div>';
+      mBody.appendChild(q);
+    });
+    var row = document.createElement('div'); row.className = 'plt-row';
+    row.innerHTML = '<button type="button" class="plt-sec" data-again>הגשה מחדש</button><button type="button" class="plt-sec" data-close>סגירה</button>';
+    mBody.appendChild(row);
+    mBody.querySelectorAll('[data-close]').forEach(function(a){ a.addEventListener('click', function(){ close(); }); });
+    row.querySelector('[data-again]').addEventListener('click', function(){ cur.photos = []; showForm(); modal.scrollTop = 0; });
+  }
+
+  // ---------- Gemini ----------
+  function b64(buf){ var s = '', u = new Uint8Array(buf), n = 0x8000; for(var i = 0; i < u.length; i += n) s += String.fromCharCode.apply(null, u.subarray(i, i + n)); return btoa(s); }
+  function pdf(url){ return fetch(url).then(function(r){ if(!r.ok) throw {code: 'file'}; return r.arrayBuffer(); }).then(function(b){ return {inline_data: {mime_type: 'application/pdf', data: b64(b)}}; }); }
+  function photo(f){
+    if(f.type === 'application/pdf') return f.arrayBuffer().then(function(b){ return {inline_data: {mime_type: 'application/pdf', data: b64(b)}}; });
+    return new Promise(function(ok, no){
+      var im = new Image(), u = URL.createObjectURL(f);
+      im.onload = function(){ var M = 1800, w = im.naturalWidth, h = im.naturalHeight, s = Math.min(1, M / Math.max(w, h));
+        var c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
+        var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(u); ok({inline_data: {mime_type: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.85).split(',')[1]}}); };
+      im.onerror = function(){ URL.revokeObjectURL(u); no({code: 'image'}); };
+      im.src = u;
+    });
+  }
+  function prompt(open){
+    var lines = open.map(function(id){
+      var it = DATA.items[id];
+      if(it.k === 'hw') return '- id "' + id + '": questions file "' + it.fl + '", ' + (it.part === 'extra' ? 'in the section titled "תרגול נוסף" (extra practice) of that file, ' : '')
+        + 'question ' + it.n + (it.subs ? ', ONLY sub-parts ' + it.subs : ' (all of its sub-parts)') + '. Grade against the OFFICIAL SOLUTION FILE of "' + it.fl + '".';
+      return '- id "' + id + '": exam question "' + it.label + '" (its text and official solution are given below).';
+    });
+    return 'You are a strict but fair teaching assistant grading a university student\'s handwritten answers in ' + DATA.name + ' (Hebrew-language course).\n'
+      + 'The student numbered her answers 1..' + cur.items.length + ' in the order of this list (number 1 = first item), and may also use the original question numbers.\n'
+      + 'Grade ONLY these items, and ONLY against the official solution provided for each:\n' + lines.join('\n') + '\n\n'
+      + 'Rules:\n- Find the student\'s answer to each item in the attached answer pages. If there is no answer for an item, verdict "missing", score 0.\n'
+      + '- Correct = the final result matches the official solution and the reasoning is valid. A different valid method is fine.\n'
+      + '- Partial credit for a correct method with calculation errors, missing cases or missing justification.\n'
+      + '- score: integer 0-100 per item.\n'
+      + '- feedback: in Hebrew, addressing the student in feminine form, 1-3 short sentences: what is right, the exact mistake (which step), and what the official solution does at that step. '
+      + 'Plain text only: no LaTeX, no markdown. Write math with Unicode (x², √, ≤, ≠, →, π, ∫).\n'
+      + '- summary: 1-2 Hebrew sentences on what to review.\n'
+      + 'Return JSON only: {"items":[{"id":"<exact id>","verdict":"correct|partial|wrong|missing","score":0,"feedback":"..."}],"summary":"..."}';
+  }
+  function grade(open, photos, key, signal, prog){
+    var parts = [{text: prompt(open)}], jobs = [], seen = {};
+    open.forEach(function(id){
+      var it = DATA.items[id];
+      if(it.k === 'hw' && !seen[it.f]){ seen[it.f] = 1;
+        jobs.push(Promise.all([pdf('files/' + it.f + '.pdf'), pdf('files/' + it.f + '-solution.pdf')]).then(function(p){
+          return [{text: 'QUESTIONS FILE "' + it.fl + '":'}, p[0], {text: 'OFFICIAL SOLUTION FILE of "' + it.fl + '":'}, p[1]]; })); }
+    });
+    open.forEach(function(id){ var it = DATA.items[id]; if(it.k === 'ex') jobs.push(Promise.resolve([{text: 'EXAM QUESTION id "' + id + '" (' + it.label + '):\n' + it.text + '\n\nOFFICIAL SOLUTION:\n' + it.sol}])); });
+    return Promise.all(jobs).then(function(ps){
+      ps.forEach(function(p){ parts = parts.concat(p); });
+      prog('מכינה את התמונות…');
+      return Promise.all(photos.map(photo));
+    }).then(function(ims){
+      parts.push({text: 'THE STUDENT\'S ANSWER PAGES (' + ims.length + '):'});
+      parts = parts.concat(ims);
+      var size = parts.reduce(function(a, p){ return a + (p.inline_data ? p.inline_data.data.length : p.text.length); }, 0);
+      if(size > 18e6) throw {code: 'too_big'};
+      return ask(parts, key, signal, prog);
+    });
+  }
+  function ask(parts, key, signal, prog){
+    var MODELS = ['gemini-flash-latest', 'gemini-2.5-flash'], CFG = [{thinkingLevel: 'low'}, {thinkingBudget: 2048}, null];
+    var pref = load(AIPREF, {}), mi = 0, lvl = pref[MODELS[0]] || 0, tries = 0, last = {code: 'upstream'};
+    function body(){ return JSON.stringify({contents: [{role: 'user', parts: parts}], generationConfig: Object.assign({responseMimeType: 'application/json', temperature: 0.1}, CFG[lvl] ? {thinkingConfig: CFG[lvl]} : {})}); }
+    function parse(t){ try { return JSON.parse(t); } catch(e){} var a = t.indexOf('{'), b = t.lastIndexOf('}'); if(a >= 0 && b > a) return JSON.parse(t.slice(a, b + 1)); throw {code: 'json'}; }
+    function next(){
+      if(mi >= MODELS.length || tries > 6) return Promise.reject(last);
+      if(signal.aborted) return Promise.reject({code: 'cancelled'});
+      tries++; var model = MODELS[mi];
+      prog(tries === 1 ? 'Google בודק את הפתרון מול הפתרון הרשמי… (בערך דקה)' : 'מנסה שוב (ניסיון ' + tries + ')…');
+      var one = new AbortController(), tm = setTimeout(function(){ one.abort(); }, 170000), fw = function(){ one.abort(); };
+      signal.addEventListener('abort', fw, {once: true});
+      return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {method: 'POST', signal: one.signal,
+        headers: {'content-type': 'application/json', 'x-goog-api-key': key}, body: body()})
+      .then(function(r){
+        clearTimeout(tm); signal.removeEventListener('abort', fw);
+        if(r.ok) return r.json().then(function(d){
+          var c = (d.candidates || [])[0]; if(!c){ last = {code: 'refused'}; mi++; return next(); }
+          var t = ((c.content && c.content.parts) || []).filter(function(p){ return !p.thought; }).map(function(p){ return p.text || ''; }).join('');
+          pref[model] = lvl; store(AIPREF, pref);
+          try { return parse(t); } catch(e){ last = {code: 'json'}; return next(); }
+        });
+        return r.text().then(function(m){
+          if(r.status === 400 && /API_KEY|api key/i.test(m)) throw {code: 'bad_key'};
+          if(r.status === 400 && CFG[lvl]){ lvl++; return next(); }
+          if(r.status === 413) throw {code: 'too_big'};
+          if(r.status === 429 || r.status >= 500){ last = {code: r.status === 429 ? 'limit' : 'upstream'};
+            return new Promise(function(ok){ setTimeout(ok, 2500); }).then(function(){ if(tries % 2 === 0){ mi++; lvl = pref[MODELS[mi]] || 0; } return next(); }); }
+          last = {code: 'http ' + r.status}; mi++; lvl = pref[MODELS[mi]] || 0; return next();
+        });
+      }, function(e){
+        clearTimeout(tm); signal.removeEventListener('abort', fw);
+        if(signal.aborted) throw {code: 'cancelled'};
+        last = {code: 'network'}; return next();
+      });
+    }
+    return next();
+  }
+
+  // ---------- פתיחה ממקום אחר (?test=...) ----------
+  var m = /[?&]test=([^&#]*)/.exec(location.search);
+  setOpen();
+  update();
+  if(m && DATA.tests[decodeURIComponent(m[1])]){
+    var tk = decodeURIComponent(m[1]);
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch(x){}
+    setTimeout(function(){ openTest(tk); }, 600);
+  }
+  } catch(err){ if(window.console) console.error('plan', err); }
+})();
+</script>
+<!-- plan-assets:end -->
