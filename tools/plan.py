@@ -347,7 +347,8 @@ def build(site, data):
         elif t['kind'] == 'exam':
             what = f'{len(t["items"])} שאלות ({n_mc} אמריקאיות) · בתנאי מבחן, עם דף הנוסחאות בלבד'
         else:
-            what = f'{n_ex} שאלות ממבחנים קודמים' + (f' ({n_mc} אמריקאיות)' if n_mc else '') + ' על מה שכבר למדת'
+            what = ('שאלה אחת ממבחנים קודמים' if n_ex == 1 else f'{n_ex} שאלות ממבחנים קודמים') + (
+                (' (אמריקאית)' if n_ex == 1 else f' ({n_mc} אמריקאיות)') if n_mc else '') + ' על מה שכבר למדת'
         btn = (f'<button type="button" class="pl-test-btn" data-test="{key}">להתחלת המבחן</button>' if k == here else
                f'<a class="pl-test-btn" href="{base(k)}?test={key}#plan-{key[:10]}">למבחן {SUBJ[k]["other"]} ↗</a>')
         return (f'<li class="pl-task pl-test" data-id="{key}" data-test="{key}"><span class="pl-st" aria-hidden="true"></span><div class="pl-body">'
@@ -460,7 +461,7 @@ def build(site, data):
         return {'exam': lambda: 'מבחן מלא: ' + d['title'], 'mistakes': lambda: 'מבחן טעויות + דף הנוסחאות',
                 'review': lambda: 'סיכומי היחידות + דף הנוסחאות', 'catchup': lambda: 'יום השלמות + דף הנוסחאות'}[d['t']]()
     cal = [dict(date=day.isoformat(), C=summary('C', i), A=summary('A', i)) for i, day in enumerate(DAYS)]
-    pdata = dict(subj=here, name=SUBJ[here]['name'], tests=mine, items={i: items[i] for i in need}, fsPages=FS_PAGES[here], cal=cal)
+    pdata = dict(subj=here, name=SUBJ[here]['name'], tests=mine, items={i: items[i] for i in sorted(need)}, fsPages=FS_PAGES[here], cal=cal)
     h.append('<script type="application/json" id="planData">' + json.dumps(pdata, ensure_ascii=False).replace('</', '<\\/') + '</script>')
     h.append('</section><!-- plan:end -->\n')
     return ''.join(h)
@@ -493,6 +494,31 @@ def main():
         page = apply(site, open(p, encoding='utf-8').read(), data)
         open(p, 'w', encoding='utf-8').write(page)
         print(f'{site}: study plan {len(DAYS)} days, {sum(1 for t in data[2].values() if t["subj"] == [k for k in SUBJ if SUBJ[k]["site"] == site][0])} tests')
+        if site == SITES[0]:
+            write_hub_data(build(site, data))
+
+
+def write_hub_data(section):
+    """plan.json בתיקייה הראשית - לכרטיס "היום בלוח" בדף הבית: המשימות של כל יום בכל קורס (אותם מזהים כמו בלוח)"""
+    out = []
+    for m in re.finditer(r'<article class="pl-day" id="plan-([\d-]+)".*?<span class="pl-dn">(.*?)</span>.*?</article>', section, flags=re.S):
+        day = dict(date=m.group(1), name=m.group(2))
+        for k in SUBJ:
+            col = re.search(r'<div class="pl-col[^"]*" data-s="%s">(.*?)(?=<div class="pl-col|</article>)' % k, m.group(0), flags=re.S).group(1)
+            tasks = []
+            for li in re.finditer(r'<li class="pl-task[^"]*" data-id="([^"]+)"( data-test="[^"]+")?.*?<(?:span class="pl-t"|a class="pl-go"[^>]*)>(.*?)</(?:span|a)>(?:\s*<span class="pl-sub">(.*?)</span>)?', col, flags=re.S):
+                t = re.sub(r'<[^>]+>', '', li.group(3)).strip()
+                sub = html.unescape(re.sub(r'<[^>]+>', '', li.group(4) or '')).strip(' ·')
+                tasks.append(dict(id=li.group(1), test=bool(li.group(2)), t=html.unescape(t), sub=sub))
+            none = re.search(r'<li class="pl-none">.*?<span class="pl-t">(.*?)</span>', col, flags=re.S)
+            day[k] = dict(tasks=tasks, note=html.unescape(none.group(1)) if none else '')
+        out.append(day)
+    data = dict(v=1, sites={k: SUBJ[k]['site'] + '/' for k in SUBJ}, names={k: SUBJ[k]['name'] for k in SUBJ},
+                icons={k: SUBJ[k]['icon'] for k in SUBJ}, days=out)
+    txt = json.dumps(data, ensure_ascii=False, indent=0)
+    p = os.path.join(ROOT, 'plan.json')
+    if not os.path.exists(p) or open(p, encoding='utf-8').read() != txt:
+        open(p, 'w', encoding='utf-8').write(txt)
 
 
 if __name__ == '__main__':

@@ -101,6 +101,33 @@
   footer{ padding:0 16px calc(40px + env(safe-area-inset-bottom, 0px)); color:var(--ink-soft); font-size:.88rem; }
 
   @media (prefers-reduced-motion: reduce){ .site-card{ transition:none; } .site-card:hover{ transform:none; } }
+
+  /* ===== היום בלוח הלמידה (plan.json) ===== */
+  .today{ margin-top:28px; background:var(--paper); border:1px solid var(--line); border-radius:18px; border-top:4px solid var(--teal); padding:18px 20px 20px; }
+  .today-h{ display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 12px; }
+  .today-h h2{ font-size:1.45rem; }
+  .today-date{ color:var(--ink-soft); font-weight:700; }
+  .today-all{ margin-inline-start:auto; font-weight:700; color:var(--teal); text-decoration:none; }
+  .today-msg{ margin:8px 0 0; color:var(--ink-soft); }
+  .today-cols{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap:14px; margin-top:14px; }
+  .today-col{ border:1px solid var(--line); border-radius:14px; padding:12px 14px; background:#FDFCF8; }
+  .today-ch{ display:flex; align-items:center; gap:8px; font-weight:800; color:var(--indigo-2); }
+  .today-pc{ margin-inline-start:auto; font-size:.85rem; color:var(--teal); }
+  .today-bar{ height:8px; margin:8px 0 10px; border-radius:100px; background:#EEE9DE; overflow:hidden; }
+  .today-bar i{ display:block; height:100%; background:var(--teal); border-radius:inherit; }
+  .today-list{ list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+  .today-list a{ display:flex; gap:10px; align-items:flex-start; min-height:44px; padding:8px 10px; border-radius:10px; background:#fff; border:1px solid var(--line);
+    color:var(--ink); text-decoration:none; line-height:1.45; }
+  .today-list a:hover{ border-color:var(--teal); }
+  .today-list .st{ flex:none; width:22px; height:22px; margin-top:1px; border-radius:50%; border:2px solid #B9C4C0; display:flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:900; }
+  .today-list .ok .st{ background:var(--teal); border-color:var(--teal); color:#fff; }
+  .today-list .ok b{ color:#7D838C; }
+  .today-list small{ display:block; color:var(--ink-soft); font-size:.82rem; }
+  .today-list .go{ margin-inline-start:auto; flex:none; color:var(--teal); font-weight:700; font-size:.85rem; align-self:center; }
+  .today-note{ font-size:.88rem; color:var(--ink-soft); margin:8px 0 0; }
+  .today-late{ margin:12px 0 0; padding:10px 12px; border-radius:10px; background:var(--gold-soft); color:var(--gold-text); font-weight:700; font-size:.92rem; }
+  .today-key{ margin:12px 0 0; padding:10px 12px; border-radius:10px; background:#FBEBE8; color:var(--rust); font-weight:700; font-size:.92rem; }
+  .today-key a, .today-late a{ color:inherit; }
 </style>
 </head>
 <body>
@@ -112,6 +139,14 @@
     </div>
   </header>
   <main>
+    <section class="today" id="today" hidden aria-labelledby="todayTitle">
+      <div class="today-h"><h2 id="todayTitle">🗓️ היום בלוח הלמידה</h2><span class="today-date" id="todayDate"></span>
+        <a class="today-all" id="todayAll" href="calculus-1/#plan">ללוח המלא ←</a></div>
+      <p class="today-msg" id="todayMsg" hidden></p>
+      <div class="today-cols" id="todayCols"></div>
+      <p class="today-late" id="todayLate" hidden></p>
+      <p class="today-key" id="todayKey" hidden>🔑 לבדיקת המבחנים היומיים צריך את המפתח של Google - <a href="#key">מדביקים אותו כאן למטה</a>.</p>
+    </section>
 {{GROUPS}}
     <section class="key-box" id="key" aria-labelledby="keyTitle">
       <h2 id="keyTitle">🔑 מפתח לחיפוש החכם - אחד לכל האתרים</h2>
@@ -162,6 +197,54 @@
     };
     refresh();
   } catch(err){}
+})();
+</script>
+<script>
+// "היום בלוח הלמידה": המשימות של היום מ-plan.json (נבנה ב-tools/plan.py), והסימונים מהדפדפן (אותו מפתח כמו בלוח)
+(function(){
+  try {
+  var box = document.getElementById('today'); if(!box || !window.fetch) return;
+  function load(k, d){ try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch(e){ return d; } }
+  var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  fetch('plan.json', {cache: 'no-cache'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(P){
+    if(!P || !P.days || !P.days.length) return;
+    var done = load('studyPlan_v2', {}), res = load('studyPlan_v2:tests', {});
+    var isDone = function(t){ return t.test ? !!res[t.id] : !!done[t.id]; };
+    var pad = function(n){ return (n < 10 ? '0' : '') + n; }, d0 = new Date();
+    var today = d0.getFullYear() + '-' + pad(d0.getMonth() + 1) + '-' + pad(d0.getDate());
+    var days = P.days, first = days[0].date, last = days[days.length - 1].date;
+    var day = days.filter(function(d){ return d.date >= today; })[0] || days[days.length - 1];
+    var dm = function(iso){ var p = iso.split('-'); return (+p[2]) + '.' + (+p[1]); };
+    var msg = document.getElementById('todayMsg');
+    if(today < first){ msg.hidden = false; msg.textContent = 'הלוח מתחיל ב' + day.name + ', ' + dm(day.date) + '. זה מה שמחכה ביום הראשון:'; }
+    else if(today > last){ msg.hidden = false; msg.textContent = 'הלוח הסתיים - בהצלחה במבחנים! 🎉 זה היה היום האחרון:'; }
+    else if(day.date !== today){ msg.hidden = false; msg.textContent = 'היום אין לימוד לפי הלוח. היום הבא:'; }
+    document.getElementById('todayDate').textContent = day.name + ' · ' + dm(day.date);
+    var cols = '', late = 0;
+    ['C', 'A'].forEach(function(k){
+      var site = P.sites[k], tot = 0, ok = 0;
+      days.forEach(function(d){ d[k].tasks.forEach(function(t){ tot++; var y = isDone(t); if(y) ok++; else if(d.date < today) late++; }); });
+      var pc = tot ? Math.round(100 * ok / tot) : 0;
+      var li = day[k].tasks.map(function(t){
+        var href = site + (t.test ? '?test=' + encodeURIComponent(t.id) : '') + '#plan-' + day.date, y = isDone(t);
+        return '<li' + (y ? ' class="ok"' : '') + '><a href="' + esc(href) + '"><span class="st" aria-hidden="true">' + (y ? '✓' : '') + '</span><span><b>' + esc(t.t) + '</b>'
+          + (t.sub ? '<small>' + esc(t.sub) + '</small>' : '') + '</span><span class="go">' + (t.test ? (y ? 'משוב' : 'למבחן') : 'פתיחה') + ' ←</span></a></li>';
+      }).join('');
+      cols += '<div class="today-col"><div class="today-ch">' + esc(P.icons[k] + ' ' + P.names[k]) + '<span class="today-pc">' + ok + '/' + tot + ' · ' + pc + '%</span></div>'
+        + '<div class="today-bar"><i style="width:' + pc + '%"></i></div><ul class="today-list">' + li + '</ul>'
+        + (day[k].note ? '<p class="today-note">' + esc(day[k].note.replace(/^\d+\.\s*/, '')) + ' - אין במבחנים שאלות על הסעיפים של היום.</p>' : '') + '</div>';
+    });
+    document.getElementById('todayCols').innerHTML = cols;
+    document.getElementById('todayAll').href = P.sites.C + '#plan-' + day.date;
+    if(late){ var l = document.getElementById('todayLate'); l.hidden = false;
+      l.innerHTML = '⏳ ' + late + ' משימות מימים קודמים עוד לא הושלמו - <a href="' + esc(P.sites.C) + '#plan">בלוח</a> הכפתור "רק מה שעוד לא עשיתי" מראה אותן.'; }
+    var key = ''; try { key = localStorage.getItem('mathGeminiKey_v1') || ''; } catch(e){}
+    document.getElementById('todayKey').hidden = !!key || today > last;
+    var kb = document.getElementById('hubKeySave');
+    if(kb) kb.addEventListener('click', function(){ setTimeout(function(){ var k2 = ''; try { k2 = localStorage.getItem('mathGeminiKey_v1') || ''; } catch(e){} if(k2) document.getElementById('todayKey').hidden = true; }, 300); });
+    box.hidden = false;
+  }).catch(function(){});
+  } catch(e){}
 })();
 </script>
 {{TOPBAR_ASSETS}}</body>
