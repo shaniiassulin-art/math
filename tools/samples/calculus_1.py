@@ -1687,3 +1687,8 @@ import os as _os
 _g = {}
 exec(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'calculus_2.py'), encoding='utf-8').read(), _g)
 SAMPLES.update(_g['SAMPLES'])
+
+# יחידות 11-13 (תרגילי בית 11-13)
+_g = {}
+exec(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'calculus_3.py'), encoding='utf-8').read(), _g)
+SAMPLES.update(_g['SAMPLES'])

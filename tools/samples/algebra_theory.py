@@ -926,3 +926,8 @@ SAMPLES.update(_g['SAMPLES'])
 _g = {}
 exec(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'algebra_theory_3.py'), encoding='utf-8').read(), _g)
 SAMPLES.update(_g['SAMPLES'])
+
+# יחידות י-יא (דרגה של מטריצה, מטריצה ניתנת ללכסון) - בקובץ נפרד
+_g = {}
+exec(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'algebra_theory_4.py'), encoding='utf-8').read(), _g)
+SAMPLES.update(_g['SAMPLES'])
