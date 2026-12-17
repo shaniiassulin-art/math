@@ -365,7 +365,8 @@ def build(site, data):
         else:
             what = ('שאלה אחת ממבחנים קודמים' if n_ex == 1 else f'{n_ex} שאלות ממבחנים קודמים') + (
                 (' (אמריקאית)' if n_ex == 1 else f' ({n_mc} אמריקאיות)') if n_mc else '') + ' על מה שכבר למדת'
-        btn = (f'<button type="button" class="pl-test-btn" data-test="{key}">להתחלת המבחן</button>' if k == here else
+        btn = (f'<button type="button" class="pl-test-btn" data-test="{key}">להתחלת המבחן</button>'
+               f'<button type="button" class="pl-file" data-file="test" data-key="{key}">📄 המבחן כקובץ, עם מקום לפתרון</button>' if k == here else
                f'<a class="pl-test-btn" href="{base(k)}?test={key}#plan-{key[:10]}">למבחן {SUBJ[k]["other"]} ↗</a>')
         return (f'<li class="pl-task pl-test" data-id="{key}" data-test="{key}"><span class="pl-st" aria-hidden="true"></span><div class="pl-body">'
                 f'<span class="pl-t">📝 {esc(t["title"])}</span> <span class="pl-sub">· {what}</span>'
@@ -392,7 +393,12 @@ def build(site, data):
                          f'<span class="pl-t">§. 📖 ללמוד במדריך · {rng}</span>'
                          f'<div class="pl-how">בכל סעיף: קוראים את ההסבר, פותרים לבד את שאלת הדוגמה, ורק אז פותחים את הפתרון. '
                          f'בסעיף עם 📄 - מוצאים את הנוסחה בדף הנוסחאות (הכפתור בתוך הסעיף).</div>'
-                         f'<ol class="pl-secs">{lis}</ol></div></li>')
+                         f'<ol class="pl-secs">{lis}</ol>'
+                         f'<div class="pl-act"><button type="button" class="pl-file" data-file="learn" data-base="{b}" data-name="{esc(SUBJ[k]["name"])}" '
+                         f'data-day="{day.isoformat()}" data-rng="{esc(rng)}" '
+                         f'data-secs="{esc(json.dumps([[sid, f"{u}.{j}", t] for u, j, sid, t in d["secs"]], ensure_ascii=False))}" '
+                         f'data-warm="{esc(json.dumps([[sid, f"{u}.{j}", t, when] for when, (u, j, sid, t) in d.get("warm", [])], ensure_ascii=False))}">'
+                         f'📄 קובץ השאלות של היום, עם מקום לפתרון</button></div></div></li>')
             if d['test']:
                 steps.append(test_line(k, d['test']).replace('📝 מבחן יומי', '§. 📝 מבחן יומי'))
             else:
