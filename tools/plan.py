@@ -81,6 +81,7 @@ def need_unit(k, q):
     u = max({'complex': 2, 'matrices': 4, 'systems': 5, 'det': 7, 'spaces': 9}[t] for t in T)
     if 'matrices' in T and has('הפיכ', '^{-1}', 'הופכית'): u = max(u, 6)
     if 'spaces' in T and not has('Span', 'פורש', 'תלוי', 'צירוף'): u = max(u, 8)
+    if 'spaces' in T and has('בסיס', '\\dim', 'ממד', '_\\Gamma'): u = max(u, 10)
     return u
 WEEKS = ['פונקציות וגבולות · מספרים מרוכבים ופולינומים',
          'רציפות, נגזרות ומשפטי הנגזרת · מטריצות ומערכות לינאריות',
@@ -256,6 +257,13 @@ def build_data():
                 days[k].append(dict(t='mistakes', test=key, title=title))
             else:
                 days[k].append(dict(t=kind))
+    # לכל שאלה: הסעיפים במדריך שמלמדים איך פותרים אותה (plan_guide.py)
+    from plan_guide import GUIDE
+    where = {sid: (k, u, j, t) for k in units for u in units[k] for j, (sid, t) in enumerate(units[k][u]['secs'], 1)}
+    for iid, it in items.items():
+        if it['k'] != 'ex': continue
+        assert iid in GUIDE, f'plan_guide.py: אין סעיפים לשאלה {iid}'
+        it['guide'] = [[f'{where[sid][1]}.{where[sid][2]}', sid, where[sid][3]] for sid in GUIDE[iid]]
     return units, items, tests, days
 
 
@@ -364,15 +372,15 @@ def schedule(i, units, items, tests, days):
     t = [DAY_START]
     lunch = [False]
 
-    def add(kind, mins, text, tid=None):
+    def add(kind, mins, text, tid=None, test=None):
         # הפסקת צהריים: בהפסקה הראשונה שמתחילה אחרי 12:45 (או לפני המשימה הראשונה שמתחילה אחרי 12:45)
         if kind != 'break' and not lunch[0] and t[0] >= 12 * 60 + 45:
             lunch[0] = True
             if rows and rows[-1][2] == 'break':
                 b = rows.pop(); t[0] = b[0]
-            rows.append((t[0], t[0] + LUNCH, 'break', '🍽️ הפסקת צהריים')); t[0] += LUNCH
+            rows.append((t[0], t[0] + LUNCH, 'break', '🍽️ הפסקת צהריים', None)); t[0] += LUNCH
         a = t[0]; t[0] += mins
-        rows.append((a, t[0], kind, text))
+        rows.append((a, t[0], kind, text, test))
         if tid:
             s0, _ = task.get(tid, (a, 0)); task[tid] = (s0, t[0])
         return a
@@ -405,7 +413,7 @@ def schedule(i, units, items, tests, days):
         for key, kind in tests_of(k):
             tt = tests[key]
             pause(BREAK)
-            add('test', test_min(tt, items), f'{SUBJ[k]["icon"]} {SUBJ[k]["name"]}: {tt["title"]}', key)
+            add('test', test_min(tt, items), f'{SUBJ[k]["icon"]} {SUBJ[k]["name"]}: {tt["title"]}', key, key)
 
     def after(k):
         d = days[k][i]
@@ -589,13 +597,26 @@ def build(site, data):
         cols = col('C', i, day) + col('A', i, day)
         rows = SCH[0][0]
         merged = []                                   # סעיפים רצופים של אותו קורס - בשורה אחת
-        for a, z, kind, text in rows:
+        for a, z, kind, text, tk in rows:
             if merged and kind == 'learn' and merged[-1][2] == 'learn' and merged[-1][3].split(':')[0] == text.split(':')[0]:
-                merged[-1] = (merged[-1][0], z, 'learn', merged[-1][3] + ', ' + text.split('סעיף ')[1])
+                merged[-1] = (merged[-1][0], z, 'learn', merged[-1][3] + ', ' + text.split('סעיף ')[1], None)
             else:
-                merged.append((a, z, kind, text))
-        merged = [(a, z, kind, text.replace(': סעיף ', ': סעיפים ', 1) if kind == 'learn' and ',' in text else text) for a, z, kind, text in merged]
-        tl = ''.join(f'<li class="pl-sk-{kind}"><span class="pl-sk-t">{hm(a)}-{hm(z)}</span> {esc(text)}</li>' for a, z, kind, text in merged)
+                merged.append((a, z, kind, text, tk))
+        merged = [(a, z, kind, text.replace(': סעיף ', ': סעיפים ', 1) if kind == 'learn' and ',' in text else text, tk) for a, z, kind, text, tk in merged]
+
+        def qlist(tk):
+            if not tk: return ''
+            tt = tests[tk]
+            if tt['kind'] == 'mistakes':
+                return ('<div class="pl-sk-note">השאלות נקבעות לפי הציונים במבחנים הקודמים. '
+                        'אחרי הבדיקה, במשוב של כל שאלה יש קישור לסעיף במדריך שמלמד איך פותרים אותה.</div>')
+            b = base(tt['subj'])
+            lis = ''.join(f'<li><span class="pl-sk-qn">שאלה {n}</span> <span class="pl-sk-ql">{esc(items[iid]["label"])}</span>'
+                          f'<span class="pl-sk-g">' + ''.join(f'<a href="{b}#{sid}">📖 {num} {esc(gt)}</a>' for num, sid, gt in items[iid]['guide']) + '</span></li>'
+                          for n, iid in enumerate(tt['items'], 1))
+            return f'<ol class="pl-sk-qs">{lis}</ol>'
+        tl = ''.join(f'<li class="pl-sk-{kind}"><span class="pl-sk-t">{hm(a)}-{hm(z)}</span><span class="pl-sk-x">{esc(text)}{qlist(tk)}</span></li>'
+                     for a, z, kind, text, tk in merged)
         h.append(f'<article class="pl-day" id="plan-{day.isoformat()}" data-date="{day.isoformat()}">'
                  f'<header class="pl-dh"><span class="pl-dn">יום {DAY_NAMES[day.weekday()]}</span> <span class="pl-dd">{day.day}.{day.month}</span>'
                  f'<span class="pl-dt">{hm(rows[0][0])}-{hm(rows[-1][1])}</span><span class="pl-badge"></span></header>'

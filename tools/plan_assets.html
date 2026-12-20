@@ -45,6 +45,16 @@
   .pl-sk-t{ font-weight:800; color:#2B4C8C; direction:ltr; unicode-bidi:isolate; text-align:right; }
   .pl-sched li.pl-sk-break{ background:transparent; border-style:dashed; color:var(--ink-soft, #5B5F6B); }
   .pl-sched li.pl-sk-test{ border-color:#D9CCEE; }
+  .pl-sk-x{ display:grid; gap:4px; min-width:0; }
+  .pl-sk-qs{ list-style:none; margin:4px 0 2px; padding:0; display:grid; gap:4px; }
+  .pl-sched .pl-sk-qs li{ display:block; padding:6px 8px; border-radius:8px; background:#F7F4FC; border:0; font-size:.86rem; }
+  .pl-sk-qn{ font-weight:800; color:#6B3FA0; }
+  .pl-sk-ql{ color:var(--ink-soft, #5B5F6B); }
+  .pl-sk-g{ display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:2px; }
+  .pl-sk-g a{ color:#2B4C8C; font-weight:700; text-decoration:none; }
+  .pl-sk-g a:hover{ text-decoration:underline; }
+  .pl-sk-note{ font-size:.84rem; color:var(--ink-soft, #5B5F6B); }
+  @media (max-width:560px){ .pl-sched li.pl-sk-test{ grid-template-columns:1fr; gap:4px; } .pl-sched li.pl-sk-test .pl-sk-t{ text-align:start; direction:rtl; } }
   .pl-col{ padding:10px 14px 14px; min-width:0; }
   .pl-col + .pl-col{ border-inline-start:1px solid var(--line, #E4DECF); }
   .pl-ch{ font-size:.85rem; font-weight:800; color:var(--ink-soft, #5B5F6B); margin:0 0 8px; }
@@ -471,7 +481,8 @@
       var q = document.createElement('div'); q.className = 'plt-q';
       var links = it.k === 'hw'
         ? '<a href="files/' + esc(it.f) + '-solution.pdf" target="_blank" rel="noopener">הפתרון הרשמי ↗</a>'
-        : '<a href="#rv-' + esc(id) + '-sample" data-close>הפתרון המלא ←</a>';
+        : '<a href="#rv-' + esc(id) + '-sample" data-close>הפתרון המלא ←</a>'
+          + (it.guide || []).map(function(g){ return '<a href="#' + esc(g[1]) + '" data-close>📖 במדריך: ' + esc(g[0] + ' ' + g[2]) + '</a>'; }).join('');
       q.innerHTML = '<div class="plt-qh"><span class="plt-qn">' + (i + 1) + '</span><span>' + esc(it.label) + '</span>'
         + (it.subs ? '<span class="plt-subs">' + esc(subsTxt(it)) + '</span>' : '') + '<span class="plt-v ' + x.v + '">' + VN[x.v] + ' · ' + x.s + '</span></div>'
         + '<p class="plt-fb">' + esc(x.fb) + '</p><div class="plt-links">' + links + '</div>';
