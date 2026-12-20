@@ -414,7 +414,7 @@ def schedule(i, units, items, tests, days):
             m = sec_min(k, u, sid)
             if run and run + m > CHUNK:
                 add('break', BREAK, '☕ הפסקה'); run = 0
-            sec[sid] = add('learn', m, f'{SUBJ[k]["icon"]} {SUBJ[k]["name"]}: סעיף {u}.{j}', f'{k}-learn', ('sec', k, sid, f'{u}.{j}', title))
+            sec[(k, sid)] = add('learn', m, f'{SUBJ[k]["icon"]} {SUBJ[k]["name"]}: סעיף {u}.{j}', f'{k}-learn', ('sec', k, sid, f'{u}.{j}', title))
             run += m
 
     def tests_of(k):
@@ -535,7 +535,7 @@ def build(site, data):
                 qn += 1
                 qs.append(f'<a class="pl-qc" href="{b}#hl:{x}" title="שאלה {qn} בקובץ השאלות = '
                           + (f'שאלה לדוגמה {n} מתוך {len(ids)} בסעיף' if len(ids) > 1 else 'השאלה לדוגמה בסעיף') + f'">{qn}</a>')
-            out.append(f'<li><a href="{b}#{sid}">' + (f'<span class="pl-st-t">{hm(SCH[0][2][sid])}</span>' if sid in SCH[0][2] else '')
+            out.append(f'<li><a href="{b}#{sid}">' + (f'<span class="pl-st-t">{hm(SCH[0][2][(k, sid)])}</span>' if (k, sid) in SCH[0][2] else '')
                        + f'<span class="pl-sn">{u}.{j}</span> {esc(t)}'
                        + (' <span class="pl-fs" title="משתמשים בדף הנוסחאות">📄</span>' if sid in FORMULAS[k] else '') + '</a>'
                        + (f'<div class="pl-qrow"><span>{"שאלות" if len(qs) > 1 else "שאלה"} בקובץ:</span>{"".join(qs)}</div>' if qs else '<div class="pl-q0">אין בסעיף שאלה לדוגמה - רק לקרוא</div>') + '</li>')
@@ -631,7 +631,7 @@ def build(site, data):
          '<li><b>📝 מבחן יומי</b> משאלות ממבחנים קודמים שמתאימות למה שכבר למדת - לא השאלות שבמדריך. '
          'כל שאלה מופיעה ביום שבו מסיימים את הסעיפים שהיא צריכה, ובימים שאין שאלות כאלה כתוב שאין מבחן. '
          'פותרים על דף, מצלמים ומגישים (באמריקאיות בוחרים תשובה בדף). הבדיקה היא מול הפתרון של המבחן, ומקבלים ציון ומשוב לכל שאלה.</li></ol>'
-         '<p class="pl-intro">⏰ כל יום מתחיל ב-10:00. ליד כל משימה ובכל סעיף כתובה השעה, ובראש כל יום יש את הלו״ז המלא - כולל הפסקות והפסקת צהריים.</p>'
+         '<p class="pl-intro">⏰ כל יום מתחיל ב-10:00 והוא לו״ז אחד לפי השעות: ליד כל משימה, כל סעיף וכל הפסקה כתובה השעה, ובראש היום - שעת ההתחלה והסיום.</p>'
          '<p class="pl-intro">בסוף הלוח: מבחנים מלאים שלא הופיעו במבחנים היומיים, ומבחן טעויות - כל שאלה שקיבלה פחות מ-70. בדיקת הפתרונות הכתובים משתמשת במפתח של "✨ חיפוש חכם".</p>',
          '<div class="pl-top">'
          + ''.join(f'<div class="pl-prog" data-s="{k}"><div class="pl-prog-h">{SUBJ[k]["icon"]} {SUBJ[k]["name"]} <b class="pl-pc">0%</b></div>'
