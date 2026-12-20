@@ -6048,19 +6048,41 @@ try {
       busy = true; form.querySelector('button').disabled = true;
       var wait = bubble('xa-ai xa-wait', '<p>⏳ Gemini כותב הסבר…</p>');
       ctl = new AbortController();
-      var MODELS = ['gemini-flash-latest', 'gemini-2.5-flash'], mi = 0, tries = 0;
+      // מהיר: מודל בלי "חשיבה" ארוכה, והתשובה מוצגת תוך כדי כתיבה (streaming)
+      var MODELS = [{m: 'gemini-2.5-flash', g: {temperature: 0.3, maxOutputTokens: 1500, thinkingConfig: {thinkingBudget: 0}}},
+                    {m: 'gemini-2.5-flash-lite', g: {temperature: 0.3, maxOutputTokens: 1500}},
+                    {m: 'gemini-flash-latest', g: {temperature: 0.3, maxOutputTokens: 1500}}], mi = 0, tries = 0;
       function go(){
-        tries++;
-        return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODELS[mi] + ':generateContent', {method: 'POST', signal: ctl.signal,
+        tries++; var M = MODELS[mi], acc = '';
+        return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + M.m + ':streamGenerateContent?alt=sse', {method: 'POST', signal: ctl.signal,
           headers: {'content-type': 'application/json', 'x-goog-api-key': key},
-          body: JSON.stringify({systemInstruction: {parts: [{text: SYS}]}, contents: hist, generationConfig: {temperature: 0.3}})})
+          body: JSON.stringify({systemInstruction: {parts: [{text: SYS}]}, contents: hist, generationConfig: M.g})})
         .then(function(r){
-          if(r.ok) return r.json().then(function(d){
-            var c = (d.candidates || [])[0], t = c && c.content && (c.content.parts || []).filter(function(p){ return !p.thought; }).map(function(p){ return p.text || ''; }).join('');
-            if(!t) throw {m: 'לא התקבלה תשובה. אפשר לנסות שוב.'}; return t; });
+          if(r.ok && r.body && r.body.getReader){
+            var rd = r.body.getReader(), dec = new TextDecoder(), buf = '';
+            var pump = function(){ return rd.read().then(function(x){
+              if(x.done){ if(!acc) throw {m: 'לא התקבלה תשובה. אפשר לנסות שוב.'}; return acc; }
+              buf += dec.decode(x.value, {stream: true});
+              var lines = buf.split('\n'); buf = lines.pop();
+              lines.forEach(function(l){
+                if(l.indexOf('data:') !== 0) return;
+                try { var d = JSON.parse(l.slice(5)), c = (d.candidates || [])[0];
+                  if(c && c.content) acc += (c.content.parts || []).filter(function(p){ return !p.thought; }).map(function(p){ return p.text || ''; }).join('');
+                } catch(e){}
+              });
+              if(acc){ wait.classList.remove('xa-wait'); wait.innerHTML = fmt(acc); }
+              return pump(); }); };
+            return pump();
+          }
+          if(r.ok) return r.text().then(function(){ throw {m: 'לא התקבלה תשובה. אפשר לנסות שוב.'}; });
           return r.text().then(function(m){
             if(r.status === 400 && /API_KEY|api key/i.test(m)) throw {m: 'המפתח של Google לא תקין. אפשר לעדכן אותו ב"✨ חיפוש חכם".'};
-            if((r.status === 429 || r.status >= 500 || r.status === 404) && tries < 4){ if(tries % 2 === 0 || r.status === 404) mi = Math.min(mi + 1, MODELS.length - 1); return new Promise(function(ok){ setTimeout(ok, 2000); }).then(go); }
+            if((r.status === 429 || r.status >= 500 || r.status === 404 || r.status === 400) && tries < 5 && mi < MODELS.length){
+              var next = r.status === 429 && tries % 2 === 1 ? mi : mi + 1;
+              if(next >= MODELS.length){ next = MODELS.length - 1; }
+              var delay = next === mi ? 1500 : 0; mi = next;
+              return new Promise(function(ok){ setTimeout(ok, delay); }).then(go);
+            }
             throw {m: r.status === 429 ? 'הגעת למגבלת השימוש של Google לרגע. נסי שוב בעוד דקה.' : 'Google לא ענה (' + r.status + '). נסי שוב.'};
           });
         });
