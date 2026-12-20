@@ -533,7 +533,7 @@ def build(site, data):
             qs = []
             for n, x in enumerate(ids, 1):
                 qn += 1
-                qs.append(f'<a class="pl-qc" href="{b}#{x}" title="שאלה {qn} בקובץ השאלות = '
+                qs.append(f'<a class="pl-qc" href="{b}#hl:{x}" title="שאלה {qn} בקובץ השאלות = '
                           + (f'שאלה לדוגמה {n} מתוך {len(ids)} בסעיף' if len(ids) > 1 else 'השאלה לדוגמה בסעיף') + f'">{qn}</a>')
             out.append(f'<li><a href="{b}#{sid}">' + (f'<span class="pl-st-t">{hm(SCH[0][2][sid])}</span>' if sid in SCH[0][2] else '')
                        + f'<span class="pl-sn">{u}.{j}</span> {esc(t)}'
@@ -548,7 +548,7 @@ def build(site, data):
                     'אחרי הבדיקה, במשוב של כל שאלה יש קישור לסעיף במדריך שמלמד איך פותרים אותה.</div>')
         b = base(k)
         lis = ''.join(f'<li><b>שאלה {n}</b> · {esc(items[iid]["label"])}<span class="pl-qg">'
-                      + ''.join(f'<a href="{b}#{sid}">📖 {num} {esc(gt)}</a>' for num, sid, gt in items[iid]['guide']) + '</span></li>'
+                      + ''.join(f'<a href="{b}#hl:{sid}">📖 {num} {esc(gt)}</a>' for num, sid, gt in items[iid]['guide']) + '</span></li>'
                       for n, iid in enumerate(tt['items'], 1))
         return f'<details class="pl-tq"><summary>השאלות במבחן ואיפה לומדים אותן במדריך</summary><ol class="pl-qs">{lis}</ol></details>'
 
@@ -685,7 +685,11 @@ def build(site, data):
     for i, day in enumerate(DAYS):
         r = schedule(i, units, items, tests, days)[0]
         cal.append(dict(date=day.isoformat(), C=summary('C', i), A=summary('A', i), start=hm(r[0][0]), end=hm(r[-1][1])))
-    pdata = dict(subj=here, name=SUBJ[here]['name'], tests=mine, items={i: items[i] for i in sorted(need)}, fsPages=FS_PAGES[here], cal=cal)
+    from plan_hl import HL
+    hl = {}
+    for (k, sid), d in HL.items():
+        if k == here: hl[sid] = {str(n): v for n, v in d.items()}
+    pdata = dict(subj=here, name=SUBJ[here]['name'], hl=hl, tests=mine, items={i: items[i] for i in sorted(need)}, fsPages=FS_PAGES[here], cal=cal)
     h.append('<script type="application/json" id="planData">' + json.dumps(pdata, ensure_ascii=False).replace('</', '<\\/') + '</script>')
     h.append('</section><!-- plan:end -->\n')
     return ''.join(h)
