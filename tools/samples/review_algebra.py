@@ -687,6 +687,10 @@ dict(id='Sm5', exam='S', num='חלק ב, שאלה 5', pts=5, topics=['det'], lev
 
 # ---------- סילבוס: באיזו יחידה נלמד כל נושא (לסינון "רק מה שכבר למדנו") ----------
 SYLLABUS_PDF = 'syllabus.pdf'
+
+# המבחנים המקוריים (files/exams): קוד -> (יש קובץ פתרון נפרד, הערה)
+EXAM_DIR = '../algebra-solutions/files/exams/'   # גם בעמוד מבחני החזרה של האתר התיאורטי
+EXAM_FILES = {k: (False, 'הפתרון המלא - בשאלות של המבחן כאן למטה') for k in ('A', 'B', 'S')}
 STAGE_LABEL = 'נושא'
 SYLLABUS = [
     (1, 'חלוקת פולינומים ופירוק לגורמים'),

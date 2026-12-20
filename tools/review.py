@@ -42,6 +42,22 @@ def stage_card(m):
             + '</div><details class="rv-su"><summary>תוכנית הקורס לפי הסילבוס</summary><ol>' + rows + '</ol></details></div>')
 
 
+def orig_card(m):
+    ef = getattr(m, 'EXAM_FILES', None)
+    if not ef: return ''
+    d = getattr(m, 'EXAM_DIR', 'files/exams/')
+    rows = []
+    for k, name in m.EXAMS:
+        if k not in ef: continue
+        sol, note = ef[k]
+        rows.append(f'<li><span class="rv-on">{name}' + (f'<small>{note}</small>' if note else '') + '</span><span class="rv-ol">'
+                    f'<a class="rv-ob" href="{d}{k}.pdf" target="_blank" rel="noopener">📄 מבחן</a>'
+                    + (f'<a class="rv-ob rv-ob-s" href="{d}{k}-solution.pdf" target="_blank" rel="noopener">✅ פתרון</a>' if sol else '')
+                    + '</span></li>')
+    return (f'<details class="rv-orig"><summary>📂 המבחנים המקוריים כקובץ PDF <span class="rv-on-n">({len(rows)})</span></summary>'
+            '<p class="rv-orig-p">כמו שהם נראו בבחינה - טובים לתרגול של מבחן שלם בתנאי מבחן.</p><ul>' + ''.join(rows) + '</ul></details>')
+
+
 def section(render_one, mathify, mod='review_algebra'):
     m = data(mod)
     subject = getattr(m, 'SUBJECT', 'אלגברה לינארית')
@@ -54,6 +70,7 @@ def section(render_one, mathify, mod='review_algebra'):
          f'<p class="rv-intro">כל השאלות מ-{len(m.EXAMS)} מבחנים של הקורס ({len(m.Q)} שאלות), עם פתרון מלא לכל אחת. ' + ('כברירת מחדל מוצגות רק שאלות בנושאים שכבר למדנו לפי הסילבוס. ' if getattr(m, 'SYLLABUS', None) else '') +
          'בחרי מבחנים, נושאים ורמה - ואפשר להוציא קובץ עם התרגילים ומקום לפתרון, וקובץ נפרד עם כל הפתרונות של אותן שאלות.</p>',
          stage_card(m),
+         orig_card(m),
          '<div class="rv-filters">',
          '<div class="rv-f"><div class="rv-fh">מבחנים</div><div class="rv-chips">'
          + ''.join(f'<label class="rv-chip"><input type="checkbox" data-f="exam" value="{k}" checked><span>{v}</span></label>' for k, v in m.EXAMS)
@@ -117,8 +134,19 @@ ASSETS = r"""<!-- review-assets:start -->
   .rv-seg{ display:flex; flex-wrap:wrap; gap:6px; }
   .rv-seg button{ min-height:40px; padding:0 14px; border-radius:100px; border:1.5px solid #D9CFEA; background:#fff; color:#2B2340; font-family:inherit; font-weight:700; cursor:pointer; }
   .rv-seg button[aria-pressed="true"]{ background:#6B3FA0; border-color:#6B3FA0; color:#fff; }
-  .rv-bar{ display:grid; grid-template-columns:1fr 1fr; align-items:stretch; gap:8px; padding:10px 0; background:var(--paper, #FBF8F2); }
-  .rv-count{ grid-column:1 / -1; font-weight:800; }
+  .rv-bar{ display:grid; grid-template-columns:1fr 1fr; align-items:stretch; gap:10px; margin:0 0 16px; padding:16px; border-radius:16px; background:#fff; border:1.5px solid var(--line, #E4DCCB); }
+  .rv-count{ grid-column:1 / -1; font-weight:800; font-size:1.05rem; }
+  .rv-orig{ margin:16px 0; padding:0 16px; border-radius:16px; background:#fff; border:1.5px solid var(--line, #E4DCCB); }
+  .rv-orig summary{ min-height:52px; display:flex; align-items:center; gap:6px; font-weight:800; cursor:pointer; list-style-position:inside; }
+  .rv-on-n{ color:var(--ink-soft, #4A5578); font-weight:700; }
+  .rv-orig-p{ margin:0 0 10px; color:var(--ink-soft, #4A5578); font-size:.92rem; }
+  .rv-orig ul{ list-style:none; margin:0 0 14px; padding:0; display:grid; gap:0; }
+  .rv-orig li{ display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:center; gap:10px; padding:8px 0; border-top:1px solid #EFE9DD; }
+  .rv-on{ font-weight:700; display:grid; }
+  .rv-on small{ font-weight:400; color:var(--ink-soft, #4A5578); font-size:.82rem; }
+  .rv-ol{ display:grid; grid-template-columns:repeat(2, 78px); gap:6px; }
+  .rv-ob{ display:inline-flex; align-items:center; min-height:38px; padding:0 12px; border-radius:100px; border:1.5px solid #6B3FA0; background:#6B3FA0; color:#fff !important; font-weight:800; font-size:.82rem; text-decoration:none; white-space:nowrap; justify-content:center; padding:0 6px; }
+  .rv-ob-s{ background:#fff; color:#6B3FA0 !important; }
   .rv-pdf{ display:inline-flex; align-items:center; justify-content:center; gap:6px; box-sizing:border-box; width:100%; min-height:48px; padding:6px 14px; border-radius:12px; border:1.5px solid #6B3FA0; background:#6B3FA0; color:#fff; font-family:inherit; font-weight:800; font-size:.92rem; cursor:pointer; line-height:1.3; text-align:center; text-decoration:none; }
   .rv-pdf#rvPdfS{ background:#fff; color:#6B3FA0; }
   .rv-pdf:disabled{ opacity:.6; cursor:wait; }
