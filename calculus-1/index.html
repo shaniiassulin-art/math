@@ -6388,7 +6388,9 @@ try {
   .xa-quote{ padding:8px 12px; border-inline-start:4px solid #F0D96A; background:#FFF8D6; border-radius:8px; font-size:.92rem; color:#4A4F5C; white-space:pre-wrap; max-height:140px; overflow:auto; }
   .xa-chat{ display:grid; gap:10px; margin-top:12px; }
   .xa-msg{ padding:10px 14px; border-radius:14px; line-height:1.7; }
-  .xa-msg p{ margin:0 0 8px; } .xa-msg p:last-child{ margin:0; }
+  .xa-msg{ direction:rtl; text-align:right; }
+  .xa-msg p{ margin:0 0 8px; }
+  .xa-msg p.xa-f{ direction:ltr; text-align:center; unicode-bidi:isolate; font-size:1.02rem; } .xa-msg p:last-child{ margin:0; }
   .xa-ai{ background:#F4F1FA; }
   .xa-me{ background:#EEF3FF; justify-self:start; max-width:85%; }
   .xa-m{ unicode-bidi:isolate; white-space:nowrap; }
@@ -7304,7 +7306,7 @@ try {
     modal.querySelector('.xa-x').addEventListener('click', close);
     modal.addEventListener('click', function(e){ if(e.target === modal) close(); });
     document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !modal.hidden) close(); });
-    var MR = /[A-Za-z0-9²³¹⁰⁴⁵⁶⁷⁸⁹⁺⁻ⁿ√∫∑∏≤≥≠≈→←↔⇒⇔∞πθαβγλμσεΔ±·×÷=+\-*\/^_(){}\[\]|'′&;.,:]+(?:[ ]+[A-Za-z0-9²³¹⁰⁴⁵⁶⁷⁸⁹⁺⁻ⁿ√∫∑∏≤≥≠≈→←↔⇒⇔∞πθαβγλμσεΔ±·×÷=+\-*\/^_(){}\[\]|'′&;.,:]+)*/g;
+    var MR = /[A-Za-z0-9²³¹⁰⁴⁵⁶⁷⁸⁹⁺⁻ⁿ√∫∑∏≤≥≠≈→←↔⇒⇔∞πθαβγλμσεδΔ∈…±·×÷=+\-\/^_(){}\[\]|'′&;.,:]+(?:[ ]+[A-Za-z0-9²³¹⁰⁴⁵⁶⁷⁸⁹⁺⁻ⁿ√∫∑∏≤≥≠≈→←↔⇒⇔∞πθαβγλμσεδΔ∈…±·×÷=+\-\/^_(){}\[\]|'′&;.,:]+)*/g;
     function ltr(t){
       return t.replace(MR, function(m, at, all){
         var prev = all.charAt(at - 1), lead = (/^[\s.,:;]+/.exec(m) || [''])[0];
@@ -7316,8 +7318,32 @@ try {
         return lead + '<span class="xa-m" dir="ltr">' + core + '</span>' + tail;
       });
     }
+    var SUP = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','n':'ⁿ','-':'⁻','+':'⁺'};
+    function untex(t){
+      // אם Gemini בכל זאת כתב LaTeX - הופכים לטקסט רגיל
+      t = t.replace(/\$\$?/g, '').replace(/\\[()\[\]]/g, '').replace(/\\(left|right|displaystyle|,|;|!|quad|qquad)/g, ' ');
+      for(var i = 0; i < 3; i++) t = t.replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '($1)/($2)').replace(/\\sqrt\s*\{([^{}]*)\}/g, '√($1)');
+      var M = {cdot:'·', times:'×', infty:'∞', to:'→', rightarrow:'→', Rightarrow:'⇒', iff:'⇔', Leftrightarrow:'⇔', le:'≤', leq:'≤', ge:'≥', geq:'≥', neq:'≠', ne:'≠', approx:'≈', pm:'±',
+        pi:'π', theta:'θ', alpha:'α', beta:'β', lambda:'λ', epsilon:'ε', varepsilon:'ε', delta:'δ', Delta:'Δ', int:'∫', sum:'∑', in:'∈', cdots:'…', ldots:'…', mathbb:'', mathrm:'', text:'', operatorname:''};
+      t = t.replace(/\\([A-Za-z]+)/g, function(m, w){ return w in M ? M[w] : w; });
+      t = t.replace(/\^\{?([0-9n+\-]{1,3})\}?(?![0-9])/g, function(m, e){ return e.split('').every(function(c){ return c in SUP; }) ? e.split('').map(function(c){ return SUP[c]; }).join('') : m; });
+      t = t.replace(/\{([^{}]*)\}/g, '($1)');
+      return t.replace(/\(([A-Za-z0-9⁰¹²³⁴⁵⁶⁷⁸⁹ⁿπ]+)\)\/\(([A-Za-z0-9⁰¹²³⁴⁵⁶⁷⁸⁹ⁿπ]+)\)/g, '$1/$2');
+    }
+    var HEB = /[\u0590-\u05FF]/;
     function fmt(t){
-      return ltr(esc(t)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^#+\s*/gm, '').split(/\n{2,}/).map(function(p){ return '<p dir="auto">' + p.replace(/\n/g, '<br>') + '</p>'; }).join('');
+      var lines = untex(t).replace(/\r/g, '').split('\n'), out = [], para = [];
+      function flush(){ if(para.length){ out.push('<p>' + para.join('<br>') + '</p>'); para = []; } }
+      lines.forEach(function(raw){
+        var l = raw.trim();
+        if(!l){ flush(); return; }
+        l = l.replace(/^#+\s*/, '').replace(/^[*\-•]\s+/, '• ');
+        var h = esc(l).replace(/\*\*(.+?)\*\*/g, '\u0001$1\u0002').replace(/\*/g, '');
+        h = ltr(h).replace(/\u0001/g, '<b>').replace(/\u0002/g, '</b>');
+        if(!HEB.test(l)){ flush(); out.push('<p class="xa-f" dir="ltr">' + h + '</p>'); return; }   // שורה של נוסחה בלבד
+        para.push(h);
+      });
+      flush(); return out.join('');
     }
     function bubble(cls, html){ var d = document.createElement('div'); d.className = 'xa-msg ' + cls; d.innerHTML = html; chat.appendChild(d); d.scrollIntoView({block: 'nearest'}); return d; }
     var SYS = 'את/ה מורה פרטי/ת סבלני/ת למתמטיקה בקורס ' + (DATA.name || '') + ' באוניברסיטה. הסטודנטית לומדת ממדריך באתר, ומסמנת קטע שהיא לא מבינה (מהסבר, משלב בפתרון או מפתרון של שאלה). '
