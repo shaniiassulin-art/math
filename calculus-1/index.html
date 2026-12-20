@@ -6731,12 +6731,20 @@ try {
       d.querySelector('.pl-badge').textContent = full ? '✓ הושלם' : now ? 'היום' : past ? (all.length - n) + ' לא הושלמו' : '';
     });
     sec.querySelectorAll('.pl-prog').forEach(function(p){
-      var s = p.dataset.s, pc = tot[s] ? Math.round(100 * ok[s] / tot[s]) : 0;
-      p.querySelector('.pl-pc').textContent = pc + '%';
+      var s = p.dataset.s, subjOf = function(li){ return li._k || (li.closest('[data-s]') || {dataset: {}}).dataset.s; };
+      // ימים: יום X מתוך 20, ו"הושלמו" = ימים שכל המשימות של המקצוע הזה בהם סומנו
+      var N = days.length, pos = 0, full = 0, tn = 0, tt = 0;
+      days.forEach(function(d, i){
+        if(d.dataset.date <= today) pos = i + 1;
+        var mine = countables(d).filter(function(li){ return subjOf(li) === s; });
+        if(mine.length && mine.every(isDone)) full++;
+        if(d.dataset.date === today) mine.forEach(function(li){ tt++; if(isDone(li)) tn++; });
+      });
+      var pc = Math.round(100 * full / N);
+      p.querySelector('.pl-pc').textContent = 'הושלמו ' + full + ' מתוך ' + N + ' ימים';
       p.querySelector('.pl-bar i').style.width = pc + '%';
-      var td = days.filter(function(d){ return d.dataset.date === today; })[0], tn = 0, tt = 0;
-      if(td) countables(td).forEach(function(li){ if((li._k || (li.closest('[data-s]') || {dataset: {}}).dataset.s) !== s) return; tt++; if(isDone(li)) tn++; });
-      p.querySelector('.pl-pn').textContent = 'סימנת ✓ ' + ok[s] + ' מתוך ' + tot[s] + ' בכל הלוח (כל סעיף, חימום ומבחן נספרים בנפרד)' + (tt ? ' · היום: ' + tn + ' מתוך ' + tt : '');
+      p.querySelector('.pl-pn').textContent = (pos ? 'היום: יום ' + pos + ' מתוך ' + N : 'הלוח מתחיל ב-' + ddmm(days[0].dataset.date))
+        + (tt ? ' · סימנת היום ' + tn + ' מתוך ' + tt : '');
     });
     var only = sec.classList.contains('only-open');
     var vis = days.some(function(d){ return !d.classList.contains('is-done') && !d.classList.contains('is-future'); });
