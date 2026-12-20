@@ -51,7 +51,14 @@ HW = {
                (7, '∫x·e^(−x²) dx (הצבה)', ['ex10-s3']), (8, '∫5x/(1+x⁴) dx', ['ex10-s3', 'ex11-s3']),
                (9, '∫x·e³ˣ dx (בחלקים)', ['ex10-s4']), (10, '∫x·cos x dx (בחלקים)', ['ex10-s4']),
                (11, '∫−7cos(ln x) dx', ['ex10-s4']), (12, '∫2sin(√x) dx (הצבה ואז בחלקים)', ['ex10-s3', 'ex10-s4']),
-               (13, '∫x¹¹·cos(x⁶) dx', ['ex10-s3', 'ex10-s4'])])],
+               (13, '∫x¹¹·cos(x⁶) dx', ['ex10-s3', 'ex10-s4'])]),
+        dict(
+        k='A', id='ww10', mins=90, unit=9, n=6,
+        title='שיעורי בית: WeBWorK 10 - Span ותלות לינארית',
+        url='https://webwork.iucc.ac.il/webwork2/AZ_96004_2027_a/exercise_10_87_sem_1_alg/',
+        items=[(1, 'ערך של a כך ש-v שייך ל-Span', ['ex10-s5', 'ex9-s1']), (2, 'שוויון בין Span-ים (w=…, z=…)', ['ex9-s7', 'ex9-s1']),
+               (3, 'תלות לינארית של 4 מטריצות 2×2', ['ex9-s6', 'ex9-s2']), (4, 'תלות לינארית של 4 פולינומים', ['ex9-s6', 'ex9-s2']),
+               (5, 'תלויה או בלתי תלויה - צירופים של u, v, w', ['ex9-s6']), (6, 'נכון או לא נכון על אי-תלות', ['ex9-s7', 'ex9-s6'])])],
 }
 assert len(DAYS) == 20 and DAYS[-1] == D(2027, 1, 14)
 
@@ -746,7 +753,7 @@ def build(site, data):
                          f'<span class="pl-t">📝 {esc(h["title"])} ({h["n"]} שאלות)</span>'
                          f'<div class="pl-how">תוספת ליום - לא במקום הלמידה של יחידה {h["unit"]}'
                          + (f', שנשארת בלוח ב-{ud.day}.{ud.month}' if ud else '') + '. '
-                         f'פותרים על דף לפי קובץ העבודה (שלבי הפתרון ומקום לכל שלב), בודקים בגזירה, ורק אז מקלידים ב-WeBWorK. '
+                         f'פותרים על דף לפי קובץ העבודה (שלבי הפתרון ומקום לכל שלב), בודקים את התשובה' + (' בגזירה' if k == 'C' else '') + ', ורק אז מקלידים ב-WeBWorK. '
                          f'את הפתרון המלא פותחים רק אחרי שניסית לבד.</div>'
                          f'<div class="pl-act pl-hw-act"><a class="pl-file" href="{b}files/{h["id"]}-work.pdf" target="_blank" rel="noopener">📄 קובץ העבודה: השאלות, שלבי הפתרון ומקום לפתור</a>'
                          f'<a class="pl-file pl-file-2" href="{esc(h["url"])}" target="_blank" rel="noopener">🌐 לפתוח ב-WeBWorK</a></div>'

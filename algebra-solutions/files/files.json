@@ -4218,6 +4218,52 @@
       }
     },
     {
+      "id": "ww10",
+      "title": "אלגברה לינארית - WeBWorK 10: Span ותלות לינארית (6 שאלות)",
+      "short": "WeBWorK 10",
+      "pdf": "ww10.pdf",
+      "layout": {
+        "w": 594.96,
+        "h": 841.92,
+        "pages": 2,
+        "parts": {},
+        "end": [
+          2,
+          841.92
+        ],
+        "crop": [
+          0,
+          594.96
+        ],
+        "cuts": {},
+        "boxes_checked": true,
+        "extra_by_bands": true
+      }
+    },
+    {
+      "id": "ww10-solution",
+      "title": "אלגברה לינארית - פתרון WeBWorK 10: Span ותלות לינארית",
+      "short": "פתרון WeBWorK 10",
+      "pdf": "ww10-solution.pdf",
+      "layout": {
+        "w": 594.96,
+        "h": 841.92,
+        "pages": 5,
+        "parts": {},
+        "end": [
+          5,
+          841.92
+        ],
+        "crop": [
+          0,
+          594.96
+        ],
+        "cuts": {},
+        "boxes_checked": true,
+        "extra_by_bands": true
+      }
+    },
+    {
       "id": "formulas",
       "kind": "sheet",
       "title": "דף נוסחאות למבחן - אלגברה לינארית, תשפ״ז",
