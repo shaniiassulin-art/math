@@ -4412,6 +4412,52 @@
       }
     },
     {
+      "id": "ww10",
+      "title": "חדו״א 1 - WeBWorK 10: אינטגרלים לא מסוימים (13 שאלות)",
+      "short": "WeBWorK 10",
+      "pdf": "ww10.pdf",
+      "layout": {
+        "w": 594.96,
+        "h": 841.92,
+        "pages": 3,
+        "parts": {},
+        "end": [
+          3,
+          841.92
+        ],
+        "crop": [
+          0,
+          594.96
+        ],
+        "cuts": {},
+        "boxes_checked": true,
+        "extra_by_bands": true
+      }
+    },
+    {
+      "id": "ww10-solution",
+      "title": "חדו״א 1 - פתרון WeBWorK 10: אינטגרלים לא מסוימים",
+      "short": "פתרון WeBWorK 10",
+      "pdf": "ww10-solution.pdf",
+      "layout": {
+        "w": 594.96,
+        "h": 841.92,
+        "pages": 5,
+        "parts": {},
+        "end": [
+          5,
+          841.92
+        ],
+        "crop": [
+          0,
+          594.96
+        ],
+        "cuts": {},
+        "boxes_checked": true,
+        "extra_by_bands": true
+      }
+    },
+    {
       "id": "formulas",
       "kind": "sheet",
       "title": "דף נוסחאות לבחינה הסופית - חדו״א 1, תשפ״ז",

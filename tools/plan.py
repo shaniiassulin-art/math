@@ -38,6 +38,21 @@ SUBJ = {'C': dict(site='calculus-1', name='חדו״א 1', icon='📈', other='ב
 D = dt.date
 DAYS = [D(2026, 12, 20) + dt.timedelta(days=i) for i in range(26)]
 DAYS = [d for d in DAYS if d.weekday() not in (4, 5)]            # בלי שישי ושבת: 20 ימים, א׳-ה׳
+
+# שיעורי בית (WeBWorK) שנוספים ללוז של יום מסוים - תוספת, לא במקום הלמידה של הנושא
+HW = {
+    D(2026, 12, 21): [dict(
+        k='C', id='ww10', mins=120, unit=10, n=13,
+        title='שיעורי בית: WeBWorK 10 - אינטגרלים לא מסוימים',
+        url='https://webwork.iucc.ac.il/webwork2/AZ_calculus_1_2027_a/ex_10_indefinite_integrals_2027/',
+        items=[(1, '∫(e²ˣ−1)/eˣ dx', ['ex10-s2', 'ex10-s1']), (2, '∫dx/√(5x+1)', ['ex10-s1']),
+               (3, '∫cos√x/√x dx', ['ex10-s3']), (4, '∫cos³x·sin x dx (הצבה t=cos x)', ['ex10-s3']),
+               (5, '∫ln x/x dx (הצבה)', ['ex10-s3']), (6, '∫(ln x)⁴/x dx', ['ex10-s3']),
+               (7, '∫x·e^(−x²) dx (הצבה)', ['ex10-s3']), (8, '∫5x/(1+x⁴) dx', ['ex10-s3', 'ex11-s3']),
+               (9, '∫x·e³ˣ dx (בחלקים)', ['ex10-s4']), (10, '∫x·cos x dx (בחלקים)', ['ex10-s4']),
+               (11, '∫−7cos(ln x) dx', ['ex10-s4']), (12, '∫2sin(√x) dx (הצבה ואז בחלקים)', ['ex10-s3', 'ex10-s4']),
+               (13, '∫x¹¹·cos(x⁶) dx', ['ex10-s3', 'ex10-s4'])])],
+}
 assert len(DAYS) == 20 and DAYS[-1] == D(2027, 1, 14)
 
 # ---------------------------------------------------------------- מה לומדים בכל יום (חדו״א 16 ימים, אלגברה 15) - (יחידה, מסעיף, עד סעיף)
@@ -570,6 +585,8 @@ def schedule(i, units, items, tests, days):
         pause(SWITCH)
     # אחר הצהריים: המבחנים היומיים, מבחני טעויות ומה שאחרי מבחן
     for k in learning: do_tests(k)
+    for h in HW.get(DAYS[i], []):
+        pause(BREAK); add('do', h['mins'], f'{SUBJ[h["k"]]["icon"]} {SUBJ[h["k"]]["name"]}: WeBWorK (שיעורי בית)', f'{DAYS[i].isoformat()}-{h["k"]}-hw-{h["id"]}')
     for k in order:
         if days[k][i]['t'] == 'mistakes': do_tests(k)
     for k in order: after(k)
@@ -718,6 +735,24 @@ def build(site, data):
                          f'<span class="pl-t">🔁 הסיכום ונקודות המפתח בסוף כל יחידה</span>'
                          f'<div class="pl-files">יחידות {links}</div>'
                          f'<div class="pl-how">לכל סוג שאלה: איך מזהים אותו ומה הצעד הראשון.</div></div></li>')
+        for h in HW.get(day, []):
+            if h['k'] != k: continue
+            hid = f'{key}-hw-{h["id"]}'
+            ud = next((DAYS[j] for j, dd in enumerate(days[k]) if dd['t'] == 'learn' and any(u == h['unit'] for u, _, _, _ in dd['secs'])), None)
+            names = {sid: f'{u}.{j} {t}' for u in units[k] for j, (sid, t) in enumerate(units[k][u]['secs'], 1)}
+            lis = ''.join(f'<li><b>שאלה {n}</b> · <span dir="ltr">{esc(lab)}</span><span class="pl-qg">'
+                          + ''.join(f'<a href="{b}#{sid}">📖 {esc(names[sid])}</a>' for sid in sids) + '</span></li>' for n, lab, sids in h['items'])
+            steps.append(f'<li class="pl-task" data-id="{hid}"><label class="pl-cb"><input type="checkbox" aria-label="הגשתי"></label><div class="pl-body">{tm(hid)}'
+                         f'<span class="pl-t">📝 {esc(h["title"])} ({h["n"]} שאלות)</span>'
+                         f'<div class="pl-how">תוספת ליום - לא במקום הלמידה של יחידה {h["unit"]}'
+                         + (f', שנשארת בלוח ב-{ud.day}.{ud.month}' if ud else '') + '. '
+                         f'פותרים על דף לפי קובץ העבודה (שלבי הפתרון ומקום לכל שלב), בודקים בגזירה, ורק אז מקלידים ב-WeBWorK. '
+                         f'את הפתרון המלא פותחים רק אחרי שניסית לבד.</div>'
+                         f'<div class="pl-act pl-hw-act"><a class="pl-file" href="{b}files/{h["id"]}-work.pdf" target="_blank" rel="noopener">📄 קובץ העבודה: השאלות, שלבי הפתרון ומקום לפתור</a>'
+                         f'<a class="pl-file pl-file-2" href="{esc(h["url"])}" target="_blank" rel="noopener">🌐 לפתוח ב-WeBWorK</a></div>'
+                         f'<div class="pl-files">בקבצי הקורס: <a href="{b}files/{h["id"]}.pdf" target="_blank" rel="noopener">השאלות</a> · '
+                         f'<a href="{b}files/{h["id"]}-solution.pdf" target="_blank" rel="noopener">הפתרון המלא</a></div>'
+                         f'<details class="pl-tq"><summary>השאלות ואיפה לומדים אותן במדריך</summary><ol class="pl-qs">{lis}</ol></details></div></li>')
         tag = f'<span class="pl-subj pl-subj-{k}">{SUBJ[k]["icon"]} {SUBJ[k]["name"]}</span>'
         out = []
         for x in steps:
