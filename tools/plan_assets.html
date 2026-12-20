@@ -35,6 +35,16 @@
   .pl-day.is-done .pl-badge{ background:#E3F4E8; color:#1E6B3A; }
   .pl-day.is-late .pl-badge{ background:#FFF1D6; color:#8A5A00; }
   .pl-cols{ display:grid; grid-template-columns:1fr 1fr; }
+  .pl-time{ display:inline-block; margin:0 0 4px; padding:2px 10px; border-radius:100px; background:#EEF3FF; color:#2B4C8C; font-weight:800; font-size:.8rem; direction:ltr; unicode-bidi:isolate; }
+  .pl-st-t{ display:inline-block; min-width:3.1em; margin-inline-start:6px; color:#2B4C8C; font-weight:700; font-size:.8rem; direction:ltr; unicode-bidi:isolate; }
+  .pl-dt{ color:var(--ink-soft, #5B5F6B); font-weight:700; font-size:.9rem; direction:ltr; unicode-bidi:isolate; }
+  .pl-sched{ margin:0; padding:0 14px; border-bottom:1px solid var(--line, #E4DECF); background:#FBFAF6; }
+  .pl-sched summary{ min-height:44px; display:flex; align-items:center; font-weight:800; color:#2B4C8C; cursor:pointer; }
+  .pl-sched ol{ list-style:none; margin:0 0 12px; padding:0; display:grid; gap:4px; }
+  .pl-sched li{ display:grid; grid-template-columns:7.2em 1fr; gap:8px; align-items:baseline; padding:5px 10px; border-radius:10px; background:#fff; border:1px solid #ECE6DA; font-size:.92rem; }
+  .pl-sk-t{ font-weight:800; color:#2B4C8C; direction:ltr; unicode-bidi:isolate; text-align:right; }
+  .pl-sched li.pl-sk-break{ background:transparent; border-style:dashed; color:var(--ink-soft, #5B5F6B); }
+  .pl-sched li.pl-sk-test{ border-color:#D9CCEE; }
   .pl-col{ padding:10px 14px 14px; min-width:0; }
   .pl-col + .pl-col{ border-inline-start:1px solid var(--line, #E4DECF); }
   .pl-ch{ font-size:.85rem; font-weight:800; color:var(--ink-soft, #5B5F6B); margin:0 0 8px; }
@@ -196,7 +206,7 @@
   if(anchor){ var b = document.createElement('a'); b.className = 'plan-open-btn'; b.href = '#plan'; b.textContent = '🗓️ לוח למידה';
     anchor.parentNode.insertBefore(b, anchor); }
   var hero = document.querySelector('.hero');
-  if(hero){ var hl = document.createElement('a'); hl.className = 'pl-hero-link'; hl.href = '#plan'; hl.textContent = '🗓️ לוח למידה · 20.12–14.1';
+  if(hero){ var hl = document.createElement('a'); hl.className = 'pl-hero-link'; hl.href = '#plan'; hl.textContent = '🗓️ לוח למידה · 20.12-14.1';
     var hp = hero.querySelector('p'); (hp || hero).insertAdjacentElement(hp ? 'afterend' : 'beforeend', hl); }
   var mode = null, lastY = 0, cameIn = false, first = true;
   function target(){ var h = location.hash.slice(1); return h ? document.getElementById(decodeURIComponent(h)) : null; }
@@ -605,7 +615,9 @@
     (DATA.cal || []).forEach(function(c){
       var d = c.date.replace(/-/g, ''), nx = new Date(c.date + 'T12:00'); nx.setDate(nx.getDate() + 1);
       var d2 = nx.getFullYear() + pad(nx.getMonth() + 1) + pad(nx.getDate());
-      L.push('BEGIN:VEVENT', 'UID:plan-' + d + '@math-study', 'DTSTAMP:' + d + 'T000000Z', 'DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + d2,
+      var hhmm = function(x){ var p = String(x).split(':'); return pad(+p[0]) + p[1] + '00'; };
+      L.push('BEGIN:VEVENT', 'UID:plan-' + d + '@math-study', 'DTSTAMP:' + d + 'T000000Z',
+        c.start ? 'DTSTART:' + d + 'T' + hhmm(c.start) : 'DTSTART;VALUE=DATE:' + d, c.end ? 'DTEND:' + d + 'T' + hhmm(c.end) : 'DTEND;VALUE=DATE:' + d2,
         fold('SUMMARY:' + e('📚 לוח למידה: חדו״א + אלגברה')),
         fold('DESCRIPTION:' + e('חדו״א: ' + c.C + '\nאלגברה: ' + c.A + '\n\n' + url + '#plan-' + c.date)),
         fold('URL:' + url + '#plan-' + c.date), 'END:VEVENT');

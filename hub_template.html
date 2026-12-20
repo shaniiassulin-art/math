@@ -123,6 +123,7 @@
   .today-list .ok .st{ background:var(--teal); border-color:var(--teal); color:#fff; }
   .today-list .ok b{ color:#7D838C; }
   .today-list small{ display:block; color:var(--ink-soft); font-size:.82rem; }
+  .today-list small.tm{ color:#2B4C8C; font-weight:800; direction:ltr; unicode-bidi:isolate; text-align:right; }
   .today-list .go{ margin-inline-start:auto; flex:none; color:var(--teal); font-weight:700; font-size:.85rem; align-self:center; }
   .today-note{ font-size:.88rem; color:var(--ink-soft); margin:8px 0 0; }
   .today-late{ margin:12px 0 0; padding:10px 12px; border-radius:10px; background:var(--gold-soft); color:var(--gold-text); font-weight:700; font-size:.92rem; }
@@ -227,7 +228,7 @@
       var pc = tot ? Math.round(100 * ok / tot) : 0;
       var li = day[k].tasks.map(function(t){
         var href = site + (t.test ? '?test=' + encodeURIComponent(t.id) : '') + '#plan-' + day.date, y = isDone(t);
-        return '<li' + (y ? ' class="ok"' : '') + '><a href="' + esc(href) + '"><span class="st" aria-hidden="true">' + (y ? '✓' : '') + '</span><span><b>' + esc(t.t) + '</b>'
+        return '<li' + (y ? ' class="ok"' : '') + '><a href="' + esc(href) + '"><span class="st" aria-hidden="true">' + (y ? '✓' : '') + '</span><span>' + (t.time ? '<small class="tm">⏰ ' + esc(t.time) + '</small>' : '') + '<b>' + esc(t.t) + '</b>'
           + (t.sub ? '<small>' + esc(t.sub) + '</small>' : '') + '</span><span class="go">' + (t.test ? (y ? 'משוב' : 'למבחן') : 'פתיחה') + ' ←</span></a></li>';
       }).join('');
       cols += '<div class="today-col"><div class="today-ch">' + esc(P.icons[k] + ' ' + P.names[k]) + '<span class="today-pc">' + ok + '/' + tot + ' · ' + pc + '%</span></div>'

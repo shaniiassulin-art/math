@@ -265,20 +265,20 @@ def build_data():
 _L = 'I. גבולות מיוחדים'
 _TRIG = 'VIII. נוסחאות טריגונומטריות'
 _IX = 'IX. נגזרות ואינטגרלים של פונקציות אלמנטריות'
-_INV = '10–12, 14. מונוטוניות, קמירות, נקודת פיתול ואסימפטוטות'
+_INV = '10-12, 14. מונוטוניות, קמירות, נקודת פיתול ואסימפטוטות'
 FORMULAS = {
     'C': {
         'ex1-s3': [(2, _TRIG + ': tg ו-cot')],
         'ex4-s1': [(1, _L)], 'ex4-s2': [(1, _L), (2, _TRIG)], 'ex4-s3': [(1, _L)], 'ex4-s4': [(1, _L)],
         'ex4-s8': [(1, _L + ' - הגבולות של e')], 'ex4-s10': [(1, _L + ' - הגבולות של e')], 'ex4-s14': [(1, _L + ' - הגבולות של e')],
         'ex5-s1': [(1, '1. משפט ערך הביניים')], 'ex5-s2': [(1, '1. משפט ערך הביניים')], 'ex5-s3': [(1, '2. משפט ויירשטראס')],
-        'ex6-s1': [(1, '15. משוואת הישר המשיק')], 'ex6-s2': [(1, '3–4. כללי גזירה וכלל השרשרת')], 'ex6-s3': [(1, '3–4. כללי גזירה וכלל השרשרת')],
+        'ex6-s1': [(1, '15. משוואת הישר המשיק')], 'ex6-s2': [(1, '3-4. כללי גזירה וכלל השרשרת')], 'ex6-s3': [(1, '3-4. כללי גזירה וכלל השרשרת')],
         'ex6-s4': [(3, _IX + ' - עמודת הנגזרות')], 'ex6-s6': [(1, '5. נגזרת של פונקציה הפוכה')], 'ex6-s7': [(3, _IX + ' - עמודת הנגזרות')],
         'ex7-s1': [(1, '6. משפט פרמה')], 'ex7-s2': [(1, '7. משפט לגרנז׳ - המקרה הפרטי: רול')], 'ex7-s3': [(1, '7. משפט לגרנז׳')],
         'ex7-s4': [(1, '7. משפט לגרנז׳')], 'ex7-s5': [(1, '10. מונוטוניות')], 'ex7-s6': [(1, '10. מונוטוניות')],
-        'ex7-s7': [(1, '9–10. קריטריון לפונקציה קבועה ומונוטוניות')],
+        'ex7-s7': [(1, '9-10. קריטריון לפונקציה קבועה ומונוטוניות')],
         'ex8-s1': [(1, '6, 10. משפט פרמה ומונוטוניות')], 'ex8-s2': [(1, '8. כלל לופיטל')], 'ex8-s3': [(1, '8. כלל לופיטל')],
-        'ex8-s4': [(1, '11–12. קמירות וקעירות, נקודת פיתול')], 'ex8-s5': [(1, '11–12. קמירות וקעירות, נקודת פיתול')],
+        'ex8-s4': [(1, '11-12. קמירות וקעירות, נקודת פיתול')], 'ex8-s5': [(1, '11-12. קמירות וקעירות, נקודת פיתול')],
         'ex8-s6': [(1, '14. אסימפטוטה משופעת / אופקית')],
         'ex9-s1': [(1, _INV)], 'ex9-s2': [(1, '10. מונוטוניות')], 'ex9-s3': [(1, _INV)], 'ex9-s4': [(1, _INV)],
         'ex10-s1': [(3, _IX + ' - עמודת האינטגרלים')], 'ex10-s2': [(2, _TRIG), (3, _IX + ' - עמודת האינטגרלים')],
@@ -291,12 +291,12 @@ FORMULAS = {
         'ex12-s7': [(2, '19. גזירת אינטגרל עם גבולות משתנים'), (1, '8. כלל לופיטל')], 'ex12-s8': [(2, '18. נוסחת ניוטון-לייבניץ')],
         'ex12-s10': [(2, '18. נוסחת ניוטון-לייבניץ - "f רציפה ב-[a,b]"')], 'ex12-s11': [(2, '20. אורך קשת')],
         'ex13-s1': [(2, 'VI. אינטגרל מוכלל')], 'ex13-s2': [(2, 'VI. אינטגרל מוכלל')],
-        'ex13-s3': [(2, '21, 23. מבחן ההשוואה הראשון ו-1/xᵖ')], 'ex13-s4': [(2, '22–23. מבחן ההשוואה הגבולי ו-1/xᵖ')],
+        'ex13-s3': [(2, '21, 23. מבחן ההשוואה הראשון ו-1/xᵖ')], 'ex13-s4': [(2, '22-23. מבחן ההשוואה הגבולי ו-1/xᵖ')],
         'ex13-s5': [(2, 'VI. אינטגרל מוכלל')],
     },
     'A': {
-        'ex1-s1': [(1, '7–8. המספר הצמוד והמודול')], 'ex1-s3': [(1, '8. מודול: z·z̄ = |z|²')], 'ex1-s6': [(1, '7. המספר המרוכב הצמוד')],
-        'ex1-s7': [(1, '8. מודול של מספר מרוכב')], 'ex1-s8': [(1, '7. הצמוד - טענות 1–2: ממשי / מדומה טהור')],
+        'ex1-s1': [(1, '7-8. המספר הצמוד והמודול')], 'ex1-s3': [(1, '8. מודול: z·z̄ = |z|²')], 'ex1-s6': [(1, '7. המספר המרוכב הצמוד')],
+        'ex1-s7': [(1, '8. מודול של מספר מרוכב')], 'ex1-s8': [(1, '7. הצמוד - טענות 1-2: ממשי / מדומה טהור')],
         'ex1-s9': [(1, '8. מודול של מספר מרוכב')], 'ex1-s10': [(1, '8. מודול של מספר מרוכב')],
         'ex1-s12': [(1, '9. הצגה קוטבית')], 'ex1-s13': [(1, '9. טענה 2 - נוסחת דה-מואבר')], 'ex1-s14': [(1, '9. טענה 2 - נוסחת דה-מואבר')],
         'ex2-s1': [(1, '9. טענה 3 - n הפתרונות של zⁿ = w')], 'ex2-s2': [(1, '9. טענה 3 - n הפתרונות של zⁿ = w')],
@@ -333,6 +333,121 @@ def inject_chips(k, page):
 
 
 # ---------------------------------------------------------------- HTML
+
+# ---------------------------------------------------------------- לו"ז שעתי לכל יום (מתחיל ב-10:00)
+DAY_START = 10 * 60
+BREAK, SWITCH, LUNCH, CHUNK = 10, 15, 45, 80      # הפסקה קצרה, מעבר בין קורסים, צהריים, הכי הרבה דקות למידה ברצף
+
+
+def sec_min(k, u):
+    """כמה דקות לסעיף: ביחידות הראשונות הסעיפים קצרים, בהמשך (נגזרות, אינטגרלים, מרחבים) ארוכים יותר"""
+    return (15 if u <= 4 else 20) if k == 'C' else (15 if u <= 2 else 20)
+
+
+def r5(m): return -(-m // 5) * 5
+
+
+def hm(m): return f'{m // 60}:{m % 60:02d}'
+
+
+def test_min(t, items):
+    if t['kind'] == 'mistakes': return 45 if t['title'] == 'מבחן טעויות' else 30
+    n_mc = sum(1 for i in t['items'] if items[i]['mc'])
+    n_op = len(t['items']) - n_mc
+    if t['kind'] == 'exam': return min(180, r5(n_mc * 5 + n_op * 18))
+    return r5(n_mc * 4 + n_op * 15 + 5)       # + 5 דקות לצילום והגשה
+
+
+def schedule(i, units, items, tests, days):
+    """הלו"ז של יום i: שורות לראש היום, זמנים למשימות (לפי data-id) ושעת התחלה לכל סעיף"""
+    rows, task, sec = [], {}, {}
+    t = [DAY_START]
+    lunch = [False]
+
+    def add(kind, mins, text, tid=None):
+        # הפסקת צהריים: בהפסקה הראשונה שמתחילה אחרי 12:45 (או לפני המשימה הראשונה שמתחילה אחרי 12:45)
+        if kind != 'break' and not lunch[0] and t[0] >= 12 * 60 + 45:
+            lunch[0] = True
+            if rows and rows[-1][2] == 'break':
+                b = rows.pop(); t[0] = b[0]
+            rows.append((t[0], t[0] + LUNCH, 'break', '🍽️ הפסקת צהריים')); t[0] += LUNCH
+        a = t[0]; t[0] += mins
+        rows.append((a, t[0], kind, text))
+        if tid:
+            s0, _ = task.get(tid, (a, 0)); task[tid] = (s0, t[0])
+        return a
+
+    def pause(m, text='☕ הפסקה'):
+        if rows and rows[-1][2] != 'break': add('break', m, text)
+
+    def learn(k):
+        d = days[k][i]
+        if d['t'] != 'learn': return
+        if d.get('warm'):
+            add('do', 5, f'{SUBJ[k]["icon"]} {SUBJ[k]["name"]}: חימום', f'{k}-warm')
+        run = 0
+        for u, j, sid, title in d['secs']:
+            m = sec_min(k, u)
+            if run and run + m > CHUNK:
+                add('break', BREAK, '☕ הפסקה'); run = 0
+            sec[sid] = add('learn', m, f'{SUBJ[k]["icon"]} {SUBJ[k]["name"]}: סעיף {u}.{j}', f'{k}-learn')
+            run += m
+
+    def tests_of(k):
+        d = days[k][i]
+        out = []
+        if d['t'] in ('learn', 'exam', 'mistakes') and d.get('test'):
+            out.append((d['test'], 'test'))
+        if d.get('weekly'): out.append((d['weekly'], 'weekly'))
+        return out
+
+    def do_tests(k):
+        for key, kind in tests_of(k):
+            tt = tests[key]
+            pause(BREAK)
+            add('test', test_min(tt, items), f'{SUBJ[k]["icon"]} {SUBJ[k]["name"]}: {tt["title"]}', key)
+
+    def after(k):
+        d = days[k][i]
+        key = f'{DAYS[i].isoformat()}-{k}'
+        if d['t'] in ('exam', 'mistakes'):
+            pause(BREAK); add('do', 45, f'{SUBJ[k]["icon"]} {SUBJ[k]["name"]}: לפתור שוב את מה שלא הצליח', f'{key}-redo')
+        if d['t'] in ('mistakes', 'review', 'catchup'):
+            if d['t'] == 'catchup':
+                pause(BREAK); add('do', 120, f'{SUBJ[k]["icon"]} {SUBJ[k]["name"]}: השלמות', f'{key}-catch')
+            if d['t'] == 'review':
+                pause(BREAK); add('do', 60, f'{SUBJ[k]["icon"]} {SUBJ[k]["name"]}: סיכומי היחידות', f'{key}-keys')
+            pause(BREAK); add('do', 30, f'{SUBJ[k]["icon"]} {SUBJ[k]["name"]}: דף הנוסחאות', f'{key}-sheet')
+
+    order = ['C', 'A']
+    learning = [k for k in order if days[k][i]['t'] == 'learn']
+    exams = [k for k in order if days[k][i]['t'] in ('exam', 'mistakes')]
+    # בוקר: מבחן מלא (ראש צלול) או למידה
+    for k in exams:
+        if days[k][i]['t'] == 'exam':
+            do_tests(k)
+            pause(SWITCH)
+    for n, k in enumerate(learning):
+        if n: pause(SWITCH, '☕ הפסקה ומעבר לקורס השני')
+        learn(k)
+    if learning:
+        pause(SWITCH)
+    # אחר הצהריים: המבחנים היומיים, מבחני טעויות ומה שאחרי מבחן
+    for k in learning: do_tests(k)
+    for k in order:
+        if days[k][i]['t'] == 'mistakes': do_tests(k)
+    for k in order: after(k)
+    while rows and rows[-1][2] == 'break': rows.pop()
+    # מפתחות: k-warm / k-learn -> data-id האמיתי
+    out = {}
+    for tid, v in task.items():
+        if tid[1:2] == '-' and tid[0] in SUBJ and tid[2:] in ('warm', 'learn'):
+            out[f'{DAYS[i].isoformat()}-{tid}'] = v
+        else:
+            out[tid] = v
+    return rows, out, sec
+
+
 def build(site, data):
     units, items, tests, days = data
     here = [k for k in SUBJ if SUBJ[k]['site'] == site][0]
@@ -368,9 +483,13 @@ def build(site, data):
         btn = (f'<button type="button" class="pl-test-btn" data-test="{key}">להתחלת המבחן</button>'
                f'<button type="button" class="pl-file" data-file="test" data-key="{key}">📄 המבחן כקובץ, עם מקום לפתרון</button>' if k == here else
                f'<a class="pl-test-btn" href="{base(k)}?test={key}#plan-{key[:10]}">למבחן {SUBJ[k]["other"]} ↗</a>')
-        return (f'<li class="pl-task pl-test" data-id="{key}" data-test="{key}"><span class="pl-st" aria-hidden="true"></span><div class="pl-body">'
+        return (f'<li class="pl-task pl-test" data-id="{key}" data-test="{key}"><span class="pl-st" aria-hidden="true"></span><div class="pl-body">{tm(key)}'
                 f'<span class="pl-t">📝 {esc(t["title"])}</span> <span class="pl-sub">· {what}</span>'
                 f'<div class="pl-res"></div><div class="pl-act">{btn}</div></div></li>')
+
+    def tm(tid):
+        v = SCH[0][1].get(tid)
+        return f'<span class="pl-time">⏰ {hm(v[0])}-{hm(v[1])}</span>' if v else ''
 
     def col(k, i, day):
         d = days[k][i]
@@ -378,18 +497,19 @@ def build(site, data):
         b = base(k)
         steps = []
         if d['t'] == 'learn':
-            rng = ' + '.join(f'יחידה {u}' + (f', סעיפים {a}–{z}' if not (a == 1 and z == len(units[k][u]['secs'])) else ' כולה')
+            rng = ' + '.join(f'יחידה {u}' + (f', סעיפים {a}-{z}' if not (a == 1 and z == len(units[k][u]['secs'])) else ' כולה')
                              for u, a, z in d['spec'])
-            lis = ''.join(f'<li><a href="{b}#{sid}"><span class="pl-sn">{u}.{j}</span> {esc(t)}'
+            lis = ''.join(f'<li><a href="{b}#{sid}"><span class="pl-sn">{u}.{j}</span>'
+                          + (f'<span class="pl-st-t">{hm(SCH[0][2][sid])}</span>' if sid in SCH[0][2] else '') + f' {esc(t)}'
                           + (' <span class="pl-fs" title="משתמשים בדף הנוסחאות">📄</span>' if sid in FORMULAS[k] else '') + '</a></li>' for u, j, sid, t in d['secs'])
             if d.get('warm'):
                 wl = ''.join(f'<li><a href="{b}#{sid}"><span class="pl-sn">{u}.{j}</span> {esc(t)}</a> <span class="pl-sub">({when})</span></li>'
                              for when, (u, j, sid, t) in d['warm'])
-                steps.append(f'<li class="pl-task" data-id="{key}-warm"><label class="pl-cb"><input type="checkbox" aria-label="בוצע"></label><div class="pl-body">'
+                steps.append(f'<li class="pl-task" data-id="{key}-warm"><label class="pl-cb"><input type="checkbox" aria-label="בוצע"></label><div class="pl-body">{tm(key + "-warm")}'
                              f'<span class="pl-t">§. ⏱️ חימום, 5 דקות</span>'
                              f'<div class="pl-how">בלי לפתוח את הסעיף: לכתוב על דף איך מזהים את סוג השאלה ומה הצעד הראשון. '
                              f'אחר כך לפתוח ולהשוות ל"איך מזהים" ול"שלבי הפתרון".</div><ul class="pl-secs">{wl}</ul></div></li>')
-            steps.append(f'<li class="pl-task" data-id="{key}-learn"><label class="pl-cb"><input type="checkbox" aria-label="סיימתי ללמוד"></label><div class="pl-body">'
+            steps.append(f'<li class="pl-task" data-id="{key}-learn"><label class="pl-cb"><input type="checkbox" aria-label="סיימתי ללמוד"></label><div class="pl-body">{tm(key + "-learn")}'
                          f'<span class="pl-t">§. 📖 ללמוד במדריך · {rng}</span>'
                          f'<div class="pl-how">בכל סעיף: קוראים את ההסבר, פותרים לבד את שאלת הדוגמה, ורק אז פותחים את הפתרון. '
                          f'בסעיף עם 📄 - מוצאים את הנוסחה בדף הנוסחאות (הכפתור בתוך הסעיף).</div>'
@@ -409,13 +529,13 @@ def build(site, data):
                 steps.append(test_line(k, d['weekly']).replace('📝 מבחן טעויות שבועי', '§. 🔁 מבחן טעויות שבועי'))
         elif d['t'] in ('exam', 'mistakes'):
             steps.append(test_line(k, d['test']))
-            steps.append(f'<li class="pl-task" data-id="{key}-redo"><label class="pl-cb"><input type="checkbox" aria-label="בוצע"></label><div class="pl-body">'
+            steps.append(f'<li class="pl-task" data-id="{key}-redo"><label class="pl-cb"><input type="checkbox" aria-label="בוצע"></label><div class="pl-body">{tm(key + "-redo")}'
                          f'<span class="pl-t">✏️ אחרי הבדיקה: לפתור שוב לבד כל שאלה שלא הצליחה</span>'
                          f'<div class="pl-how">לפי המשוב, ואז להשוות לפתרון המלא.</div></div></li>')
             if d['t'] == 'mistakes':
                 steps.append(sheet_task(k, key))
         elif d['t'] == 'catchup':
-            steps.append(f'<li class="pl-task" data-id="{key}-catch"><label class="pl-cb"><input type="checkbox" aria-label="בוצע"></label><div class="pl-body">'
+            steps.append(f'<li class="pl-task" data-id="{key}-catch"><label class="pl-cb"><input type="checkbox" aria-label="בוצע"></label><div class="pl-body">{tm(key + "-catch")}'
                          f'<span class="pl-t">🧩 יום השלמות</span>'
                          f'<div class="pl-how">כל משימה בלוח שעוד לא הושלמה. הכפתור "רק מה שעוד לא עשיתי" למעלה מראה אותן.</div></div></li>')
             steps.append(sheet_task(k, key))
@@ -423,7 +543,7 @@ def build(site, data):
             steps.append(sheet_task(k, key))
             last = max(units[k])
             links = ' · '.join(f'<a href="{b}#ex{n}">{n}</a>' for n in range(1, last + 1))
-            steps.append(f'<li class="pl-task" data-id="{key}-keys"><label class="pl-cb"><input type="checkbox" aria-label="בוצע"></label><div class="pl-body">'
+            steps.append(f'<li class="pl-task" data-id="{key}-keys"><label class="pl-cb"><input type="checkbox" aria-label="בוצע"></label><div class="pl-body">{tm(key + "-keys")}'
                          f'<span class="pl-t">🔁 הסיכום ונקודות המפתח בסוף כל יחידה</span>'
                          f'<div class="pl-files">יחידות {links}</div>'
                          f'<div class="pl-how">לכל סוג שאלה: איך מזהים אותו ומה הצעד הראשון.</div></div></li>')
@@ -433,17 +553,18 @@ def build(site, data):
                 f'<ul class="pl-tasks">{"".join(steps)}</ul></div>')
 
     def sheet_task(k, key):
-        return (f'<li class="pl-task" data-id="{key}-sheet"><label class="pl-cb"><input type="checkbox" aria-label="בוצע"></label><div class="pl-body">'
+        return (f'<li class="pl-task" data-id="{key}-sheet"><label class="pl-cb"><input type="checkbox" aria-label="בוצע"></label><div class="pl-body">{tm(key + "-sheet")}'
                 f'<a class="pl-go" href="{base(k)}files/formulas.pdf" target="_blank" rel="noopener">📄 מעבר על דף הנוסחאות</a>'
                 f'<div class="pl-how">זה הדף שיהיה במבחן. לכל נוסחה: באיזה סוג שאלה משתמשים בה.</div></div></li>')
 
     h = ['\n    <!-- plan:start --><section class="plan-section" id="plan" aria-labelledby="planTitle">',
-         '<h2 id="planTitle">🗓️ לוח למידה · 20.12–14.1</h2>',
-         '<p class="pl-intro">חדו״א 1 ואלגברה לינארית במקביל, בימים א׳–ה׳. בכל יום, בכל קורס:</p>',
+         '<h2 id="planTitle">🗓️ לוח למידה · 20.12-14.1</h2>',
+         '<p class="pl-intro">חדו״א 1 ואלגברה לינארית במקביל, בימים א׳-ה׳. בכל יום, בכל קורס:</p>',
          '<ol class="pl-rules"><li><b>📖 ללמוד</b> את הסעיפים של היום במדריך.</li>'
          '<li><b>📝 מבחן יומי</b> משאלות ממבחנים קודמים שמתאימות למה שכבר למדת - לא השאלות שבמדריך. '
          'כל שאלה מופיעה ביום שבו מסיימים את הסעיפים שהיא צריכה, ובימים שאין שאלות כאלה כתוב שאין מבחן. '
          'פותרים על דף, מצלמים ומגישים (באמריקאיות בוחרים תשובה בדף). הבדיקה היא מול הפתרון של המבחן, ומקבלים ציון ומשוב לכל שאלה.</li></ol>'
+         '<p class="pl-intro">⏰ כל יום מתחיל ב-10:00. ליד כל משימה ובכל סעיף כתובה השעה, ובראש כל יום יש את הלו״ז המלא - כולל הפסקות והפסקת צהריים.</p>'
          '<p class="pl-intro">בסוף הלוח: מבחנים מלאים שלא הופיעו במבחנים היומיים, ומבחן טעויות - כל שאלה שקיבלה פחות מ-70. בדיקת הפתרונות הכתובים משתמשת במפתח של "✨ חיפוש חכם".</p>',
          '<div class="pl-top">'
          + ''.join(f'<div class="pl-prog" data-s="{k}"><div class="pl-prog-h">{SUBJ[k]["icon"]} {SUBJ[k]["name"]} <b class="pl-pc">0%</b></div>'
@@ -459,14 +580,27 @@ def build(site, data):
          '<div class="pl-row"><button type="button" class="pl-btn" id="plExport">⬇️ הורדת קובץ גיבוי</button>'
          '<label class="pl-chip"><input type="file" accept=".json,application/json" id="plImport" hidden>⬆️ שחזור מקובץ</label></div>'
          '<p class="pl-how" id="plSaveMsg" aria-live="polite"></p></div>']
+    SCH = [None]
     for i, day in enumerate(DAYS):
+        SCH[0] = schedule(i, units, items, tests, days)
         if i % 5 == 0:
             if i: h.append('</div>')
             h.append(f'<div class="pl-week"><h3 class="pl-wh">שבוע {i // 5 + 1} <span>{WEEKS[i // 5]}</span></h3>')
         cols = col('C', i, day) + col('A', i, day)
+        rows = SCH[0][0]
+        merged = []                                   # סעיפים רצופים של אותו קורס - בשורה אחת
+        for a, z, kind, text in rows:
+            if merged and kind == 'learn' and merged[-1][2] == 'learn' and merged[-1][3].split(':')[0] == text.split(':')[0]:
+                merged[-1] = (merged[-1][0], z, 'learn', merged[-1][3] + ', ' + text.split('סעיף ')[1])
+            else:
+                merged.append((a, z, kind, text))
+        merged = [(a, z, kind, text.replace(': סעיף ', ': סעיפים ', 1) if kind == 'learn' and ',' in text else text) for a, z, kind, text in merged]
+        tl = ''.join(f'<li class="pl-sk-{kind}"><span class="pl-sk-t">{hm(a)}-{hm(z)}</span> {esc(text)}</li>' for a, z, kind, text in merged)
         h.append(f'<article class="pl-day" id="plan-{day.isoformat()}" data-date="{day.isoformat()}">'
                  f'<header class="pl-dh"><span class="pl-dn">יום {DAY_NAMES[day.weekday()]}</span> <span class="pl-dd">{day.day}.{day.month}</span>'
-                 f'<span class="pl-badge"></span></header><div class="pl-cols">{cols}</div></article>')
+                 f'<span class="pl-dt">{hm(rows[0][0])}-{hm(rows[-1][1])}</span><span class="pl-badge"></span></header>'
+                 f'<details class="pl-sched"><summary>🕙 הלו״ז של היום, שעה אחרי שעה</summary><ol>{tl}</ol></details>'
+                 f'<div class="pl-cols">{cols}</div></article>')
     h.append('</div>')
     # רק מה שהמבחנים של האתר הזה צריכים
     mine = {key: t for key, t in tests.items() if t['subj'] == here}
@@ -474,7 +608,7 @@ def build(site, data):
     def summary(k, i):
         d = days[k][i]
         if d['t'] == 'learn':
-            rng = ' + '.join(f'יחידה {u}' + (f' סעיפים {a}–{z}' if not (a == 1 and z == len(units[k][u]['secs'])) else ' כולה') for u, a, z in d['spec'])
+            rng = ' + '.join(f'יחידה {u}' + (f' סעיפים {a}-{z}' if not (a == 1 and z == len(units[k][u]['secs'])) else ' כולה') for u, a, z in d['spec'])
             out = ['חימום 5 דקות'] if d.get('warm') else []
             out.append('ללמוד ' + rng)
             if d['test']: out.append(f'מבחן יומי ({len(tests[d["test"]]["items"])} שאלות)')
@@ -482,7 +616,10 @@ def build(site, data):
             return ', '.join(out)
         return {'exam': lambda: 'מבחן מלא: ' + d['title'], 'mistakes': lambda: 'מבחן טעויות + דף הנוסחאות',
                 'review': lambda: 'סיכומי היחידות + דף הנוסחאות', 'catchup': lambda: 'יום השלמות + דף הנוסחאות'}[d['t']]()
-    cal = [dict(date=day.isoformat(), C=summary('C', i), A=summary('A', i)) for i, day in enumerate(DAYS)]
+    cal = []
+    for i, day in enumerate(DAYS):
+        r = schedule(i, units, items, tests, days)[0]
+        cal.append(dict(date=day.isoformat(), C=summary('C', i), A=summary('A', i), start=hm(r[0][0]), end=hm(r[-1][1])))
     pdata = dict(subj=here, name=SUBJ[here]['name'], tests=mine, items={i: items[i] for i in sorted(need)}, fsPages=FS_PAGES[here], cal=cal)
     h.append('<script type="application/json" id="planData">' + json.dumps(pdata, ensure_ascii=False).replace('</', '<\\/') + '</script>')
     h.append('</section><!-- plan:end -->\n')
@@ -531,7 +668,8 @@ def write_hub_data(section):
             for li in re.finditer(r'<li class="pl-task[^"]*" data-id="([^"]+)"( data-test="[^"]+")?.*?<(?:span class="pl-t"|a class="pl-go"[^>]*)>(.*?)</(?:span|a)>(?:\s*<span class="pl-sub">(.*?)</span>)?', col, flags=re.S):
                 t = re.sub(r'<[^>]+>', '', li.group(3)).strip()
                 sub = html.unescape(re.sub(r'<[^>]+>', '', li.group(4) or '')).strip(' ·')
-                tasks.append(dict(id=li.group(1), test=bool(li.group(2)), t=html.unescape(t), sub=sub))
+                tmm = re.search(r'<span class="pl-time">⏰ (.*?)</span>', li.group(0))
+                tasks.append(dict(id=li.group(1), test=bool(li.group(2)), t=html.unescape(t), sub=sub, time=tmm.group(1) if tmm else ''))
             none = re.search(r'<li class="pl-none">.*?<span class="pl-t">(.*?)</span>', col, flags=re.S)
             day[k] = dict(tasks=tasks, note=html.unescape(none.group(1)) if none else '')
         out.append(day)
