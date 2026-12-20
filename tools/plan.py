@@ -388,7 +388,9 @@ _STEPS = {}
 
 
 def _lin(n):
-    from bs4 import NavigableString
+    from bs4 import NavigableString, Comment
+    if isinstance(n, Comment):
+        return ' '
     if isinstance(n, NavigableString):
         return str(n)
     t = n.name
@@ -433,9 +435,21 @@ def steps_of(k, sid):
             if el is None or el.name == 'h3':
                 continue
             out[h['id']] = [re.sub(r'\s+', ' ', _lin(li.find(class_='tline') or li)).strip() for li in el.select('ol.steps > li')]
+        sol = {}
+        for smp in soup.select('div.sample[id]'):
+            m = re.match(r'(ex\d+-s\d+)(?:-q(\d+))?-sample$', smp['id'])
+            if m:
+                sol.setdefault(m[1], {})[m[2] or '1'] = [re.sub(r'\s+', ' ', _lin(x)).strip() for x in smp.select('.sol-step .sol-title')]
         _STEPS[k] = out
+        _STEPS[k + ':sol'] = sol
     fs = FS_STEP[k].get(sid, {})
     return [[t, [f'{FORMULAS[k][sid][j][1]} · עמ׳ {FORMULAS[k][sid][j][0]}' for j in fs.get(i, [])]] for i, t in enumerate(_STEPS[k].get(sid, []))]
+
+
+def sol_titles(k, sid):
+    """{מספר שאלה לדוגמה: [כותרות שלבי הפתרון של השאלה עצמה]}"""
+    steps_of(k, sid)
+    return _STEPS[k + ':sol'].get(sid, {})
 
 
 # ---------------------------------------------------------------- HTML
@@ -633,10 +647,10 @@ def build(site, data):
                 qn += 1
                 qs.append(f'<a class="pl-qc" href="{b}#hl:{x}" title="שאלה {qn} בקובץ השאלות = '
                           + (f'שאלה לדוגמה {n} מתוך {len(ids)} בסעיף' if len(ids) > 1 else 'השאלה לדוגמה בסעיף') + f'">{qn}</a>')
-            out.append(f'<li><a href="{b}#{sid}">' + (f'<span class="pl-st-t">{hm(SCH[0][2][(k, sid)])}</span>' if (k, sid) in SCH[0][2] else '')
+            out.append(f'<li class="pl-sec" data-sid="{sid}"><label class="pl-cb pl-cb-s"><input type="checkbox" aria-label="סיימתי את סעיף {u}.{j}"></label><div class="pl-sec-b"><a href="{b}#{sid}">' + (f'<span class="pl-st-t">{hm(SCH[0][2][(k, sid)])}</span>' if (k, sid) in SCH[0][2] else '')
                        + f'<span class="pl-sn">{u}.{j}</span> {esc(t)}'
                        + (' <span class="pl-fs" title="משתמשים בדף הנוסחאות">📄</span>' if sid in FORMULAS[k] else '') + '</a>'
-                       + (f'<div class="pl-qrow"><span>{"שאלות" if len(qs) > 1 else "שאלה"} בקובץ:</span>{"".join(qs)}</div>' if qs else '<div class="pl-q0">אין בסעיף שאלה לדוגמה - רק לקרוא</div>') + '</li>')
+                       + (f'<div class="pl-qrow"><span>{"שאלות" if len(qs) > 1 else "שאלה"} בקובץ:</span>{"".join(qs)}</div>' if qs else '<div class="pl-q0">אין בסעיף שאלה לדוגמה - רק לקרוא</div>') + '</div></li>')
         return ''.join(out)
 
     def test_qs(k, key):
@@ -668,12 +682,12 @@ def build(site, data):
                              f'אחר כך לפתוח ולהשוות ל"איך מזהים" ול"שלבי הפתרון".</div><ul class="pl-secs">{wl}</ul></div></li>')
             steps.append(f'<li class="pl-task" data-id="{key}-learn"><label class="pl-cb"><input type="checkbox" aria-label="סיימתי ללמוד"></label><div class="pl-body">{tm(key + "-learn")}'
                          f'<span class="pl-t">📖 ללמוד במדריך · {rng}</span>'
-                         f'<div class="pl-how">בכל סעיף: קוראים את ההסבר, פותרים לבד את שאלת הדוגמה, ורק אז פותחים את הפתרון. '
+                         f'<div class="pl-how">בכל סעיף: קוראים את ההסבר, פותרים לבד את שאלת הדוגמה, ורק אז פותחים את הפתרון. סיימת סעיף? מסמנים ✓ לידו - סעיף שלא סומן עד חצות עובר ליום הלמידה הבא. '
                          f'בסעיף עם 📄 - מוצאים את הנוסחה בדף הנוסחאות (הכפתור בתוך הסעיף).</div>'
                          f'<ol class="pl-secs">{lis}</ol>'
                          f'<div class="pl-act"><button type="button" class="pl-file" data-file="learn" data-base="{b}" data-name="{esc(SUBJ[k]["name"])}" '
                          f'data-day="{day.isoformat()}" data-rng="{esc(rng)}" '
-                         f'data-secs="{esc(json.dumps([[sid, f"{u}.{j}", t, steps_of(k, sid), [f"{w} · עמ׳ {p}" for p, w in FORMULAS[k].get(sid, [])], {str(q): v for q, v in _HL_ALL.get((k, sid), {}).items()}] for u, j, sid, t in d["secs"]], ensure_ascii=False))}" '
+                         f'data-secs="{esc(json.dumps([[sid, f"{u}.{j}", t, steps_of(k, sid), [f"{w} · עמ׳ {p}" for p, w in FORMULAS[k].get(sid, [])], {str(q): v for q, v in _HL_ALL.get((k, sid), {}).items()}, sol_titles(k, sid)] for u, j, sid, t in d["secs"]], ensure_ascii=False))}" '
                          f'data-warm="{esc(json.dumps([[sid, f"{u}.{j}", t, when] for when, (u, j, sid, t) in d.get("warm", [])], ensure_ascii=False))}">'
                          f'📄 קובץ השאלות של היום, עם מקום לפתרון</button></div></div></li>')
             if d['test']:
