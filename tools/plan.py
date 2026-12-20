@@ -548,7 +548,7 @@ def build(site, data):
                     'אחרי הבדיקה, במשוב של כל שאלה יש קישור לסעיף במדריך שמלמד איך פותרים אותה.</div>')
         b = base(k)
         lis = ''.join(f'<li><b>שאלה {n}</b> · {esc(items[iid]["label"])}<span class="pl-qg">'
-                      + ''.join(f'<a href="{b}#hl:{sid}">📖 {num} {esc(gt)}</a>' for num, sid, gt in items[iid]['guide']) + '</span></li>'
+                      + ''.join(f'<a href="{b}#hl:{sid}~{iid}">📖 {num} {esc(gt)}</a>' for num, sid, gt in items[iid]['guide']) + '</span></li>'
                       for n, iid in enumerate(tt['items'], 1))
         return f'<details class="pl-tq"><summary>השאלות במבחן ואיפה לומדים אותן במדריך</summary><ol class="pl-qs">{lis}</ol></details>'
 
@@ -685,11 +685,12 @@ def build(site, data):
     for i, day in enumerate(DAYS):
         r = schedule(i, units, items, tests, days)[0]
         cal.append(dict(date=day.isoformat(), C=summary('C', i), A=summary('A', i), start=hm(r[0][0]), end=hm(r[-1][1])))
-    from plan_hl import HL
+    from plan_hl import HL, HLX
     hl = {}
     for (k, sid), d in HL.items():
         if k == here: hl[sid] = {str(n): v for n, v in d.items()}
-    pdata = dict(subj=here, name=SUBJ[here]['name'], hl=hl, tests=mine, items={i: items[i] for i in sorted(need)}, fsPages=FS_PAGES[here], cal=cal)
+    hlx = {iid: d for iid, d in HLX.items() if (iid[:2].isdigit()) == (here == 'C')}
+    pdata = dict(subj=here, name=SUBJ[here]['name'], hl=hl, hlx=hlx, tests=mine, items={i: items[i] for i in sorted(need)}, fsPages=FS_PAGES[here], cal=cal)
     h.append('<script type="application/json" id="planData">' + json.dumps(pdata, ensure_ascii=False).replace('</', '<\\/') + '</script>')
     h.append('</section><!-- plan:end -->\n')
     return ''.join(h)

@@ -36,6 +36,7 @@
   .pl-day.is-late .pl-badge{ background:#FFF1D6; color:#8A5A00; }
   .pl-cols{ display:grid; grid-template-columns:1fr 1fr; }
   .hl-step{ background:linear-gradient(transparent 0, #FFF1A8 0); border-radius:8px; box-shadow:0 0 0 4px #FFF1A8; }
+  .hl-dim{ opacity:.38; }
   .hl-note{ margin:0 0 10px; padding:8px 12px; border-radius:10px; background:#FFF8D6; border:1.5px solid #F0D96A; font-weight:700; font-size:.92rem; }
   .hl-note a{ color:#2B4C8C; }
   .pl-day-list{ padding:10px 14px 14px; }
@@ -401,7 +402,7 @@
       var it = DATA.items[id], q = document.createElement('div'); q.className = 'plt-q';
       q.innerHTML = '<div class="plt-qh"><span class="plt-qn">' + (i + 1) + '</span><span>' + esc(it.label) + '</span>'
         + (it.subs ? '<span class="plt-subs">' + esc(subsTxt(it)) + ' בלבד</span>' : '') + '</div>'
-        + ((it.guide || []).length ? '<div class="plt-guide">📖 במדריך: ' + it.guide.map(function(g){ return '<a href="' + esc(location.pathname) + '#hl:' + esc(g[1]) + '" target="_blank" rel="noopener">' + esc(g[0] + ' ' + g[2]) + ' ↗</a>'; }).join(' · ') + '</div>' : '');
+        + ((it.guide || []).length ? '<div class="plt-guide">📖 במדריך: ' + it.guide.map(function(g){ return '<a href="' + esc(location.pathname) + '#hl:' + esc(g[1]) + '~' + esc(id) + '" target="_blank" rel="noopener">' + esc(g[0] + ' ' + g[2]) + ' ↗</a>'; }).join(' · ') + '</div>' : '');
       if(it.k === 'hw'){
         if(it.crop){ var bx = document.createElement('div'); bx.className = 'plt-img'; q.appendChild(bx); drawCrop(it, bx); }
         var a = document.createElement('a'); a.className = 'plt-open'; a.target = '_blank'; a.rel = 'noopener';
@@ -507,7 +508,7 @@
       var links = it.k === 'hw'
         ? '<a href="files/' + esc(it.f) + '-solution.pdf" target="_blank" rel="noopener">הפתרון הרשמי ↗</a>'
         : '<a href="#rv-' + esc(id) + '-sample" data-close>הפתרון המלא ←</a>'
-          + (it.guide || []).map(function(g){ return '<a href="#hl:' + esc(g[1]) + '" data-close>📖 במדריך: ' + esc(g[0] + ' ' + g[2]) + '</a>'; }).join('');
+          + (it.guide || []).map(function(g){ return '<a href="#hl:' + esc(g[1]) + '~' + esc(id) + '" data-close>📖 במדריך: ' + esc(g[0] + ' ' + g[2]) + '</a>'; }).join('');
       q.innerHTML = '<div class="plt-qh"><span class="plt-qn">' + (i + 1) + '</span><span>' + esc(it.label) + '</span>'
         + (it.subs ? '<span class="plt-subs">' + esc(subsTxt(it)) + '</span>' : '') + '<span class="plt-v ' + x.v + '">' + VN[x.v] + ' · ' + x.s + '</span></div>'
         + '<p class="plt-fb">' + esc(x.fb) + '</p><div class="plt-links">' + links + '</div>';
@@ -837,19 +838,27 @@
   function hlGo(){
     var h = decodeURIComponent(location.hash.slice(1));
     if(h.indexOf('hl:') !== 0) return;
-    var m = /^(ex\d+-s\d+)(?:-q(\d+))?(-sample)?$/.exec(h.slice(3)); if(!m) return;
+    var parts = h.slice(3).split('~'), item = parts[1] || '';
+    var m = /^(ex\d+-s\d+)(?:-q(\d+))?(-sample)?$/.exec(parts[0]); if(!m) return;
     var sid = m[1], qn = m[3] ? +(m[2] || 1) : 0, h3 = document.getElementById(sid); if(!h3) return;
-    [].forEach.call(document.querySelectorAll('.hl-step'), function(x){ x.classList.remove('hl-step'); });
+    [].forEach.call(document.querySelectorAll('.hl-step, .hl-dim'), function(x){ x.classList.remove('hl-step', 'hl-dim'); });
     [].forEach.call(document.querySelectorAll('.hl-note'), function(x){ x.remove(); });
     var box = null, el = h3.nextElementSibling;
     while(el && !(el.matches && el.matches('h3.q'))){ if(el.classList && el.classList.contains('callout-steps')){ box = el; break; } el = el.nextElementSibling; }
     if(!box){ h3.scrollIntoView(); return; }
-    var lis = box.querySelectorAll('ol.steps > li'), pick = ((DATA.hl || {})[sid] || {})[String(qn)];
-    [].forEach.call(lis, function(li, i){ if(!pick || pick.indexOf(i) >= 0) li.classList.add('hl-step'); });
+    var lis = box.querySelectorAll('ol.steps > li');
+    var pick = qn ? ((DATA.hl || {})[sid] || {})[String(qn)] : (((DATA.hlx || {})[item] || {})[sid]);
+    var nums = [];
+    [].forEach.call(lis, function(li, i){
+      var on = !pick || pick.indexOf(i) >= 0;
+      li.classList.add(on ? 'hl-step' : 'hl-dim'); if(on) nums.push(i + 1);
+    });
+    var who = qn ? 'שאלה לדוגמה ' + qn + ' בסעיף הזה' : (item && DATA.items && DATA.items[item] ? 'השאלה מהמבחן (' + DATA.items[item].label + ')' : 'השאלה מהמבחן');
+    var which = !pick || nums.length === lis.length ? 'עוברת על כל השלבים כאן - כולם מסומנים בצהוב.'
+      : 'צריכה רק את ' + (nums.length === 1 ? 'שלב ' + nums[0] : 'שלבים ' + nums.join(', ')) + ' - מסומנים בצהוב. השאר מעומעמים.';
     var note = document.createElement('div'); note.className = 'hl-note';
-    var sampleId = qn ? h.slice(3) : '';
-    note.innerHTML = '🖍️ ' + (qn ? 'מסומנים בצהוב השלבים ששאלה לדוגמה ' + qn + ' בסעיף הזה צריכה.' : 'מסומנים בצהוב השלבים של הסעיף הזה - כך פותרים את החלק הזה של השאלה מהמבחן.')
-      + (sampleId && document.getElementById(sampleId) ? ' <a href="#' + sampleId + '">לשאלה עצמה ↓</a>' : '');
+    var sampleId = qn ? parts[0] : '';
+    note.innerHTML = '🖍️ ' + esc(who) + ' ' + which + (sampleId && document.getElementById(sampleId) ? ' <a href="#' + sampleId + '">לשאלה עצמה ↓</a>' : '');
     box.insertBefore(note, box.firstChild);
     var go = function(){ var y = box.getBoundingClientRect().top + window.scrollY - 90; window.scrollTo(0, y); };
     [30, 250, 700].forEach(function(ms){ setTimeout(go, ms); });
