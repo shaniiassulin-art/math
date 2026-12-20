@@ -144,6 +144,22 @@
   .pl-fl a{ color:var(--pl); font-weight:700; }
   .pl-opt .pl-t{ color:var(--ink-soft, #5B5F6B); }
   .pl-act{ margin-top:6px; }
+  .pl-cal{ margin:10px 0 14px; padding:10px; border:1.5px solid #E4DCCB; border-radius:16px; background:#fff; }
+  .pl-cal-h, .pl-cal-g{ display:grid; grid-template-columns:repeat(5, 1fr) .6fr .6fr; gap:4px; }
+  .pl-cal-h span{ text-align:center; font-size:.78rem; font-weight:800; color:#5B5F6B; padding-bottom:4px; }
+  .pl-cd{ min-height:56px; border-radius:10px; border:1px solid #EEE7DA; background:#FDFBF7; font:inherit; color:inherit; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:4px 2px; cursor:pointer; }
+  .pl-cd b{ font-size:.86rem; font-variant-numeric:tabular-nums; }
+  .pl-cd small{ font-size:.7rem; min-height:1em; line-height:1; }
+  .pl-cd-dots{ display:flex; gap:3px; } .pl-cd-dots i{ width:6px; height:6px; border-radius:50%; background:#2E8B57; } .pl-cd-dots i.pl-cd-A{ background:#7B4FB8; }
+  .pl-cd-off{ cursor:default; background:transparent; border-style:dashed; color:#B5B0A6; font-size:.72rem; }
+  .pl-cd.is-today{ border:2px solid var(--pl); }
+  .pl-cd.is-done{ background:#EAF6EE; } .pl-cd.is-done b::after{ content:' ✓'; color:#1E6B3A; }
+  .pl-cd.is-late{ background:#FFF4E0; }
+  .pl-cd.is-sel{ background:var(--pl); color:#fff; border-color:var(--pl); } .pl-cd.is-sel .pl-cd-dots i{ box-shadow:0 0 0 1.5px #fff; }
+  .pl-cal-k{ margin:8px 0 0; font-size:.78rem; color:#5B5F6B; }
+  .plan-section.one-day .pl-day:not(.is-sel){ display:none !important; }
+  .plan-section.one-day .pl-day.is-sel, .plan-section.one-day .pl-week{ display:block !important; }
+  .plan-section.one-day .pl-wh{ display:none; }
   .pl-ov{ margin:10px 0 14px; border:1.5px solid #E4DCCB; border-radius:16px; background:#fff; padding:0 14px; }
   .pl-ov > summary{ cursor:pointer; min-height:48px; display:flex; align-items:center; font-weight:800; font-size:1.02rem; color:var(--pl); }
   .pl-ov-w{ margin:12px 0 6px; font-size:.95rem; } .pl-ov-w span{ color:#5B5F6B; font-weight:600; font-size:.85rem; }
@@ -300,8 +316,9 @@
       document.body.classList.add('plan-mode');
       var mt = document.getElementById('menuToggle'); if(mt) mt.checked = false;
       var t = target();
-      setTimeout(function(){ if(window.__mathRestoring) return; if(t && t !== sec) t.scrollIntoView();
-        else if(today >= days[0].dataset.date && today <= days[days.length - 1].dataset.date) goToday(); else window.scrollTo(0, 0); }, first ? 500 : 0);
+      setTimeout(function(){ if(window.__mathRestoring) return;
+        if(t && t.classList && t.classList.contains('pl-day') && typeof selectDay === 'function'){ selectDay(t.dataset.date, true); return; }
+        if(t && t !== sec) t.scrollIntoView(); else window.scrollTo(0, 0); }, first ? 500 : 0);
     } else {
       document.body.classList.remove('plan-mode');
       var t2 = target();
@@ -393,7 +410,6 @@
     });
     secItems.forEach(function(li){ var on = !!done[li.dataset.id]; li.classList.toggle('done', on); li.querySelector('.pl-cb-s input').checked = on; });
     countables(sec).forEach(function(li){ var s = li.classList.contains('pl-sec') ? li._k : li.closest('[data-s]').dataset.s; tot[s]++; if(isDone(li)) ok[s]++; });
-    [].forEach.call(sec.querySelectorAll('.pl-ov-d'), function(x){ x.classList.toggle('is-today', x.dataset.date === today); });
     days.forEach(function(d){
       var all = countables(d), n = all.filter(isDone).length;
       var full = n === all.length, past = d.dataset.date < today, now = d.dataset.date === today;
@@ -402,6 +418,8 @@
       d.classList.toggle('is-future', d.dataset.date > today);
       d.classList.toggle('is-late', past && !full);
       d.querySelector('.pl-badge').textContent = full ? '✓ הושלם' : now ? 'היום' : past ? (all.length - n) + ' לא הושלמו' : '';
+      var cb2 = sec.querySelector('.pl-cd[data-date="' + d.dataset.date + '"]');
+      if(cb2){ cb2.classList.toggle('is-today', now); cb2.classList.toggle('is-done', full && all.length > 0); cb2.classList.toggle('is-late', past && !full); }
     });
     sec.querySelectorAll('.pl-prog').forEach(function(p){
       var s = p.dataset.s, subjOf = function(li){ return li._k || (li.closest('[data-s]') || {dataset: {}}).dataset.s; };
@@ -440,19 +458,23 @@
     if(e.key === RES) res = load(RES, {});
     if(e.key === KEY || e.key === RES) paint();
   });
-  function goToday(){
-    var d = days.filter(function(x){ return x.dataset.date >= today; })[0] || days[days.length - 1];
-    if(d && !d.offsetParent){ openBox.checked = false; setOpen(); }
-    if(d) d.scrollIntoView({block: 'start'});
-  }
+  function goToday(){ selectDay(defaultDate(), true); }
   document.getElementById('plToday').addEventListener('click', goToday);
-  // מהלוז של כל התקופה ליום עצמו (בלי לצאת מהלוח)
-  sec.addEventListener('click', function(e){
-    var x = e.target.closest && e.target.closest('a.pl-ov-d'); if(!x) return;
-    e.preventDefault(); var d = document.getElementById('plan-' + x.dataset.date); if(!d) return;
-    if(!d.offsetParent){ openBox.checked = false; setOpen(); }
-    d.scrollIntoView({block: 'start'});
-  });
+  // 📅 לוח שנה: רואים רק את היום שנבחר
+  var calBtns = [].slice.call(sec.querySelectorAll('.pl-cd[data-date]')), SELK = 'studyPlan_v2:sel';
+  function defaultDate(){ return (days.filter(function(x){ return x.dataset.date >= today; })[0] || days[days.length - 1]).dataset.date; }
+  function selectDay(date, scroll){
+    var d = days.filter(function(x){ return x.dataset.date === date; })[0]; if(!d) return;
+    days.forEach(function(x){ x.classList.toggle('is-sel', x === d); });
+    calBtns.forEach(function(b){ var on = b.dataset.date === date; b.classList.toggle('is-sel', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    sec.classList.add('one-day');
+    try { sessionStorage.setItem(SELK, date); } catch(e){}
+    if(scroll) d.scrollIntoView({block: 'start'});
+  }
+  calBtns.forEach(function(b){ b.addEventListener('click', function(){ selectDay(b.dataset.date, true); }); });
+  (function(){ var sv = null; try { sv = sessionStorage.getItem(SELK); } catch(e){}
+    var h = /^#plan-(\d{4}-\d\d-\d\d)$/.exec(location.hash);
+    selectDay(h ? h[1] : (sv && days.some(function(x){ return x.dataset.date === sv; }) ? sv : defaultDate())); })();
 
   // =====================================================================================
   // ---------- המבחן היומי ----------

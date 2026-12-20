@@ -42,7 +42,7 @@ DAYS = [d for d in DAYS if d.weekday() not in (4, 5)]            # בלי שיש
 # שיעורי בית (WeBWorK) שנוספים ללוז של יום מסוים - תוספת, לא במקום הלמידה של הנושא
 HW = {
     D(2026, 12, 21): [dict(
-        k='C', id='ww10', mins=120, unit=10, n=13,
+        k='C', id='ww10', mins=120, unit=10, n=13, first=True,
         title='שיעורי בית: WeBWorK 10 - אינטגרלים לא מסוימים',
         url='https://webwork.iucc.ac.il/webwork2/AZ_calculus_1_2027_a/ex_10_indefinite_integrals_2027/',
         items=[(1, '∫(e²ˣ−1)/eˣ dx', ['ex10-s2', 'ex10-s1']), (2, '∫dx/√(5x+1)', ['ex10-s1']),
@@ -53,7 +53,7 @@ HW = {
                (11, '∫−7cos(ln x) dx', ['ex10-s4']), (12, '∫2sin(√x) dx (הצבה ואז בחלקים)', ['ex10-s3', 'ex10-s4']),
                (13, '∫x¹¹·cos(x⁶) dx', ['ex10-s3', 'ex10-s4'])]),
         dict(
-        k='A', id='ww10', mins=90, unit=9, n=6,
+        k='A', id='ww10', mins=90, unit=9, n=6, first=True,
         title='שיעורי בית: WeBWorK 10 - Span ותלות לינארית',
         url='https://webwork.iucc.ac.il/webwork2/AZ_96004_2027_a/exercise_10_87_sem_1_alg/',
         items=[(1, 'ערך של a כך ש-v שייך ל-Span', ['ex10-s5', 'ex9-s1']), (2, 'שוויון בין Span-ים (w=…, z=…)', ['ex9-s7', 'ex9-s1']),
@@ -580,6 +580,11 @@ def schedule(i, units, items, tests, days):
     order = ['C', 'A']
     learning = [k for k in order if days[k][i]['t'] == 'learn']
     exams = [k for k in order if days[k][i]['t'] in ('exam', 'mistakes')]
+    # שיעורי בית שצריך להתחיל מהם את היום
+    early = [h for h in HW.get(DAYS[i], []) if h.get('first')]
+    for h in early:
+        pause(BREAK); add('do', h['mins'], f'{SUBJ[h["k"]]["icon"]} {SUBJ[h["k"]]["name"]}: WeBWorK (שיעורי בית)', f'{DAYS[i].isoformat()}-{h["k"]}-hw-{h["id"]}')
+    if early: pause(SWITCH)
     # בוקר: מבחן מלא (ראש צלול) או למידה
     for k in exams:
         if days[k][i]['t'] == 'exam':
@@ -593,6 +598,7 @@ def schedule(i, units, items, tests, days):
     # אחר הצהריים: המבחנים היומיים, מבחני טעויות ומה שאחרי מבחן
     for k in learning: do_tests(k)
     for h in HW.get(DAYS[i], []):
+        if h.get('first'): continue
         pause(BREAK); add('do', h['mins'], f'{SUBJ[h["k"]]["icon"]} {SUBJ[h["k"]]["name"]}: WeBWorK (שיעורי בית)', f'{DAYS[i].isoformat()}-{h["k"]}-hw-{h["id"]}')
     for k in order:
         if days[k][i]['t'] == 'mistakes': do_tests(k)
@@ -751,7 +757,7 @@ def build(site, data):
                           + ''.join(f'<a href="{b}#{sid}">📖 {esc(names[sid])}</a>' for sid in sids) + '</span></li>' for n, lab, sids in h['items'])
             steps.append(f'<li class="pl-task" data-id="{hid}"><label class="pl-cb"><input type="checkbox" aria-label="הגשתי"></label><div class="pl-body">{tm(hid)}'
                          f'<span class="pl-t">📝 {esc(h["title"])} ({h["n"]} שאלות)</span>'
-                         f'<div class="pl-how">תוספת ליום - לא במקום הלמידה של יחידה {h["unit"]}'
+                         f'<div class="pl-how">' + ('מתחילים בזה את היום. ' if h.get('first') else '') + f'תוספת ליום - לא במקום הלמידה של יחידה {h["unit"]}'
                          + (f', שנשארת בלוח ב-{ud.day}.{ud.month}' if ud else '') + '. '
                          f'פותרים על דף לפי קובץ העבודה (שלבי הפתרון ומקום לכל שלב), בודקים את התשובה' + (' בגזירה' if k == 'C' else '') + ', ורק אז מקלידים ב-WeBWorK. '
                          f'את הפתרון המלא פותחים רק אחרי שניסית לבד.</div>'
@@ -801,32 +807,27 @@ def build(site, data):
          '<div class="pl-row"><button type="button" class="pl-btn" id="plExport">⬇️ הורדת קובץ גיבוי</button>'
          '<label class="pl-chip"><input type="file" accept=".json,application/json" id="plImport" hidden>⬆️ שחזור מקובץ</label></div>'
          '<p class="pl-how" id="plSaveMsg" aria-live="polite"></p></div>']
-    # 📅 הלוז של כל התקופה במבט אחד (כמו יומן): לכל יום - המשימות והשעות, בלי ההפסקות
-    def rng_of(k, i):
-        return ' + '.join(f'יחידה {u}' + (f' ({a}-{z})' if not (a == 1 and z == len(units[k][u]['secs'])) else '') for u, a, z in days[k][i]['spec'])
-    ov = ['<details class="pl-ov" id="plOverview"><summary>📅 הלוז של כל התקופה - כל הימים במבט אחד</summary>'
-          '<p class="pl-how">ההפסקות והחימומים לא מופיעים כאן - הם בלוח של כל יום. לחיצה על יום מובילה ללוח המפורט שלו.</p>']
-    for i, day in enumerate(DAYS):
-        rows = schedule(i, units, items, tests, days)[0]
-        if i % 5 == 0:
-            if i: ov.append('</div>')
-            ov.append(f'<h4 class="pl-ov-w">שבוע {i // 5 + 1} <span>{WEEKS[i // 5]}</span></h4><div class="pl-ov-grid">')
-        lines, cur = [], None
-        for a, z, kind, text, tk in rows:
-            if kind == 'break': continue
-            k = tk[1] if kind == 'learn' else next((kk for kk in SUBJ if text.startswith(SUBJ[kk]['icon'])), 'C')
-            if kind == 'do' and 'חימום' in text: continue
-            lab = ('📖 ' + rng_of(k, i)) if kind == 'learn' else text.split(': ', 1)[-1]
-            if kind == 'test': lab = '📝 ' + lab
-            elif kind == 'do' and not lab[:1] in '📝✏️': lab = ('✏️ ' if 'לפתור' in lab else '') + lab
-            if cur and cur[2] == k and cur[3] == lab:
-                cur[1] = z; continue
-            cur = [a, z, k, lab]; lines.append(cur)
-        ov.append(f'<a class="pl-ov-d" href="#plan-{day.isoformat()}" data-date="{day.isoformat()}"><b>יום {DAY_NAMES[day.weekday()]} {day.day}.{day.month}</b>'
-                  f'<small>{hm(rows[0][0])}-{hm(rows[-1][1])}</small><ul>'
-                  + ''.join(f'<li class="pl-ov-{k}"><span class="pl-ov-t" dir="ltr">{hm(a)}-{hm(z)}</span> {SUBJ[k]["icon"]} {esc(lab)}</li>' for a, z, k, lab in lines) + '</ul></a>')
-    ov.append('</div></details>')
-    h.append(''.join(ov))
+    # 📅 לוח שנה: לוחצים על תאריך ורואים רק את הלוז של אותו יום
+    first_sun = DAYS[0] - dt.timedelta(days=(DAYS[0].weekday() + 1) % 7)
+    last = DAYS[-1]
+    plan_days = {d: i for i, d in enumerate(DAYS)}
+    cg = ['<div class="pl-cal" id="plCalGrid" role="group" aria-label="לוח שנה - בחירת יום"><div class="pl-cal-h">'
+          + ''.join(f'<span>{x}</span>' for x in ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳']) + '</div><div class="pl-cal-g">']
+    d = first_sun
+    while d <= last or d.weekday() != 6:
+        if d in plan_days:
+            i = plan_days[d]
+            kinds = [days[k][i]['t'] for k in ['C', 'A']]
+            has_test = any(r[2] == 'test' for r in schedule(i, units, items, tests, days)[0])
+            has_hw = bool(HW.get(d))
+            tag = ('🏁' if 'exam' in kinds else '📝' if has_test else '') + ('✏️' if has_hw else '')
+            cg.append(f'<button type="button" class="pl-cd" data-date="{d.isoformat()}" aria-pressed="false" aria-label="יום {DAY_NAMES[d.weekday()]} {d.day}.{d.month}">'
+                      f'<b>{d.day}.{d.month}</b><span class="pl-cd-dots"><i class="pl-cd-C"></i><i class="pl-cd-A"></i></span><small>{tag}</small></button>')
+        else:
+            cg.append(f'<span class="pl-cd pl-cd-off">{d.day}.{d.month}</span>')
+        d += dt.timedelta(days=1)
+    cg.append('</div><p class="pl-cal-k">📝 יש מבחן · 🏁 מבחן מלא · ✏️ שיעורי בית · ✓ יום שהושלם</p></div>')
+    h.append(''.join(cg))
     SCH = [None]
     for i, day in enumerate(DAYS):
         SCH[0] = schedule(i, units, items, tests, days)
