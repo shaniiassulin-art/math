@@ -53,8 +53,9 @@
   .pl-sk-g{ display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:2px; }
   .pl-sk-g a{ color:#2B4C8C; font-weight:700; text-decoration:none; }
   .pl-sk-g a:hover{ text-decoration:underline; }
+  .plt-guide{ margin:4px 0 6px; font-size:.86rem; color:#2B4C8C; } .plt-guide a{ color:#2B4C8C; font-weight:700; }
   .pl-sk-note{ font-size:.84rem; color:var(--ink-soft, #5B5F6B); }
-  @media (max-width:560px){ .pl-sched li.pl-sk-test{ grid-template-columns:1fr; gap:4px; } .pl-sched li.pl-sk-test .pl-sk-t{ text-align:start; direction:rtl; } }
+  @media (max-width:560px){ .pl-sched li.pl-sk-wide{ grid-template-columns:1fr; gap:4px; } .pl-sched li.pl-sk-wide .pl-sk-t{ text-align:start; direction:rtl; } }
   .pl-col{ padding:10px 14px 14px; min-width:0; }
   .pl-col + .pl-col{ border-inline-start:1px solid var(--line, #E4DECF); }
   .pl-ch{ font-size:.85rem; font-weight:800; color:var(--ink-soft, #5B5F6B); margin:0 0 8px; }
@@ -267,6 +268,7 @@
       var all = [].slice.call(d.querySelectorAll('.pl-task:not(.pl-opt)')), n = all.filter(isDone).length;
       var full = n === all.length, past = d.dataset.date < today, now = d.dataset.date === today;
       d.classList.toggle('is-done', full); d.classList.toggle('is-today', now);
+      if(now && !d._schedOpened){ d._schedOpened = 1; var sc = d.querySelector('.pl-sched'); if(sc) sc.open = true; }
       d.classList.toggle('is-future', d.dataset.date > today);
       d.classList.toggle('is-late', past && !full);
       d.querySelector('.pl-badge').textContent = full ? '✓ הושלם' : now ? 'היום' : past ? (all.length - n) + ' לא הושלמו' : '';
@@ -376,7 +378,8 @@
     items.forEach(function(id, i){
       var it = DATA.items[id], q = document.createElement('div'); q.className = 'plt-q';
       q.innerHTML = '<div class="plt-qh"><span class="plt-qn">' + (i + 1) + '</span><span>' + esc(it.label) + '</span>'
-        + (it.subs ? '<span class="plt-subs">' + esc(subsTxt(it)) + ' בלבד</span>' : '') + '</div>';
+        + (it.subs ? '<span class="plt-subs">' + esc(subsTxt(it)) + ' בלבד</span>' : '') + '</div>'
+        + ((it.guide || []).length ? '<div class="plt-guide">📖 במדריך: ' + it.guide.map(function(g){ return '<a href="' + esc(location.pathname) + '#' + esc(g[1]) + '" target="_blank" rel="noopener">' + esc(g[0] + ' ' + g[2]) + ' ↗</a>'; }).join(' · ') + '</div>' : '');
       if(it.k === 'hw'){
         if(it.crop){ var bx = document.createElement('div'); bx.className = 'plt-img'; q.appendChild(bx); drawCrop(it, bx); }
         var a = document.createElement('a'); a.className = 'plt-open'; a.target = '_blank'; a.rel = 'noopener';
@@ -738,11 +741,13 @@
         warm.forEach(function(w){ D.text([[w[1] + '  ' + w[2] + '  (' + w[3] + ')', 26, true]], 2); D.lines(96); });
         D.rule();
       }
+      var qn = 0;
       secs.forEach(function(s, i){
         var head = ['סעיף ' + s[1] + ' · ' + s[2], 32, true, '#6B3FA0'];
         if(!imgs[i].length){ D.text([head, ['(אין בסעיף הזה שאלה לדוגמה - לקרוא את ההסבר באתר)', 24, false, '#888']], 8); return; }
         imgs[i].forEach(function(im, j){
-          var lab = [['שאלה לדוגמה' + (imgs[i].length > 1 ? ' ' + (j + 1) : ''), 28, true]];
+          qn++;
+          var lab = [['שאלה ' + qn, 30, true], ['במדריך: סעיף ' + s[1] + ', ' + (imgs[i].length > 1 ? 'שאלה לדוגמה ' + (j + 1) + ' מתוך ' + imgs[i].length : 'השאלה לדוגמה') + ' - שם גם הפתרון המלא', 24, false, '#2B4C8C']];
           D.block(j ? lab : [head].concat(lab), im, 340);
           D.lines(340);
         });
@@ -763,7 +768,9 @@
       D.rule();
       imgs.forEach(function(im, i){
         var it = DATA.items[ids[i]], room = it.mc ? 170 : 430;
-        D.block([['שאלה ' + (i + 1) + '  ·  ' + it.label + (it.subs ? '  ·  ' + subsTxt(it) : ''), 28, true]], im, room);
+        var gl = (it.guide || []).map(function(g){ return g[0] + ' ' + g[2]; });
+        D.block([['שאלה ' + (i + 1) + '  ·  ' + it.label + (it.subs ? '  ·  ' + subsTxt(it) : ''), 28, true]]
+          .concat(gl.length ? [['איך פותרים - במדריך: ' + gl.join('  ·  '), 24, false, '#2B4C8C']] : []), im, room);
         if(it.mc) D.text([['התשובה שבחרתי: ______', 24, true, '#555']], 2);
         D.lines(room);
       });

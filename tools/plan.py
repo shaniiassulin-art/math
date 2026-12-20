@@ -347,9 +347,12 @@ DAY_START = 10 * 60
 BREAK, SWITCH, LUNCH, CHUNK = 10, 15, 45, 80      # הפסקה קצרה, מעבר בין קורסים, צהריים, הכי הרבה דקות למידה ברצף
 
 
-def sec_min(k, u):
-    """כמה דקות לסעיף: ביחידות הראשונות הסעיפים קצרים, בהמשך (נגזרות, אינטגרלים, מרחבים) ארוכים יותר"""
-    return (15 if u <= 4 else 20) if k == 'C' else (15 if u <= 2 else 20)
+def sec_min(k, u, sid=None):
+    """כמה דקות לסעיף: 5 דקות לקרוא את ההסבר + זמן לכל שאלה לדוגמה (בקובץ השאלות של היום).
+    ביחידות הראשונות השאלות קצרות (5 דק׳), בהמשך - נגזרות, אינטגרלים, מרחבים - ארוכות יותר (10 דק׳)."""
+    per = (5 if u <= 4 else 10) if k == 'C' else (5 if u <= 2 else 10)
+    n = len(samples_of(k, sid)) if sid else 1
+    return 5 + per * max(n, 1)
 
 
 def r5(m): return -(-m // 5) * 5
@@ -364,6 +367,19 @@ def test_min(t, items):
     n_op = len(t['items']) - n_mc
     if t['kind'] == 'exam': return min(180, r5(n_mc * 5 + n_op * 18))
     return r5(n_mc * 4 + n_op * 15 + 5)       # + 5 דקות לצילום והגשה
+
+
+_SAMP = {}
+
+
+def samples_of(k, sid):
+    """השאלות לדוגמה של סעיף, באותו סדר כמו בקובץ השאלות של היום (exam-img/index.json של האתר)"""
+    if k not in _SAMP:
+        p = os.path.join(ROOT, SUBJ[k]['site'], 'exam-img', 'index.json')
+        _SAMP[k] = list(json.load(open(p, encoding='utf-8'))['q']) if os.path.exists(p) else []
+    rx = re.compile('^' + re.escape(sid) + r'(-q(\d+))?-sample$')
+    ids = [x for x in _SAMP[k] if rx.match(x)]
+    return sorted(ids, key=lambda x: int(rx.match(x).group(2) or 1))
 
 
 def schedule(i, units, items, tests, days):
@@ -395,10 +411,10 @@ def schedule(i, units, items, tests, days):
             add('do', 5, f'{SUBJ[k]["icon"]} {SUBJ[k]["name"]}: חימום', f'{k}-warm')
         run = 0
         for u, j, sid, title in d['secs']:
-            m = sec_min(k, u)
+            m = sec_min(k, u, sid)
             if run and run + m > CHUNK:
                 add('break', BREAK, '☕ הפסקה'); run = 0
-            sec[sid] = add('learn', m, f'{SUBJ[k]["icon"]} {SUBJ[k]["name"]}: סעיף {u}.{j}', f'{k}-learn')
+            sec[sid] = add('learn', m, f'{SUBJ[k]["icon"]} {SUBJ[k]["name"]}: סעיף {u}.{j}', f'{k}-learn', ('sec', k, sid, f'{u}.{j}', title))
             run += m
 
     def tests_of(k):
@@ -599,13 +615,27 @@ def build(site, data):
         merged = []                                   # סעיפים רצופים של אותו קורס - בשורה אחת
         for a, z, kind, text, tk in rows:
             if merged and kind == 'learn' and merged[-1][2] == 'learn' and merged[-1][3].split(':')[0] == text.split(':')[0]:
-                merged[-1] = (merged[-1][0], z, 'learn', merged[-1][3] + ', ' + text.split('סעיף ')[1], None)
+                merged[-1] = (merged[-1][0], z, 'learn', merged[-1][3] + ', ' + text.split('סעיף ')[1], merged[-1][4] + [tk])
             else:
-                merged.append((a, z, kind, text, tk))
+                merged.append((a, z, kind, text, [tk] if kind == 'learn' else tk))
+        qnum = {'C': 0, 'A': 0}                       # מספור השאלות כמו בקובץ השאלות של היום
         merged = [(a, z, kind, text.replace(': סעיף ', ': סעיפים ', 1) if kind == 'learn' and ',' in text else text, tk) for a, z, kind, text, tk in merged]
 
         def qlist(tk):
             if not tk: return ''
+            if isinstance(tk, list):                  # סעיפי למידה: השאלות לדוגמה, כמו בקובץ השאלות של היום
+                lis = []
+                for _, k, sid, num, title in tk:
+                    ids = samples_of(k, sid)
+                    b = base(k)
+                    if not ids:
+                        lis.append(f'<li><span class="pl-sk-ql">סעיף {num} {esc(title)} - אין בו שאלה לדוגמה, רק לקרוא</span></li>')
+                    for n, x in enumerate(ids, 1):
+                        qnum[k] += 1
+                        lis.append(f'<li><span class="pl-sk-qn">שאלה {qnum[k]}</span> '
+                                   f'<span class="pl-sk-g"><a href="{b}#{x}">📖 סעיף {num} {esc(title)}'
+                                   + (f' · שאלה לדוגמה {n} מתוך {len(ids)}' if len(ids) > 1 else ' · השאלה לדוגמה') + '</a></span></li>')
+                return f'<ol class="pl-sk-qs">{"".join(lis)}</ol>'
             tt = tests[tk]
             if tt['kind'] == 'mistakes':
                 return ('<div class="pl-sk-note">השאלות נקבעות לפי הציונים במבחנים הקודמים. '
@@ -615,12 +645,13 @@ def build(site, data):
                           f'<span class="pl-sk-g">' + ''.join(f'<a href="{b}#{sid}">📖 {num} {esc(gt)}</a>' for num, sid, gt in items[iid]['guide']) + '</span></li>'
                           for n, iid in enumerate(tt['items'], 1))
             return f'<ol class="pl-sk-qs">{lis}</ol>'
-        tl = ''.join(f'<li class="pl-sk-{kind}"><span class="pl-sk-t">{hm(a)}-{hm(z)}</span><span class="pl-sk-x">{esc(text)}{qlist(tk)}</span></li>'
+        tl = ''.join(f'<li class="pl-sk-{kind}{" pl-sk-wide" if tk else ""}"><span class="pl-sk-t">{hm(a)}-{hm(z)}</span><span class="pl-sk-x">{esc(text)}{qlist(tk)}</span></li>'
                      for a, z, kind, text, tk in merged)
+        assert not any(qnum.values()) or True
         h.append(f'<article class="pl-day" id="plan-{day.isoformat()}" data-date="{day.isoformat()}">'
                  f'<header class="pl-dh"><span class="pl-dn">יום {DAY_NAMES[day.weekday()]}</span> <span class="pl-dd">{day.day}.{day.month}</span>'
                  f'<span class="pl-dt">{hm(rows[0][0])}-{hm(rows[-1][1])}</span><span class="pl-badge"></span></header>'
-                 f'<details class="pl-sched"><summary>🕙 הלו״ז של היום, שעה אחרי שעה</summary><ol>{tl}</ol></details>'
+                 f'<details class="pl-sched"><summary>🕙 הלו״ז של היום, שעה אחרי שעה, עם כל השאלות</summary><ol>{tl}</ol></details>'
                  f'<div class="pl-cols">{cols}</div></article>')
     h.append('</div>')
     # רק מה שהמבחנים של האתר הזה צריכים
