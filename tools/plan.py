@@ -801,6 +801,32 @@ def build(site, data):
          '<div class="pl-row"><button type="button" class="pl-btn" id="plExport">⬇️ הורדת קובץ גיבוי</button>'
          '<label class="pl-chip"><input type="file" accept=".json,application/json" id="plImport" hidden>⬆️ שחזור מקובץ</label></div>'
          '<p class="pl-how" id="plSaveMsg" aria-live="polite"></p></div>']
+    # 📅 הלוז של כל התקופה במבט אחד (כמו יומן): לכל יום - המשימות והשעות, בלי ההפסקות
+    def rng_of(k, i):
+        return ' + '.join(f'יחידה {u}' + (f' ({a}-{z})' if not (a == 1 and z == len(units[k][u]['secs'])) else '') for u, a, z in days[k][i]['spec'])
+    ov = ['<details class="pl-ov" id="plOverview"><summary>📅 הלוז של כל התקופה - כל הימים במבט אחד</summary>'
+          '<p class="pl-how">ההפסקות והחימומים לא מופיעים כאן - הם בלוח של כל יום. לחיצה על יום מובילה ללוח המפורט שלו.</p>']
+    for i, day in enumerate(DAYS):
+        rows = schedule(i, units, items, tests, days)[0]
+        if i % 5 == 0:
+            if i: ov.append('</div>')
+            ov.append(f'<h4 class="pl-ov-w">שבוע {i // 5 + 1} <span>{WEEKS[i // 5]}</span></h4><div class="pl-ov-grid">')
+        lines, cur = [], None
+        for a, z, kind, text, tk in rows:
+            if kind == 'break': continue
+            k = tk[1] if kind == 'learn' else next((kk for kk in SUBJ if text.startswith(SUBJ[kk]['icon'])), 'C')
+            if kind == 'do' and 'חימום' in text: continue
+            lab = ('📖 ' + rng_of(k, i)) if kind == 'learn' else text.split(': ', 1)[-1]
+            if kind == 'test': lab = '📝 ' + lab
+            elif kind == 'do' and not lab[:1] in '📝✏️': lab = ('✏️ ' if 'לפתור' in lab else '') + lab
+            if cur and cur[2] == k and cur[3] == lab:
+                cur[1] = z; continue
+            cur = [a, z, k, lab]; lines.append(cur)
+        ov.append(f'<a class="pl-ov-d" href="#plan-{day.isoformat()}" data-date="{day.isoformat()}"><b>יום {DAY_NAMES[day.weekday()]} {day.day}.{day.month}</b>'
+                  f'<small>{hm(rows[0][0])}-{hm(rows[-1][1])}</small><ul>'
+                  + ''.join(f'<li class="pl-ov-{k}"><span class="pl-ov-t" dir="ltr">{hm(a)}-{hm(z)}</span> {SUBJ[k]["icon"]} {esc(lab)}</li>' for a, z, k, lab in lines) + '</ul></a>')
+    ov.append('</div></details>')
+    h.append(''.join(ov))
     SCH = [None]
     for i, day in enumerate(DAYS):
         SCH[0] = schedule(i, units, items, tests, days)

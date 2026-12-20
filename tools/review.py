@@ -54,11 +54,14 @@ def orig_card(m):
                     f'<a class="rv-ob" href="{d}{k}.pdf" target="_blank" rel="noopener">📄 מבחן</a>'
                     + (f'<a class="rv-ob rv-ob-s" href="{d}{k}-solution.pdf" target="_blank" rel="noopener">✅ פתרון</a>' if sol else '')
                     + '</span></li>')
-        for fn, after, xname, xnote in getattr(m, 'EXAM_EXTRA', []):
+        for x in getattr(m, 'EXAM_EXTRA', []):
+            fn, after, xname, xnote = x[:4]
             if after == k:
                 rows.append(f'<li><span class="rv-on">{xname}<small>{xnote}</small></span><span class="rv-ol">'
-                            f'<a class="rv-ob" href="{d}{fn}.pdf" target="_blank" rel="noopener">📄 מבחן</a></span></li>')
-    return (f'<details class="rv-orig"><summary>📂 המבחנים המקוריים כקובץ PDF <span class="rv-on-n">({sum(1 for k, _ in m.EXAMS if k in ef)} {getattr(m, 'EXAM_WORD', 'מבחנים')})</span></summary>'
+                            f'<a class="rv-ob" href="{d}{fn}.pdf" target="_blank" rel="noopener">📄 מבחן</a>'
+                            + (f'<a class="rv-ob rv-ob-s" href="{d}{fn}-solution.pdf" target="_blank" rel="noopener">✅ פתרון</a>' if len(x) > 4 and x[4] else '')
+                            + '</span></li>')
+    return (f'<details class="rv-orig"><summary>📂 המבחנים המקוריים כקובץ PDF <span class="rv-on-n">({sum(1 for k, _ in m.EXAMS if k in ef) + len(getattr(m, 'EXAM_EXTRA', []))} {getattr(m, 'EXAM_WORD', 'מבחנים')})</span></summary>'
             '<p class="rv-orig-p">כמו שהם נראו בבחינה - טובים לתרגול של מבחן שלם בתנאי מבחן.</p><ul>' + ''.join(rows) + '</ul></details>')
 
 

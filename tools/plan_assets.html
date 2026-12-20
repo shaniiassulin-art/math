@@ -144,6 +144,17 @@
   .pl-fl a{ color:var(--pl); font-weight:700; }
   .pl-opt .pl-t{ color:var(--ink-soft, #5B5F6B); }
   .pl-act{ margin-top:6px; }
+  .pl-ov{ margin:10px 0 14px; border:1.5px solid #E4DCCB; border-radius:16px; background:#fff; padding:0 14px; }
+  .pl-ov > summary{ cursor:pointer; min-height:48px; display:flex; align-items:center; font-weight:800; font-size:1.02rem; color:var(--pl); }
+  .pl-ov-w{ margin:12px 0 6px; font-size:.95rem; } .pl-ov-w span{ color:#5B5F6B; font-weight:600; font-size:.85rem; }
+  .pl-ov-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:8px; margin-bottom:6px; }
+  .pl-ov-d{ display:block; padding:8px 10px; border:1px solid #EEE7DA; border-radius:12px; color:inherit; text-decoration:none; background:#FDFBF7; }
+  .pl-ov-d:hover{ border-color:var(--pl); } .pl-ov-d.is-today{ border:2px solid var(--pl); background:#fff; }
+  .pl-ov-d b{ display:block; font-size:.92rem; } .pl-ov-d small{ color:#5B5F6B; font-size:.78rem; }
+  .pl-ov-d ul{ list-style:none; margin:6px 0 0; padding:0; display:grid; gap:3px; font-size:.8rem; line-height:1.4; }
+  .pl-ov-d li{ padding-inline-start:8px; border-inline-start:3px solid #ccc; }
+  .pl-ov-d li.pl-ov-C{ border-color:#2E8B57; } .pl-ov-d li.pl-ov-A{ border-color:#7B4FB8; }
+  .pl-ov-t{ font-weight:800; font-variant-numeric:tabular-nums; }
   .pl-hw-act{ display:flex; flex-wrap:wrap; gap:8px; } a.pl-file{ text-decoration:none; display:inline-flex; align-items:center; }
   .pl-test-btn{ display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border-radius:100px; border:1.5px solid var(--pl); background:var(--pl); color:#fff !important;
     font-family:inherit; font-weight:800; font-size:.9rem; cursor:pointer; text-decoration:none; }
@@ -382,6 +393,7 @@
     });
     secItems.forEach(function(li){ var on = !!done[li.dataset.id]; li.classList.toggle('done', on); li.querySelector('.pl-cb-s input').checked = on; });
     countables(sec).forEach(function(li){ var s = li.classList.contains('pl-sec') ? li._k : li.closest('[data-s]').dataset.s; tot[s]++; if(isDone(li)) ok[s]++; });
+    [].forEach.call(sec.querySelectorAll('.pl-ov-d'), function(x){ x.classList.toggle('is-today', x.dataset.date === today); });
     days.forEach(function(d){
       var all = countables(d), n = all.filter(isDone).length;
       var full = n === all.length, past = d.dataset.date < today, now = d.dataset.date === today;
@@ -434,6 +446,13 @@
     if(d) d.scrollIntoView({block: 'start'});
   }
   document.getElementById('plToday').addEventListener('click', goToday);
+  // מהלוז של כל התקופה ליום עצמו (בלי לצאת מהלוח)
+  sec.addEventListener('click', function(e){
+    var x = e.target.closest && e.target.closest('a.pl-ov-d'); if(!x) return;
+    e.preventDefault(); var d = document.getElementById('plan-' + x.dataset.date); if(!d) return;
+    if(!d.offsetParent){ openBox.checked = false; setOpen(); }
+    d.scrollIntoView({block: 'start'});
+  });
 
   // =====================================================================================
   // ---------- המבחן היומי ----------
