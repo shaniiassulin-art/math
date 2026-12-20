@@ -509,11 +509,48 @@ def build(site, data):
                f'<a class="pl-test-btn" href="{base(k)}?test={key}#plan-{key[:10]}">למבחן {SUBJ[k]["other"]} ↗</a>')
         return (f'<li class="pl-task pl-test" data-id="{key}" data-test="{key}"><span class="pl-st" aria-hidden="true"></span><div class="pl-body">{tm(key)}'
                 f'<span class="pl-t">📝 {esc(t["title"])}</span> <span class="pl-sub">· {what}</span>'
-                f'<div class="pl-res"></div><div class="pl-act">{btn}</div></div></li>')
+                f'{test_qs(k, key)}<div class="pl-res"></div><div class="pl-act">{btn}</div></div></li>')
 
     def tm(tid):
         v = SCH[0][1].get(tid)
         return f'<span class="pl-time">⏰ {hm(v[0])}-{hm(v[1])}</span>' if v else ''
+
+    def sec_list(k, d, b):
+        """הסעיפים של היום לפי השעות, עם ההפסקות שבאמצע ועם השאלות לדוגמה (באותו מספור כמו בקובץ השאלות של היום)"""
+        rows = SCH[0][0]
+        inner = {}                                    # sid -> הפסקות שלפניו (בתוך הלמידה של אותו קורס)
+        for r, (a, z, kind, text, tk) in enumerate(rows):
+            if kind != 'break': continue
+            prv = next((x for x in reversed(rows[:r]) if x[2] != 'break'), None)
+            nxt = next((x for x in rows[r + 1:] if x[2] != 'break'), None)
+            if prv and nxt and prv[2] == nxt[2] == 'learn' and prv[4][1] == nxt[4][1] == k:
+                inner.setdefault(nxt[4][2], []).append((a, z, text))
+        qn, out = 0, []
+        for u, j, sid, t in d['secs']:
+            for a, z, text in inner.get(sid, []):
+                out.append(f'<li class="pl-brk-in"><span class="pl-st-t">{hm(a)}-{hm(z)}</span> {esc(text)}</li>')
+            ids = samples_of(k, sid)
+            qs = []
+            for n, x in enumerate(ids, 1):
+                qn += 1
+                qs.append(f'<a class="pl-qc" href="{b}#{x}" title="שאלה {qn} בקובץ השאלות = '
+                          + (f'שאלה לדוגמה {n} מתוך {len(ids)} בסעיף' if len(ids) > 1 else 'השאלה לדוגמה בסעיף') + f'">{qn}</a>')
+            out.append(f'<li><a href="{b}#{sid}">' + (f'<span class="pl-st-t">{hm(SCH[0][2][sid])}</span>' if sid in SCH[0][2] else '')
+                       + f'<span class="pl-sn">{u}.{j}</span> {esc(t)}'
+                       + (' <span class="pl-fs" title="משתמשים בדף הנוסחאות">📄</span>' if sid in FORMULAS[k] else '') + '</a>'
+                       + (f'<div class="pl-qrow"><span>{"שאלות" if len(qs) > 1 else "שאלה"} בקובץ:</span>{"".join(qs)}</div>' if qs else '<div class="pl-q0">אין בסעיף שאלה לדוגמה - רק לקרוא</div>') + '</li>')
+        return ''.join(out)
+
+    def test_qs(k, key):
+        tt = tests[key]
+        if tt['kind'] == 'mistakes':
+            return ('<div class="pl-q0">השאלות נקבעות לפי הציונים במבחנים הקודמים. '
+                    'אחרי הבדיקה, במשוב של כל שאלה יש קישור לסעיף במדריך שמלמד איך פותרים אותה.</div>')
+        b = base(k)
+        lis = ''.join(f'<li><b>שאלה {n}</b> · {esc(items[iid]["label"])}<span class="pl-qg">'
+                      + ''.join(f'<a href="{b}#{sid}">📖 {num} {esc(gt)}</a>' for num, sid, gt in items[iid]['guide']) + '</span></li>'
+                      for n, iid in enumerate(tt['items'], 1))
+        return f'<details class="pl-tq"><summary>השאלות במבחן ואיפה לומדים אותן במדריך</summary><ol class="pl-qs">{lis}</ol></details>'
 
     def col(k, i, day):
         d = days[k][i]
@@ -523,18 +560,16 @@ def build(site, data):
         if d['t'] == 'learn':
             rng = ' + '.join(f'יחידה {u}' + (f', סעיפים {a}-{z}' if not (a == 1 and z == len(units[k][u]['secs'])) else ' כולה')
                              for u, a, z in d['spec'])
-            lis = ''.join(f'<li><a href="{b}#{sid}"><span class="pl-sn">{u}.{j}</span>'
-                          + (f'<span class="pl-st-t">{hm(SCH[0][2][sid])}</span>' if sid in SCH[0][2] else '') + f' {esc(t)}'
-                          + (' <span class="pl-fs" title="משתמשים בדף הנוסחאות">📄</span>' if sid in FORMULAS[k] else '') + '</a></li>' for u, j, sid, t in d['secs'])
+            lis = sec_list(k, d, b)
             if d.get('warm'):
                 wl = ''.join(f'<li><a href="{b}#{sid}"><span class="pl-sn">{u}.{j}</span> {esc(t)}</a> <span class="pl-sub">({when})</span></li>'
                              for when, (u, j, sid, t) in d['warm'])
                 steps.append(f'<li class="pl-task" data-id="{key}-warm"><label class="pl-cb"><input type="checkbox" aria-label="בוצע"></label><div class="pl-body">{tm(key + "-warm")}'
-                             f'<span class="pl-t">§. ⏱️ חימום, 5 דקות</span>'
+                             f'<span class="pl-t">⏱️ חימום, 5 דקות</span>'
                              f'<div class="pl-how">בלי לפתוח את הסעיף: לכתוב על דף איך מזהים את סוג השאלה ומה הצעד הראשון. '
                              f'אחר כך לפתוח ולהשוות ל"איך מזהים" ול"שלבי הפתרון".</div><ul class="pl-secs">{wl}</ul></div></li>')
             steps.append(f'<li class="pl-task" data-id="{key}-learn"><label class="pl-cb"><input type="checkbox" aria-label="סיימתי ללמוד"></label><div class="pl-body">{tm(key + "-learn")}'
-                         f'<span class="pl-t">§. 📖 ללמוד במדריך · {rng}</span>'
+                         f'<span class="pl-t">📖 ללמוד במדריך · {rng}</span>'
                          f'<div class="pl-how">בכל סעיף: קוראים את ההסבר, פותרים לבד את שאלת הדוגמה, ורק אז פותחים את הפתרון. '
                          f'בסעיף עם 📄 - מוצאים את הנוסחה בדף הנוסחאות (הכפתור בתוך הסעיף).</div>'
                          f'<ol class="pl-secs">{lis}</ol>'
@@ -544,13 +579,13 @@ def build(site, data):
                          f'data-warm="{esc(json.dumps([[sid, f"{u}.{j}", t, when] for when, (u, j, sid, t) in d.get("warm", [])], ensure_ascii=False))}">'
                          f'📄 קובץ השאלות של היום, עם מקום לפתרון</button></div></div></li>')
             if d['test']:
-                steps.append(test_line(k, d['test']).replace('📝 מבחן יומי', '§. 📝 מבחן יומי'))
+                steps.append(test_line(k, d['test']))
             else:
                 steps.append('<li class="pl-none"><span class="pl-st pl-st-none" aria-hidden="true"></span><div class="pl-body">'
-                             '<span class="pl-t">§. 📝 אין היום מבחן</span>'
+                             '<span class="pl-t">📝 אין היום מבחן</span>'
                              '<div class="pl-how">אין במבחנים הקודמים שאלות שמתאימות לסעיפים של היום. השאלות עליהם יופיעו במבחנים של הימים הבאים.</div></div></li>')
             if d.get('weekly'):
-                steps.append(test_line(k, d['weekly']).replace('📝 מבחן טעויות שבועי', '§. 🔁 מבחן טעויות שבועי'))
+                steps.append(test_line(k, d['weekly']).replace('📝 מבחן טעויות שבועי', '🔁 מבחן טעויות שבועי'))
         elif d['t'] in ('exam', 'mistakes'):
             steps.append(test_line(k, d['test']))
             steps.append(f'<li class="pl-task" data-id="{key}-redo"><label class="pl-cb"><input type="checkbox" aria-label="בוצע"></label><div class="pl-body">{tm(key + "-redo")}'
@@ -571,10 +606,18 @@ def build(site, data):
                          f'<span class="pl-t">🔁 הסיכום ונקודות המפתח בסוף כל יחידה</span>'
                          f'<div class="pl-files">יחידות {links}</div>'
                          f'<div class="pl-how">לכל סוג שאלה: איך מזהים אותו ומה הצעד הראשון.</div></div></li>')
-        n = iter(range(1, 20))
-        steps = [re.sub('§', lambda _: str(next(n)), x) for x in steps]
-        return (f'<div class="pl-col{" pl-here" if k == here else ""}" data-s="{k}"><div class="pl-ch">{SUBJ[k]["icon"]} {SUBJ[k]["name"]}</div>'
-                f'<ul class="pl-tasks">{"".join(steps)}</ul></div>')
+        tag = f'<span class="pl-subj pl-subj-{k}">{SUBJ[k]["icon"]} {SUBJ[k]["name"]}</span>'
+        out = []
+        for x in steps:
+            x = re.sub(r'^(<li class="pl-(?:task|none)[^"]*"(?: data-id="[^"]+")?(?: data-test="[^"]+")?)', lambda m_: m_.group(1) + f' data-s="{k}"', x)
+            x = x.replace('<div class="pl-body">', '<div class="pl-body">' + tag, 1)
+            mm = re.search(r'data-id="([^"]+)"', x)
+            v = SCH[0][1].get(mm.group(1)) if mm else None
+            if v: t0 = v[0]
+            else:                                     # "אין היום מבחן" - מיד אחרי הלמידה של אותו קורס
+                lv = SCH[0][1].get(f'{key}-learn'); t0 = (lv[1] if lv else 24 * 60) + 0.5
+            out.append((t0, x))
+        return out
 
     def sheet_task(k, key):
         return (f'<li class="pl-task" data-id="{key}-sheet"><label class="pl-cb"><input type="checkbox" aria-label="בוצע"></label><div class="pl-body">{tm(key + "-sheet")}'
@@ -610,49 +653,19 @@ def build(site, data):
         if i % 5 == 0:
             if i: h.append('</div>')
             h.append(f'<div class="pl-week"><h3 class="pl-wh">שבוע {i // 5 + 1} <span>{WEEKS[i // 5]}</span></h3>')
-        cols = col('C', i, day) + col('A', i, day)
+        steps = col('C', i, day) + col('A', i, day)
         rows = SCH[0][0]
-        merged = []                                   # סעיפים רצופים של אותו קורס - בשורה אחת
-        for a, z, kind, text, tk in rows:
-            if merged and kind == 'learn' and merged[-1][2] == 'learn' and merged[-1][3].split(':')[0] == text.split(':')[0]:
-                merged[-1] = (merged[-1][0], z, 'learn', merged[-1][3] + ', ' + text.split('סעיף ')[1], merged[-1][4] + [tk])
-            else:
-                merged.append((a, z, kind, text, [tk] if kind == 'learn' else tk))
-        qnum = {'C': 0, 'A': 0}                       # מספור השאלות כמו בקובץ השאלות של היום
-        merged = [(a, z, kind, text.replace(': סעיף ', ': סעיפים ', 1) if kind == 'learn' and ',' in text else text, tk) for a, z, kind, text, tk in merged]
-
-        def qlist(tk):
-            if not tk: return ''
-            if isinstance(tk, list):                  # סעיפי למידה: השאלות לדוגמה, כמו בקובץ השאלות של היום
-                lis = []
-                for _, k, sid, num, title in tk:
-                    ids = samples_of(k, sid)
-                    b = base(k)
-                    if not ids:
-                        lis.append(f'<li><span class="pl-sk-ql">סעיף {num} {esc(title)} - אין בו שאלה לדוגמה, רק לקרוא</span></li>')
-                    for n, x in enumerate(ids, 1):
-                        qnum[k] += 1
-                        lis.append(f'<li><span class="pl-sk-qn">שאלה {qnum[k]}</span> '
-                                   f'<span class="pl-sk-g"><a href="{b}#{x}">📖 סעיף {num} {esc(title)}'
-                                   + (f' · שאלה לדוגמה {n} מתוך {len(ids)}' if len(ids) > 1 else ' · השאלה לדוגמה') + '</a></span></li>')
-                return f'<ol class="pl-sk-qs">{"".join(lis)}</ol>'
-            tt = tests[tk]
-            if tt['kind'] == 'mistakes':
-                return ('<div class="pl-sk-note">השאלות נקבעות לפי הציונים במבחנים הקודמים. '
-                        'אחרי הבדיקה, במשוב של כל שאלה יש קישור לסעיף במדריך שמלמד איך פותרים אותה.</div>')
-            b = base(tt['subj'])
-            lis = ''.join(f'<li><span class="pl-sk-qn">שאלה {n}</span> <span class="pl-sk-ql">{esc(items[iid]["label"])}</span>'
-                          f'<span class="pl-sk-g">' + ''.join(f'<a href="{b}#{sid}">📖 {num} {esc(gt)}</a>' for num, sid, gt in items[iid]['guide']) + '</span></li>'
-                          for n, iid in enumerate(tt['items'], 1))
-            return f'<ol class="pl-sk-qs">{lis}</ol>'
-        tl = ''.join(f'<li class="pl-sk-{kind}{" pl-sk-wide" if tk else ""}"><span class="pl-sk-t">{hm(a)}-{hm(z)}</span><span class="pl-sk-x">{esc(text)}{qlist(tk)}</span></li>'
-                     for a, z, kind, text, tk in merged)
-        assert not any(qnum.values()) or True
+        for r, (a, z, kind, text, tk) in enumerate(rows):   # הפסקות בין משימות (הפסקות בתוך הלמידה - בתוך רשימת הסעיפים)
+            if kind != 'break': continue
+            prv = next((x for x in reversed(rows[:r]) if x[2] != 'break'), None)
+            nxt = next((x for x in rows[r + 1:] if x[2] != 'break'), None)
+            if prv and nxt and prv[2] == nxt[2] == 'learn' and prv[4][1] == nxt[4][1]: continue
+            steps.append((a - 0.1, f'<li class="pl-brk"><span class="pl-time">⏰ {hm(a)}-{hm(z)}</span> {esc(text)}</li>'))
+        steps.sort(key=lambda x: x[0])
         h.append(f'<article class="pl-day" id="plan-{day.isoformat()}" data-date="{day.isoformat()}">'
                  f'<header class="pl-dh"><span class="pl-dn">יום {DAY_NAMES[day.weekday()]}</span> <span class="pl-dd">{day.day}.{day.month}</span>'
                  f'<span class="pl-dt">{hm(rows[0][0])}-{hm(rows[-1][1])}</span><span class="pl-badge"></span></header>'
-                 f'<details class="pl-sched"><summary>🕙 הלו״ז של היום, שעה אחרי שעה, עם כל השאלות</summary><ol>{tl}</ol></details>'
-                 f'<div class="pl-cols">{cols}</div></article>')
+                 f'<ul class="pl-tasks pl-day-list">{"".join(x for _, x in steps)}</ul></article>')
     h.append('</div>')
     # רק מה שהמבחנים של האתר הזה צריכים
     mine = {key: t for key, t in tests.items() if t['subj'] == here}
@@ -714,15 +727,15 @@ def write_hub_data(section):
     out = []
     for m in re.finditer(r'<article class="pl-day" id="plan-([\d-]+)".*?<span class="pl-dn">(.*?)</span>.*?</article>', section, flags=re.S):
         day = dict(date=m.group(1), name=m.group(2))
+        art = m.group(0)
         for k in SUBJ:
-            col = re.search(r'<div class="pl-col[^"]*" data-s="%s">(.*?)(?=<div class="pl-col|</article>)' % k, m.group(0), flags=re.S).group(1)
             tasks = []
-            for li in re.finditer(r'<li class="pl-task[^"]*" data-id="([^"]+)"( data-test="[^"]+")?.*?<(?:span class="pl-t"|a class="pl-go"[^>]*)>(.*?)</(?:span|a)>(?:\s*<span class="pl-sub">(.*?)</span>)?', col, flags=re.S):
+            for li in re.finditer(r'<li class="pl-task[^"]*" data-id="([^"]+)"( data-test="[^"]+")? data-s="%s">.*?<(?:span class="pl-t"|a class="pl-go"[^>]*)>(.*?)</(?:span|a)>(?:\s*<span class="pl-sub">(.*?)</span>)?' % k, art, flags=re.S):
                 t = re.sub(r'<[^>]+>', '', li.group(3)).strip()
                 sub = html.unescape(re.sub(r'<[^>]+>', '', li.group(4) or '')).strip(' ·')
                 tmm = re.search(r'<span class="pl-time">⏰ (.*?)</span>', li.group(0))
                 tasks.append(dict(id=li.group(1), test=bool(li.group(2)), t=html.unescape(t), sub=sub, time=tmm.group(1) if tmm else ''))
-            none = re.search(r'<li class="pl-none">.*?<span class="pl-t">(.*?)</span>', col, flags=re.S)
+            none = re.search(r'<li class="pl-none" data-s="%s">.*?<span class="pl-t">(.*?)</span>' % k, art, flags=re.S)
             day[k] = dict(tasks=tasks, note=html.unescape(none.group(1)) if none else '')
         out.append(day)
     data = dict(v=1, sites={k: SUBJ[k]['site'] + '/' for k in SUBJ}, names={k: SUBJ[k]['name'] for k in SUBJ},

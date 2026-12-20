@@ -35,6 +35,25 @@
   .pl-day.is-done .pl-badge{ background:#E3F4E8; color:#1E6B3A; }
   .pl-day.is-late .pl-badge{ background:#FFF1D6; color:#8A5A00; }
   .pl-cols{ display:grid; grid-template-columns:1fr 1fr; }
+  .pl-day-list{ padding:10px 14px 14px; }
+  .pl-subj{ display:inline-block; margin:0 0 4px 6px; padding:2px 10px; border-radius:100px; font-size:.78rem; font-weight:800; }
+  .pl-subj-C{ background:#E6F2EC; color:#1E6B3A; }
+  .pl-subj-A{ background:#F1EAFB; color:#6B3FA0; }
+  .pl-brk{ list-style:none; display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 12px; margin:2px 0; border:1.5px dashed #E4DCCB; border-radius:12px; color:var(--ink-soft, #5B5F6B); font-weight:700; font-size:.9rem; }
+  .pl-brk .pl-time{ margin:0; background:transparent; color:var(--ink-soft, #5B5F6B); }
+  .pl-brk-in{ list-style:none; margin:2px 0 6px; padding:5px 10px; border:1.5px dashed #E4DCCB; border-radius:10px; color:var(--ink-soft, #5B5F6B); font-weight:700; font-size:.86rem; }
+  .pl-qs{ list-style:none; margin:4px 0 6px; padding:0 14px 0 0; display:grid; gap:2px; }
+  .pl-qs li{ font-size:.86rem; }
+  .pl-qs a{ color:#2B4C8C; text-decoration:none; }
+  .pl-qs a:hover{ text-decoration:underline; }
+  .pl-qrow{ max-width:100%; box-sizing:border-box; display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; margin:4px 0 8px; padding-inline-start:14px; font-size:.82rem; color:var(--ink-soft, #5B5F6B); }
+  .pl-secs a.pl-qc, .pl-qc{ display:inline-flex; line-height:1; font-size:.82rem; align-items:center; justify-content:center; min-width:32px; min-height:32px; padding:0 6px; box-sizing:border-box; border-radius:100px; background:#EEF3FF; color:#2B4C8C !important; font-weight:700; text-decoration:none; }
+  .pl-secs a.pl-qc:hover, .pl-qc:hover{ background:#DCE6FB; }
+  .pl-q0{ font-size:.84rem; color:var(--ink-soft, #5B5F6B); margin:2px 14px 6px 0; }
+  .pl-qg{ display:flex; flex-wrap:wrap; gap:2px 10px; }
+  .pl-qg a{ font-weight:700; }
+  .pl-tq{ margin:6px 0; }
+  .pl-tq summary{ cursor:pointer; font-weight:800; color:#2B4C8C; font-size:.9rem; min-height:36px; display:flex; align-items:center; }
   .pl-time{ display:inline-block; margin:0 0 4px; padding:2px 10px; border-radius:100px; background:#EEF3FF; color:#2B4C8C; font-weight:800; font-size:.8rem; direction:ltr; unicode-bidi:isolate; }
   .pl-st-t{ display:inline-block; min-width:3.1em; margin-inline-start:6px; color:#2B4C8C; font-weight:700; font-size:.8rem; direction:ltr; unicode-bidi:isolate; }
   .pl-dt{ color:var(--ink-soft, #5B5F6B); font-weight:700; font-size:.9rem; direction:ltr; unicode-bidi:isolate; }
@@ -254,7 +273,7 @@
   function paint(){
     var tot = {C: 0, A: 0}, ok = {C: 0, A: 0};
     tasks.forEach(function(li){
-      var on = isDone(li), s = li.closest('.pl-col').dataset.s;
+      var on = isDone(li), s = li.closest('[data-s]').dataset.s;
       li.classList.toggle('done', on);
       var cb = li.querySelector('.pl-cb input'); if(cb) cb.checked = on;
       if(li.dataset.test){
