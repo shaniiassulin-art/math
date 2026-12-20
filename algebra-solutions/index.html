@@ -5115,6 +5115,7 @@ try {
   .xa-more button:disabled{ opacity:.5; }
   body.xa-open{ overflow:hidden; }
   .hl-dim{ opacity:.38; }
+  .hl-q{ outline:4px solid #F0D96A; outline-offset:3px; }
   .hl-note{ margin:0 0 10px; padding:8px 12px; border-radius:10px; background:#FFF8D6; border:1.5px solid #F0D96A; font-weight:700; font-size:.92rem; }
   .hl-note a{ color:#2B4C8C; }
   .pl-day-list{ padding:10px 14px 14px; }
@@ -5329,7 +5330,7 @@ try {
       document.body.classList.add('plan-mode');
       var mt = document.getElementById('menuToggle'); if(mt) mt.checked = false;
       var t = target();
-      setTimeout(function(){ if(t && t !== sec) t.scrollIntoView();
+      setTimeout(function(){ if(window.__mathRestoring) return; if(t && t !== sec) t.scrollIntoView();
         else if(today >= days[0].dataset.date && today <= days[days.length - 1].dataset.date) goToday(); else window.scrollTo(0, 0); }, first ? 500 : 0);
     } else {
       document.body.classList.remove('plan-mode');
@@ -5378,7 +5379,9 @@ try {
       var s = p.dataset.s, pc = tot[s] ? Math.round(100 * ok[s] / tot[s]) : 0;
       p.querySelector('.pl-pc').textContent = pc + '%';
       p.querySelector('.pl-bar i').style.width = pc + '%';
-      p.querySelector('.pl-pn').textContent = ok[s] + ' מתוך ' + tot[s] + ' משימות';
+      var td = days.filter(function(d){ return d.dataset.date === today; })[0], tn = 0, tt = 0;
+      if(td) [].forEach.call(td.querySelectorAll('.pl-task:not(.pl-opt)[data-s="' + s + '"], [data-s="' + s + '"] .pl-task:not(.pl-opt)'), function(li){ tt++; if(isDone(li)) tn++; });
+      p.querySelector('.pl-pn').textContent = 'סימנת ✓ ' + ok[s] + ' מתוך ' + tot[s] + ' המשימות בכל הלוח' + (tt ? ' · היום: ' + tn + ' מתוך ' + tt : '');
     });
     var only = sec.classList.contains('only-open');
     var vis = days.some(function(d){ return !d.classList.contains('is-done') && !d.classList.contains('is-future'); });
@@ -5913,13 +5916,13 @@ try {
 
 
   // ---------- לחיצה על שאלה (#hl:...): מסמנים ב"שלבי הפתרון" של הסעיף את השלבים שהשאלה צריכה ----------
-  function hlGo(){
+  function hlGo(noScroll){
     var h = decodeURIComponent(location.hash.slice(1));
     if(h.indexOf('hl:') !== 0) return;
     var parts = h.slice(3).split('~'), item = parts[1] || '';
     var m = /^(ex\d+-s\d+)(?:-q(\d+))?(-sample)?$/.exec(parts[0]); if(!m) return;
     var sid = m[1], qn = m[3] ? +(m[2] || 1) : 0, h3 = document.getElementById(sid); if(!h3) return;
-    [].forEach.call(document.querySelectorAll('.hl-step, .hl-dim'), function(x){ x.classList.remove('hl-step', 'hl-dim'); });
+    [].forEach.call(document.querySelectorAll('.hl-step, .hl-dim, .hl-q'), function(x){ x.classList.remove('hl-step', 'hl-dim', 'hl-q'); });
     [].forEach.call(document.querySelectorAll('.hl-note'), function(x){ x.remove(); });
     var box = null, el = h3.nextElementSibling;
     while(el && !(el.matches && el.matches('h3.q'))){ if(el.classList && el.classList.contains('callout-steps')){ box = el; break; } el = el.nextElementSibling; }
@@ -5936,13 +5939,47 @@ try {
       : 'צריכה רק את ' + (nums.length === 1 ? 'שלב ' + nums[0] : 'שלבים ' + nums.join(', ')) + ' - מסומנים בצהוב. השאר מעומעמים.';
     var note = document.createElement('div'); note.className = 'hl-note';
     var sampleId = qn ? parts[0] : '';
-    note.innerHTML = '🖍️ ' + esc(who) + ' ' + which + (sampleId && document.getElementById(sampleId) ? ' <a href="#' + sampleId + '">לשאלה עצמה ↓</a>' : '');
+    var qbox = sampleId ? document.getElementById(sampleId) : null;
+    note.innerHTML = '🖍️ ' + esc(who) + ' ' + which + (qbox ? ' <a href="#' + sampleId + '" data-hl-q>לשאלה עצמה ↓</a>' : '');
     box.insertBefore(note, box.firstChild);
-    var go = function(){ var y = box.getBoundingClientRect().top + window.scrollY - 90; window.scrollTo(0, y); };
-    [30, 250, 700].forEach(function(ms){ setTimeout(go, ms); });
+    if(qbox){
+      var n2 = document.createElement('div'); n2.className = 'hl-note';
+      n2.innerHTML = '🖍️ זו השאלה שבחרת. ' + (!pick || nums.length === lis.length ? 'כל שלבי הפתרון של הסעיף רלוונטיים' : 'שלבי הפתרון שצריך: ' + nums.join(', '))
+        + ' - מסומנים בצהוב <a href="#' + sid + '" data-hl-steps>בשלבי הפתרון ↑</a>';
+      qbox.insertBefore(n2, qbox.firstChild); qbox.classList.add('hl-q');
+      n2.querySelector('[data-hl-steps]').addEventListener('click', function(e){ e.preventDefault(); window.scrollTo(0, box.getBoundingClientRect().top + window.scrollY - 90); });
+      note.querySelector('[data-hl-q]').addEventListener('click', function(e){ e.preventDefault(); window.scrollTo(0, qbox.getBoundingClientRect().top + window.scrollY - 90); });
+    }
+    var dest = qbox || box;
+    var go = function(){ if(window.__mathUserScrolled) return; var y = dest.getBoundingClientRect().top + window.scrollY - 90; window.scrollTo(0, y); };
+    if(!noScroll) [30, 250, 700].forEach(function(ms){ setTimeout(go, ms); });
   }
-  window.addEventListener('hashchange', function(){ setTimeout(hlGo, 60); });
-  setTimeout(hlGo, 900);
+  window.addEventListener('hashchange', function(){ window.__mathUserScrolled = false; setTimeout(hlGo, 60); });
+  // ריענון: חוזרים בדיוק לאותו מקום בעמוד (ולא קופצים לשאלה / להיום)
+  var RKEY = 'mathScrollY:' + location.pathname, isReload = false;
+  try { var nv = performance.getEntriesByType('navigation')[0]; isReload = nv ? nv.type === 'reload' : (performance.navigation && performance.navigation.type === 1); } catch(e){}
+  var savedY = null; try { var sv = JSON.parse(sessionStorage.getItem(RKEY) || 'null'); if(sv && sv.h === location.hash) savedY = sv.y; } catch(e){}
+  // כפתור "רענון" שבראש העמוד: טוען מחדש עם אותו מצב (לוח למידה / שאלה) ובאותו מקום
+  try { if(sessionStorage.getItem('mathRefreshKeep') === location.pathname + location.hash){ isReload = true; } sessionStorage.removeItem('mathRefreshKeep'); } catch(e){}
+  window.addEventListener('click', function(e){
+    var rb = e.target.closest && e.target.closest('#hubRefresh'); if(!rb || !location.hash) return;
+    e.stopImmediatePropagation(); e.preventDefault(); rb.classList.add('spin');
+    try { sessionStorage.setItem(RKEY, JSON.stringify({y: window.scrollY, h: location.hash})); sessionStorage.setItem('mathRefreshKeep', location.pathname + location.hash); } catch(err){}
+    location.replace(location.pathname + '?r=' + Date.now() + location.hash);
+  }, true);
+  if(!location.hash) isReload = false;   // בלי # - השמירה הכללית של האתר מחזירה למקום
+  var saveT = 0;
+  window.addEventListener('scroll', function(){ clearTimeout(saveT); saveT = setTimeout(function(){ try { sessionStorage.setItem(RKEY, JSON.stringify({y: window.scrollY, h: location.hash})); } catch(e){} }, 150); }, {passive: true});
+  window.addEventListener('pagehide', function(){ try { sessionStorage.setItem(RKEY, JSON.stringify({y: window.scrollY, h: location.hash})); } catch(e){} });
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function(ev){ window.addEventListener(ev, function(){ window.__mathUserScrolled = true; }, {passive: true}); });
+  if(isReload && savedY !== null){
+    window.__mathRestoring = true;
+    try { history.scrollRestoration = 'manual'; } catch(e){}
+    [0, 100, 400, 700, 1100, 1700, 2500].forEach(function(ms){ setTimeout(function(){ if(!window.__mathUserScrolled) window.scrollTo(0, savedY); }, ms); });
+    window.addEventListener('load', function(){ if(!window.__mathUserScrolled) window.scrollTo(0, savedY); });
+    setTimeout(function(){ window.__mathRestoring = false; }, 2600);
+  } else setTimeout(hlGo, 900);
+  if(isReload && savedY !== null) setTimeout(function(){ hlGo(true); }, 900);
 
 
   // ---------- ✨ סימון קטע במדריך -> הסבר מ-Gemini ----------
@@ -6026,8 +6063,13 @@ try {
         if(/^-/.test(m.slice(lead.length)) && /[\u0590-\u05FF]/.test(prev)) lead += '-';
         m = m.slice(lead.length); if(!m) return lead;
         var tail = (/[.,:;]+$/.exec(m) || [''])[0], core = m.slice(0, m.length - tail.length);
+        // סוגריים שנפתחים/נסגרים מחוץ לנוסחה (למשל "(כלומר x → 0)") נשארים בחוץ - אחרת הכיוון מתבלגן
+        var bal = function(x){ var o = (x.match(/[(\[{]/g) || []).length, c = (x.match(/[)\]}]/g) || []).length; return o - c; };
+        while(/[)\]}]$/.test(core) && bal(core) < 0){ tail = core.slice(-1) + tail; core = core.slice(0, -1).replace(/\s+$/, ''); }
+        while(/^[(\[{]/.test(core) && bal(core) > 0){ lead += core.charAt(0); core = core.slice(1).replace(/^\s+/, ''); }
+        if(!core) return lead + tail;
         if(/&[a-z]+$/.test(core) && tail === ';'){ core += ';'; tail = ''; }
-        if(!/[A-Za-z0-9√∫=^\/∞π]/.test(core.replace(/&[a-z]+;/g, '')) || /^\d+$/.test(core)) return lead + m;
+        if(!/[A-Za-z0-9√∫=^\/∞π]/.test(core.replace(/&[a-z]+;/g, '')) || /^\d+$/.test(core)) return lead + core + tail;
         return lead + '<span class="xa-m" dir="ltr">' + core + '</span>' + tail;
       });
     }
