@@ -25,6 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import review  # noqa: E402
+from plan_hl import HL as _HL_ALL  # noqa: E402
 import files_section  # noqa: E402
 
 SITES = ['calculus-1', 'algebra-solutions']
@@ -324,6 +325,33 @@ FORMULAS = {
 }
 FS_PAGES = {'C': 3, 'A': 2}
 
+# באיזה שלב בתוך "שלבי הפתרון" של הסעיף משתמשים בדף הנוסחאות: {סעיף: {מספר שלב (מ-0): [מספרי הערכים ב-FORMULAS]}}
+FS_STEP = {
+    'C': {
+        'ex1-s3': {0: [0]}, 'ex4-s1': {2: [0]}, 'ex4-s2': {1: [1], 2: [0]}, 'ex4-s3': {2: [0]}, 'ex4-s4': {3: [0]},
+        'ex4-s8': {3: [0]}, 'ex4-s10': {2: [0]}, 'ex4-s14': {1: [0]},
+        'ex5-s1': {3: [0]}, 'ex5-s2': {0: [0]}, 'ex5-s3': {0: [0]},
+        'ex6-s1': {1: [0]}, 'ex6-s2': {2: [0]}, 'ex6-s3': {0: [0]}, 'ex6-s4': {0: [0]}, 'ex6-s6': {2: [0]}, 'ex6-s7': {1: [0]},
+        'ex7-s1': {0: [0]}, 'ex7-s2': {0: [0]}, 'ex7-s3': {1: [0]}, 'ex7-s4': {0: [0]}, 'ex7-s5': {1: [0]}, 'ex7-s6': {2: [0]}, 'ex7-s7': {1: [0]},
+        'ex8-s1': {0: [0], 1: [0]}, 'ex8-s2': {1: [0]}, 'ex8-s3': {0: [0]}, 'ex8-s4': {0: [0], 1: [0]}, 'ex8-s5': {1: [0]}, 'ex8-s6': {1: [0], 2: [0]},
+        'ex9-s1': {1: [0], 2: [0], 3: [0]}, 'ex9-s2': {0: [0]}, 'ex9-s3': {0: [0], 1: [0]}, 'ex9-s4': {1: [0], 2: [0]},
+        'ex10-s1': {0: [0]}, 'ex10-s2': {0: [0], 1: [1]}, 'ex10-s3': {1: [0]}, 'ex10-s4': {1: [0]},
+        'ex11-s3': {2: [0]}, 'ex11-s4': {2: [0]}, 'ex11-s6': {1: [0], 2: [1]}, 'ex11-s7': {0: [0], 1: [0]}, 'ex11-s8': {0: [0]},
+        'ex12-s1': {0: [0], 2: [1]}, 'ex12-s2': {0: [0], 1: [1]}, 'ex12-s3': {2: [0]}, 'ex12-s6': {0: [0], 1: [0]}, 'ex12-s7': {1: [0, 1]},
+        'ex12-s8': {2: [0]}, 'ex12-s10': {1: [0]}, 'ex12-s11': {0: [0]},
+        'ex13-s1': {0: [0]}, 'ex13-s2': {0: [0], 1: [0]}, 'ex13-s3': {1: [0], 2: [0]}, 'ex13-s4': {2: [0]}, 'ex13-s5': {1: [0]},
+    },
+    'A': {
+        'ex1-s1': {1: [0], 2: [0], 3: [0]}, 'ex1-s3': {2: [0]}, 'ex1-s6': {0: [0]}, 'ex1-s7': {1: [0], 2: [0]}, 'ex1-s8': {0: [0]},
+        'ex1-s9': {2: [0]}, 'ex1-s10': {0: [0]}, 'ex1-s12': {1: [0], 4: [0]}, 'ex1-s13': {1: [0]}, 'ex1-s14': {0: [0]},
+        'ex2-s1': {3: [0]}, 'ex2-s2': {3: [0]}, 'ex2-s3': {1: [0], 2: [0]}, 'ex2-s4': {1: [0]}, 'ex2-s5': {2: [0]}, 'ex2-s8': {0: [0]},
+        'ex4-s6': {0: [0]}, 'ex6-s1': {2: [0]}, 'ex6-s2': {1: [0]}, 'ex6-s3': {0: [0]}, 'ex6-s4': {1: [0], 2: [0]}, 'ex6-s5': {1: [0]},
+        'ex7-s1': {0: [0]}, 'ex7-s2': {0: [0], 1: [0]}, 'ex7-s3': {0: [0]}, 'ex7-s4': {1: [0]}, 'ex7-s5': {2: [0]},
+        'ex8-s1': {0: [0], 1: [0]}, 'ex8-s2': {0: [0], 1: [0]}, 'ex8-s3': {0: [0], 1: [0]}, 'ex9-s4': {2: [0]},
+        'ex10-s1': {2: [0]}, 'ex10-s2': {2: [0]}, 'ex10-s3': {2: [0]}, 'ex10-s5': {1: [0]},
+    },
+}
+
 
 def fs_chips(k, sid):
     return ''.join(f'<button type="button" class="fs-chip" data-fs-page="{p}" data-fs-what="{esc(w)}">📄 בדף הנוסחאות: {esc(w)} · עמ׳ {p}</button>'
@@ -331,13 +359,83 @@ def fs_chips(k, sid):
 
 
 def inject_chips(k, page):
-    """כפתורי "בדף הנוסחאות" בסעיפים של המדריך, אחרי שורת המקור"""
+    """כפתורי "בדף הנוסחאות" בסעיפים של המדריך, אחרי שורת המקור - וגם ליד השלב בשלבי הפתרון שמשתמש בדף"""
     page = re.sub(r'<!--fs-->.*?<!--/fs-->', '', page, flags=re.S)
+    page = re.sub(r'<!--fss-->.*?<!--/fss-->', '', page, flags=re.S)
+    assert set(FS_STEP[k]) == set(FORMULAS[k]), set(FS_STEP[k]) ^ set(FORMULAS[k])
     for sid in FORMULAS[k]:
         m = re.search(r'<h3 class="q" id="%s">.*?</h3>\s*(<div class="src-tag">.*?</div>)?' % re.escape(sid), page, flags=re.S)
         assert m, (k, sid)
         page = page[:m.end()] + '<!--fs--><div class="fs-row">' + fs_chips(k, sid) + '</div><!--/fs-->' + page[m.end():]
+        a = page.index('<ol class="steps">', m.end()); z = page.index('</ol>', a)
+        ol = page[a:z]; pos = [mm.start() for mm in re.finditer(r'\n\s*<li>', ol)] or [mm.start() for mm in re.finditer(r'<li>', ol)]
+        nxt = page.find('<h3 class="q"', m.end())
+        assert nxt == -1 or a < nxt, (k, sid, 'steps not in section')
+        for i in sorted(FS_STEP[k][sid], reverse=True):
+            assert i < len(pos), (k, sid, i)
+            li_end = ol.index('<!--/t-->', pos[i]) + len('<!--/t-->')
+            chips = ''.join(f'<button type="button" class="fs-chip fs-chip-s" data-fs-page="{FORMULAS[k][sid][j][0]}" data-fs-what="{esc(FORMULAS[k][sid][j][1])}">'
+                            f'📄 בשלב הזה - דף הנוסחאות: {esc(FORMULAS[k][sid][j][1])} · עמ׳ {FORMULAS[k][sid][j][0]}</button>' for j in FS_STEP[k][sid][i])
+            ol = ol[:li_end] + '<!--fss--><span class="fs-step">' + chips + '</span><!--/fss-->' + ol[li_end:]
+        page = page[:a] + ol + page[z:]
     return page
+
+
+# ---------------------------------------------------------------- שלבי הפתרון של כל סעיף (לקובץ השאלות היומי)
+_SUP = dict(zip('0123456789+-−()n′', '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁽⁾ⁿ′'))
+_SUB = dict(zip('0123456789', '₀₁₂₃₄₅₆₇₈₉'))
+_STEPS = {}
+
+
+def _lin(n):
+    from bs4 import NavigableString
+    if isinstance(n, NavigableString):
+        return str(n)
+    t = n.name
+    c = [x for x in n.children if not (isinstance(x, NavigableString) and not x.strip())]
+    k = lambda i: _lin(c[i]) if i < len(c) else ''
+    w = lambda x: x if len(x.strip()) <= 1 or re.fullmatch(r'[\w.]+', x.strip()) else '(' + x + ')'
+    if t == 'mfrac':
+        return w(k(0)) + '/' + w(k(1))
+    if t == 'msup':
+        e = k(1)
+        return k(0) + (''.join(_SUP[ch] for ch in e) if e and all(ch in _SUP for ch in e) else '^' + w(e))
+    if t == 'msub':
+        e = k(1)
+        return k(0) + (''.join(_SUB[ch] for ch in e) if e and all(ch in _SUB for ch in e) else '_' + w(e))
+    if t == 'msubsup':
+        return k(0) + '_' + w(k(1)) + '^' + w(k(2))
+    if t == 'msqrt':
+        return '√' + w(''.join(_lin(x) for x in c))
+    if t in ('munder', 'munderover'):
+        return k(0) + '_' + w(k(1)) + ' '
+    if t == 'mover':
+        return k(0) + ('̄' if k(1).strip() in ('¯', '‾', '―') else '')
+    if t == 'mtable':
+        return '[' + '; '.join(_lin(x) for x in c) + ']'
+    if t == 'mtr':
+        return ' '.join(_lin(x) for x in c)
+    if t in ('script', 'style', 'button'):
+        return ''
+    return ''.join(_lin(x) for x in n.children)
+
+
+def steps_of(k, sid):
+    """[[טקסט השלב, [דף הנוסחאות בשלב הזה]]] לפי שלבי הפתרון שבמדריך"""
+    if k not in _STEPS:
+        from bs4 import BeautifulSoup
+        soup = BeautifulSoup(open(os.path.join(ROOT, SUBJ[k]['site'], 'index.html'), encoding='utf-8').read(), 'html.parser')
+        out = {}
+        for h in soup.select('h3.q[id]'):
+            el = h.find_next_sibling()
+            while el is not None and not (el.name == 'h3') and 'callout-steps' not in (el.get('class') or []):
+                el = el.find_next_sibling()
+            if el is None or el.name == 'h3':
+                continue
+            out[h['id']] = [re.sub(r'\s+', ' ', _lin(li.find(class_='tline') or li)).strip() for li in el.select('ol.steps > li')]
+        _STEPS[k] = out
+    fs = FS_STEP[k].get(sid, {})
+    return [[t, [f'{FORMULAS[k][sid][j][1]} · עמ׳ {FORMULAS[k][sid][j][0]}' for j in fs.get(i, [])]] for i, t in enumerate(_STEPS[k].get(sid, []))]
 
 
 # ---------------------------------------------------------------- HTML
@@ -575,7 +673,7 @@ def build(site, data):
                          f'<ol class="pl-secs">{lis}</ol>'
                          f'<div class="pl-act"><button type="button" class="pl-file" data-file="learn" data-base="{b}" data-name="{esc(SUBJ[k]["name"])}" '
                          f'data-day="{day.isoformat()}" data-rng="{esc(rng)}" '
-                         f'data-secs="{esc(json.dumps([[sid, f"{u}.{j}", t] for u, j, sid, t in d["secs"]], ensure_ascii=False))}" '
+                         f'data-secs="{esc(json.dumps([[sid, f"{u}.{j}", t, steps_of(k, sid), [f"{w} · עמ׳ {p}" for p, w in FORMULAS[k].get(sid, [])], {str(q): v for q, v in _HL_ALL.get((k, sid), {}).items()}] for u, j, sid, t in d["secs"]], ensure_ascii=False))}" '
                          f'data-warm="{esc(json.dumps([[sid, f"{u}.{j}", t, when] for when, (u, j, sid, t) in d.get("warm", [])], ensure_ascii=False))}">'
                          f'📄 קובץ השאלות של היום, עם מקום לפתרון</button></div></div></li>')
             if d['test']:

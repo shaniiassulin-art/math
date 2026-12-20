@@ -218,6 +218,8 @@
   .fs-chip{ display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:4px 12px; border-radius:100px; border:1.5px solid #C9B27A; background:#FBF3DF;
     color:#6B4E12; font-family:inherit; font-size:.85rem; font-weight:700; cursor:pointer; text-align:start; line-height:1.35; }
   .fs-chip:hover{ background:#F6E8C3; }
+  .fs-step{ display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 2px; }
+  .fs-chip-s{ min-height:32px; font-size:.8rem; }
   .pl-fs{ font-size:.85em; }
   .fs-btn{ display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 14px; border-radius:100px; border:1.5px solid rgba(255,255,255,.55);
     background:rgba(255,255,255,.15); color:#fff; font-family:inherit; font-weight:800; font-size:.9rem; cursor:pointer; }
@@ -774,11 +776,22 @@
       pdf: function(){ return P.makePdf(pages); }
     };
   }
+  // שורה ארוכה -> כמה שורות שנכנסות ברוחב העמוד
+  var wrapCv = null;
+  function wrapLines(t, px, bold, color){
+    wrapCv = wrapCv || document.createElement('canvas').getContext('2d');
+    wrapCv.font = (bold ? '700 ' : '400 ') + px + "px Assistant, 'Arial Hebrew', Arial, sans-serif";
+    var words = String(t).split(' '), out = [], cur = '';
+    words.forEach(function(w){ var tr = cur ? cur + ' ' + w : w; if(cur && wrapCv.measureText(tr).width > 1320){ out.push(cur); cur = w; } else cur = tr; });
+    if(cur) out.push(cur);
+    return out.map(function(l, i){ return [l, px, bold, color]; });
+  }
   function learnPdf(b){
     var base = b.getAttribute('data-base'), secs = JSON.parse(b.getAttribute('data-secs')), warm = JSON.parse(b.getAttribute('data-warm') || '[]');
     var name = b.getAttribute('data-name'), day = dayTxt(b.getAttribute('data-day'));
+    var lists = [];
     return idx(base + 'exam-img/index.json').then(function(inf){
-      var list = secs.map(function(s){
+      var list = lists = secs.map(function(s){
         var re = new RegExp('^' + s[0] + '(-q\\d+)?-sample$');
         return Object.keys(inf.q).filter(function(id){ return re.test(id); }).sort(function(a, c){
           var na = +((/-q(\d+)-/.exec(a) || [0, 1])[1]), nc = +((/-q(\d+)-/.exec(c) || [0, 1])[1]); return na - nc; });
@@ -801,8 +814,21 @@
         imgs[i].forEach(function(im, j){
           qn++;
           var lab = [['שאלה ' + qn, 30, true], ['במדריך: סעיף ' + s[1] + ', ' + (imgs[i].length > 1 ? 'שאלה לדוגמה ' + (j + 1) + ' מתוך ' + imgs[i].length : 'השאלה לדוגמה') + ' - שם גם הפתרון המלא', 24, false, '#2B4C8C']];
-          D.block(j ? lab : [head].concat(lab), im, 340);
-          D.lines(340);
+          var fsSec = s[4] || [];
+          if(fsSec.length) lab.push(['📄 צריך את דף הנוסחאות: ' + fsSec.join('  ·  '), 24, true, '#8A5A00']);
+          D.block(j ? lab : [head].concat(lab), im, 200);
+          // מקום לפתרון לפי שלבי הפתרון שבמדריך - רק השלבים שהשאלה הזאת צריכה
+          var steps = s[3] || [], sn = +((/-q(\d+)-sample$/.exec(lists[i][j]) || [0, 1])[1]), pick = (s[5] || {})[String(sn)];
+          var use = steps.map(function(_, k){ return k; }).filter(function(k){ return !pick || pick.indexOf(k) >= 0; });
+          if(!use.length){ D.lines(340); return; }
+          D.text([['הפתרון שלי - לפי שלבי הפתרון במדריך:', 24, true, '#555']], 2);
+          var room = Math.max(90, Math.min(150, Math.round(420 / use.length)));
+          use.forEach(function(k, x){
+            var st = steps[k], ls = wrapLines('שלב ' + (x + 1) + (use.length < steps.length ? ' (שלב ' + (k + 1) + ' במדריך)' : '') + ': ' + st[0], 26, true, '#1F2A47');
+            if(st[1] && st[1].length) ls = ls.concat(wrapLines('📄 בשלב הזה משתמשים בדף הנוסחאות: ' + st[1].join('  ·  '), 22, true, '#8A5A00'));
+            var im2 = MathPdf.textImg(ls); if(!D.fits(im2.h * D.k + 60)) D.page();
+            D.put(im2, 2); D.lines(room);
+          });
         });
       });
       return {blob: D.pdf(), name: name + ' - ' + day + ' - שאלות ללמידה.pdf'};
@@ -1005,21 +1031,23 @@
     modal.querySelector('.xa-x').addEventListener('click', close);
     modal.addEventListener('click', function(e){ if(e.target === modal) close(); });
     document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !modal.hidden) close(); });
-    var MR = /[A-Za-z0-9²³¹⁰⁴⁵⁶⁷⁸⁹⁺⁻ⁿ√∫∑∏≤≥≠≈→←↔⇒⇔∞πθαβγλμσεδΔ∈…±·×÷=+\-\/^_(){}\[\]|'′&;.,:]+(?:[ ]+[A-Za-z0-9²³¹⁰⁴⁵⁶⁷⁸⁹⁺⁻ⁿ√∫∑∏≤≥≠≈→←↔⇒⇔∞πθαβγλμσεδΔ∈…±·×÷=+\-\/^_(){}\[\]|'′&;.,:]+)*/g;
+    // כל קטע שאינו עברית (נוסחה) נעטף ב-LTR מבודד; סוגריים/פיסוק שבקצוות ושייכים לעברית נשארים בחוץ
+    var RUN = /[^\u0590-\u05FF\u0001\u0002]+/g, EDGE = /[\s.,:;!?"'״׳]/, OPN = /[(\[{]/, CLS = /[)\]}]/;
+    function bal(x){ return (x.match(/[(\[{]/g) || []).length - (x.match(/[)\]}]/g) || []).length; }
     function ltr(t){
-      return t.replace(MR, function(m, at, all){
-        var prev = all.charAt(at - 1), lead = (/^[\s.,:;]+/.exec(m) || [''])[0];
-        if(/^-/.test(m.slice(lead.length)) && /[\u0590-\u05FF]/.test(prev)) lead += '-';
-        m = m.slice(lead.length); if(!m) return lead;
-        var tail = (/[.,:;]+$/.exec(m) || [''])[0], core = m.slice(0, m.length - tail.length);
-        // סוגריים שנפתחים/נסגרים מחוץ לנוסחה (למשל "(כלומר x → 0)") נשארים בחוץ - אחרת הכיוון מתבלגן
-        var bal = function(x){ var o = (x.match(/[(\[{]/g) || []).length, c = (x.match(/[)\]}]/g) || []).length; return o - c; };
-        while(/[)\]}]$/.test(core) && bal(core) < 0){ tail = core.slice(-1) + tail; core = core.slice(0, -1).replace(/\s+$/, ''); }
-        while(/^[(\[{]/.test(core) && bal(core) > 0){ lead += core.charAt(0); core = core.slice(1).replace(/^\s+/, ''); }
-        if(!core) return lead + tail;
-        if(/&[a-z]+$/.test(core) && tail === ';'){ core += ';'; tail = ''; }
-        if(!/[A-Za-z0-9√∫=^\/∞π]/.test(core.replace(/&[a-z]+;/g, '')) || /^\d+$/.test(core)) return lead + core + tail;
-        return lead + '<span class="xa-m" dir="ltr">' + core + '</span>' + tail;
+      return t.replace(RUN, function(m, at, all){
+        var lead = '', tail = '', core = m, ch = true;
+        while(ch){
+          ch = false;
+          while(core && EDGE.test(core.charAt(0))){ lead += core.charAt(0); core = core.slice(1); ch = true; }
+          if(core.charAt(0) === '-' && /[\u0590-\u05FF]/.test(all.charAt(at - 1)) && !lead){ lead += '-'; core = core.slice(1); ch = true; }
+          while(core && EDGE.test(core.slice(-1))){ tail = core.slice(-1) + tail; core = core.slice(0, -1); ch = true; }
+          var b = bal(core);
+          if(core && (OPN.test(core.slice(-1)) || (CLS.test(core.slice(-1)) && b < 0))){ tail = core.slice(-1) + tail; core = core.slice(0, -1); ch = true; continue; }
+          if(core && (CLS.test(core.charAt(0)) || (OPN.test(core.charAt(0)) && b > 0))){ lead += core.charAt(0); core = core.slice(1); ch = true; }
+        }
+        if(!core || !/[A-Za-z0-9√∫∑=<>≤≥≠∞π^\/_]/.test(core) || /^\d+$/.test(core)) return esc(m);
+        return esc(lead) + '<span class="xa-m" dir="ltr">' + esc(core) + '</span>' + esc(tail);
       });
     }
     var SUP = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','n':'ⁿ','-':'⁻','+':'⁺'};
@@ -1042,7 +1070,7 @@
         var l = raw.trim();
         if(!l){ flush(); return; }
         l = l.replace(/^#+\s*/, '').replace(/^[*\-•]\s+/, '• ');
-        var h = esc(l).replace(/\*\*(.+?)\*\*/g, '\u0001$1\u0002').replace(/\*/g, '');
+        var h = l.replace(/\*\*(.+?)\*\*/g, '\u0001$1\u0002').replace(/\*/g, '');
         h = ltr(h).replace(/\u0001/g, '<b>').replace(/\u0002/g, '</b>');
         if(!HEB.test(l)){ flush(); out.push('<p class="xa-f" dir="ltr">' + h + '</p>'); return; }   // שורה של נוסחה בלבד
         para.push(h);
