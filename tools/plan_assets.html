@@ -26,6 +26,16 @@
   .pl-qd.on a.pl-qc{ background:#EFF6F1 !important; color:#24533F !important; text-decoration:line-through; }
   .pl-qprog{ font-size:.78rem; font-weight:700; color:#34745B; margin-inline-start:4px; }
   li.pl-sec.pl-partial .pl-sec-b > a::after{ content:' · בתהליך'; font-size:.78rem; font-weight:700; color:#A66A18; margin-inline-start:6px; }
+  .pl-qd.opt{ border-style:dashed; }
+  .pl-qd.opt a.pl-qc{ background:#F6F7F9 !important; color:#667085 !important; }
+  .pl-why{ display:inline-block; position:relative; vertical-align:middle; margin-inline-start:2px; }
+  .pl-why > summary{ list-style:none; display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:#FBF3E2; border:1px solid #EFDDB4;
+    color:#A0670F; font-size:.75rem; font-weight:900; cursor:pointer; line-height:1; }
+  .pl-why > summary::-webkit-details-marker{ display:none; }
+  .pl-why[open] > summary{ background:#A0670F; color:#fff; }
+  @media (max-width:600px){ .pl-why-t{ position:fixed !important; top:auto !important; bottom:calc(16px + env(safe-area-inset-bottom, 0px)) !important; left:12px !important; right:12px !important; width:auto !important; } }
+  .pl-why-t{ position:absolute; z-index:20; top:26px; inset-inline-start:-8px; width:min(300px, 70vw); padding:10px 12px; border-radius:10px; background:#fff;
+    border:1px solid #EFDDB4; box-shadow:0 8px 24px rgba(16,24,40,.14); color:#3F3520; font-size:.84rem; font-weight:500; line-height:1.55; white-space:normal; }
   .pl-qx{ font-size:.75rem; color:#8A8F99; margin-inline-start:4px; }
   .pl-tools{ position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 0; background:var(--bg, #FAF6EE); }
   .pl-btn{ min-height:44px; padding:0 16px; border-radius:100px; border:1.5px solid var(--pl); background:var(--pl); color:#fff; font-family:inherit; font-weight:800; cursor:pointer; }
@@ -416,18 +426,18 @@
   // ---------- סימון חלקי: כל שאלה בסעיף מסומנת בנפרד ----------
   // נשמר באותו מקום כמו הסעיפים (studyPlan_v2, מזהה C-q-<שאלה>) - כך זה נכלל בשמירה, בגיבוי ובשחזור.
   // סעיף שחלק מהשאלות בו נעשו: הזמן שלו בלוח קטן בהתאם, ואם כל השאלות סומנו - הסעיף כולו מסומן.
-  function qIds(li){ return [].slice.call(li.querySelectorAll('.pl-qd input')).map(function(x){ return x.dataset.q; }); }
+  function qIds(li, all){ return [].slice.call(li.querySelectorAll('.pl-qd input')).filter(function(x){ return all || !x.dataset.opt; }).map(function(x){ return x.dataset.q; }); }
   function qPaint(li){
-    var ids = qIds(li); if(!ids.length) return;
+    var ids = qIds(li), allIds = qIds(li, true); if(!allIds.length) return;
     var n = ids.filter(function(id){ return done[id]; }).length, sd = !!done[li.dataset.id];
     [].forEach.call(li.querySelectorAll('.pl-qd'), function(w){ var on = !!done[w.firstChild.dataset.q]; w.firstChild.checked = on; w.classList.toggle('on', on); });
     var pr = li.querySelector('.pl-qprog');
     if(!pr){ pr = document.createElement('span'); pr.className = 'pl-qprog'; li.querySelector('.pl-qrow').appendChild(pr); }
-    pr.textContent = n && !sd ? 'נעשו ' + n + ' מתוך ' + ids.length : '';
+    pr.textContent = n && !sd && ids.length ? 'נעשו ' + n + ' מתוך ' + ids.length + (allIds.length > ids.length ? ' שאלות החובה' : '') : '';
     li.classList.toggle('pl-partial', n > 0 && n < ids.length && !sd);
     var m0 = +li.dataset.min0 || +li.dataset.min || 15;
     li.dataset.min0 = m0;
-    li.dataset.min = sd ? m0 : Math.max(10, Math.round(m0 * (1 - 0.5 * n / ids.length) / 5) * 5);
+    li.dataset.min = sd || !ids.length ? m0 : Math.max(10, Math.round(m0 * (1 - 0.5 * n / ids.length) / 5) * 5);
   }
   secItems.forEach(function(li){
     var row = li.querySelector('.pl-qrow'); if(!row) return;
@@ -435,20 +445,22 @@
       var h = a.getAttribute('href') || '', i = h.indexOf('#hl:'); if(i < 0) return;
       var w = document.createElement('span'); w.className = 'pl-qd';
       var cb = document.createElement('input'); cb.type = 'checkbox'; cb.dataset.q = li._k + '-q-' + h.slice(i + 4);
+      if(a.classList.contains('pl-qc-opt')){ cb.dataset.opt = '1'; w.classList.add('opt'); }
       cb.setAttribute('aria-label', 'פתרתי את השאלה הזאת'); cb.title = 'סימון: פתרתי את השאלה הזאת';
       a.parentNode.insertBefore(w, a); w.appendChild(cb); w.appendChild(a);
       cb.addEventListener('change', function(){
         mark(cb.dataset.q, cb.checked);
-        var ids = qIds(li), all = ids.every(function(id){ return done[id]; });
+        var ids = qIds(li), all = ids.length ? ids.every(function(id){ return done[id]; }) : false;
+        if(cb.dataset.opt && !cb.checked){ saveDone(); paint(); return; }
         if(all && !done[li.dataset.id]){ mark(li.dataset.id, true); syncLearn(); }
-        else if(!cb.checked && done[li.dataset.id]){ mark(li.dataset.id, false); syncLearn(); }
+        else if(!cb.checked && !cb.dataset.opt && done[li.dataset.id]){ mark(li.dataset.id, false); syncLearn(); }
         saveDone(); paint(); if(typeof relayout === 'function') relayout(li.closest('.pl-day'));
       });
     });
     qPaint(li);
     li.querySelector('.pl-cb-s input').addEventListener('change', function(){
       // סימון הסעיף כולו = כל השאלות שבו נעשו
-      var on = this.checked; qIds(li).forEach(function(id){ mark(id, on); }); saveDone(); qPaint(li);
+      var on = this.checked; qIds(li).forEach(function(id){ mark(id, on); }); saveDone(); qPaint(li);   // רק שאלות החובה
       if(typeof relayout === 'function') relayout(li.closest('.pl-day'));
     });
   });

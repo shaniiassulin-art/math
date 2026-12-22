@@ -618,12 +618,24 @@ def sec_min(k, u, sid=None):
     """כמה דקות לסעיף: 10 דקות לקרוא את ההסבר + זמן לכל שאלה לדוגמה (בקובץ השאלות של היום).
     ביחידות הראשונות 10 דק׳ לשאלה, בהמשך - נגזרות, אינטגרלים, מרחבים - 15 דק׳ (הוגדל לבקשת הסטודנטית: לא היה מספיק זמן)."""
     per = (10 if u <= 4 else 15) if k == 'C' else (10 if u <= 2 else 15)
-    n = len(samples_plan(k, sid)) if sid else 1
-    return 10 + per * max(n, 1)
+    if not sid:
+        return 10 + per
+    n = len([x for x in samples_plan(k, sid) if not PF.reason(k, x)])     # רק שאלות חובה נספרות בזמן
+    return 10 + per * n if n else 15
 
 
 # כמה שאלות לדוגמה נכנסות לקובץ היומי: בנושאים שכמעט לא מופיעים במבחנים - פחות (השאר נשארות במדריך, לא חובה)
 QCAP = {0: 2, 1: 4, 2: 99}
+
+
+import plan_focus as PF   # noqa: E402  שאלות שחוזרות על מה שכבר תורגל - "לא חובה", עם הסבר
+
+
+def why(text, label='למה לא חובה?'):
+    """❗ קטן שנפתח בלחיצה ומסביר למה משהו לא חובה"""
+    t = re.sub(r'\[\[ex(\d+)-s(\d+)\]\]', lambda m: f'סעיף {m.group(1)}.{m.group(2)}', text)
+    return (f'<details class="pl-why"><summary aria-label="{label}" title="{label}">!</summary>'
+            f'<span class="pl-why-t"><b>לא חובה.</b> {esc(t)}</span></details>')
 
 
 def samples_plan(k, sid):
@@ -820,14 +832,16 @@ def build(site, data):
             qs = []
             for n, x in enumerate(ids, 1):
                 qn += 1
-                qs.append(f'<a class="pl-qc" href="{b}#hl:{x}" title="שאלה {qn} בקובץ השאלות = '
-                          + (f'שאלה לדוגמה {n} מתוך {len(ids)} בסעיף' if len(ids) > 1 else 'השאלה לדוגמה בסעיף') + f'">{qn}</a>')
+                rs = PF.reason(k, x)
+                qs.append(f'<a class="pl-qc{" pl-qc-opt" if rs else ""}" href="{b}#hl:{x}" title="שאלה {qn} בקובץ השאלות = '
+                          + (f'שאלה לדוגמה {n} מתוך {len(ids)} בסעיף' if len(ids) > 1 else 'השאלה לדוגמה בסעיף') + (' (לא חובה)' if rs else '') + f'">{qn}</a>'
+                          + (why(rs) if rs else ''))
             out.append(f'<li class="pl-sec" data-sid="{sid}" data-min="{sec_min(k, u, sid)}"><label class="pl-cb pl-cb-s"><input type="checkbox" aria-label="סיימתי את סעיף {u}.{j}"></label><div class="pl-sec-b"><a href="{b}#{sid}">' + (f'<span class="pl-st-t">{hm(SCH[0][2][(k, sid)])}</span>' if (k, sid) in SCH[0][2] else '')
                        + f'<span class="pl-sn">{u}.{j}</span> {esc(t)}'
                        + (' <span class="pl-fs" title="משתמשים בדף הנוסחאות">📄</span>' if sid in FORMULAS[k] else '')
                        + ({2: ' <span class="pl-sec-hot" title="חוזר הרבה במבחנים">🔥🔥</span>', 1: ' <span class="pl-sec-hot" title="חוזר במבחנים">🔥</span>'}.get(prio_tier(k, sid), '')) + '</a>'
                        + (f'<div class="pl-qrow"><span>{"שאלות" if len(qs) > 1 else "שאלה"} בקובץ:</span>{"".join(qs)}'
-                          + (f'<span class="pl-qx" title="הנושא כמעט לא מופיע במבחנים, אז בקובץ יש פחות שאלות. השאר במדריך - לא חובה">+{extra} במדריך, לא חובה</span>' if extra > 0 else '') + '</div>' if qs else '<div class="pl-q0">אין בסעיף שאלה לדוגמה - רק לקרוא</div>') + '</div></li>')
+                          + (f'<span class="pl-qx">+{extra} במדריך{why("הנושא כמעט לא מופיע במבחנים, אז בקובץ השאלות של היום יש פחות שאלות ממנו. השאלות הנוספות נשארות במדריך - אפשר לפתור אותן אם יש זמן.") if prio_tier(k, sid) == 0 else why("השאלות הנוספות במדריך הן באותה שיטה כמו אלה שבקובץ - אפשר לפתור אותן אם יש זמן.")}</span>' if extra > 0 else '') + '</div>' if qs else '<div class="pl-q0">אין בסעיף שאלה לדוגמה - רק לקרוא</div>') + '</div></li>')
         return ''.join(out)
 
     def test_qs(k, key):
@@ -859,7 +873,7 @@ def build(site, data):
                              f'אחר כך לפתוח ולהשוות ל"איך מזהים" ול"שלבי הפתרון".</div><ul class="pl-secs">{wl}</ul></div></li>')
             steps.append(f'<li class="pl-task" data-id="{key}-learn"><label class="pl-cb"><input type="checkbox" aria-label="סיימתי ללמוד"></label><div class="pl-body">{tm(key + "-learn")}'
                          f'<span class="pl-t">📖 ללמוד במדריך · {rng}</span>'
-                         f'<div class="pl-how">בכל סעיף: קוראים את ההסבר, פותרים לבד את שאלת הדוגמה, ורק אז פותחים את הפתרון. סיימת סעיף? מסמנים ✓ לידו - סעיף שלא סומן - הלוח מחלק אותו מחדש על ימי הלמידה הבאים. '
+                         f'<div class="pl-how">בכל סעיף: קוראים את ההסבר, פותרים לבד את שאלת הדוגמה, ורק אז פותחים את הפתרון. סיימת סעיף? מסמנים ✓ לידו - סעיף שלא סומן - הלוח מחלק אותו מחדש על ימי הלמידה הבאים. אפשר לסמן גם כל שאלה לחוד. שאלה עם <b>!</b> היא לא חובה - לחיצה על ה-! מסבירה למה. '
                          f'בסעיף עם 📄 - מוצאים את הנוסחה בדף הנוסחאות (הכפתור בתוך הסעיף).</div>'
                          f'<ol class="pl-secs">{lis}</ol>'
                          f'<div class="pl-act"><button type="button" class="pl-file" data-file="learn" data-base="{b}" data-name="{esc(SUBJ[k]["name"])}" '
