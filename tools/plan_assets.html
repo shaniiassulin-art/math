@@ -1202,11 +1202,7 @@
     note.innerHTML = '🖍️ ' + esc(who) + ' ' + which + (qbox ? ' <a href="#' + sampleId + '" data-hl-q>לשאלה עצמה ↓</a>' : '');
     box.insertBefore(note, box.firstChild);
     if(qbox){
-      var n2 = document.createElement('div'); n2.className = 'hl-note';
-      n2.innerHTML = '🖍️ זו השאלה שבחרת. ' + (!pick || nums.length === lis.length ? 'כל שלבי הפתרון של הסעיף רלוונטיים' : 'שלבי הפתרון שצריך: ' + nums.join(', '))
-        + ' - <a href="#' + sid + '" data-hl-steps>לשלבי הפתרון ↑</a>';
-      qbox.insertBefore(n2, qbox.firstChild); qbox.classList.add('hl-q');
-      n2.querySelector('[data-hl-steps]').addEventListener('click', function(e){ e.preventDefault(); window.scrollTo(0, box.getBoundingClientRect().top + window.scrollY - 90); });
+      qbox.classList.add('hl-q');
       note.querySelector('[data-hl-q]').addEventListener('click', function(e){ e.preventDefault(); window.scrollTo(0, qbox.getBoundingClientRect().top + window.scrollY - 90); });
     }
     var dest = qbox || box;
