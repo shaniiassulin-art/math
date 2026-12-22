@@ -28,7 +28,10 @@
   li.pl-sec.pl-partial .pl-sec-b > a::after{ content:' · בתהליך'; font-size:.78rem; font-weight:700; color:#A66A18; margin-inline-start:6px; }
   .pl-qd.opt{ border-style:dashed; }
   .pl-qd.opt a.pl-qc{ background:#F6F7F9 !important; color:#667085 !important; }
-  .pl-why{ display:inline-block; position:relative; vertical-align:middle; margin-inline-start:2px; }
+  .pl-why{ display:inline-block; position:relative; vertical-align:middle; margin-inline-start:10px; }
+  .pl-qd .pl-why{ margin:0 8px; }
+  .pl-qd{ overflow:visible !important; }
+  .pl-qd > a.pl-qc{ border-radius:0 6px 6px 0 !important; }
   .pl-why > summary{ list-style:none; display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:#FBF3E2; border:1px solid #EFDDB4;
     color:#A0670F; font-size:.75rem; font-weight:900; cursor:pointer; line-height:1; }
   .pl-why > summary::-webkit-details-marker{ display:none; }
@@ -36,7 +39,7 @@
   @media (max-width:600px){ .pl-why-t{ position:fixed !important; top:auto !important; bottom:calc(16px + env(safe-area-inset-bottom, 0px)) !important; left:12px !important; right:12px !important; width:auto !important; } }
   .pl-why-t{ position:absolute; z-index:20; top:26px; inset-inline-start:-8px; width:min(300px, 70vw); padding:10px 12px; border-radius:10px; background:#fff;
     border:1px solid #EFDDB4; box-shadow:0 8px 24px rgba(16,24,40,.14); color:#3F3520; font-size:.84rem; font-weight:500; line-height:1.55; white-space:normal; }
-  .pl-qx{ font-size:.75rem; color:#8A8F99; margin-inline-start:4px; }
+  .pl-qx{ display:block; flex-basis:100%; margin-top:6px; font-size:.8rem; line-height:1.6; color:#667085; }
   .pl-tools{ position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 0; background:var(--bg, #FAF6EE); }
   .pl-btn{ min-height:44px; padding:0 16px; border-radius:100px; border:1.5px solid var(--pl); background:var(--pl); color:#fff; font-family:inherit; font-weight:800; cursor:pointer; }
   .pl-chip{ display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 14px; border-radius:100px; border:1.5px solid var(--pl-line); background:#fff; cursor:pointer; font-weight:700; }
@@ -352,11 +355,12 @@
   // סימון של סעיף נשמר לפי הסעיף עצמו (לא לפי התאריך) - כך הוא לא הולך לאיבוד כשהלוח מתעדכן והסעיף זז ליום אחר
   Object.keys(done).forEach(function(id){ var m = /^\d{4}-\d\d-\d\d-([A-Z])-sec-(.+)$/.exec(id); if(m){ done[m[1] + '-sec-' + m[2]] = 1; delete done[id]; } });
   var changes = {};   // מה שהשתנה בעמוד הזה מאז הטעינה: id -> 1 / 0
-  function mark(id, on){ if(on) done[id] = 1; else delete done[id]; changes[id] = on ? 1 : 0; }
+  // מה שמסומן נשמר עם התאריך שבו סומן - כך סעיף שעשית היום נשאר ביום הזה גם אחרי שקלול מחדש
+  function mark(id, on){ if(on) done[id] = done[id] && done[id] !== 1 ? done[id] : today; else delete done[id]; changes[id] = on ? done[id] : 0; }
   function saveDone(){
     var cur = load(KEY, {});
     Object.keys(cur).forEach(function(id){ var m = /^\d{4}-\d\d-\d\d-([A-Z])-sec-(.+)$/.exec(id); if(m){ cur[m[1] + '-sec-' + m[2]] = 1; delete cur[id]; } });
-    Object.keys(changes).forEach(function(id){ if(changes[id]) cur[id] = 1; else delete cur[id]; });
+    Object.keys(changes).forEach(function(id){ if(changes[id]) cur[id] = changes[id]; else delete cur[id]; });
     Object.keys(done).forEach(function(id){ if(!(id in changes)) cur[id] = cur[id] || done[id]; });
     done = cur;
     var ok = store(KEY, done) && JSON.stringify(load(KEY, {})) === JSON.stringify(done);
@@ -447,7 +451,8 @@
       var cb = document.createElement('input'); cb.type = 'checkbox'; cb.dataset.q = li._k + '-q-' + h.slice(i + 4);
       if(a.classList.contains('pl-qc-opt')){ cb.dataset.opt = '1'; w.classList.add('opt'); }
       cb.setAttribute('aria-label', 'פתרתי את השאלה הזאת'); cb.title = 'סימון: פתרתי את השאלה הזאת';
-      a.parentNode.insertBefore(w, a); w.appendChild(cb); w.appendChild(a);
+      var why = a.nextElementSibling && a.nextElementSibling.classList.contains('pl-why') ? a.nextElementSibling : null;
+      a.parentNode.insertBefore(w, a); w.appendChild(cb); w.appendChild(a); if(why) w.appendChild(why);
       cb.addEventListener('change', function(){
         mark(cb.dataset.q, cb.checked);
         var ids = qIds(li), all = ids.length ? ids.every(function(id){ return done[id]; }) : false;
@@ -536,6 +541,14 @@
       var all = secItems.filter(function(li){ return li._k === k; });
       var learnOf = {}; days.forEach(function(d){ var lt = d.querySelector('.pl-task[data-s="' + k + '"][data-id$="-learn"]'); if(lt) learnOf[d.dataset.date] = lt; });
       var fut = days.filter(function(d){ return d.dataset.date >= cut && learnOf[d.dataset.date]; });
+      // סעיף שסומן ביום מסוים עובר ליום שבו עשית אותו (אם יש בו למידה של המקצוע הזה)
+      all.forEach(function(li){
+        var dd = done[li.dataset.id];
+        if(typeof dd !== 'string' || !learnOf[dd] || li._day.dataset.date === dd) return;
+        var ol = learnOf[dd].querySelector('ol.pl-secs'); if(!ol) return;
+        var from = li._day; ol.appendChild(li); li._day = learnOf[dd].closest('.pl-day') || li._day; li._learn = learnOf[dd];
+        touched.push(from); touched.push(li._day);
+      });
       var undone = all.filter(function(li){ return !done[li.dataset.id]; });
       if(!fut.length || !undone.length) return;
       if(!undone.some(function(li){ return li._day.dataset.date < cut; })) return;   // אין מה לשקלל - הכול במקום

@@ -841,7 +841,7 @@ def build(site, data):
                        + (' <span class="pl-fs" title="משתמשים בדף הנוסחאות">📄</span>' if sid in FORMULAS[k] else '')
                        + ({2: ' <span class="pl-sec-hot" title="חוזר הרבה במבחנים">🔥🔥</span>', 1: ' <span class="pl-sec-hot" title="חוזר במבחנים">🔥</span>'}.get(prio_tier(k, sid), '')) + '</a>'
                        + (f'<div class="pl-qrow"><span>{"שאלות" if len(qs) > 1 else "שאלה"} בקובץ:</span>{"".join(qs)}'
-                          + (f'<span class="pl-qx">+{extra} במדריך{why("הנושא כמעט לא מופיע במבחנים, אז בקובץ השאלות של היום יש פחות שאלות ממנו. השאלות הנוספות נשארות במדריך - אפשר לפתור אותן אם יש זמן.") if prio_tier(k, sid) == 0 else why("השאלות הנוספות במדריך הן באותה שיטה כמו אלה שבקובץ - אפשר לפתור אותן אם יש זמן.")}</span>' if extra > 0 else '') + '</div>' if qs else '<div class="pl-q0">אין בסעיף שאלה לדוגמה - רק לקרוא</div>') + '</div></li>')
+                          + (f'<span class="pl-qx">{"עוד שאלה אחת בסעיף הזה במדריך, שלא נכנסה לקובץ" if extra == 1 else f"עוד {extra} שאלות בסעיף הזה במדריך, שלא נכנסו לקובץ"}{why(("הנושא כמעט לא מופיע במבחנים, אז לקובץ השאלות של היום נכנסו רק השאלות שכתובות כאן. " if prio_tier(k, sid) == 0 else "השאלות הנוספות הן באותה שיטה כמו אלה שבקובץ. ") + "אפשר למצוא אותן במדריך, בסוף הסעיף, ולפתור אם יש זמן.")}</span>' if extra > 0 else '') + '</div>' if qs else '<div class="pl-q0">אין בסעיף שאלה לדוגמה - רק לקרוא</div>') + '</div></li>')
         return ''.join(out)
 
     def test_qs(k, key):
