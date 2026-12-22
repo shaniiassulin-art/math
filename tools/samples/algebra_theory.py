@@ -931,3 +931,14 @@ SAMPLES.update(_g['SAMPLES'])
 _g = {}
 exec(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'algebra_theory_4.py'), encoding='utf-8').read(), _g)
 SAMPLES.update(_g['SAMPLES'])
+
+# פתרונות בסגנון ההסבר החדש: מחליפים את השאלות לדוגמה של הסעיף (dict = הראשונה בלבד, list = כולן)
+for _fn in ['style_v2_t1.py', 'style_v2_t2.py', 'style_v2_t3.py']:
+    _pp = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), _fn)
+    if not _os.path.exists(_pp): continue
+    _g = {}
+    exec(open(_pp, encoding='utf-8').read(), _g)
+    for _k, _v in _g['V2'].items():
+        if isinstance(_v, list): SAMPLES[_k] = _v
+        elif isinstance(SAMPLES.get(_k), list): SAMPLES[_k][0] = _v
+        else: SAMPLES[_k] = _v

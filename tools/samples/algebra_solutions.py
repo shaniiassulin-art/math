@@ -734,3 +734,14 @@ _g = {}
 exec(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'webwork.py'), encoding='utf-8').read(), _g)
 for _k, _v in _g['SAMPLES_A'].items():
     SAMPLES.setdefault(_k, []).extend(_v)
+
+# פתרונות בסגנון ההסבר החדש: מחליפים את השאלות לדוגמה של הסעיף (dict = הראשונה בלבד, list = כולן)
+for _fn in ['style_v2_a1.py', 'style_v2_a2.py', 'style_v2_a3.py']:
+    _pp = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), _fn)
+    if not _os.path.exists(_pp): continue
+    _g = {}
+    exec(open(_pp, encoding='utf-8').read(), _g)
+    for _k, _v in _g['V2'].items():
+        if isinstance(_v, list): SAMPLES[_k] = _v
+        elif isinstance(SAMPLES.get(_k), list): SAMPLES[_k][0] = _v
+        else: SAMPLES[_k] = _v
