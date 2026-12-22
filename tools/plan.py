@@ -45,20 +45,20 @@ HW = {
         k='C', id='ww10', mins=120, unit=10, n=13, first=True,
         title='שיעורי בית: WeBWorK 10 - אינטגרלים לא מסוימים',
         url='https://webwork.iucc.ac.il/webwork2/AZ_calculus_1_2027_a/ex_10_indefinite_integrals_2027/',
-        items=[(1, '∫(e²ˣ−1)/eˣ dx', ['ex10-s2', 'ex10-s1']), (2, '∫dx/√(5x+1)', ['ex10-s1']),
-               (3, '∫cos√x/√x dx', ['ex10-s3']), (4, '∫cos³x·sin x dx (הצבה t=cos x)', ['ex10-s3']),
-               (5, '∫ln x/x dx (הצבה)', ['ex10-s3']), (6, '∫(ln x)⁴/x dx', ['ex10-s3']),
-               (7, '∫x·e^(−x²) dx (הצבה)', ['ex10-s3']), (8, '∫5x/(1+x⁴) dx', ['ex10-s3', 'ex11-s3']),
-               (9, '∫x·e³ˣ dx (בחלקים)', ['ex10-s4']), (10, '∫x·cos x dx (בחלקים)', ['ex10-s4']),
-               (11, '∫−7cos(ln x) dx', ['ex10-s4']), (12, '∫2sin(√x) dx (הצבה ואז בחלקים)', ['ex10-s3', 'ex10-s4']),
-               (13, '∫x¹¹·cos(x⁶) dx', ['ex10-s3', 'ex10-s4'])]),
+        items=[(1, '∫(e²ˣ−1)/eˣ dx', ['ex10-s2', 'ex10-s1'], 'ex10-s2-q2-sample'), (2, '∫dx/√(5x+1)', ['ex10-s1'], 'ex10-s1-q2-sample'),
+               (3, '∫cos√x/√x dx', ['ex10-s3'], 'ex10-s3-q2-sample'), (4, '∫cos³x·sin x dx (הצבה t=cos x)', ['ex10-s3'], 'ex10-s3-q3-sample'),
+               (5, '∫ln x/x dx (הצבה)', ['ex10-s3'], 'ex10-s3-q3-sample'), (6, '∫(ln x)⁴/x dx', ['ex10-s3'], 'ex10-s3-q2-sample'),
+               (7, '∫x·e^(−x²) dx (הצבה)', ['ex10-s3'], 'ex10-s3-q3-sample'), (8, '∫5x/(1+x⁴) dx', ['ex10-s3', 'ex11-s3'], 'ex10-s3-q4-sample'),
+               (9, '∫x·e³ˣ dx (בחלקים)', ['ex10-s4'], 'ex10-s4-q2-sample'), (10, '∫x·cos x dx (בחלקים)', ['ex10-s4'], 'ex10-s4-q2-sample'),
+               (11, '∫−7cos(ln x) dx', ['ex10-s4'], 'ex10-s4-q3-sample'), (12, '∫2sin(√x) dx (הצבה ואז בחלקים)', ['ex10-s3', 'ex10-s4'], 'ex10-s4-q4-sample'),
+               (13, '∫x¹¹·cos(x⁶) dx', ['ex10-s3', 'ex10-s4'], 'ex10-s4-q4-sample')]),
         dict(
         k='A', id='ww10', mins=90, unit=9, n=6, first=True,
         title='שיעורי בית: WeBWorK 10 - Span ותלות לינארית',
         url='https://webwork.iucc.ac.il/webwork2/AZ_96004_2027_a/exercise_10_87_sem_1_alg/',
-        items=[(1, 'ערך של a כך ש-v שייך ל-Span', ['ex10-s5', 'ex9-s1']), (2, 'שוויון בין Span-ים (w=…, z=…)', ['ex9-s7', 'ex9-s1']),
-               (3, 'תלות לינארית של 4 מטריצות 2×2', ['ex9-s6', 'ex9-s2']), (4, 'תלות לינארית של 4 פולינומים', ['ex9-s6', 'ex9-s2']),
-               (5, 'תלויה או בלתי תלויה - צירופים של u, v, w', ['ex9-s6']), (6, 'נכון או לא נכון על אי-תלות', ['ex9-s7', 'ex9-s6'])])],
+        items=[(1, 'ערך של a כך ש-v שייך ל-Span', ['ex10-s5', 'ex9-s1'], 'ex10-s5-q2-sample'), (2, 'שוויון בין Span-ים (w=…, z=…)', ['ex9-s7', 'ex9-s1'], 'ex9-s1-q2-sample'),
+               (3, 'תלות לינארית של 4 מטריצות 2×2', ['ex9-s6', 'ex9-s2'], 'ex9-s2-q2-sample'), (4, 'תלות לינארית של 4 פולינומים', ['ex9-s6', 'ex9-s2'], 'ex9-s2-q2-sample'),
+               (5, 'תלויה או בלתי תלויה - צירופים של u, v, w', ['ex9-s6'], 'ex9-s6-q2-sample'), (6, 'נכון או לא נכון על אי-תלות', ['ex9-s7', 'ex9-s6'], 'ex9-s7-q2-sample')])],
 }
 assert len(DAYS) == 20 and DAYS[-1] == D(2027, 1, 14)
 
@@ -84,6 +84,71 @@ FINAL = {
 }
 CAP = 6
 CAP_END = 9      # בשני ימי הלימוד האחרונים (אינטגרל מסוים ומוכלל) מותר יותר - אין אחריהם ימי לימוד
+
+
+# ---------------------------------------------------------------- סדר עדיפויות: מה חוזר הכי הרבה במבחני החזרה
+_PRIO = {}
+
+
+def prio(k):
+    """{סעיף: (מספר מבחנים שבהם הוא מופיע, מספר שאלות)} - לפי השיוך של כל שאלת מבחן לסעיפים במדריך"""
+    if k not in _PRIO:
+        from plan_guide import GUIDE
+        m = review.data(SUBJ[k]['rv'])
+        ex, n = {}, {}
+        for q in m.Q:
+            for sid in GUIDE.get(q['id'], []):
+                ex.setdefault(sid, set()).add(q['exam']); n[sid] = n.get(sid, 0) + 1
+        _PRIO[k] = ({sid: (len(ex[sid]), n[sid]) for sid in ex}, len(m.EXAMS))
+    return _PRIO[k]
+
+
+def prio_tier(k, sid):
+    """2 = חוזר מאוד, 1 = חוזר, 0 = כמעט לא"""
+    p, tot = prio(k)
+    e = p.get(sid, (0, 0))[0]
+    hi, mid = (5, 3) if k == 'C' else (3, 2)
+    return 2 if e >= hi else 1 if e >= mid else 0
+
+
+# חזרה ממוקדת בימי הסיום: הסעיפים שחוזרים הכי הרבה - פותרים שוב את שאלות הדוגמה בלי להציץ
+FOCUS_DAYS = {'C': [D(2027, 1, 11), D(2027, 1, 12), D(2027, 1, 13)], 'A': [D(2027, 1, 11), D(2027, 1, 12), D(2027, 1, 13)]}
+
+
+def add_focus():
+    for k in SUBJ:
+        p, tot = prio(k)
+        top = [sid for sid in sorted(p, key=lambda x: (-p[x][0], -p[x][1], x)) if prio_tier(k, sid) >= 1]
+        nd = len(FOCUS_DAYS[k])
+        for i, day in enumerate(FOCUS_DAYS[k]):
+            part = top[i::nd]
+            if part:
+                HW.setdefault(day, []).append(dict(k=k, id='focus', kind='focus', mins=10 * len(part), n=len(part), sids=part,
+                                                   title='🎯 חזרה ממוקדת - מה שחוזר הכי הרבה במבחנים'))
+
+
+FREEZE = 3   # 20.12-22.12 כבר נלמדו/בתהליך - לא משנים אותם (הסימונים שמורים לפי תאריך)
+
+
+def balance_learn(k, units):
+    """מחלק מחדש את הסעיפים מיום FREEZE והלאה, לפי הסדר, כך שלכל יום למידה יהיה בערך אותו זמן (לפי sec_min)"""
+    spec = [x if isinstance(x, list) else [x] for x in LEARN[k]]
+    rest = [(u, j) for sp in spec[FREEZE:] for u, a, b in sp for j in range(a, b + 1)]
+    mins = [sec_min(k, u, units[k][u]['secs'][j - 1][0]) for u, j in rest]
+    nd = len(spec) - FREEZE
+    out, i = [], 0
+    for d in range(nd):
+        left = sum(mins[i:]); target = left / (nd - d)
+        take, acc = [], 0
+        while i < len(rest) and (d == nd - 1 or acc + mins[i] / 2 <= target or not take):
+            take.append(rest[i]); acc += mins[i]; i += 1
+        groups = []
+        for u, j in take:
+            if groups and groups[-1][0] == u and groups[-1][2] == j - 1: groups[-1][2] = j
+            else: groups.append([u, j, j])
+        out.append([tuple(g) for g in groups])
+    return spec[:FREEZE] + [g if len(g) > 1 else g[0] for g in out]
+
 
 
 def need_unit(k, q):
@@ -179,6 +244,7 @@ def merge_subs(a, b):
 
 
 def build_data():
+    if not any(h.get('kind') == 'focus' for v in HW.values() for h in v): add_focus()
     units, srcs = {}, {}
     for k in SUBJ:
         units[k] = {}
@@ -227,6 +293,7 @@ def build_data():
 
     tests, days = {}, {k: [] for k in SUBJ}
     for k in SUBJ:
+        LEARN[k] = balance_learn(k, units)
         m = review.data(SUBJ[k]['rv'])
         learned = lambda q: set(q['topics']) <= SUBJ[k]['learned']
         # היום שבו נגמרת כל יחידה
@@ -245,7 +312,7 @@ def build_data():
             for u, a, b in spec:
                 secs += [(u, j + 1, sid, t) for j, (sid, t) in enumerate(units[k][u]['secs']) if a <= j + 1 <= b]
             today = carry + sorted(due.get(i, []), key=lambda q: (not q.get('mc'), q['id']))
-            cap = CAP_END if i >= len(LEARN[k]) - 2 else CAP
+            cap = 99 if i == len(LEARN[k]) - 1 else CAP_END if i >= len(LEARN[k]) - 2 else CAP
             pick, carry = today[:cap], today[cap:]
             pick.sort(key=lambda q: (not q.get('mc'), q['id']))
             key = f'{DAYS[i].isoformat()}-{k}'
@@ -259,7 +326,7 @@ def build_data():
             if i >= 5:
                 old = days[k][i - 5]['secs']
                 wu.append(('משבוע שעבר', old[(i * 7) % len(old)]))
-            days[k][i]['warm'] = wu
+            days[k][i]['warm'] = []   # בלי חימום (בקשת הסטודנטית)
         # מבחן טעויות שבועי - ביום חמישי, אם כבר היו מבחנים לפניו
         for i in (4, 9, 14):
             day = DAYS[i].isoformat()
@@ -380,6 +447,20 @@ def fs_chips(k, sid):
                    for p, w in FORMULAS[k].get(sid, []))
 
 
+def inject_prio(k, page):
+    """תגית ליד כותרת כל סעיף שחוזר במבחני החזרה: כמה מבחנים וכמה שאלות"""
+    page = re.sub(r'<!--pr-->.*?<!--/pr-->', '', page, flags=re.S)
+    p, tot = prio(k)
+    for sid, (e, n) in p.items():
+        t = prio_tier(k, sid)
+        if not t: continue
+        m = re.search(r'<h3 class="q" id="%s">.*?</h3>\s*(<div class="src-tag">.*?</div>)?' % re.escape(sid), page, flags=re.S)
+        if not m: continue
+        lab = ('🔥🔥 חוזר הרבה במבחנים' if t == 2 else '🔥 חוזר במבחנים') + f': ב-{e} מתוך {tot} מבחני החזרה ({n} שאלות)'
+        page = page[:m.end()] + f'<!--pr--><div class="pr-row pr-{t}">{lab}</div><!--/pr-->' + page[m.end():]
+    return page
+
+
 def inject_chips(k, page):
     """כפתורי "בדף הנוסחאות" בסעיפים של המדריך, אחרי שורת המקור - וגם ליד השלב בשלבי הפתרון שמשתמש בדף"""
     page = re.sub(r'<!--fs-->.*?<!--/fs-->', '', page, flags=re.S)
@@ -461,7 +542,13 @@ def steps_of(k, sid):
         for smp in soup.select('div.sample[id]'):
             m = re.match(r'(ex\d+-s\d+)(?:-q(\d+))?-sample$', smp['id'])
             if m:
-                sol.setdefault(m[1], {})[m[2] or '1'] = [re.sub(r'\s+', ' ', _lin(x)).strip() for x in smp.select('.sol-step .sol-title')]
+                out_s = []
+                for st in smp.select('.sol-step'):
+                    t = st.select_one('.sol-title')
+                    body = st.select_one('.sol-body')
+                    n = len(body.select('.fl-step, .formula, .kv > *, .sol-line, .tip-f, p')) if body else 1
+                    out_s.append([re.sub(r'\s+', ' ', _lin(t)).strip() if t else '', max(1, min(6, n))])
+                sol.setdefault(m[1], {})[m[2] or '1'] = out_s
         _STEPS[k] = out
         _STEPS[k + ':sol'] = sol
     fs = FS_STEP[k].get(sid, {})
@@ -482,11 +569,11 @@ BREAK, SWITCH, LUNCH, CHUNK = 10, 15, 45, 80      # הפסקה קצרה, מעב�
 
 
 def sec_min(k, u, sid=None):
-    """כמה דקות לסעיף: 5 דקות לקרוא את ההסבר + זמן לכל שאלה לדוגמה (בקובץ השאלות של היום).
-    ביחידות הראשונות השאלות קצרות (5 דק׳), בהמשך - נגזרות, אינטגרלים, מרחבים - ארוכות יותר (10 דק׳)."""
-    per = (5 if u <= 4 else 10) if k == 'C' else (5 if u <= 2 else 10)
+    """כמה דקות לסעיף: 10 דקות לקרוא את ההסבר + זמן לכל שאלה לדוגמה (בקובץ השאלות של היום).
+    ביחידות הראשונות 10 דק׳ לשאלה, בהמשך - נגזרות, אינטגרלים, מרחבים - 15 דק׳ (הוגדל לבקשת הסטודנטית: לא היה מספיק זמן)."""
+    per = (10 if u <= 4 else 15) if k == 'C' else (10 if u <= 2 else 15)
     n = len(samples_of(k, sid)) if sid else 1
-    return 5 + per * max(n, 1)
+    return 10 + per * max(n, 1)
 
 
 def r5(m): return -(-m // 5) * 5
@@ -599,7 +686,10 @@ def schedule(i, units, items, tests, days):
     for k in learning: do_tests(k)
     for h in HW.get(DAYS[i], []):
         if h.get('first'): continue
-        pause(BREAK); add('do', h['mins'], f'{SUBJ[h["k"]]["icon"]} {SUBJ[h["k"]]["name"]}: WeBWorK (שיעורי בית)', f'{DAYS[i].isoformat()}-{h["k"]}-hw-{h["id"]}')
+        pause(BREAK)
+        if h.get('kind') == 'focus':
+            add('do', h['mins'], f'{SUBJ[h["k"]]["icon"]} {SUBJ[h["k"]]["name"]}: 🎯 חזרה ממוקדת', f'{DAYS[i].isoformat()}-{h["k"]}-hw-{h["id"]}'); continue
+        add('do', h['mins'], f'{SUBJ[h["k"]]["icon"]} {SUBJ[h["k"]]["name"]}: WeBWorK (שיעורי בית)', f'{DAYS[i].isoformat()}-{h["k"]}-hw-{h["id"]}')
     for k in order:
         if days[k][i]['t'] == 'mistakes': do_tests(k)
     for k in order: after(k)
@@ -677,9 +767,10 @@ def build(site, data):
                 qn += 1
                 qs.append(f'<a class="pl-qc" href="{b}#hl:{x}" title="שאלה {qn} בקובץ השאלות = '
                           + (f'שאלה לדוגמה {n} מתוך {len(ids)} בסעיף' if len(ids) > 1 else 'השאלה לדוגמה בסעיף') + f'">{qn}</a>')
-            out.append(f'<li class="pl-sec" data-sid="{sid}"><label class="pl-cb pl-cb-s"><input type="checkbox" aria-label="סיימתי את סעיף {u}.{j}"></label><div class="pl-sec-b"><a href="{b}#{sid}">' + (f'<span class="pl-st-t">{hm(SCH[0][2][(k, sid)])}</span>' if (k, sid) in SCH[0][2] else '')
+            out.append(f'<li class="pl-sec" data-sid="{sid}" data-min="{sec_min(k, u, sid)}"><label class="pl-cb pl-cb-s"><input type="checkbox" aria-label="סיימתי את סעיף {u}.{j}"></label><div class="pl-sec-b"><a href="{b}#{sid}">' + (f'<span class="pl-st-t">{hm(SCH[0][2][(k, sid)])}</span>' if (k, sid) in SCH[0][2] else '')
                        + f'<span class="pl-sn">{u}.{j}</span> {esc(t)}'
-                       + (' <span class="pl-fs" title="משתמשים בדף הנוסחאות">📄</span>' if sid in FORMULAS[k] else '') + '</a>'
+                       + (' <span class="pl-fs" title="משתמשים בדף הנוסחאות">📄</span>' if sid in FORMULAS[k] else '')
+                       + ({2: ' <span class="pl-sec-hot" title="חוזר הרבה במבחנים">🔥🔥</span>', 1: ' <span class="pl-sec-hot" title="חוזר במבחנים">🔥</span>'}.get(prio_tier(k, sid), '')) + '</a>'
                        + (f'<div class="pl-qrow"><span>{"שאלות" if len(qs) > 1 else "שאלה"} בקובץ:</span>{"".join(qs)}</div>' if qs else '<div class="pl-q0">אין בסעיף שאלה לדוגמה - רק לקרוא</div>') + '</div></li>')
         return ''.join(out)
 
@@ -751,10 +842,21 @@ def build(site, data):
         for h in HW.get(day, []):
             if h['k'] != k: continue
             hid = f'{key}-hw-{h["id"]}'
+            if h.get('kind') == 'focus':
+                names = {sid: f'{u}.{j} {t}' for u in units[k] for j, (sid, t) in enumerate(units[k][u]['secs'], 1)}
+                pp, tot = prio(k)
+                lis = ''.join(f'<li><a href="{b}#hl:{sid}-sample">{"🔥🔥" if prio_tier(k, sid) == 2 else "🔥"} {esc(names[sid])}</a>'
+                              f' <small>· ב-{pp[sid][0]} מתוך {tot} מבחנים</small></li>' for sid in h['sids'] if sid in names)
+                steps.append(f'<li class="pl-task" data-id="{hid}"><label class="pl-cb"><input type="checkbox" aria-label="סיימתי"></label><div class="pl-body">{tm(hid)}'
+                             f'<span class="pl-t">{esc(h["title"])} ({h["n"]} סעיפים)</span>'
+                             f'<div class="pl-how">לכל סעיף: פותחים את שאלת הדוגמה, פותרים אותה שוב על דף בלי להציץ, ורק אז בודקים מול הפתרון. '
+                             f'הסעיפים נבחרו לפי כמה מבחנים הם הופיעו בהם.</div><ol class="pl-focus">{lis}</ol></div></li>')
+                continue
             ud = next((DAYS[j] for j, dd in enumerate(days[k]) if dd['t'] == 'learn' and any(u == h['unit'] for u, _, _, _ in dd['secs'])), None)
             names = {sid: f'{u}.{j} {t}' for u in units[k] for j, (sid, t) in enumerate(units[k][u]['secs'], 1)}
             lis = ''.join(f'<li><b>שאלה {n}</b> · <span dir="ltr">{esc(lab)}</span><span class="pl-qg">'
-                          + ''.join(f'<a href="{b}#{sid}">📖 {esc(names[sid])}</a>' for sid in sids) + '</span></li>' for n, lab, sids in h['items'])
+                          f'<a href="{b}#hl:{smp}">📖 לשאלה במדריך - עם שלבי הפתרון</a>'
+                          + ''.join(f'<a href="{b}#{sid}">סעיף {esc(names[sid])}</a>' for sid in sids) + '</span></li>' for n, lab, sids, smp in h['items'])
             steps.append(f'<li class="pl-task" data-id="{hid}"><label class="pl-cb"><input type="checkbox" aria-label="הגשתי"></label><div class="pl-body">{tm(hid)}'
                          f'<span class="pl-t">📝 {esc(h["title"])} ({h["n"]} שאלות)</span>'
                          f'<div class="pl-how">' + ('מתחילים בזה את היום. ' if h.get('first') else '') + f'תוספת ליום - לא במקום הלמידה של יחידה {h["unit"]}'
@@ -786,13 +888,15 @@ def build(site, data):
 
     h = ['\n    <!-- plan:start --><section class="plan-section" id="plan" aria-labelledby="planTitle">',
          '<h2 id="planTitle">🗓️ לוח למידה · 20.12-14.1</h2>',
+         '<details class="pl-intro-d"><summary>ℹ️ איך עובד הלוח</summary>',
          '<p class="pl-intro">חדו״א 1 ואלגברה לינארית במקביל, בימים א׳-ה׳. בכל יום, בכל קורס:</p>',
          '<ol class="pl-rules"><li><b>📖 ללמוד</b> את הסעיפים של היום במדריך.</li>'
          '<li><b>📝 מבחן יומי</b> משאלות ממבחנים קודמים שמתאימות למה שכבר למדת - לא השאלות שבמדריך. '
          'כל שאלה מופיעה ביום שבו מסיימים את הסעיפים שהיא צריכה, ובימים שאין שאלות כאלה כתוב שאין מבחן. '
          'פותרים על דף, מצלמים ומגישים (באמריקאיות בוחרים תשובה בדף). הבדיקה היא מול הפתרון של המבחן, ומקבלים ציון ומשוב לכל שאלה.</li></ol>'
-         '<p class="pl-intro">⏰ כל יום מתחיל ב-10:00 והוא לו״ז אחד לפי השעות: ליד כל משימה, כל סעיף וכל הפסקה כתובה השעה, ובראש היום - שעת ההתחלה והסיום.</p>'
-         '<p class="pl-intro">בסוף הלוח: מבחנים מלאים שלא הופיעו במבחנים היומיים, ומבחן טעויות - כל שאלה שקיבלה פחות מ-70. בדיקת הפתרונות הכתובים משתמשת במפתח של "✨ חיפוש חכם".</p>',
+         '<p class="pl-intro">⏰ כל יום מתחיל ב-10:00 - ליד כל משימה, סעיף והפסקה כתובה השעה. לוחצים על תאריך בלוח השנה ורואים את הלוז של אותו יום.</p>'
+         '<p class="pl-intro">בסוף הלוח: מבחנים מלאים שלא הופיעו במבחנים היומיים, ומבחן טעויות - כל שאלה שקיבלה פחות מ-70. בדיקת הפתרונות הכתובים משתמשת במפתח של "✨ חיפוש חכם".</p>'
+         '<p class="pl-intro">סעיף שלא סימנת ✓ עד חצות עובר לתחילת יום הלמידה הבא, וכל השעות אחריו זזות בהתאם.</p></details>',
          '<div class="pl-top">'
          + ''.join(f'<div class="pl-prog" data-s="{k}"><div class="pl-prog-h">{SUBJ[k]["icon"]} {SUBJ[k]["name"]} <b class="pl-pc">0%</b></div>'
                    f'<div class="pl-bar"><i></i></div><div class="pl-pn"></div></div>' for k in ['C', 'A'])
@@ -827,7 +931,19 @@ def build(site, data):
             cg.append(f'<span class="pl-cd pl-cd-off">{d.day}.{d.month}</span>')
         d += dt.timedelta(days=1)
     cg.append('</div><p class="pl-cal-k">📝 יש מבחן · 🏁 מבחן מלא · ✏️ שיעורי בית · ✓ יום שהושלם</p></div>')
-    h.append(''.join(cg))
+    h.insert(2, ''.join(cg))
+    pr = ['<details class="pl-intro-d pl-prio"><summary>🎯 סדר עדיפויות למבחן - מה חוזר הכי הרבה במבחני החזרה</summary>'
+          '<p class="pl-intro">לפי כל השאלות במבחני החזרה: כמה מבחנים כל סעיף הופיע בהם. 🔥🔥 = חוזר הרבה, 🔥 = חוזר. '
+          'את הבסיס לומדים בכל מקרה (הלוח עובר על הכול), אבל לסעיפים האלה יש בימי הסיום גם חזרה ממוקדת.</p>']
+    for k in SUBJ:
+        p_, tot = prio(k)
+        names = {sid: (f'{u}.{j}', t) for u in units[k] for j, (sid, t) in enumerate(units[k][u]['secs'], 1)}
+        top = [sid for sid in sorted(p_, key=lambda x: (-p_[x][0], -p_[x][1], x)) if prio_tier(k, sid) and sid in names]
+        b = '' if SUBJ[k]['site'] == site else f'../{SUBJ[k]["site"]}/'
+        pr.append(f'<h4 class="pl-ov-w">{SUBJ[k]["icon"]} {SUBJ[k]["name"]} <span>({tot} מבחנים)</span></h4><ol class="pl-focus">'
+                  + ''.join(f'<li><a href="{b}#{sid}">{"🔥🔥" if prio_tier(k, sid) == 2 else "🔥"} {names[sid][0]} {esc(names[sid][1])}</a> <small>· ב-{p_[sid][0]} מבחנים, {p_[sid][1]} שאלות</small></li>' for sid in top) + '</ol>')
+    pr.append('</details>')
+    h.insert(3, ''.join(pr))
     SCH = [None]
     for i, day in enumerate(DAYS):
         SCH[0] = schedule(i, units, items, tests, days)
@@ -881,11 +997,14 @@ ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read() i
 
 
 def apply(site, page, data):
+    page = re.sub(r'\s*<link rel="stylesheet" href="\.\./redesign\.css[^"]*">', '', page)
+    page = page.replace('</head>', '  <link rel="stylesheet" href="../redesign.css?v=20261222">\n</head>', 1)
     page = re.sub(r'\n?\s*<!-- plan:start -->.*?<!-- plan:end -->\n?', '\n', page, flags=re.S)
     a = page.find('<!-- plan-assets:start -->')
     if a != -1:
         page = page[:a] + page[page.index('<!-- plan-assets:end -->') + len('<!-- plan-assets:end -->\n'):]
     page = inject_chips([k for k in SUBJ if SUBJ[k]['site'] == site][0], page)
+    page = inject_prio([k for k in SUBJ if SUBJ[k]['site'] == site][0], page)
     i = page.index('<!-- review:start -->')
     page = page[:i] + build(site, data).lstrip('\n') + '\n    ' + page[i:]
     i = page.rindex('</body>')

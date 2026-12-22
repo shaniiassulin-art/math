@@ -64,7 +64,7 @@
   .xa-more button:disabled{ opacity:.5; }
   body.xa-open{ overflow:hidden; }
   .hl-dim{ opacity:.38; }
-  .hl-q{ outline:4px solid #F0D96A; outline-offset:3px; }
+  .hl-q{ outline:2px solid #9DB7E0; outline-offset:3px; }
   .hl-note{ margin:0 0 10px; padding:8px 12px; border-radius:10px; background:#FFF8D6; border:1.5px solid #F0D96A; font-weight:700; font-size:.92rem; }
   .hl-note a{ color:#2B4C8C; }
   .pl-day-list{ padding:10px 14px 14px; }
@@ -134,6 +134,7 @@
   .pl-secs li.pl-sec .pl-cb-s{ padding-top:5px; }
   .pl-secs li.pl-sec .pl-sec-b{ flex:1; min-width:0; }
   .pl-secs li.pl-sec.done .pl-sec-b > a{ text-decoration:line-through; color:#8A8F99; }
+  .pl-today-h{ background:#EEF3FF !important; color:#2B4C8C !important; }
   .pl-carry-h{ margin-top:8px; padding:6px 10px; border-radius:10px; background:#FFF4E0; color:#8A4B00; font-weight:800; font-size:.85rem; }
   .pl-carry-tag{ display:inline-block; padding:1px 8px; border-radius:100px; background:#FFF4E0; color:#8A4B00; font-size:.78rem; font-weight:800; }
   .pl-moved{ margin-top:6px; color:#8A4B00; font-size:.85rem; font-weight:700; }
@@ -144,6 +145,36 @@
   .pl-fl a{ color:var(--pl); font-weight:700; }
   .pl-opt .pl-t{ color:var(--ink-soft, #5B5F6B); }
   .pl-act{ margin-top:6px; }
+  /* תיקוני עיצוב כלליים */
+  .sidebar{ box-shadow:none; }
+  #menuToggle:checked ~ .layout .sidebar{ box-shadow:-10px 0 30px rgba(0,0,0,.35); }
+  .menu-fab, .top-btn{ transition:transform .25s ease, opacity .25s ease; }
+  body.fab-away .menu-fab, body.fab-away .top-btn{ transform:translateY(160%); opacity:0; pointer-events:none; }
+  mi.fn-sp{ padding-inline:.14em; }
+  .pl-prog-h{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 10px; }
+  .pl-prog-h .pl-pc{ font-size:.92rem; white-space:nowrap; }
+  .pl-cb{ flex:0 0 auto; }
+  .pl-tasks.pl-day-list{ padding:12px 14px 16px; }
+  .pl-task > .pl-cb{ margin:2px 0 0 !important; }
+  .pl-body > .pl-t, .pl-body > .pl-go{ display:block; margin-top:2px; }
+  .pl-body .pl-how{ margin-top:4px; }
+  .pl-file{ height:auto !important; min-height:40px; padding:8px 14px !important; border-radius:14px !important; line-height:1.35; text-align:start; }
+  .pl-secs li.pl-sec .pl-cb-s{ margin:0 !important; }
+  .pl-ghost{ display:flex; align-items:flex-start; gap:8px; opacity:.75; }
+  .pl-ghost .pl-sec-b > a{ color:#8A5A00; text-decoration:none; }
+  .pl-ghost-ic{ flex:0 0 32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:800; color:#8A5A00; background:#FFF4E0; border-radius:8px; }
+  .pl-ghost-tag{ display:inline-block; padding:1px 8px; border-radius:100px; background:#FFF4E0; color:#8A4B00; font-size:.78rem; font-weight:800; }
+  .pl-secs li.pl-sec.done .pl-sec-b > a{ text-decoration:none; color:#1E6B3A; }
+  .pl-secs li.pl-sec.done .pl-sec-b > a::after{ content:' ✓ סומן'; font-size:.78rem; font-weight:800; color:#1E6B3A; background:#E3F4E8; padding:1px 8px; border-radius:100px; margin-inline-start:6px; }
+  .pr-row{ display:inline-block; margin:4px 0 8px; padding:3px 12px; border-radius:100px; font-size:.85rem; font-weight:800; }
+  .pr-2{ background:#FFE9DE; color:#9A3412; } .pr-1{ background:#FFF4E0; color:#8A4B00; }
+  ol.pl-focus{ margin:8px 0 0; padding-inline-start:22px; display:grid; gap:4px; font-size:.92rem; }
+  ol.pl-focus small{ color:#5B5F6B; }
+  .pl-sec-hot{ font-size:.75rem; }
+  .pl-intro-d{ margin:4px 0 12px; } .pl-intro-d > summary{ cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:800; color:var(--pl); }
+  .pl-file-acts{ display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 2px; }
+  .pl-fa{ display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border-radius:100px; border:1.5px solid var(--pl); background:#fff; color:var(--pl); font:inherit; font-weight:800; font-size:.9rem; text-decoration:none; cursor:pointer; }
+  .pl-fa:first-child{ background:var(--pl); color:#fff; }
   .pl-cal{ margin:10px 0 14px; padding:10px; border:1.5px solid #E4DCCB; border-radius:16px; background:#fff; }
   .pl-cal-h, .pl-cal-g{ display:grid; grid-template-columns:repeat(5, 1fr) .6fr .6fr; gap:4px; }
   .pl-cal-h span{ text-align:center; font-size:.78rem; font-weight:800; color:#5B5F6B; padding-bottom:4px; }
@@ -357,27 +388,60 @@
       if(secsIn(lt).every(function(x){ return done[x.dataset.id]; })) done[lt.dataset.id] = 1; else delete done[lt.dataset.id]; });
   }
   function ddmm(iso){ var p = iso.split('-'); return (+p[2]) + '.' + (+p[1]); }
+  function fmtM(m){ var d = m >= 1440; m = m % 1440; return Math.floor(m / 60) + ':' + pad(m % 60) + (d ? ' (אחרי חצות)' : ''); }
+  function shiftEl(el, M, which){
+    el.textContent = el.textContent.replace(/(\d{1,2}):(\d\d)(?:-(\d{1,2}):(\d\d))?/, function(all, h1, m1, h2, m2){
+      var x = +h1 * 60 + +m1; if(h2 === undefined) return fmtM(which === 'end' ? x : x + M);
+      var y = +h2 * 60 + +m2; return fmtM(which === 'end' ? x : x + M) + '-' + fmtM(which === 'start' ? y : y + M); });
+  }
+  // סעיפים שעברו: בתחילת הלמידה של היום (לפי הסדר), עם שעות - וכל מה שאחריהם זז בהתאם
   function carry(){
-    var moved = false;
+    var moved = false, byTarget = [];
     secItems.forEach(function(li){
       if(li._carried || done[li.dataset.id] || li._day.dataset.date >= today) return;
       var k = li._k, target = null;
       days.some(function(d){ if(d.dataset.date < today) return false; var lt = d.querySelector('.pl-task[data-s="' + k + '"][data-id$="-learn"]'); if(lt){ target = lt; return true; } return false; });
       if(!target) return;
-      var ol = target.querySelector('ol.pl-secs'), h = ol.querySelector('.pl-carry-h');
-      if(!h){ h = document.createElement('li'); h.className = 'pl-carry-h'; h.textContent = '⏪ מיום הלמידה הקודם - סעיפים שעוד לא סימנת'; ol.appendChild(h); }
-      var chips = ol.querySelectorAll('.pl-qc').length;
-      [].forEach.call(li.querySelectorAll('.pl-qc'), function(c){ chips++; c.textContent = chips; c.title = 'שאלה ' + chips + ' בקובץ השאלות של היום'; });
-      var t = li.querySelector('.pl-st-t'); if(t) t.remove();
-      var a = li.querySelector('.pl-sec-b > a'); a.insertAdjacentHTML('beforeend', ' <span class="pl-carry-tag">מ-' + ddmm(li._day.dataset.date) + '</span>');
+      var g = byTarget.filter(function(x){ return x.t === target; })[0]; if(!g){ g = {t: target, lis: []}; byTarget.push(g); }
+      g.lis.push(li);
       var from = li._learn, note = from.querySelector('.pl-moved');
       if(!note){ note = document.createElement('div'); note.className = 'pl-moved'; from.querySelector('ol.pl-secs').insertAdjacentElement('afterend', note); note._n = 0; }
       note._n++; note.textContent = '↪ ' + (note._n === 1 ? 'סעיף אחד שלא סומן הועבר' : note._n + ' סעיפים שלא סומנו הועברו') + ' ליום הלמידה הבא (' + ddmm(target.closest('.pl-day').dataset.date) + ')';
-      // גם לקובץ השאלות של היום החדש
       var src = from.querySelector('button.pl-file[data-file="learn"]'), dst = target.querySelector('button.pl-file[data-file="learn"]');
       if(src && dst){ var e = JSON.parse(src.getAttribute('data-secs')).filter(function(x){ return x[0] === li.dataset.sid; })[0];
         if(e){ e[7] = ddmm(li._day.dataset.date); (dst._carry = dst._carry || []).push(e); dst._file = null; } }
-      ol.appendChild(li); li._carried = true; moved = true;
+      // ביום המקורי נשארת שורה ברורה: "עבר ל-..." (במקום שהסעיף פשוט ייעלם)
+      var ghost = li.cloneNode(true); ghost.className = 'pl-ghost'; ghost.removeAttribute('data-id');
+      var gcb = ghost.querySelector('.pl-cb-s'); if(gcb) gcb.outerHTML = '<span class="pl-ghost-ic" aria-hidden="true">↪</span>';
+      [].forEach.call(ghost.querySelectorAll('.pl-qrow, .pl-q0, .pl-st-t'), function(x){ x.remove(); });
+      ghost.querySelector('.pl-sec-b > a').insertAdjacentHTML('beforeend', ' <span class="pl-ghost-tag">לא סומן - עבר ל-' + ddmm(target.closest('.pl-day').dataset.date) + '</span>');
+      li.parentNode.insertBefore(ghost, li);
+      li._carried = true; moved = true;
+    });
+    byTarget.forEach(function(g){
+      var target = g.t, day = target.closest('.pl-day'), ol = target.querySelector('ol.pl-secs');
+      var own = target.querySelector('.pl-body > .pl-time') || target.querySelector('.pl-time');
+      var start = /(\d{1,2}):(\d\d)/.exec(own ? own.textContent : '10:00'); start = start ? +start[1] * 60 + +start[2] : 600;
+      var M = g.lis.reduce(function(s2, li){ return s2 + (+li.dataset.min || 15); }, 0);
+      // מזיזים את כל השעות שאחרי תחילת הלמידה הזאת
+      [].forEach.call(day.querySelectorAll('.pl-time, .pl-st-t, .pl-dt'), function(el){
+        if(el.classList.contains('pl-dt')) return shiftEl(el, M, 'end');
+        if(el === own) return shiftEl(el, M, 'end');
+        if(target.contains(el) || (target.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) shiftEl(el, M, 'both');
+      });
+      var h = ol.querySelector('.pl-carry-h');
+      if(!h){ h = document.createElement('li'); h.className = 'pl-carry-h'; h.textContent = '⏪ קודם - סעיפים מיום הלמידה הקודם שעוד לא סימנת'; ol.insertBefore(h, ol.firstChild); }
+      var h2 = ol.querySelector('.pl-today-h');
+      if(!h2){ h2 = document.createElement('li'); h2.className = 'pl-carry-h pl-today-h'; h2.textContent = '📖 אחר כך - הסעיפים של היום'; h.insertAdjacentElement('afterend', h2); }
+      var t0 = start + [].reduce.call(ol.querySelectorAll('li.pl-sec._c'), function(s3, x){ return s3 + (+x.dataset.min || 15); }, 0);
+      g.lis.forEach(function(li){
+        var t = li.querySelector('.pl-st-t');
+        if(!t){ t = document.createElement('span'); t.className = 'pl-st-t'; li.querySelector('.pl-sec-b > a').insertBefore(t, li.querySelector('.pl-sec-b > a').firstChild); }
+        t.textContent = fmtM(t0); t0 += +li.dataset.min || 15;
+        var a = li.querySelector('.pl-sec-b > a'); if(!a.querySelector('.pl-carry-tag')) a.insertAdjacentHTML('beforeend', ' <span class="pl-carry-tag">מ-' + ddmm(li._day.dataset.date) + '</span>');
+        li.classList.add('_c'); ol.insertBefore(li, h2);
+      });
+      var n = 0; [].forEach.call(ol.querySelectorAll('.pl-qc'), function(c){ n++; c.textContent = n; c.title = 'שאלה ' + n + ' בקובץ השאלות של היום'; });
     });
     if(moved){ syncLearn(); store(KEY, done); }
   }
@@ -388,7 +452,7 @@
   })();
   function isDone(li){
     if(li.classList.contains('pl-sec')) return !!done[li.dataset.id];
-    if(isLearnParent(li)) return secsIn(li).every(function(x){ return done[x.dataset.id]; });
+    if(isLearnParent(li)) return !li.querySelector('.pl-ghost') && secsIn(li).every(function(x){ return done[x.dataset.id]; });
     return li.dataset.test ? !!res[li.dataset.test] : !!done[li.dataset.id];
   }
   // מה נספר: כל סעיף בנפרד, ושאר המשימות (חימום, מבחן); משימת "ללמוד" עצמה לא נספרת פעמיים
@@ -412,12 +476,13 @@
     countables(sec).forEach(function(li){ var s = li.classList.contains('pl-sec') ? li._k : li.closest('[data-s]').dataset.s; tot[s]++; if(isDone(li)) ok[s]++; });
     days.forEach(function(d){
       var all = countables(d), n = all.filter(isDone).length;
-      var full = n === all.length, past = d.dataset.date < today, now = d.dataset.date === today;
+      var gh = d.querySelectorAll('.pl-ghost').length;
+      var full = n === all.length && !gh, past = d.dataset.date < today, now = d.dataset.date === today;
       d.classList.toggle('is-done', full); d.classList.toggle('is-today', now);
       if(now && !d._schedOpened){ d._schedOpened = 1; var sc = d.querySelector('.pl-sched'); if(sc) sc.open = true; }
       d.classList.toggle('is-future', d.dataset.date > today);
       d.classList.toggle('is-late', past && !full);
-      d.querySelector('.pl-badge').textContent = full ? '✓ הושלם' : now ? 'היום' : past ? (all.length - n) + ' לא הושלמו' : '';
+      d.querySelector('.pl-badge').textContent = now ? 'היום' : past ? (gh ? '✓ ' + n + ' סומנו · ↪ ' + gh + ' עברו ליום הבא' : full ? '✓ הושלם' : (all.length - n) + ' לא הושלמו') : full && all.length ? '✓ הושלם' : '';
       var cb2 = sec.querySelector('.pl-cd[data-date="' + d.dataset.date + '"]');
       if(cb2){ cb2.classList.toggle('is-today', now); cb2.classList.toggle('is-done', full && all.length > 0); cb2.classList.toggle('is-late', past && !full); }
     });
@@ -847,6 +912,9 @@
     var c = e.target.closest && e.target.closest('[data-fs-page]'); if(!c) return;
     e.preventDefault(); fsOpen(+c.getAttribute('data-fs-page'), c.getAttribute('data-fs-what') || '');
   });
+  // קישור מהקובץ היומי: #fs:<עמוד>:<מה מחפשים> פותח את דף הנוסחאות בעמוד הנכון
+  function fsHash(){ var m = /^#fs:(\d+)(?::(.*))?$/.exec(location.hash); if(m){ try { fsOpen(+m[1], decodeURIComponent(m[2] || '')); } catch(e){} } }
+  window.addEventListener('hashchange', fsHash); setTimeout(fsHash, 700);
   // כפתור בחלון המבחן ובעמוד מבחני החזרה
   var fb = document.createElement('button'); fb.type = 'button'; fb.className = 'fs-btn'; fb.setAttribute('data-fs-page', '1'); fb.textContent = '📄 דף הנוסחאות';
   modal.querySelector('.plt-head').insertBefore(fb, modal.querySelector('.plt-x'));
@@ -867,7 +935,7 @@
     function put(im, gap){
       var w = CW, h = im.h * k; if(h > BOT - TOP){ var f = (BOT - TOP) / h; w *= f; h *= f; }
       if(y + h > BOT) newPage();
-      pg.push({img: im, x: X + CW - w, y: y, w: w, h: h}); y += h + (gap || 0);
+      var it = {img: im, x: X + CW - w, y: y, w: w, h: h}; pg.push(it); y += h + (gap || 0); return it;
     }
     function txt(lines){ return P.textImg(lines); }
     return {
@@ -876,6 +944,8 @@
       page: newPage,
       put: put,
       text: function(lines, gap){ put(txt(lines), gap); },
+      // שורה שלחיצה עליה פותחת קישור
+      link: function(lines, url, gap){ var it = put(txt(lines), gap); pg.push({link: url, x: it.x, y: it.y, w: it.w, h: it.h}); },
       rule: function(){ if(y < BOT) pg.push({line: [X, y, X + CW, y]}); y += 12; },
       // שורות לפתרון בגובה space נקודות; מה שלא נכנס בעמוד - ממשיך בעמוד הבא
       lines: function(space){
@@ -904,7 +974,7 @@
     return out.map(function(l, i){ return [l, px, bold, color]; });
   }
   function learnPdf(b){
-    var base = b.getAttribute('data-base'), secs = JSON.parse(b.getAttribute('data-secs')).concat(b._carry || []), warm = JSON.parse(b.getAttribute('data-warm') || '[]');
+    var base = b.getAttribute('data-base'), secs = (b._carry || []).concat(JSON.parse(b.getAttribute('data-secs'))), warm = JSON.parse(b.getAttribute('data-warm') || '[]');
     var name = b.getAttribute('data-name'), day = dayTxt(b.getAttribute('data-day'));
     var lists = [];
     return idx(base + 'exam-img/index.json').then(function(inf){
@@ -932,27 +1002,31 @@
           qn++;
           var lab = [['שאלה ' + qn, 30, true], ['במדריך: סעיף ' + s[1] + ', ' + (imgs[i].length > 1 ? 'שאלה לדוגמה ' + (j + 1) + ' מתוך ' + imgs[i].length : 'השאלה לדוגמה') + ' - שם גם הפתרון המלא', 24, false, '#2B4C8C']];
           var fsSec = s[4] || [];
-          if(fsSec.length) lab.push(['📄 צריך את דף הנוסחאות: ' + fsSec.join('  ·  '), 24, true, '#8A5A00']);
+          if(fsSec.length) lab.push(['📄 צריך את דף הנוסחאות: ' + fsSec.join('  ·  ') + ' (הקישור - ליד השלב)', 22, true, '#8A5A00']);
           D.block(j ? lab : [head].concat(lab), im, 200);
           // מקום לפתרון לפי שלבי הפתרון שבמדריך - רק השלבים שהשאלה הזאת צריכה
           var steps = s[3] || [], sn = +((/-q(\d+)-sample$/.exec(lists[i][j]) || [0, 1])[1]), pick = (s[5] || {})[String(sn)];
           var use = steps.map(function(_, k){ return k; }).filter(function(k){ return !pick || pick.indexOf(k) >= 0; });
           if(!use.length){ D.lines(340); return; }
-          // 1. השיטה מהמדריך (רשימה לבדיקה) 2. הפתרון שלי - כל שלב של הפתרון של השאלה הזאת, עם מקום לכתוב
-          var ls = [['איך פותרים - שלבי השיטה במדריך (לבדוק שלא דילגת על אף אחד):', 24, true, '#555']];
-          use.forEach(function(k, x){
-            ls = ls.concat(wrapLines('☐ ' + (x + 1) + '. ' + steps[k][0], 23, false, '#1F2A47'));
-            if(steps[k][1] && steps[k][1].length) ls = ls.concat(wrapLines('      📄 בשלב הזה משתמשים בדף הנוסחאות: ' + steps[k][1].join('  ·  '), 21, true, '#8A5A00'));
-          });
-          var im3 = MathPdf.textImg(ls); if(!D.fits(im3.h * D.k + 40)) D.page(); D.put(im3, 6);
-          var sol = ((s[6] || {})[String(sn)] || []).filter(Boolean);
-          var parts = sol.length >= use.length ? sol : use.map(function(k){ return steps[k][0]; });
+          // שלבי הפתרון (הנוסח המפורט מהמדריך) - כל שלב עם מקום לפי האורך שלו בפתרון המלא
+          var sol = ((s[6] || {})[String(sn)] || []).map(function(x){ return typeof x === 'string' ? [x, 2] : x; });
+          var T = sol.reduce(function(a2, x){ return a2 + (x[1] || 1); }, 0) || use.length * 2;
+          var per = Math.max(1, Math.round(T / use.length));
+          var fsBase = new URL(base || './', location.href).href.split('#')[0];
           D.text([['הפתרון שלי, שלב אחרי שלב:', 26, true, '#6B3FA0']], 2);
-          parts.forEach(function(t2, x){
-            var im2 = MathPdf.textImg(wrapLines('שלב ' + (x + 1) + ': ' + t2, 26, true, '#1F2A47')); if(!D.fits(im2.h * D.k + 60)) D.page();
-            D.put(im2, 2); D.lines(Math.max(96, Math.min(140, Math.round(480 / parts.length))));
+          use.forEach(function(k, x){
+            var st = steps[k], im2 = MathPdf.textImg(wrapLines('שלב ' + (x + 1) + ': ' + st[0], 25, true, '#1F2A47'));
+            if(!D.fits(im2.h * D.k + 40)) D.page();
+            D.put(im2, 2);
+            (st[1] || []).forEach(function(f){
+              var pgn = (/עמ׳\s*(\d+)/.exec(f) || [0, 1])[1], what = f.replace(/\s*·\s*עמ׳\s*\d+\s*$/, '');
+              D.link(wrapLines('📄 בשלב הזה צריך את דף הנוסחאות: ' + f + '  ←  לחיצה כאן פותחת אותו באתר', 21, true, '#8A5A00'),
+                fsBase + '#fs:' + pgn + ':' + what, 2);
+            });
+            var n = per <= 1 ? 1 : per + 1;
+            D.lines(24 * n + 6);
           });
-          D.text([['✅ התשובה הסופית:', 26, true, '#1E6B3A']], 2); D.lines(48);
+          D.text([['✅ התשובה הסופית:', 26, true, '#1E6B3A']], 2); D.lines(30);
         });
       });
       return {blob: D.pdf(), name: name + ' - ' + day + ' - שאלות ללמידה.pdf'};
@@ -980,17 +1054,22 @@
       return {blob: D.pdf(), name: DATA.name + ' - ' + t.title + ' - ' + day + '.pdf'};
     });
   }
+  // הקובץ מוכן: כפתורים ברורים לפתוח / להוריד / לשתף (שיתוף חייב לחיצה ישירה, אז לא משתפים אוטומטית)
   function fileDeliver(btn, msg){
     var f = btn._file;
-    if(f instanceof File && navigator.canShare && navigator.canShare({files: [f]})){
+    if(!btn._url) btn._url = URL.createObjectURL(f);
+    var row = btn.parentElement.querySelector('.pl-file-acts');
+    if(!row){ row = document.createElement('div'); row.className = 'pl-file-acts'; btn.insertAdjacentElement('afterend', row); }
+    var canShare = f instanceof File && navigator.canShare && navigator.canShare({files: [f]});
+    row.innerHTML = '<a class="pl-fa" target="_blank" rel="noopener">📖 לפתוח את הקובץ</a><a class="pl-fa">⬇️ להוריד</a>'
+      + (canShare ? '<button type="button" class="pl-fa">📤 לשתף</button>' : '');
+    var as = row.querySelectorAll('a'); as[0].href = btn._url; as[1].href = btn._url; as[1].download = btn._name;
+    var sb = row.querySelector('button');
+    if(sb) sb.addEventListener('click', function(){
       navigator.share({files: [f], title: btn._name}).then(function(){ msg.textContent = ''; }).catch(function(e){
-        if(e && e.name === 'AbortError') return; msg.textContent = 'הקובץ מוכן - לחצי שוב על הכפתור כדי לשמור, להדפיס או לשלוח אותו.'; });
-      return;
-    }
-    var url = URL.createObjectURL(f), a = document.createElement('a');
-    a.href = url; a.download = btn._name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
-    msg.textContent = 'הקובץ ירד למכשיר (בתיקיית ההורדות).';
+        if(e && e.name === 'AbortError') return; msg.textContent = 'השיתוף לא עבד במכשיר הזה - אפשר להוריד את הקובץ ולשלוח אותו משם.'; });
+    });
+    msg.textContent = '';
   }
   sec.addEventListener('click', function(e){
     var btn = e.target.closest && e.target.closest('button.pl-file'); if(!btn) return;
@@ -1002,9 +1081,9 @@
     var isTest = btn.getAttribute('data-file') === 'test';
     (isTest ? testPdf(btn.getAttribute('data-key')) : learnPdf(btn)).then(function(r){
       var file = null; try { file = new File([r.blob], r.name, {type: 'application/pdf'}); } catch(x){}
-      btn._file = file || r.blob; btn._name = r.name; btn.disabled = false; btn.textContent = '📤 שמירה / שיתוף של הקובץ';
+      btn._file = file || r.blob; btn._name = r.name; btn._url = null; btn.disabled = false; btn.textContent = '✅ הקובץ מוכן';
       // מבחן טעויות משתנה עם הציונים - לא שומרים אותו לפעם הבאה
-      if(isTest && DATA.tests[btn.getAttribute('data-key')].kind === 'mistakes') setTimeout(function(){ btn._file = null; btn.textContent = label; }, 120000);
+      if(isTest && DATA.tests[btn.getAttribute('data-key')].kind === 'mistakes') setTimeout(function(){ btn._file = null; btn.textContent = label; var rw = btn.parentElement.querySelector('.pl-file-acts'); if(rw) rw.remove(); }, 120000);
       fileDeliver(btn, msg);
     }).catch(function(err){
       btn.disabled = false; btn.textContent = label;
@@ -1031,11 +1110,11 @@
     var nums = [];
     [].forEach.call(lis, function(li, i){
       var on = !pick || pick.indexOf(i) >= 0;
-      li.classList.add(on ? 'hl-step' : 'hl-dim'); if(on) nums.push(i + 1);
+      if(on) nums.push(i + 1);   // בלי מרקור (בקשת הסטודנטית) - רק כתוב אילו שלבים
     });
     var who = qn ? 'שאלה לדוגמה ' + qn + ' בסעיף הזה' : (item && DATA.items && DATA.items[item] ? 'השאלה מהמבחן (' + DATA.items[item].label + ')' : 'השאלה מהמבחן');
-    var which = !pick || nums.length === lis.length ? 'עוברת על כל השלבים כאן - כולם מסומנים בצהוב.'
-      : 'צריכה רק את ' + (nums.length === 1 ? 'שלב ' + nums[0] : 'שלבים ' + nums.join(', ')) + ' - מסומנים בצהוב. השאר מעומעמים.';
+    var which = !pick || nums.length === lis.length ? 'עוברת על כל השלבים כאן.'
+      : 'צריכה רק את ' + (nums.length === 1 ? 'שלב ' + nums[0] : 'שלבים ' + nums.join(', ')) + '.';
     var note = document.createElement('div'); note.className = 'hl-note';
     var sampleId = qn ? parts[0] : '';
     var qbox = sampleId ? document.getElementById(sampleId) : null;
@@ -1044,7 +1123,7 @@
     if(qbox){
       var n2 = document.createElement('div'); n2.className = 'hl-note';
       n2.innerHTML = '🖍️ זו השאלה שבחרת. ' + (!pick || nums.length === lis.length ? 'כל שלבי הפתרון של הסעיף רלוונטיים' : 'שלבי הפתרון שצריך: ' + nums.join(', '))
-        + ' - מסומנים בצהוב <a href="#' + sid + '" data-hl-steps>בשלבי הפתרון ↑</a>';
+        + ' - <a href="#' + sid + '" data-hl-steps>לשלבי הפתרון ↑</a>';
       qbox.insertBefore(n2, qbox.firstChild); qbox.classList.add('hl-q');
       n2.querySelector('[data-hl-steps]').addEventListener('click', function(e){ e.preventDefault(); window.scrollTo(0, box.getBoundingClientRect().top + window.scrollY - 90); });
       note.querySelector('[data-hl-q]').addEventListener('click', function(e){ e.preventDefault(); window.scrollTo(0, qbox.getBoundingClientRect().top + window.scrollY - 90); });
@@ -1292,6 +1371,14 @@
     });
   })();
 
+
+  // כפתור תוכן העניינים: מתחבא בגלילה למטה כדי לא להסתיר תוכן, וחוזר בגלילה למעלה
+  (function(){ var ly = window.scrollY, tk = 0;
+    window.addEventListener('scroll', function(){ if(tk) return; tk = requestAnimationFrame(function(){ tk = 0; var y = window.scrollY;
+      if(Math.abs(y - ly) > 8){ document.body.classList.toggle('fab-away', y > ly && y > 200); ly = y; } }); }, {passive: true}); })();
+  // רווח לפני sin / cos / ln ... בנוסחאות (למשל t sin t ולא tsint)
+  (function(){ var F = /^(sin|cos|tan|cot|tg|ctg|ln|log|arcsin|arccos|arctan|arctg|sinh|cosh|exp|lim|max|min|det|rank|dim|span|Span|Re|Im)$/;
+    [].forEach.call(document.getElementsByTagName('mi'), function(m){ var t = m.textContent; if(t.length > 1 && F.test(t) && m.previousElementSibling) m.classList.add('fn-sp'); }); })();
   // ---------- פתיחה ממקום אחר (?test=...) ----------
   var m = /[?&]test=([^&#]*)/.exec(location.search);
   carry();

@@ -362,8 +362,12 @@ EXAM_ASSETS = r"""<!-- exam:start -->
         else if(it.line){ var L = it.line; cs += 'q 0.62 0.62 0.62 RG 0.6 w ' + (it.dash ? '[3 3] 0 d ' : '') + L[0] + ' ' + (842 - L[1]) + ' m ' + L[2] + ' ' + (842 - L[3]) + ' l S Q\n'; }
       });
       var pn = firstPage + i * 2, cn = pn + 1;
+      // קישורים (למשל לדף הנוסחאות באתר): {link: url, x, y, w, h}
+      var an = pg.filter(function(it){ return it.link; }).map(function(it){
+        var u = encodeURI(it.link).replace(/[()\\]/g, function(c){ return '\\' + c; });
+        return '<< /Type /Annot /Subtype /Link /Rect [' + it.x.toFixed(1) + ' ' + (842 - it.y - it.h).toFixed(1) + ' ' + (it.x + it.w).toFixed(1) + ' ' + (842 - it.y).toFixed(1) + '] /Border [0 0 0] /A << /S /URI /URI (' + u + ') >> >>'; });
       obj(pn, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << ' +
-        res.map(function(k){ return '/Im' + k + ' ' + (firstImg + k) + ' 0 R'; }).join(' ') + ' >> >> /Contents ' + cn + ' 0 R >>');
+        res.map(function(k){ return '/Im' + k + ' ' + (firstImg + k) + ' 0 R'; }).join(' ') + ' >> >> /Contents ' + cn + ' 0 R' + (an.length ? ' /Annots [' + an.join(' ') + ']' : '') + ' >>');
       var cb = enc.encode(cs); offs[cn] = off;
       push(cn + ' 0 obj\n<< /Length ' + cb.length + ' >>\nstream\n'); push(cb); push('\nendstream\nendobj\n');
     });
