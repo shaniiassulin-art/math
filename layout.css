@@ -366,3 +366,104 @@ body.am .sub-toc a{ display:block!important; position:relative; padding-inline-s
 body.am .sub-toc a::before{ position:absolute; right:10px; top:10px; }
 body.am .sub-toc a.toc-part-link{ padding-inline-start:10px!important; }
 body.am .sub-toc a math{ font-size:.95em; }
+
+/* ============ 9. קצב אחיד (8 / 16 / 24 / 48) ============
+   כל רכיב מקבל רווח רק מלמעלה, לפי מי שבא לפניו - כך אין רווחים כפולים או חסרים. */
+body.am .hero{ display:flex!important; flex-direction:column; align-items:flex-start; gap:16px; }
+body.am .hero > *{ margin:0!important; }
+body.am .hero > .crumbs{ margin-bottom:-4px!important; }
+body.am .hero > .unit-kicker{ margin-bottom:-8px!important; }
+body.am .hero > h1{ max-width:24ch; }
+body.am .hero > .tags{ margin-top:8px!important; }
+body.am .hero > :is(.pl-hero-link,.ai-hero-btn){ margin-inline-end:0!important; }
+body.am .hero > details.legend{ align-self:stretch; margin-top:8px!important; }
+body.am .hero .part-nav{ align-self:stretch; }
+
+body.am .exercise > *{ margin-top:0!important; margin-bottom:0!important; }
+body.am .exercise > * + *{ margin-top:24px!important; }
+body.am .exercise > .unit-head .crumbs{ margin:0 0 20px!important; }
+body.am .exercise > .unit-head .unit-kicker{ margin:0 0 8px!important; }
+body.am .exercise > .unit-goal{ margin-top:24px!important; }
+body.am .exercise > .unit-map{ margin-top:40px!important; padding-top:0!important; border-top:0!important; }
+body.am .exercise > h2.part-title{ margin-top:56px!important; padding-top:0!important; border-top:0!important; }
+body.am .exercise > .unit-map + h2.part-title,body.am .exercise > .unit-goal + h2.part-title{ margin-top:48px!important; }
+body.am .exercise > h2.part-title + article.topic{ margin-top:16px!important; }
+body.am .exercise > article.topic + article.topic{ margin-top:16px!important; }
+body.am .exercise > .summary-sheet{ margin-top:48px!important; }
+body.am .exercise > .key-idea{ margin-top:16px!important; }
+body.am .exercise > .unit-pager{ margin-top:32px!important; }
+
+body.am .content article.topic > *{ margin-top:0!important; margin-bottom:0!important; }
+body.am .content article.topic > * + *{ margin-top:16px!important; }
+body.am .content article.topic > h3.q + .src-tag{ margin-top:6px!important; }
+body.am .content article.topic > .src-tag + *{ margin-top:16px!important; }
+body.am .content article.topic > .box.sample{ margin-top:24px!important; }
+body.am .content article.topic > .box.sample + .box.sample{ margin-top:16px!important; }
+body.am .content :is(.callout,.box:not(.sample)) > *{ margin-top:0!important; }
+body.am .content :is(.callout,.box:not(.sample)) > * + *{ margin-top:10px!important; }
+body.am .content :is(.callout,.box:not(.sample)) > :is(.callout-title,.box-title) + *{ margin-top:0!important; }
+body.am .content :is(.callout,.box) > :last-child{ margin-bottom:0!important; }
+
+body.am .am-rail{ gap:24px!important; }
+body.am .rail-card h2{ margin:0 0 16px!important; }
+body.am .rail-tools ul{ gap:8px!important; }
+body.am .sidebar .am-course-pick{ margin:0 0 24px!important; }
+body.am .sidebar .am-side-h{ margin:0 6px 4px!important; }
+body.am .sidebar .sidebar-sub{ margin:0 6px 16px!important; }
+body.am .sidebar .toc{ margin-top:8px!important; }
+body.am .content .hero > h1{ margin:0!important; }
+body.am .content .hero > a.pl-hero-link,body.am .content .hero > button.ai-hero-btn{ margin:0!important; }
+body.am .content .hero > .tags{ margin:0!important; }
+body.am .content .hero > details.legend{ margin:8px 0 0!important; }
+body.am .content .exercise article.topic > .box.sample{ margin-bottom:0!important; }
+body.am .content .exercise article.topic > .box.sample + .box.sample{ margin-top:16px!important; }
+body.am .content .exercise > .summary-sheet{ margin-bottom:0!important; }
+body.am .content .exercise > .key-idea{ margin:16px 0 0!important; }
+/* קצב פנימי: בתוך שלבי פתרון, חלוניות "מה צריך לדעת" ותיבות - 8 בין שורות, 16 סביב נוסחה וגרף */
+body.am .content :is(.sol-body,.tip-panel,.box-thm,.box-def,.key-idea) > *{ margin-top:0!important; margin-bottom:0!important; }
+body.am .content :is(.sol-body,.tip-panel,.box-thm,.box-def,.key-idea) > * + *{ margin-top:8px!important; }
+body.am .content :is(.sol-body,.tip-panel,.box-thm,.box-def) > :is(.formula,.dia,.flow) ,
+body.am .content :is(.sol-body,.tip-panel,.box-thm,.box-def) > :is(.formula,.dia,.flow) + *{ margin-top:16px!important; }
+body.am .content :is(.sol-body,.tip-panel,.box-thm,.box-def) > :first-child{ margin-top:0!important; }
+body.am .content :is(.sol-body,.tip-panel,.box-thm,.box-def) > :is(.formula,.dia,.flow){ margin-inline:auto!important; }
+body.am .content .sample-sol > *{ margin-top:0!important; margin-bottom:0!important; }
+body.am .content .sample-sol > .sol-step{ padding-bottom:16px!important; }
+body.am .content .sample-sol > .sol-ans{ margin-top:8px!important; }
+body.am .content .box.sample > *{ margin-top:0!important; margin-bottom:0!important; }
+body.am .content .box.sample > * + *{ margin-top:12px!important; }
+body.am .content .box.sample > .sample-btn + *{ margin-top:4px!important; }
+body.am .content .box.sample > .sample-sol{ margin-top:16px!important; }
+body.am .sidebar .collapse-all-btn{ margin:0 0 8px!important; }
+body.am .sidebar .toc{ margin-top:0!important; }
+body.am .sidebar .toc-note{ margin-top:16px!important; }
+body.am .rail-more{ margin-top:16px!important; }
+body.am .content .box.sample .sample-sol > .sol-step + .sol-step{ margin-top:0!important; }
+body.am .content .box.sample .sample-sol > .sol-ans{ margin-top:8px!important; }
+body.am .content .exercise :is(.callout,.box:not(.sample)) > * + *{ margin-top:8px!important; }
+body.am .content .exercise :is(.callout,.box:not(.sample)) > :is(.formula,.dia,.flow),
+body.am .content .exercise :is(.callout,.box:not(.sample)) > :is(.formula,.dia,.flow) + *{ margin-top:16px!important; }
+body.am .content .exercise :is(.callout,.box:not(.sample)) > :is(.callout-title,.box-title) + *{ margin-top:0!important; }
+body.am nav.sidebar > .sidebar-sub + .collapse-all-btn{ margin-top:0!important; }
+body.am .content .box.sample .sample-sol{ gap:0!important; row-gap:0!important; }
+/* הפרדה אחידה בין יחידות: 64px, גם בין פתיחת הקורס ליחידה הראשונה */
+body.am .content > .hero{ padding-bottom:0!important; }
+body.am .content > .exercise{ padding-top:64px!important; padding-bottom:0!important; }
+@media (max-width:880px){ body.am .content > .exercise{ padding-top:48px!important; } }
+/* דף הבית */
+body.am-hub main > section + section{ margin-top:0!important; }
+body.am-hub .hub-h{ margin:48px 0 16px!important; }
+body.am-hub main > .today{ margin-top:0!important; }
+body.am-hub .hub-courses > .group:first-of-type{ margin-top:0!important; }
+body.am-hub .group + .group{ margin-top:24px!important; }
+body.am-hub .group h2{ margin:0 0 12px!important; }
+body.am-hub .hub-tools .key-box{ margin-top:16px!important; }
+body.am-hub .top-inner > *{ margin-top:0!important; margin-bottom:0!important; }
+body.am-hub .top-inner > * + *{ margin-top:12px!important; }
+body.am-hub .top-inner > .hub-jump{ margin-top:24px!important; }
+body.am-hub .top .top-inner > h1{ margin:12px 0 0!important; }
+body.am-hub .top .top-inner > p:not(.hub-kicker){ margin:12px 0 0!important; }
+body.am-hub main > .key-box{ margin-top:16px!important; }
+body.am-hub .today > .today-cols{ margin-top:16px!important; }
+body.am-hub .key-box > h2{ margin:0 0 12px!important; }
+body.am-hub .site-card .site-meta{ margin-top:auto!important; padding-top:8px; }
+body.am-hub .site-card .site-go{ margin-top:8px!important; }

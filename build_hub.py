@@ -415,7 +415,7 @@ AI_MSG_EXTRA = ("overloaded:'השרת של Google עמוס כרגע. ניסית�
 
 def ensure_ai_v2(page):
     """Smart search: retries and a backup model when Google is busy, and an exact error message."""
-    if 'async function askApi(' not in page or 'hub-ai-v2' in page:
+    if 'async function askApi(' not in page or 'hub-ai-v2' in page or 'hub-ai-v3' in page:   # v3 מחליף את v2 - לא להוסיף שוב את ההודעות
         return page
     a = page.index('async function askApi(')
     b = page.index('const MSG=', a)
@@ -572,6 +572,11 @@ def main():
         print(f"✓ {s['slug']:20} {title}  ({len(units)} יחידות, {topics} נושאים)")
     changed = write_if_changed(os.path.join(ROOT, 'index.html'), hub(cfg, out, old_keys))
     print('דף הבית', 'עודכן' if changed else 'ללא שינוי')
+    # מסגרת העמוד החדשה - תמיד אחרונה. Netlify מריץ רק את הסקריפט הזה בכל פרסום, ובלי השלב הזה
+    # הסרגל העליון הישן היה חוזר, וכפתור מחולל המבחנים היה נוסף לפתיחת הקורס.
+    import theme_colors, layout
+    theme_colors.main()
+    layout.main()
 
 
 if __name__ == '__main__':

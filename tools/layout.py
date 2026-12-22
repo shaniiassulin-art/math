@@ -241,9 +241,8 @@ def hub_assets(page, v):
 
 
 def main(v=None):
-    if v is None:
-        sys.path.insert(0, HERE)
-        from plan import THEME_V as v
+    if v is None:   # בלי לייבא את plan.py (גם בבנייה של Netlify, שמריצה רק את build_hub.py)
+        v = re.search(r'THEME_V = "([^"]+)"', open(os.path.join(HERE, 'plan.py'), encoding='utf-8').read()).group(1)
     for name in ('index.html', 'hub_template.html'):
         p = os.path.join(ROOT, name)
         s = open(p, encoding='utf-8').read(); t = hub_assets(s, v)
