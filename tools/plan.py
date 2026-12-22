@@ -1055,13 +1055,13 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read() if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261222d"
+THEME_V = "20261222e"
 
 
 def theme(page):
     """שכבת העיצוב החדשה + תיקונים משותפים - בכל שלושת האתרים"""
     page = re.sub(r'\s*<link rel="stylesheet" href="\.\./(?:redesign|site-fixes)\.css[^"]*">', '', page)
-    page = re.sub(r'\s*<script src="\.\./site-fixes\.js[^"]*"></script>', '', page)
+    page = re.sub(r'\s*<script src="\.\./site-fixes\.js[^"]*"(?: defer)?></script>', '', page)
     return page.replace('</head>', f'  <link rel="stylesheet" href="../redesign.css?v={THEME_V}">\n  <link rel="stylesheet" href="../site-fixes.css?v={THEME_V}">\n'
                         f'  <script src="../site-fixes.js?v={THEME_V}" defer></script>\n</head>', 1)
 
@@ -1129,3 +1129,6 @@ if __name__ == '__main__':
     # פלטת הצבעים והגופן של מפרט העיצוב - תמיד אחרון, על כל הדפים
     import theme_colors
     theme_colors.main()
+    # מסגרת העמוד (סרגל עליון, סרגל צד, פתיחת הקורס) - אחרי הצבעים, תמיד אחרון
+    import layout
+    layout.main(THEME_V)

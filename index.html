@@ -130,18 +130,21 @@
   .today-key{ margin:12px 0 0; padding:10px 12px; border-radius:10px; background:#FCF1F1; color:var(--rust); font-weight:700; font-size:.92rem; }
   .today-key a, .today-late a{ color:inherit; }
 </style>
-  <link rel="stylesheet" href="redesign.css?v=20261222d">
-  <link rel="stylesheet" href="site-fixes.css?v=20261222d">
+  <link rel="stylesheet" href="redesign.css?v=20261222e">
+  <link rel="stylesheet" href="site-fixes.css?v=20261222e">
+  <link rel="stylesheet" href="layout.css?v=20261222e">
 </head>
-<body>
+<body class="am am-hub">
 <!-- hub:topbar:start -->
-<div class="hub-topbar" role="navigation" aria-label="אתר המתמטיקה"><span class="hub-home"><span aria-hidden="true">π</span> מתמטיקה</span><span class="hub-actions"><button type="button" class="hub-refresh" id="hubRefresh" aria-label="רענון: טעינת הגרסה העדכנית של האתר" title="רענון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><polyline points="20 4 20 9 15 9"/></svg><span>רענון</span></button></span></div>
+<header class="hub-topbar am-top"><a class="hub-home am-logo" href="./" aria-label="AllMath - דף הבית"><svg class="am-logo-mark" viewBox="0 0 40 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18 C7 18 8 5 13 5 S19 19 24 19 S31 6 38 4"/></svg><span class="am-logo-word">AllMath</span></a><nav class="am-courses" aria-label="קורסים"><a href="calculus-1/">חדו״א 1</a><a href="algebra-solutions/">אלגברה · תרגול</a><a href="algebra-theory/">אלגברה · חומר</a></nav><div class="am-search-slot"></div><span class="hub-actions am-actions"><button type="button" class="hub-refresh am-icon" id="hubRefresh" aria-label="רענון: טעינת הגרסה העדכנית של האתר" title="רענון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><polyline points="20 4 20 9 15 9"/></svg><span>רענון</span></button></span></header>
 <!-- hub:topbar:end -->
-  <header class="top">
+  <header class="top hub-hero">
     <div class="top-inner">
       <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#263B55"/><path d="M14 23.5C18 19 24 19.5 32 19.5S45 19 50.5 18" fill="none" stroke="#365B7D" stroke-width="5" stroke-linecap="round"/><path d="M26 20.5C26.5 31 25 40 19 47" fill="none" stroke="#365B7D" stroke-width="5" stroke-linecap="round"/><path d="M39.5 20C38.5 31 38.5 41 47 46" fill="none" stroke="#365B7D" stroke-width="5" stroke-linecap="round"/></svg>
+      <p class="unit-kicker hub-kicker">AllMath · פלטפורמת לימוד במתמטיקה</p>
       <h1>מתמטיקה - כל אתרי הלימוד</h1>
       <p>כל אתרי הלימוד שלי במתמטיקה במקום אחד, מסודרים לפי מקצוע.</p>
+      <nav class="hub-jump" aria-label="בדף הזה"><a href="#today">המשך למידה</a><a href="#courses">הקורסים</a><a href="#tools">כלים ומשאבים</a></nav>
     </div>
   </header>
   <main>
@@ -153,6 +156,8 @@
       <p class="today-late" id="todayLate" hidden></p>
       <p class="today-key" id="todayKey" hidden>🔑 לבדיקת המבחנים היומיים צריך את המפתח של Google - <a href="#key">מדביקים אותו כאן למטה</a>.</p>
     </section>
+    <section class="hub-courses" id="courses" aria-labelledby="coursesTitle">
+      <h2 class="hub-h" id="coursesTitle">הקורסים</h2>
 
     <section class="group">
       <h2>אלגברה לינארית</h2>
@@ -161,17 +166,19 @@
         <span class="site-kind">שאלות ופתרונות</span>
         <span class="site-name">הכנה למבחן</span>
         <span class="site-desc">שיטות פתרון לפי סוגי שאלות: איך מזהים את סוג השאלה, שלבי הפתרון, טעויות נפוצות ובדיקה.</span>
+        <span class="site-stats">10 יחידות · 66 נושאים</span>
         <span class="site-sources"><b>מבוסס על 38 קבצים: תרגיל הקדמה, 18 קבצי שאלות, 18 קבצי פתרונות ודף הנוסחאות למבחן:</b><ul><li>תרגיל הקדמה</li><li>תרגיל כיתה 1-9 ופתרונות</li><li>תרגיל בית 1-9 ופתרונות</li><li>דף נוסחאות למבחן</li></ul></span>
         <span class="site-meta">עודכן 22.12.2026</span>
-        <span class="site-go">פתיחה <span aria-hidden="true">←</span></span>
+        <span class="site-go">כניסה לקורס <span aria-hidden="true">←</span></span>
       </a>
       <a class="site-card theory" href="algebra-theory/">
         <span class="site-kind">מצגות</span>
         <span class="site-name">חומר תיאורטי</span>
         <span class="site-desc">החומר מהמצגות של הקורס: הגדרות, משפטים, נוסחאות, הוכחות ודוגמאות.</span>
+        <span class="site-stats">11 יחידות · 80 נושאים</span>
         <span class="site-sources"><b>מבוסס על 11 מצגות ודף הנוסחאות למבחן:</b><ul><li>מצגת מספרים מרוכבים (100 שקפים)</li><li>מצגת מטריצות (65 שקפים)</li><li>מצגת מערכות לינאריות (92 שקפים)</li><li>מצגת מטריצות ריבועיות הפיכות (75 שקפים)</li><li>מצגת דטרמיננטות (126 שקפים)</li><li>מצגת מרחב וקטורי (54 שקפים)</li><li>מצגת קבוצה פורשת (46 שקפים)</li><li>מצגת תלות לינארית (37 שקפים)</li><li>מצגת בסיס (36 שקפים)</li><li>מצגת דרגה של מטריצה (33 שקפים)</li><li>מצגת מטריצה ניתנת ללכסון (100 שקפים)</li><li>דף נוסחאות למבחן</li></ul></span>
         <span class="site-meta">עודכן 22.12.2026</span>
-        <span class="site-go">פתיחה <span aria-hidden="true">←</span></span>
+        <span class="site-go">כניסה לקורס <span aria-hidden="true">←</span></span>
       </a>
       </div>
     </section>
@@ -183,13 +190,23 @@
         <span class="site-kind">שאלות ופתרונות</span>
         <span class="site-name">הכנה למבחן</span>
         <span class="site-desc">שיטות פתרון לפי סוגי שאלות: איך מזהים את סוג השאלה, שלבי הפתרון, טעויות נפוצות ובדיקה.</span>
+        <span class="site-stats">13 יחידות · 123 נושאים</span>
         <span class="site-sources"><b>מבוסס על 28 קבצים: 13 תרגילי בית, 13 קבצי פתרונות ושני דפי נוסחאות:</b><ul><li>תרגיל בית 1-13</li><li>פתרון תרגיל בית 1-13</li><li>דף נוסחאות לבחינה הסופית</li><li>דף נוסחאות לבוחן האמצע</li></ul></span>
         <span class="site-meta">עודכן 22.12.2026</span>
-        <span class="site-go">פתיחה <span aria-hidden="true">←</span></span>
+        <span class="site-go">כניסה לקורס <span aria-hidden="true">←</span></span>
       </a>
       </div>
     </section>
-
+    </section>
+    <section class="hub-tools" id="tools" aria-labelledby="toolsTitle">
+      <h2 class="hub-h" id="toolsTitle">כלים ומשאבים</h2>
+      <ul class="hub-tool-list">
+        <li><span class="ht-name">🗓️ לוח למידה</span><span class="ht-desc">תוכנית יומית לשני הקורסים, עם סימון ושקלול מחדש</span><span class="ht-links"><a href="calculus-1/#plan">חדו״א 1</a></span></li>
+        <li><span class="ht-name">📄 קבצי הקורס</span><span class="ht-desc">תרגילים, פתרונות, מצגות ודפי נוסחאות - בצפייה מלאה</span><span class="ht-links"><a href="algebra-solutions/#files">אלגברה · תרגול</a><a href="algebra-theory/#files">אלגברה · חומר</a><a href="calculus-1/#files">חדו״א 1</a></span></li>
+        <li><span class="ht-name">📝 מבחני חזרה</span><span class="ht-desc">שאלות ממבחנים קודמים לפי נושא, עם פתרון מלא</span><span class="ht-links"><a href="algebra-solutions/#review">אלגברה · תרגול</a><a href="algebra-theory/#review">אלגברה · חומר</a><a href="calculus-1/#review">חדו״א 1</a></span></li>
+        <li><span class="ht-name">✂️ קיצור מצגת</span><span class="ht-desc">מסירים שקפי ביניים ממצגת PDF ושומרים גרסה קצרה</span><span class="ht-links"><a href="algebra-theory/#shorten">אלגברה · חומר</a></span></li>
+      </ul>
+    </section>
     <section class="key-box" id="key" aria-labelledby="keyTitle">
       <h2 id="keyTitle">🔑 מפתח לחיפוש החכם - אחד לכל האתרים</h2>
       <div id="keyMissing">

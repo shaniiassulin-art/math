@@ -130,15 +130,18 @@
   .today-key{ margin:12px 0 0; padding:10px 12px; border-radius:10px; background:#FCF1F1; color:var(--rust); font-weight:700; font-size:.92rem; }
   .today-key a, .today-late a{ color:inherit; }
 </style>
-  <link rel="stylesheet" href="redesign.css?v=20261222d">
-  <link rel="stylesheet" href="site-fixes.css?v=20261222d">
+  <link rel="stylesheet" href="redesign.css?v=20261222e">
+  <link rel="stylesheet" href="site-fixes.css?v=20261222e">
+  <link rel="stylesheet" href="layout.css?v=20261222e">
 </head>
-<body>
-{{TOPBAR}}  <header class="top">
+<body class="am am-hub">
+{{TOPBAR}}  <header class="top hub-hero">
     <div class="top-inner">
       <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">{{ICON_INNER}}</svg>
+      <p class="unit-kicker hub-kicker">AllMath · פלטפורמת לימוד במתמטיקה</p>
       <h1>{{TITLE}}</h1>
       <p>{{SUBTITLE}}</p>
+      <nav class="hub-jump" aria-label="בדף הזה"><a href="#today">המשך למידה</a><a href="#courses">הקורסים</a><a href="#tools">כלים ומשאבים</a></nav>
     </div>
   </header>
   <main>
@@ -150,7 +153,12 @@
       <p class="today-late" id="todayLate" hidden></p>
       <p class="today-key" id="todayKey" hidden>🔑 לבדיקת המבחנים היומיים צריך את המפתח של Google - <a href="#key">מדביקים אותו כאן למטה</a>.</p>
     </section>
-{{GROUPS}}
+    <section class="hub-courses" id="courses" aria-labelledby="coursesTitle">
+      <h2 class="hub-h" id="coursesTitle">הקורסים</h2>
+{{GROUPS}}    </section>
+    <section class="hub-tools" id="tools" aria-labelledby="toolsTitle">
+      <h2 class="hub-h" id="toolsTitle">כלים ומשאבים</h2>
+{{TOOLS}}    </section>
     <section class="key-box" id="key" aria-labelledby="keyTitle">
       <h2 id="keyTitle">🔑 מפתח לחיפוש החכם - אחד לכל האתרים</h2>
       <div id="keyMissing">

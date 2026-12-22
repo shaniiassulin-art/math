@@ -112,18 +112,38 @@ def section(n, num, d):
     return h
 
 
-def unit(u):
+HOME_SVG = ('<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" '
+            'stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>')
+COURSE = {'calculus-1': 'חדו״א 1', 'algebra-solutions': 'אלגברה לינארית · תרגול', 'algebra-theory': 'אלגברה לינארית · חומר'}
+
+
+def unit(u, site='', prev=None, nxt=None, total=0):
+    """יחידה: כותרת עריכתית (פירורי לחם, "יחידה N מתוך M", כותרת, מה לומדים, מפת החלקים), החלקים ברצף, ובסוף מעבר ליחידה הקודמת/הבאה"""
     n = u['n']
+    b = u.get('badge', n)
     dt = f' data-toc="{html.escape(u["toc"])}"' if u.get('toc') else ''
-    h = (f'\n    <section class="exercise" id="ex{n}"{dt}>\n      <div class="ex-header">\n        <div class="ex-badge">{u.get("badge", n)}</div>\n'
-         f'        <h2 class="ex-title">{html.escape(u["title"])}</h2>\n      </div>\n'
-         f'      <p class="ex-intro">{html.escape(u["intro"])}</p>\n')
+    course = html.escape(COURSE.get(site, ''))
+    of = f' מתוך {total}' if total else ''
+    h = (f'\n    <section class="exercise" id="ex{n}"{dt}>\n'
+         f'      <header class="ex-header unit-head">\n'
+         f'        <nav class="crumbs" aria-label="מיקום בקורס"><a href="../" class="crumb-home" aria-label="AllMath - דף הבית">{HOME_SVG}</a><span aria-hidden="true">‹</span>'
+         f'<a href="#intro">{course}</a><span aria-hidden="true">‹</span><span aria-current="location">יחידה {b}</span></nav>\n'
+         f'        <p class="unit-kicker"><span class="ex-badge">{b}</span><span class="unit-of">יחידה {b}{of}</span></p>\n'
+         f'        <h2 class="ex-title">{html.escape(u["title"])}</h2>\n      </header>\n'
+         f'      <div class="unit-goal"><p class="unit-goal-h">מטרת היחידה</p><p class="ex-intro">{html.escape(u["intro"])}</p></div>\n')
+    if len(u['parts']) > 1:
+        h += '      <nav class="unit-map" aria-label="מבט כללי על היחידה"><p class="unit-map-h">מבט כללי</p><ol>'
+        for pi, (pt, sc) in enumerate(u['parts'], 1):
+            m = re.match(r'^(חלק\s*\d+)\s*[-–:]\s*(.+)$', pt)
+            lab, ttl = (m.group(1), m.group(2)) if m else (f'חלק {pi}', pt)
+            h += (f'<li class="um-{(pi - 1) % 4}"><a href="#ex{n}-p{pi}"><span class="um-n">{html.escape(lab)}</span>'
+                  f'<span class="um-t">{html.escape(ttl)}</span><span class="um-c">{len(sc)} נושאים</span></a></li>')
+        h += '</ol></nav>\n'
     toc = (f'<li class="toc-group"><details class="toc-details" id="details-{n}"><summary><a href="#ex{n}" class="top-link" data-ex="{n}">'
            f'<span class="num">{u.get("badge", n)}</span><span>{html.escape(u["short"])}</span></a></summary><ul class="sub-toc">\n')
     num = 0
     for pi, (ptitle, secs) in enumerate(u['parts'], 1):
-        style = 'margin-top:0;font-size:1.4rem;' if pi == 1 else 'font-size:1.4rem;margin-top:56px;'
-        h += f'\n      <h2 style="{style}" id="ex{n}-p{pi}">{html.escape(ptitle)}</h2>\n'
+        h += f'\n      <h2 class="part-title" id="ex{n}-p{pi}">{html.escape(ptitle)}</h2>\n'
         toc += f'<li class="toc-part-li"><a href="#ex{n}-p{pi}" class="toc-part-link" data-ex="{n}">{html.escape(ptitle)}</a></li>\n'
         for d in secs:
             num += 1
@@ -133,9 +153,20 @@ def unit(u):
     h += ''.join(f'        <p><b>{mathify(a)}:</b> {mathify(b)}</p>\n' for a, b in u['summary'])
     h += '      </div>\n'
     h += (f'\n      <div class="key-idea">\n        <h4>{u.get("key_title", f"💡 הדבר שהכי חשוב להבין מכל תרגיל {n}")}</h4>\n        <p>{mathify(u["key"])}</p>\n      </div>\n'
+          + pager(prev, nxt) +
           '      <div class="end-of-exercise"></div>\n    </section>\n')
     toc += '</ul></details></li>\n'
     return h, toc
+
+
+def pager(prev, nxt):
+    def a(u, rel, arrow):
+        if not u: return '<span></span>'
+        b = u.get('badge', u['n'])
+        return (f'<a href="#ex{u["n"]}" rel="{rel}" class="pager-{rel}"><span class="pager-k">{arrow}</span>'
+                f'<span class="pager-t">{html.escape(u.get("short") or u["title"])}</span></a>')
+    return ('      <nav class="unit-pager" aria-label="מעבר בין יחידות">' + a(prev, 'prev', '→ היחידה הקודמת')
+            + a(nxt, 'next', 'היחידה הבאה ←') + '</nav>\n')
 
 
 def put(page, start, end, block, anchor):
@@ -171,8 +202,8 @@ def apply(site, page):
     for u in units:
         page = _drop_old(page, u['n'])
     body, toc = '', ''
-    for u in units:
-        h, t = unit(u)
+    for i, u in enumerate(units):
+        h, t = unit(u, site, units[i - 1] if i else None, units[i + 1] if i + 1 < len(units) else None, len(units))
         body += h; toc += t
     page = put(page, '<!-- units:start -->', '<!-- units:end -->', body + '\n    ', '<!-- files-section:start -->')
     page = put(page, '<!-- units-toc:start -->\n', '<!-- units-toc:end -->', toc, '    <!-- files-toc:start -->')

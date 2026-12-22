@@ -88,6 +88,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'too
 from exam import EXAM_BTN_TOPBAR, ensure_exam  # noqa: E402
 from fileview import ensure_fileview  # noqa: E402
 from shorten import ensure_shorten  # noqa: E402
+from layout import hub_header  # noqa: E402
 
 
 def topbar(home_html, extra=''):
@@ -498,10 +499,26 @@ def card(s):
         <span class="site-kind">{e(s.get('kind', ''))}</span>
         <span class="site-name">{e(s['name'])}</span>
         <span class="site-desc">{e(s['description'])}</span>
+        <span class="site-stats">{len(s.get('units') or [])} יחידות · {s.get('topics') or 0} נושאים</span>
         {src_box}
         <span class="site-meta">{' · '.join(meta)}</span>
-        <span class="site-go">פתיחה <span aria-hidden="true">←</span></span>
+        <span class="site-go">כניסה לקורס <span aria-hidden="true">←</span></span>
       </a>'''
+
+
+def hub_tools(sites):
+    """כלים ומשאבים: קישורים ישירים לכלים שבכל אתר (אותם עמודים שבתפריט "כלים")"""
+    e = html.escape
+    names = {'calculus-1': 'חדו״א 1', 'algebra-solutions': 'אלגברה · תרגול', 'algebra-theory': 'אלגברה · חומר'}
+    tools = [('🗓️ לוח למידה', 'תוכנית יומית לשני הקורסים, עם סימון ושקלול מחדש', [('calculus-1', 'plan')]),
+             ('📄 קבצי הקורס', 'תרגילים, פתרונות, מצגות ודפי נוסחאות - בצפייה מלאה', [(s['slug'], 'files') for s in sites]),
+             ('📝 מבחני חזרה', 'שאלות ממבחנים קודמים לפי נושא, עם פתרון מלא', [(s['slug'], 'review') for s in sites]),
+             ('✂️ קיצור מצגת', 'מסירים שקפי ביניים ממצגת PDF ושומרים גרסה קצרה', [('algebra-theory', 'shorten')])]
+    out = '      <ul class="hub-tool-list">\n'
+    for t, d, links in tools:
+        ls = ''.join(f'<a href="{e(sl)}/#{h}">{e(names.get(sl, sl))}</a>' for sl, h in links)
+        out += f'        <li><span class="ht-name">{t}</span><span class="ht-desc">{e(d)}</span><span class="ht-links">{ls}</span></li>\n'
+    return out + '      </ul>\n'
 
 
 def hub(cfg, sites, old_keys):
@@ -523,12 +540,13 @@ def hub(cfg, sites, old_keys):
     return (tpl.replace('{{TITLE}}', e(cfg['hub_title']))
                .replace('{{SUBTITLE}}', e(cfg['hub_subtitle']))
                .replace('{{GROUPS}}', groups)
+               .replace('{{TOOLS}}', hub_tools(sites))
                .replace('{{ICON_INNER}}', ICON_INNER)
                .replace('{{FAVICON}}', FAVICON)
                .replace('{{APPLE_ICON}}', 'data:image/png;base64,' + apple)
                .replace('{{KEY_NAME}}', SHARED_KEY)
                .replace('{{OLD_KEYS}}', json.dumps(sorted(set(old_keys))))
-               .replace('{{TOPBAR}}', HUB_BAR)
+               .replace('{{TOPBAR}}', hub_header())
                .replace('{{TOPBAR_ASSETS}}', TOPBAR_ASSETS))
 
 

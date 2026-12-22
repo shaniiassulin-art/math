@@ -19,6 +19,13 @@
   .pl-pn{ font-size:.85rem; color:var(--ink-soft, #5B5F6B); }
   .pl-saved{ font-size:.85rem; font-weight:700; color:#5B5F6B; }
   .pl-saved.ok{ color:#1E6B3A; } .pl-saved.bad{ color:#B3261E; }
+  .pl-qd{ display:inline-flex; align-items:center; gap:0; border:1px solid #CBD3DD; border-radius:6px; background:#fff; overflow:hidden; }
+  .pl-qd input{ width:18px; height:18px; margin:0 7px 0 4px; accent-color:#34745B; cursor:pointer; }
+  .pl-qd .pl-qc, .pl-secs .pl-qd a.pl-qc{ border-radius:0 !important; min-height:32px; }
+  .pl-qd.on{ border-color:#34745B; background:#EFF6F1; }
+  .pl-qd.on a.pl-qc{ background:#EFF6F1 !important; color:#24533F !important; text-decoration:line-through; }
+  .pl-qprog{ font-size:.78rem; font-weight:700; color:#34745B; margin-inline-start:4px; }
+  li.pl-sec.pl-partial .pl-sec-b > a::after{ content:' · בתהליך'; font-size:.78rem; font-weight:700; color:#A66A18; margin-inline-start:6px; }
   .pl-qx{ font-size:.75rem; color:#8A8F99; margin-inline-start:4px; }
   .pl-tools{ position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 0; background:var(--bg, #FAF6EE); }
   .pl-btn{ min-height:44px; padding:0 16px; border-radius:100px; border:1.5px solid var(--pl); background:var(--pl); color:#fff; font-family:inherit; font-weight:800; cursor:pointer; }
@@ -406,6 +413,46 @@
   // מעבר מהגרסה הקודמת: אם כל משימת "ללמוד" סומנה - כל הסעיפים שלה מסומנים
   tasks.forEach(function(lt){ if(!/-learn$/.test(lt.dataset.id || '') || !done[lt.dataset.id]) return;
     var ss = [].slice.call(lt.querySelectorAll('li.pl-sec')); if(ss.length && !ss.some(function(x){ return done[x.dataset.id]; })) ss.forEach(function(x){ done[x.dataset.id] = 1; }); });
+  // ---------- סימון חלקי: כל שאלה בסעיף מסומנת בנפרד ----------
+  // נשמר באותו מקום כמו הסעיפים (studyPlan_v2, מזהה C-q-<שאלה>) - כך זה נכלל בשמירה, בגיבוי ובשחזור.
+  // סעיף שחלק מהשאלות בו נעשו: הזמן שלו בלוח קטן בהתאם, ואם כל השאלות סומנו - הסעיף כולו מסומן.
+  function qIds(li){ return [].slice.call(li.querySelectorAll('.pl-qd input')).map(function(x){ return x.dataset.q; }); }
+  function qPaint(li){
+    var ids = qIds(li); if(!ids.length) return;
+    var n = ids.filter(function(id){ return done[id]; }).length, sd = !!done[li.dataset.id];
+    [].forEach.call(li.querySelectorAll('.pl-qd'), function(w){ var on = !!done[w.firstChild.dataset.q]; w.firstChild.checked = on; w.classList.toggle('on', on); });
+    var pr = li.querySelector('.pl-qprog');
+    if(!pr){ pr = document.createElement('span'); pr.className = 'pl-qprog'; li.querySelector('.pl-qrow').appendChild(pr); }
+    pr.textContent = n && !sd ? 'נעשו ' + n + ' מתוך ' + ids.length : '';
+    li.classList.toggle('pl-partial', n > 0 && n < ids.length && !sd);
+    var m0 = +li.dataset.min0 || +li.dataset.min || 15;
+    li.dataset.min0 = m0;
+    li.dataset.min = sd ? m0 : Math.max(10, Math.round(m0 * (1 - 0.5 * n / ids.length) / 5) * 5);
+  }
+  secItems.forEach(function(li){
+    var row = li.querySelector('.pl-qrow'); if(!row) return;
+    [].forEach.call(row.querySelectorAll('a.pl-qc'), function(a){
+      var h = a.getAttribute('href') || '', i = h.indexOf('#hl:'); if(i < 0) return;
+      var w = document.createElement('span'); w.className = 'pl-qd';
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.dataset.q = li._k + '-q-' + h.slice(i + 4);
+      cb.setAttribute('aria-label', 'פתרתי את השאלה הזאת'); cb.title = 'סימון: פתרתי את השאלה הזאת';
+      a.parentNode.insertBefore(w, a); w.appendChild(cb); w.appendChild(a);
+      cb.addEventListener('change', function(){
+        mark(cb.dataset.q, cb.checked);
+        var ids = qIds(li), all = ids.every(function(id){ return done[id]; });
+        if(all && !done[li.dataset.id]){ mark(li.dataset.id, true); syncLearn(); }
+        else if(!cb.checked && done[li.dataset.id]){ mark(li.dataset.id, false); syncLearn(); }
+        saveDone(); paint(); if(typeof relayout === 'function') relayout(li.closest('.pl-day'));
+      });
+    });
+    qPaint(li);
+    li.querySelector('.pl-cb-s input').addEventListener('change', function(){
+      // סימון הסעיף כולו = כל השאלות שבו נעשו
+      var on = this.checked; qIds(li).forEach(function(id){ mark(id, on); }); saveDone(); qPaint(li);
+      if(typeof relayout === 'function') relayout(li.closest('.pl-day'));
+    });
+  });
+  paint = (function(p){ return function(){ p.apply(this, arguments); secItems.forEach(qPaint); }; })(paint);
   function secsIn(lt){ return [].slice.call(lt.querySelectorAll('li.pl-sec')); }
   function isLearnParent(li){ return /-learn$/.test(li.dataset.id || '') && !!li.querySelector('li.pl-sec'); }
   // המשימה "ללמוד" מסומנת כשכל הסעיפים שבה מסומנים (כך גם הלוח בעמוד הראשי רואה אותה)
