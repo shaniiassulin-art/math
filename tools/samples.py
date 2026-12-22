@@ -169,6 +169,10 @@ def special_line(x):
     x = x.strip()
     if x.startswith('svg:'):
         return DIA.diagram(x[4:].strip())
+    if x.startswith('• '):
+        return f'<div class="sol-bul">{mathify(x[2:].strip())}</div>'
+    if x.startswith('§'):
+        return f'<div class="sol-sub">{mathify(x[1:].strip())}</div>'
     if x.startswith('@'):
         return f'<div class="ex-tag-row"><span class="ex-tag">{mathify(x[1:].strip())}</span></div>'
     if x.startswith('= '):

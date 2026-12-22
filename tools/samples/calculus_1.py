@@ -1698,3 +1698,10 @@ _g = {}
 exec(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'webwork.py'), encoding='utf-8').read(), _g)
 for _k, _v in _g['SAMPLES_C'].items():
     SAMPLES.setdefault(_k, []).extend(_v)
+
+# פיילוט: פתרונות בסגנון ההסבר החדש (מחליפים את השאלה לדוגמה הראשונה בסעיף)
+_g = {}
+exec(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'style_v2.py'), encoding='utf-8').read(), _g)
+for _k, _v in _g['V2'].items():
+    if isinstance(SAMPLES.get(_k), list): SAMPLES[_k][0] = _v
+    else: SAMPLES[_k] = _v
