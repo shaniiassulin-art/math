@@ -130,15 +130,20 @@ def add_focus():
 FREEZE = 3   # 20.12-22.12 כבר נלמדו/בתהליך - לא משנים אותם (הסימונים שמורים לפי תאריך)
 
 
+TARGETS = {}   # k -> דקות למידה רצויות לכל יום למידה (מ-FREEZE והלאה), כדי שכל הימים יהיו באורך דומה
+
+
 def balance_learn(k, units):
-    """מחלק מחדש את הסעיפים מיום FREEZE והלאה, לפי הסדר, כך שלכל יום למידה יהיה בערך אותו זמן (לפי sec_min)"""
+    """מחלק מחדש את הסעיפים מיום FREEZE והלאה, לפי הסדר. בלי TARGETS - אותו זמן למידה בכל יום;
+    עם TARGETS - לפי היעד של כל יום (כך שגם עם המבחנים ושיעורי הבית כל יום ייצא באורך דומה)"""
     spec = [x if isinstance(x, list) else [x] for x in LEARN[k]]
     rest = [(u, j) for sp in spec[FREEZE:] for u, a, b in sp for j in range(a, b + 1)]
     mins = [sec_min(k, u, units[k][u]['secs'][j - 1][0]) for u, j in rest]
     nd = len(spec) - FREEZE
+    tg = TARGETS.get(k) or [1] * nd
     out, i = [], 0
     for d in range(nd):
-        left = sum(mins[i:]); target = left / (nd - d)
+        left = sum(mins[i:]); target = left * max(tg[d], 1) / sum(max(x, 1) for x in tg[d:])
         take, acc = [], 0
         while i < len(rest) and (d == nd - 1 or acc + mins[i] / 2 <= target or not take):
             take.append(rest[i]); acc += mins[i]; i += 1
@@ -149,6 +154,47 @@ def balance_learn(k, units):
         out.append([tuple(g) for g in groups])
     return spec[:FREEZE] + [g if len(g) > 1 else g[0] for g in out]
 
+
+def day_lengths(data):
+    """לכל יום: (אורך היום בדקות, {k: דקות למידה})"""
+    units, items, tests, days = data
+    out = []
+    for i in range(len(DAYS)):
+        rows = schedule(i, units, items, tests, days)[0]
+        lm = {k: sum(z - a for a, z, kind, t, tk in rows if kind == 'learn' and tk and tk[1] == k) for k in SUBJ}
+        out.append(((rows[-1][1] - DAY_START) if rows else 0, lm))
+    return out
+
+
+def build_balanced():
+    """בונה, מודד את אורך כל יום, ומחלק מחדש את הלמידה כך שבכל יום (מ-FREEZE והלאה) יהיו בערך אותן שעות"""
+    data = build_data()
+    best = None
+    for it in range(10):
+        L = day_lengths(data)
+        rng = [L[i][0] for i in range(FREEZE, max(len(LEARN[k]) for k in SUBJ))]
+        score = max(rng) - min(rng)
+        if best is None or score < best[0]:
+            best = (score, {k: list(LEARN[k]) for k in SUBJ}, dict(TARGETS), data)
+        nl = {k: len(LEARN[k]) for k in SUBJ}
+        idx = range(FREEZE, max(nl.values()))
+        tot = sum(L[i][0] for i in idx)
+        T = tot / len(idx)
+        new = {}
+        for k in SUBJ:
+            new[k] = []
+            for i in range(FREEZE, nl[k]):
+                other = L[i][0] - sum(L[i][1].values())
+                learn_all = sum(L[i][1].values()) or 1
+                budget = max(T - other, 30)
+                new[k].append(budget * (L[i][1][k] or 1) / learn_all)
+        if TARGETS:   # ריכוך - כדי שלא יקפוץ הלוך ושוב
+            new = {k: [(a + b) / 2 for a, b in zip(new[k], TARGETS[k])] for k in new}
+        TARGETS.clear(); TARGETS.update(new)
+        data = build_data()
+    TARGETS.clear(); TARGETS.update(best[2])
+    data = build_data()
+    return data
 
 
 def need_unit(k, q):
@@ -572,8 +618,16 @@ def sec_min(k, u, sid=None):
     """כמה דקות לסעיף: 10 דקות לקרוא את ההסבר + זמן לכל שאלה לדוגמה (בקובץ השאלות של היום).
     ביחידות הראשונות 10 דק׳ לשאלה, בהמשך - נגזרות, אינטגרלים, מרחבים - 15 דק׳ (הוגדל לבקשת הסטודנטית: לא היה מספיק זמן)."""
     per = (10 if u <= 4 else 15) if k == 'C' else (10 if u <= 2 else 15)
-    n = len(samples_of(k, sid)) if sid else 1
+    n = len(samples_plan(k, sid)) if sid else 1
     return 10 + per * max(n, 1)
+
+
+# כמה שאלות לדוגמה נכנסות לקובץ היומי: בנושאים שכמעט לא מופיעים במבחנים - פחות (השאר נשארות במדריך, לא חובה)
+QCAP = {0: 2, 1: 4, 2: 99}
+
+
+def samples_plan(k, sid):
+    return samples_of(k, sid)[:QCAP[prio_tier(k, sid)]]
 
 
 def r5(m): return -(-m // 5) * 5
@@ -761,7 +815,8 @@ def build(site, data):
         for u, j, sid, t in d['secs']:
             for a, z, text in inner.get(sid, []):
                 out.append(f'<li class="pl-brk-in"><span class="pl-st-t">{hm(a)}-{hm(z)}</span> {esc(text)}</li>')
-            ids = samples_of(k, sid)
+            ids = samples_plan(k, sid)
+            extra = len(samples_of(k, sid)) - len(ids)
             qs = []
             for n, x in enumerate(ids, 1):
                 qn += 1
@@ -771,7 +826,8 @@ def build(site, data):
                        + f'<span class="pl-sn">{u}.{j}</span> {esc(t)}'
                        + (' <span class="pl-fs" title="משתמשים בדף הנוסחאות">📄</span>' if sid in FORMULAS[k] else '')
                        + ({2: ' <span class="pl-sec-hot" title="חוזר הרבה במבחנים">🔥🔥</span>', 1: ' <span class="pl-sec-hot" title="חוזר במבחנים">🔥</span>'}.get(prio_tier(k, sid), '')) + '</a>'
-                       + (f'<div class="pl-qrow"><span>{"שאלות" if len(qs) > 1 else "שאלה"} בקובץ:</span>{"".join(qs)}</div>' if qs else '<div class="pl-q0">אין בסעיף שאלה לדוגמה - רק לקרוא</div>') + '</div></li>')
+                       + (f'<div class="pl-qrow"><span>{"שאלות" if len(qs) > 1 else "שאלה"} בקובץ:</span>{"".join(qs)}'
+                          + (f'<span class="pl-qx" title="הנושא כמעט לא מופיע במבחנים, אז בקובץ יש פחות שאלות. השאר במדריך - לא חובה">+{extra} במדריך, לא חובה</span>' if extra > 0 else '') + '</div>' if qs else '<div class="pl-q0">אין בסעיף שאלה לדוגמה - רק לקרוא</div>') + '</div></li>')
         return ''.join(out)
 
     def test_qs(k, key):
@@ -808,7 +864,7 @@ def build(site, data):
                          f'<ol class="pl-secs">{lis}</ol>'
                          f'<div class="pl-act"><button type="button" class="pl-file" data-file="learn" data-base="{b}" data-name="{esc(SUBJ[k]["name"])}" '
                          f'data-day="{day.isoformat()}" data-rng="{esc(rng)}" '
-                         f'data-secs="{esc(json.dumps([[sid, f"{u}.{j}", t, steps_of(k, sid), [f"{w} · עמ׳ {p}" for p, w in FORMULAS[k].get(sid, [])], {str(q): v for q, v in _HL_ALL.get((k, sid), {}).items()}, sol_titles(k, sid)] for u, j, sid, t in d["secs"]], ensure_ascii=False))}" '
+                         f'data-secs="{esc(json.dumps([[sid, f"{u}.{j}", t, steps_of(k, sid), [f"{w} · עמ׳ {p}" for p, w in FORMULAS[k].get(sid, [])], {str(q): v for q, v in _HL_ALL.get((k, sid), {}).items()}, sol_titles(k, sid), None, samples_plan(k, sid)] for u, j, sid, t in d["secs"]], ensure_ascii=False))}" '
                          f'data-warm="{esc(json.dumps([[sid, f"{u}.{j}", t, when] for when, (u, j, sid, t) in d.get("warm", [])], ensure_ascii=False))}">'
                          f'📄 קובץ השאלות של היום, עם מקום לפתרון</button></div></div></li>')
             if d['test']:
@@ -902,6 +958,9 @@ def build(site, data):
                    f'<div class="pl-bar"><i></i></div><div class="pl-pn"></div></div>' for k in ['C', 'A'])
          + '</div>',
          '<div class="pl-tools"><button type="button" class="pl-btn" id="plToday">📍 היום</button>'
+         '<button type="button" class="pl-btn" id="plSave" title="שומר את הסימונים בדפדפן הזה">💾 שמירה</button>'
+         '<button type="button" class="pl-btn" id="plPush" title="מעביר עכשיו את מה שלא סימנת היום ליום הלמידה הבא">🔄 עדכון: להעביר את מה שלא הספקתי</button>'
+         '<span class="pl-saved" id="plSaved" aria-live="polite"></span>'
          '<label class="pl-chip"><input type="checkbox" id="plOpen"><span>רק מה שעוד לא עשיתי</span></label></div>'
          '<div class="pl-row pl-extra"><button type="button" class="pl-chip pl-more" id="plCal">📅 להוסיף ליומן</button>'
          '<button type="button" class="pl-chip pl-more" id="plSave">💾 גיבוי / העברה למכשיר אחר</button></div>'
@@ -1022,7 +1081,7 @@ def apply(site, page, data):
 
 
 def main():
-    data = build_data()
+    data = build_balanced()
     if '--report' in sys.argv:
         units, items, tests, days = data
         for key, t in sorted(tests.items()):
