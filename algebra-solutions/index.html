@@ -967,9 +967,11 @@ details.legend[open] > summary::after{ content:"לחצי לסגירה"; }
   <script src="../site-fixes.js?v=20261222b" defer></script>
   <script src="../site-fixes.js?v=20261222b" defer></script>
   <script src="../site-fixes.js?v=20261222b" defer></script>
-  <link rel="stylesheet" href="../redesign.css?v=20261222b">
-  <link rel="stylesheet" href="../site-fixes.css?v=20261222b">
   <script src="../site-fixes.js?v=20261222b" defer></script>
+  <script src="../site-fixes.js?v=20261222b" defer></script>
+  <link rel="stylesheet" href="../redesign.css?v=20261222c">
+  <link rel="stylesheet" href="../site-fixes.css?v=20261222c">
+  <script src="../site-fixes.js?v=20261222c" defer></script>
 </head>
 <body>
 <!-- hub:topbar:start -->
@@ -5136,7 +5138,7 @@ try {
   /* ===== לוח למידה (#plan) ===== */
   body:not(.plan-mode) .plan-section{ display:none; }
   body.plan-mode .plan-host > *:not(.plan-section){ display:none !important; }
-  .plan-section, .plt{ --pl:#2A6F63; --pl-soft:#E7F3F0; --pl-line:#BFDCD4; }
+  .plan-section, .plt{ --pl:#34445E; --pl-soft:#EAF0F6; --pl-line:#D5DFEA; }
   .plan-section h2{ margin-top:0; }
   .pl-intro{ color:var(--ink-soft, #5B5F6B); margin:0 0 8px; }
   .pl-rules{ margin:0 0 10px; padding-inline-start:22px; color:var(--ink-soft, #5B5F6B); display:grid; gap:4px; }
@@ -5173,7 +5175,7 @@ try {
   .pl-cols{ display:grid; grid-template-columns:1fr 1fr; }
   .hl-step{ background:linear-gradient(transparent 0, #FFF1A8 0); border-radius:8px; box-shadow:0 0 0 4px #FFF1A8; }
   .xa-btn{ position:fixed; z-index:60; inset-inline:0; bottom:calc(84px + env(safe-area-inset-bottom)); margin:0 auto; width:max-content; max-width:calc(100% - 32px);
-    min-height:48px; padding:0 20px; border:0; border-radius:100px; background:#6B3FA0; color:#fff; font:inherit; font-weight:800; font-size:1rem; box-shadow:0 8px 24px rgba(40,20,80,.3); cursor:pointer; }
+    min-height:48px; padding:0 20px; border:0; border-radius:100px; background:#34445E; color:#fff; font:inherit; font-weight:800; font-size:1rem; box-shadow:0 8px 24px rgba(40,20,80,.3); cursor:pointer; }
   .xa-modal{ position:fixed; inset:0; z-index:70; background:rgba(20,22,40,.45); display:flex; align-items:flex-end; justify-content:center; }
   .xa-modal[hidden]{ display:none; }
   .xa-card{ width:min(640px, 100%); max-height:88vh; display:flex; flex-direction:column; background:#fff; border-radius:18px 18px 0 0; box-shadow:0 -6px 30px rgba(0,0,0,.2); }
@@ -5190,13 +5192,13 @@ try {
   .xa-ai{ background:#F4F1FA; }
   .xa-me{ background:#EEF3FF; justify-self:start; max-width:85%; }
   .xa-m{ unicode-bidi:isolate; white-space:nowrap; }
-  .xa-ask .xa-more{ border-top:2px solid #6B3FA0; background:#F8F5FD; }
+  .xa-ask .xa-more{ border-top:2px solid #34445E; background:#F7F8FA; }
   .xa-hint{ margin:0; color:#4A4F5C; font-size:.95rem; line-height:1.6; }
   .xa-wait{ color:#5B5F6B; }
-  .xa-key{ min-height:40px; padding:0 14px; border-radius:100px; border:1.5px solid #6B3FA0; background:#fff; color:#6B3FA0; font:inherit; font-weight:800; cursor:pointer; }
+  .xa-key{ min-height:40px; padding:0 14px; border-radius:100px; border:1.5px solid #34445E; background:#fff; color:#34445E; font:inherit; font-weight:800; cursor:pointer; }
   .xa-more{ display:flex; gap:8px; padding:10px 16px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid #EEE7DA; }
   .xa-more input{ flex:1; min-width:0; min-height:44px; padding:0 12px; border:1.5px solid #DDD3C2; border-radius:12px; font:inherit; font-size:16px; }
-  .xa-more button{ min-height:44px; padding:0 16px; border:0; border-radius:12px; background:#6B3FA0; color:#fff; font:inherit; font-weight:800; cursor:pointer; }
+  .xa-more button{ min-height:44px; padding:0 16px; border:0; border-radius:12px; background:#34445E; color:#fff; font:inherit; font-weight:800; cursor:pointer; }
   .xa-more button:disabled{ opacity:.5; }
   body.xa-open{ overflow:hidden; }
   .hl-dim{ opacity:.38; }
@@ -5205,8 +5207,8 @@ try {
   .hl-note a{ color:#2B4C8C; }
   .pl-day-list{ padding:10px 14px 14px; }
   .pl-subj{ display:inline-block; margin:0 0 4px 6px; padding:2px 10px; border-radius:100px; font-size:.78rem; font-weight:800; }
-  .pl-subj-C{ background:#E6F2EC; color:#1E6B3A; }
-  .pl-subj-A{ background:#F1EAFB; color:#6B3FA0; }
+  .pl-subj-C{ background:#EAF0F6; color:#34445E; }
+  .pl-subj-A{ background:#F2F4F7; color:#475467; }
   .pl-brk{ list-style:none; display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 12px; margin:2px 0; border:1.5px dashed #E4DCCB; border-radius:12px; color:var(--ink-soft, #5B5F6B); font-weight:700; font-size:.9rem; }
   .pl-brk .pl-time{ margin:0; background:transparent; color:var(--ink-soft, #5B5F6B); }
   .pl-brk-in{ list-style:none; margin:2px 0 6px; padding:5px 10px; border:1.5px dashed #E4DCCB; border-radius:10px; color:var(--ink-soft, #5B5F6B); font-weight:700; font-size:.86rem; }
@@ -5235,7 +5237,7 @@ try {
   .pl-sk-x{ display:grid; gap:4px; min-width:0; }
   .pl-sk-qs{ list-style:none; margin:4px 0 2px; padding:0; display:grid; gap:4px; }
   .pl-sched .pl-sk-qs li{ display:block; padding:6px 8px; border-radius:8px; background:#F7F4FC; border:0; font-size:.86rem; }
-  .pl-sk-qn{ font-weight:800; color:#6B3FA0; }
+  .pl-sk-qn{ font-weight:800; color:#34445E; }
   .pl-sk-ql{ color:var(--ink-soft, #5B5F6B); }
   .pl-sk-g{ display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:2px; }
   .pl-sk-g a{ color:#2B4C8C; font-weight:700; text-decoration:none; }
@@ -6210,7 +6212,7 @@ try {
       }
       var qn = 0;
       secs.forEach(function(s, i){
-        var head = ['סעיף ' + s[1] + ' · ' + s[2] + '', 32, true, '#6B3FA0'];
+        var head = ['סעיף ' + s[1] + ' · ' + s[2] + '', 32, true, '#34445E'];
         if(!imgs[i].length){ D.text([head, ['(אין בסעיף הזה שאלה לדוגמה - לקרוא את ההסבר באתר)', 24, false, '#888']], 8); return; }
         imgs[i].forEach(function(im, j){
           qn++;
@@ -6227,7 +6229,7 @@ try {
           var T = sol.reduce(function(a2, x){ return a2 + (x[1] || 1); }, 0) || use.length * 2;
           var per = Math.max(1, Math.round(T / use.length));
           var fsBase = new URL(base || './', location.href).href.split('#')[0];
-          D.text([['הפתרון שלי, שלב אחרי שלב:', 26, true, '#6B3FA0']], 2);
+          D.text([['הפתרון שלי, שלב אחרי שלב:', 26, true, '#34445E']], 2);
           use.forEach(function(k, x){
             var st = steps[k], im2 = MathPdf.textImg(wrapLines('שלב ' + (x + 1) + ': ' + st[0], 25, true, '#1F2A47'));
             if(!D.fits(im2.h * D.k + 40)) D.page();

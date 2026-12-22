@@ -5,7 +5,8 @@
 body.fab-away .menu-fab, body.fab-away .top-btn{ transform:translateY(160%); opacity:0; pointer-events:none; }
 mi.fn-sp{ padding-inline:.14em; }
 .sample-btn, .sample-btn *{ color:#fff !important; }
-.sol-sub{ margin:12px 0 4px; font-weight:800; color:#19375F; font-size:.98rem; }
+.sol-sub{ margin:12px 0 4px; font-weight:800; color:#34445E; font-size:.98rem; }
 .sol-bul{ position:relative; padding-inline-start:18px; margin:3px 0; line-height:1.7; }
-.sol-bul::before{ content:''; position:absolute; inset-inline-start:4px; top:.75em; width:6px; height:6px; border-radius:50%; background:#27816D; }
+.sol-bul::before{ content:''; position:absolute; inset-inline-start:4px; top:.75em; width:6px; height:6px; border-radius:50%; background:#34445E; }
 html, body{ overflow-x:hidden; }
+@supports (overflow:clip){ html, body{ overflow-x:clip; } }
