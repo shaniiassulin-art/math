@@ -996,9 +996,19 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read() if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
+THEME_V = '20261222b'
+
+
+def theme(page):
+    """שכבת העיצוב החדשה + תיקונים משותפים - בכל שלושת האתרים"""
+    page = re.sub(r'\s*<link rel="stylesheet" href="\.\./(?:redesign|site-fixes)\.css[^"]*">', '', page)
+    page = re.sub(r'\s*<script src="\.\./site-fixes\.js[^"]*"></script>', '', page)
+    return page.replace('</head>', f'  <link rel="stylesheet" href="../redesign.css?v={THEME_V}">\n  <link rel="stylesheet" href="../site-fixes.css?v={THEME_V}">\n'
+                        f'  <script src="../site-fixes.js?v={THEME_V}" defer></script>\n</head>', 1)
+
+
 def apply(site, page, data):
-    page = re.sub(r'\s*<link rel="stylesheet" href="\.\./redesign\.css[^"]*">', '', page)
-    page = page.replace('</head>', '  <link rel="stylesheet" href="../redesign.css?v=20261222">\n</head>', 1)
+    page = theme(page)
     page = re.sub(r'\n?\s*<!-- plan:start -->.*?<!-- plan:end -->\n?', '\n', page, flags=re.S)
     a = page.find('<!-- plan-assets:start -->')
     if a != -1:
@@ -1053,3 +1063,7 @@ def write_hub_data(section):
 
 if __name__ == '__main__':
     main()
+    # האתר התיאורטי באלגברה: אותה שכבת עיצוב
+    _p = os.path.join(ROOT, 'algebra-theory', 'index.html')
+    _t = open(_p, encoding='utf-8').read(); _n = theme(_t)
+    if _n != _t: open(_p, 'w', encoding='utf-8').write(_n)
