@@ -1055,7 +1055,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read() if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261222c"
+THEME_V = "20261222d"
 
 
 def theme(page):
@@ -1126,3 +1126,6 @@ if __name__ == '__main__':
     _p = os.path.join(ROOT, 'algebra-theory', 'index.html')
     _t = open(_p, encoding='utf-8').read(); _n = theme(_t)
     if _n != _t: open(_p, 'w', encoding='utf-8').write(_n)
+    # פלטת הצבעים והגופן של מפרט העיצוב - תמיד אחרון, על כל הדפים
+    import theme_colors
+    theme_colors.main()
