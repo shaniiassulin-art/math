@@ -969,6 +969,7 @@ details.legend[open] > summary::after{ content:"לחצי לסגירה"; }
   <script src="../site-fixes.js?v=20261222b" defer></script>
   <script src="../site-fixes.js?v=20261222b" defer></script>
   <script src="../site-fixes.js?v=20261222b" defer></script>
+  <script src="../site-fixes.js?v=20261222c" defer></script>
   <link rel="stylesheet" href="../redesign.css?v=20261222c">
   <link rel="stylesheet" href="../site-fixes.css?v=20261222c">
   <script src="../site-fixes.js?v=20261222c" defer></script>
@@ -6331,15 +6332,9 @@ try {
     var who = qn ? 'שאלה לדוגמה ' + qn + ' בסעיף הזה' : (item && DATA.items && DATA.items[item] ? 'השאלה מהמבחן (' + DATA.items[item].label + ')' : 'השאלה מהמבחן');
     var which = !pick || nums.length === lis.length ? 'עוברת על כל השלבים כאן.'
       : 'צריכה רק את ' + (nums.length === 1 ? 'שלב ' + nums[0] : 'שלבים ' + nums.join(', ')) + '.';
-    var note = document.createElement('div'); note.className = 'hl-note';
     var sampleId = qn ? parts[0] : '';
     var qbox = sampleId ? document.getElementById(sampleId) : null;
-    note.innerHTML = '🖍️ ' + esc(who) + ' ' + which + (qbox ? ' <a href="#' + sampleId + '" data-hl-q>לשאלה עצמה ↓</a>' : '');
-    box.insertBefore(note, box.firstChild);
-    if(qbox){
-      qbox.classList.add('hl-q');
-      note.querySelector('[data-hl-q]').addEventListener('click', function(e){ e.preventDefault(); window.scrollTo(0, qbox.getBoundingClientRect().top + window.scrollY - 90); });
-    }
+    if(qbox) qbox.classList.add('hl-q');
     var dest = qbox || box;
     var go = function(){ if(window.__mathUserScrolled) return; var y = dest.getBoundingClientRect().top + window.scrollY - 90; window.scrollTo(0, y); };
     if(!noScroll) [30, 250, 700].forEach(function(ms){ setTimeout(go, ms); });
