@@ -317,8 +317,8 @@ AI_ASK_V3 = """async function askApi(prompt, signal, progress){
     // הגדרות "לחשוב פחות" - כל דור של מודל מקבל הגדרה אחרת; מנסים לפי הסדר וזוכרים מה עבד
     const SPEED=[{thinkingLevel:'minimal'},{thinkingLevel:'low'},{thinkingBudget:0},null];
     const mkBody=lvl=>JSON.stringify({contents:[{role:'user',parts}], generationConfig:Object.assign({responseMimeType:'application/json', temperature:0.2}, SPEED[lvl]? {thinkingConfig:SPEED[lvl]} : {})});
-    const MODELS=['gemini-flash-latest','gemini-2.5-flash','gemini-flash-lite-latest'];
-    const PER_TRY=40000;   // ניסיון אחד לא מחכה יותר מ-40 שניות
+    const MODELS=['gemini-flash-latest','gemini-flash-lite-latest','gemini-2.5-flash'];
+    const PER_TRY=25000;   // ניסיון אחד לא מחכה יותר מ-25 שניות
     const wait=ms=>new Promise((res,rej)=>{ const t=setTimeout(res,ms); if(signal) signal.addEventListener('abort',()=>{ clearTimeout(t); rej({code:'cancelled'}); },{once:true}); });
     let last={code:'upstream_error'}, sawLimit=false, n=0;
     let speedOk={}; try{ speedOk=JSON.parse(localStorage.getItem('mathAiSpeed_v2')||'{}')||{}; }catch(e){ speedOk={}; }

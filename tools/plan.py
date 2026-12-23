@@ -27,6 +27,7 @@ sys.path.insert(0, HERE)
 import review  # noqa: E402
 from plan_hl import HL as _HL_ALL  # noqa: E402
 import files_section  # noqa: E402
+import fs_marks  # noqa: E402  הדגשת שורות שמופיעות בדף הנוסחאות
 from ltr import bdi  # noqa: E402  כיוון של ביטויים בתוך עברית
 
 SITES = ['calculus-1', 'algebra-solutions']
@@ -334,7 +335,7 @@ def build_data():
         sol = '\n'.join(t + ': ' + ' / '.join(ls) for t, ls in q['steps']) + '\nתשובה: ' + q['ans']
         ans = q['ans'].strip()[:1] if q.get('mc') else ''
         items[q['id']] = dict(k='ex', label=f'{exams[q["exam"]]} · {q["num"]}', mc=bool(q.get('mc')), ans=ans,
-                              nopts=len(op.split('|||')) if op else 0, text=qt.strip() + ('\nאפשרויות: ' + ' | '.join(
+                              nopts=len(op.split('|||')) if op else 0, ln=min(14, max(3, sum(len(ls) for _, ls in q['steps']))), text=qt.strip() + ('\nאפשרויות: ' + ' | '.join(
                                   f'{l}. {x}' for l, x in zip('אבגדהוזח', op.split('|||'))) if op else ''), sol=sol)
         return q['id']
 
@@ -429,15 +430,15 @@ FORMULAS = {
         'ex10-s1': [(3, _IX + ' - עמודת האינטגרלים')], 'ex10-s2': [(2, _TRIG), (3, _IX + ' - עמודת האינטגרלים')],
         'ex10-s3': [(2, '16. אינטגרציה בהצבה')], 'ex10-s4': [(2, '16. אינטגרציה בחלקים')],
         'ex11-s3': [(3, _IX + ' - ∫dx/(a²+x²) = arctg')], 'ex11-s4': [(3, _IX + ' - ∫dx/(a²+x²) = arctg')],
-        'ex11-s6': [(2, _TRIG + ': sin²+cos²'), (2, '16. אינטגרציה בהצבה')], 'ex11-s7': [(2, _TRIG + ': sin², cos² בזווית כפולה')],
+        'ex11-s6': [(2, '16. אינטגרציה בהצבה')], 'ex11-s7': [(2, _TRIG + ': sin², cos² בזווית כפולה')],
         'ex11-s8': [(2, _TRIG + ': מכפלה לסכום')],
         'ex12-s1': [(2, '16. אינטגרציה בהצבה'), (2, '18. נוסחת ניוטון-לייבניץ')], 'ex12-s2': [(2, '16. אינטגרציה בחלקים'), (2, '18. נוסחת ניוטון-לייבניץ')],
         'ex12-s3': [(2, '18. נוסחת ניוטון-לייבניץ')], 'ex12-s6': [(2, '17, 19. המשפט היסודי וגזירת אינטגרל עם גבולות משתנים')],
         'ex12-s7': [(2, '19. גזירת אינטגרל עם גבולות משתנים'), (1, '8. כלל לופיטל')], 'ex12-s8': [(2, '18. נוסחת ניוטון-לייבניץ')],
         'ex12-s10': [(2, '18. נוסחת ניוטון-לייבניץ - "f רציפה ב-[a,b]"')], 'ex12-s11': [(2, '20. אורך קשת')],
-        'ex13-s1': [(2, 'VI. אינטגרל מוכלל')], 'ex13-s2': [(2, 'VI. אינטגרל מוכלל')],
+        'ex13-s1': [(2, '18. נוסחת ניוטון-לייבניץ')], 'ex13-s2': [(2, '18. נוסחת ניוטון-לייבניץ')],
         'ex13-s3': [(2, '21, 23. מבחן ההשוואה הראשון ו-1/xᵖ')], 'ex13-s4': [(2, '22-23. מבחן ההשוואה הגבולי ו-1/xᵖ')],
-        'ex13-s5': [(2, 'VI. אינטגרל מוכלל')],
+        'ex13-s5': [(2, '16. אינטגרציה בחלקים')],
     },
     'A': {
         'ex1-s1': [(1, '7-8. המספר הצמוד והמודול')], 'ex1-s3': [(1, '8. מודול: z·z̄ = |z|²')], 'ex1-s6': [(1, '7. המספר המרוכב הצמוד')],
@@ -472,10 +473,10 @@ FS_STEP = {
         'ex8-s1': {0: [0], 1: [0]}, 'ex8-s2': {1: [0]}, 'ex8-s3': {0: [0]}, 'ex8-s4': {0: [0], 1: [0]}, 'ex8-s5': {1: [0]}, 'ex8-s6': {1: [0], 2: [0]},
         'ex9-s1': {1: [0], 2: [0], 3: [0]}, 'ex9-s2': {0: [0]}, 'ex9-s3': {0: [0], 1: [0]}, 'ex9-s4': {1: [0], 2: [0]},
         'ex10-s1': {0: [0]}, 'ex10-s2': {0: [0], 1: [1]}, 'ex10-s3': {1: [0]}, 'ex10-s4': {1: [0]},
-        'ex11-s3': {2: [0]}, 'ex11-s4': {2: [0]}, 'ex11-s6': {1: [0], 2: [1]}, 'ex11-s7': {0: [0], 1: [0]}, 'ex11-s8': {0: [0]},
+        'ex11-s3': {2: [0]}, 'ex11-s4': {2: [0]}, 'ex11-s6': {2: [0]}, 'ex11-s7': {0: [0], 1: [0]}, 'ex11-s8': {0: [0]},
         'ex12-s1': {0: [0], 2: [1]}, 'ex12-s2': {0: [0], 1: [1]}, 'ex12-s3': {2: [0]}, 'ex12-s6': {0: [0], 1: [0]}, 'ex12-s7': {1: [0, 1]},
         'ex12-s8': {2: [0]}, 'ex12-s10': {1: [0]}, 'ex12-s11': {0: [0]},
-        'ex13-s1': {0: [0]}, 'ex13-s2': {0: [0], 1: [0]}, 'ex13-s3': {1: [0], 2: [0]}, 'ex13-s4': {2: [0]}, 'ex13-s5': {1: [0]},
+        'ex13-s1': {1: [0]}, 'ex13-s2': {1: [0]}, 'ex13-s3': {1: [0], 2: [0]}, 'ex13-s4': {2: [0]}, 'ex13-s5': {1: [0]},
     },
     'A': {
         'ex1-s1': {1: [0], 2: [0], 3: [0]}, 'ex1-s3': {2: [0]}, 'ex1-s6': {0: [0]}, 'ex1-s7': {1: [0], 2: [0]}, 'ex1-s8': {0: [0]},
@@ -572,6 +573,34 @@ def _lin(n):
     return ''.join(_lin(x) for x in n.children)
 
 
+_SPOIL = re.compile(r'^(?:\(?([א-ו])\)?\s*[-–:.]\s*)?((?:לא )?נכון\b.*|כן\b.*|לא\b(?! חייב).*|הפרכה.*|.*(?:סותר|לא קיים|אין פתרון|צודק).*)$')
+
+
+def write_space(k, st, q):
+    """[כותרת השלב, כמה שורות לכתוב בו, מה ממנו בדף הנוסחאות, האם לשרטט] - לפי מה שבאמת כתוב בפתרון של השלב.
+    שורת חישוב = שורה; הסבר במילים בלי חישוב = בלי שורות (קוראים, לא כותבים), חוץ מהוכחות."""
+    from bs4 import NavigableString   # noqa: F401
+    flat = lambda e: re.sub(r'\s+', ' ', _lin(e)).strip()
+    t = st.select_one('.sol-title'); body = st.select_one('.sol-body') or st
+    proof = bool(re.search('הוכיחו|הראו|הפריכו|נמקו', q))
+    w, labels = 0.0, []
+    note = lambda x: [labels.append(i[1]) for i in fs_marks.find(k, x) if i[1] not in labels]
+    if t: note(flat(t))
+    for e in body.select('.fl-f, .formula, .kv-v, .sol-line, .sol-bul'):
+        if e.find_parent(class_='tip-panel') or e.find_parent(class_='sol-title'): continue
+        x = flat(e); note(x)
+        if 'sol-line' in e['class'] or 'sol-bul' in e['class']:
+            ml = e.select('.mline')
+            w += len(ml) if ml else (0.7 if proof or (e.find('math') and re.search('[=<>≤≥≠→⇒]', x)) else 0)
+        else:
+            rows = max([len(m.find_all('mtr')) for m in e.find_all('mtable')] or [1])
+            w += max(1, rows)
+    title = flat(t) if t else ''
+    m = _SPOIL.match(title)
+    if m: title = f'סעיף {m.group(1)}: בודקים ומנמקים' if m.group(1) else 'בודקים ומנמקים'
+    return [title, min(9, int(-(-w // 1))), labels, int(bool(body.select_one('svg')) and bool(re.search('שרטט|סקיצ|ציירו', q)))]
+
+
 def steps_of(k, sid):
     """[[טקסט השלב, [דף הנוסחאות בשלב הזה]]] לפי שלבי הפתרון שבמדריך"""
     if k not in _STEPS:
@@ -589,12 +618,8 @@ def steps_of(k, sid):
         for smp in soup.select('div.sample[id]'):
             m = re.match(r'(ex\d+-s\d+)(?:-q(\d+))?-sample$', smp['id'])
             if m:
-                out_s = []
-                for st in smp.select('.sol-step'):
-                    t = st.select_one('.sol-title')
-                    body = st.select_one('.sol-body')
-                    n = len(body.select('.fl-step, .formula, .kv > *, .sol-line, .tip-f, p')) if body else 1
-                    out_s.append([re.sub(r'\s+', ' ', _lin(t)).strip() if t else '', max(1, min(6, n))])
+                q = smp.select_one('.sample-q'); qt = q.get_text(' ') if q else ''
+                out_s = [write_space(k, st, qt) for st in smp.select('.sol-step')]
                 sol.setdefault(m[1], {})[m[2] or '1'] = out_s
         _STEPS[k] = out
         _STEPS[k + ':sol'] = sol
@@ -857,7 +882,7 @@ def build(site, data):
                        + (' <span class="pl-fs" title="משתמשים בדף הנוסחאות">📄</span>' if sid in FORMULAS[k] else '')
                        + ({2: ' <span class="pl-sec-hot" title="חוזר הרבה במבחנים">🔥🔥</span>', 1: ' <span class="pl-sec-hot" title="חוזר במבחנים">🔥</span>'}.get(prio_tier(k, sid), '')) + '</a>'
                        + (f'<div class="pl-qrow"><span>{"שאלות" if len(qs) > 1 else "שאלה"} בקובץ:</span>{"".join(qs)}'
-                          + (f'<span class="pl-qx">{"עוד שאלה אחת, לא חובה - בסוף הקובץ" if extra == 1 else f"עוד {extra} שאלות, לא חובה - בסוף הקובץ"}{why(("הנושא כמעט לא מופיע במבחנים, אז חובה לפתור רק את השאלות הממוספרות כאן. " if prio_tier(k, sid) == 0 else "השאלות הנוספות הן באותה שיטה כמו אלה שבקובץ. ") + "הן נמצאות בסוף הקובץ היומי וגם במדריך, ואפשר לפתור אותן אם יש זמן.")}</span>' if extra > 0 else '') + '</div>' if qs else '<div class="pl-q0">אין בסעיף שאלה לדוגמה - רק לקרוא</div>') + '</div></li>')
+                          + (f'<span class="pl-qx">{"עוד שאלה אחת, לא חובה - במדריך" if extra == 1 else f"עוד {extra} שאלות, לא חובה - במדריך"}{why(("הנושא כמעט לא מופיע במבחנים, אז חובה לפתור רק את השאלות הממוספרות כאן. " if prio_tier(k, sid) == 0 else "השאלות הנוספות הן באותה שיטה כמו אלה שבקובץ. ") + "הן נמצאות במדריך, בסוף הסעיף, ואפשר לפתור אותן אם יש זמן.")}</span>' if extra > 0 else '') + '</div>' if qs else '<div class="pl-q0">אין בסעיף שאלה לדוגמה - רק לקרוא</div>') + '</div></li>')
         return ''.join(out)
 
     def test_qs(k, key):
@@ -894,7 +919,7 @@ def build(site, data):
                          f'<ol class="pl-secs">{lis}</ol>'
                          f'<div class="pl-act"><button type="button" class="pl-file" data-file="learn" data-base="{b}" data-name="{esc(SUBJ[k]["name"])}" '
                          f'data-day="{day.isoformat()}" data-rng="{esc(rng)}" '
-                         f'data-secs="{esc(json.dumps([[sid, f"{u}.{j}", t, steps_of(k, sid), [f"{w} · עמ׳ {p}" for p, w in FORMULAS[k].get(sid, [])], {str(q): v for q, v in _HL_ALL.get((k, sid), {}).items()}, sol_titles(k, sid), None, samples_plan(k, sid), samples_of(k, sid)[len(samples_plan(k, sid)):], {x: src_of(k).get(x, "") for x in samples_of(k, sid)}] for u, j, sid, t in d["secs"]], ensure_ascii=False))}" '
+                         f'data-secs="{esc(json.dumps([[sid, f"{u}.{j}", t, steps_of(k, sid), [f"{w} · עמ׳ {p}" for p, w in FORMULAS[k].get(sid, [])], {str(q): v for q, v in _HL_ALL.get((k, sid), {}).items()}, sol_titles(k, sid), None, samples_plan(k, sid), [], {x: src_of(k).get(x, "") for x in samples_of(k, sid)}] for u, j, sid, t in d["secs"]], ensure_ascii=False))}" '
                          f'data-warm="{esc(json.dumps([[sid, f"{u}.{j}", t, when] for when, (u, j, sid, t) in d.get("warm", [])], ensure_ascii=False))}">'
                          f'📄 קובץ השאלות של היום, עם מקום לפתרון</button></div></div></li>')
             if d['test']:
@@ -1080,7 +1105,7 @@ def build(site, data):
     pdata = dict(subj=here, name=SUBJ[here]['name'], hl=hl, hlx=hlx, tests=mine, items={i: items[i] for i in sorted(need)},
                  # המבחנים של הקורס השני - רק מה שצריך לקובץ היומי המשותף
                  xt=dict(tests={key: t for key, t in tests.items() if t['subj'] != here},
-                         items={i: {x: items[i][x] for x in ('label', 'mc', 'subs', 'guide') if x in items[i]} for t in tests.values() if t['subj'] != here for i in t['items']}), fsPages=FS_PAGES[here], cal=cal)
+                         items={i: {x: items[i][x] for x in ('label', 'mc', 'subs', 'guide', 'ln') if x in items[i]} for t in tests.values() if t['subj'] != here for i in t['items']}), fsPages=FS_PAGES[here], cal=cal)
     h.append('<script type="application/json" id="planData">' + json.dumps(pdata, ensure_ascii=False).replace('</', '<\\/') + '</script>')
     h.append('</section><!-- plan:end -->\n')
     return ''.join(h)
@@ -1089,7 +1114,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261223l"
+THEME_V = "20261223n"
 
 
 def theme(page):
@@ -1101,13 +1126,14 @@ def theme(page):
 
 
 def apply(site, page, data):
-    page = theme(page)
+    page = fs_marks.strip(theme(page))
     page = re.sub(r'\n?\s*<!-- plan:start -->.*?<!-- plan:end -->\n?', '\n', page, flags=re.S)
     a = page.find('<!-- plan-assets:start -->')
     if a != -1:
         page = page[:a] + page[page.index('<!-- plan-assets:end -->') + len('<!-- plan-assets:end -->\n'):]
     page = inject_chips([k for k in SUBJ if SUBJ[k]['site'] == site][0], page)
     page = inject_prio([k for k in SUBJ if SUBJ[k]['site'] == site][0], page)
+    page = fs_marks.mark([k for k in SUBJ if SUBJ[k]['site'] == site][0], page)
     i = page.index('<!-- review:start -->')
     page = page[:i] + build(site, data).lstrip('\n') + '\n    ' + page[i:]
     i = page.rindex('</body>')
@@ -1171,7 +1197,7 @@ if __name__ == '__main__':
     main()
     # האתר התיאורטי באלגברה: אותה שכבת עיצוב
     _p = os.path.join(ROOT, 'algebra-theory', 'index.html')
-    _t = open(_p, encoding='utf-8').read(); _n = theme(_t)
+    _t = open(_p, encoding='utf-8').read(); _n = fs_marks.mark('A', theme(_t))
     if _n != _t: open(_p, 'w', encoding='utf-8').write(_n)
     # פלטת הצבעים והגופן של מפרט העיצוב - תמיד אחרון, על כל הדפים
     import theme_colors

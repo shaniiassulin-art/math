@@ -568,11 +568,13 @@
   days.forEach(function(d){
     if(!d.querySelector('li.pl-sec, .pl-test, ol.pl-focus')) return;
     var x = document.createElement('div'); x.className = 'pl-dayfile';
-    x.innerHTML = '<button type="button" class="pl-file" data-file="day">📄 קובץ כל השאלות של היום</button><span class="pl-dayfile-s">חדו״א ואלגברה יחד, לפי הסדר, כולל המבחן היומי ומקום לפתרון</span>';
+    x.innerHTML = '<button type="button" class="pl-file" data-file="day">📄 קובץ השאלות של היום</button><span class="pl-dayfile-s">חדו״א, אלגברה והמבחן היומי יחד · רק שאלות חובה · כל שאלה בעמוד חדש</span>';
     d.querySelector('.pl-dh').insertAdjacentElement('afterend', x);
   });
   // מספור השאלות על המסך = המספור בקובץ היומי (רצף אחד לשני הקורסים)
-  function numberDay(day){ var n = 0; [].forEach.call(day.querySelectorAll('li.pl-sec .pl-qc'), function(c){ n++; c.textContent = n; c.title = 'שאלה ' + n + ' בקובץ השאלות של היום'; }); }
+  function numberDay(day){ var n = 0; [].forEach.call(day.querySelectorAll('li.pl-sec .pl-qc'), function(c){
+    if(c.classList.contains('pl-qc-opt')){ c.textContent = 'רשות'; c.title = 'לא חובה - לא נכנסת לקובץ היומי'; return; }
+    n++; c.textContent = n; c.title = 'שאלה ' + n + ' בקובץ השאלות של היום'; }); }
   function reflow(){
     var cut = cutDate();
     ['C', 'A'].forEach(function(k){
@@ -1009,7 +1011,7 @@
     });
   }
   function ask(parts, key, signal, prog){
-    var MODELS = ['gemini-flash-latest', 'gemini-2.5-flash'], CFG = [{thinkingLevel: 'low'}, {thinkingBudget: 2048}, null];
+    var MODELS = ['gemini-3.8-flash', 'gemini-flash-latest', 'gemini-2.5-flash'], CFG = [{thinkingLevel: 'low'}, {thinkingBudget: 2048}, null];
     var pref = load(AIPREF, {}), mi = 0, lvl = pref[MODELS[0]] || 0, tries = 0, last = {code: 'upstream'};
     function body(){ return JSON.stringify({contents: [{role: 'user', parts: parts}], generationConfig: Object.assign({responseMimeType: 'application/json', temperature: 0.1}, CFG[lvl] ? {thinkingConfig: CFG[lvl]} : {})}); }
     function parse(t){ try { return JSON.parse(t); } catch(e){} var a = t.indexOf('{'), b = t.lastIndexOf('}'); if(a >= 0 && b > a) return JSON.parse(t.slice(a, b + 1)); throw {code: 'json'}; }
@@ -1168,16 +1170,20 @@
       text: function(lines, gap){ put(txt(lines), gap); },
       // שורה שלחיצה עליה פותחת קישור
       link: function(lines, url, gap){ var it = put(txt(lines), gap); pg.push({link: url, x: it.x, y: it.y, w: it.w, h: it.h}); },
+      gap: function(h){ y += h; },
+      // מקום לשרטוט: צירים ריקים
+      axes: function(h){ if(y + h > BOT) newPage(); var cx = X + CW / 2; pg.push({line: [X + 90, y + h * .62, X + CW - 90, y + h * .62]}); pg.push({line: [cx, y + 4, cx, y + h - 4]}); y += h + 8; },
       rule: function(){ if(y < BOT) pg.push({line: [X, y, X + CW, y]}); y += 12; },
       // שורות לפתרון בגובה space נקודות; מה שלא נכנס בעמוד - ממשיך בעמוד הבא
       lines: function(space){
         while(space > 1){
-          if(BOT - y < 60){ if(space < 150) break; newPage(); put(txt([['המשך הפתרון', 24, true, '#888']]), 2); }
+          if(BOT - y < 27){ newPage(); }
+          space = Math.min(space, Math.ceil(space));
           var end = Math.min(BOT, y + space);
-          for(var ly = y + 22; ly < end - 2; ly += 24) pg.push({line: [X, ly, X + CW, ly], dash: true});
-          space -= end - y; y = end;
+          for(var ly = y + 24; ly < end + 1; ly += 26) pg.push({line: [X, ly, X + CW, ly], dash: true});
+          var used = Math.floor((end - y) / 26) * 26; if(!used) break; space -= used; y += used;
         }
-        y += 12;
+        y += 10;
       },
       // כותרת + תמונה: מתחילים עמוד חדש אם לא נכנס יחד עם קצת מקום לפתרון
       block: function(label, im, room){ var lab = txt(label), need = (lab.h + im.h) * k + room;
@@ -1206,99 +1212,59 @@
     return Object.keys(last).filter(function(id){ return last[id] < 70 && ALLI[id]; });
   }
   var qNo = function(id){ return +((/-q(\d+)-sample$/.exec(id) || [0, 1])[1]); };
-  function drawQ(D, s, base, id, im, head, title, compact){
-    var src = (s[10] || {})[id], many = (s[8] || []).length + (s[9] || []).length;
-    var lab = [[title, 30, true]].concat(src ? [['המקור: ' + src, 24, true, '#24384F']] : [])
-      .concat([['במדריך: סעיף ' + s[1] + ', ' + (many > 1 ? 'שאלה לדוגמה ' + qNo(id) + ' מתוך ' + many : 'השאלה לדוגמה') + ' - שם גם הפתרון המלא', 24, false, '#2B4C8C']]);
-    var fsSec = s[4] || [];
-    if(fsSec.length && !compact) lab.push(['📄 צריך את דף הנוסחאות: ' + fsSec.join('  ·  ') + ' (הקישור - ליד השלב)', 22, true, '#8A5A00']);
-    D.block(head ? [head].concat(lab) : lab, im, 200);
-    if(compact){ D.lines(260); return; }
-    // מקום לפתרון לפי שלבי הפתרון שבמדריך - רק השלבים שהשאלה הזאת צריכה
-    var steps = s[3] || [], sn = qNo(id), pick = (s[5] || {})[String(sn)];
-    var use = steps.map(function(_, k){ return k; }).filter(function(k){ return !pick || pick.indexOf(k) >= 0; });
-    if(!use.length){ D.lines(340); return; }
-    var sol = ((s[6] || {})[String(sn)] || []).map(function(x){ return typeof x === 'string' ? [x, 2] : x; });
-    var T = sol.reduce(function(a2, x){ return a2 + (x[1] || 1); }, 0) || use.length * 2, per = Math.max(1, Math.round(T / use.length));
-    var fsBase = new URL(base || './', location.href).href.split('#')[0];
-    D.text([['הפתרון שלי, שלב אחרי שלב:', 26, true, '#34445E']], 2);
-    use.forEach(function(k, x){
-      var st = steps[k], im2 = MathPdf.textImg(wrapLines('שלב ' + (x + 1) + ': ' + st[0], 25, true, '#1F2A47'));
-      if(!D.fits(im2.h * D.k + 40)) D.page();
+  // שאלה אחת = עמוד חדש. מתחת לשאלה - השלבים של הפתרון שלה, ובכל שלב מספר שורות לפי מה שבאמת כותבים בו באתר
+  function drawQ(D, s, base, id, im, title){
+    var src = (s[10] || {})[id], LN = 26;
+    D.block([['סעיף ' + s[1] + ' · ' + s[2], 28, true, '#34445E'], [title, 34, true]].concat(src ? [['המקור: ' + src, 24, false, '#24384F']] : []), im, 120);
+    var fsBase = new URL(base || './', location.href).href.split('#')[0], pageOf = {};
+    (s[4] || []).forEach(function(f){ var m = /^(.*?)\s*·\s*עמ׳\s*(\d+)$/.exec(f); if(m) pageOf[m[1]] = m[2]; });
+    var sol = ((s[6] || {})[String(qNo(id))] || []).filter(function(x){ return !/^ה?תשובה/.test(x[0]); });
+    var sum = sol.reduce(function(a, x){ return a + x[1] + (x[3] ? 5 : 0); }, 0);
+    sol.forEach(function(x, i){
+      var im2 = MathPdf.textImg(wrapLines((i + 1) + '. ' + x[0], 25, true, '#1F2A47')), h = x[3] ? 200 : x[1] * LN, last = i === sol.length - 1;
+      if(!D.fits(im2.h * D.k + Math.min(h, last ? h : 3 * LN) + 8 + (last ? 58 : 0))) D.page();   // השלב האחרון נשאר יחד עם התשובה
       D.put(im2, 2);
-      (st[1] || []).forEach(function(f){
-        var pgn = (/עמ׳\s*(\d+)/.exec(f) || [0, 1])[1], what = f.replace(/\s*·\s*עמ׳\s*\d+\s*$/, '');
-        D.link(wrapLines('📄 בשלב הזה צריך את דף הנוסחאות: ' + f + '  ←  לחיצה כאן פותחת אותו באתר', 21, true, '#8A5A00'), fsBase + '#fs:' + pgn + ':' + what, 2);
-      });
-      D.lines(24 * (per <= 1 ? 1 : per + 1) + 6);
+      (x[2] || []).forEach(function(f){ D.link(wrapLines('📄 בדף הנוסחאות: ' + f, 22, true, '#7A5200'), fsBase + '#fs:' + (pageOf[f] || 1) + ':' + f, 2); });
+      if(x[3]) D.axes(180); var nl = x[3] ? Math.min(x[1], 2) : x[1]; if(nl) D.lines(nl * LN); else if(!x[3]) D.gap(8);
     });
-    D.text([['✅ התשובה הסופית:', 26, true, '#1E6B3A']], 2); D.lines(30);
+    if(!sum) D.lines(4 * LN);
+    if(!D.fits(60)) D.page();
+    D.text([['התשובה הסופית:', 26, true, '#1E6B3A']], 2); D.lines(LN);
   }
   function dayPdf(btn){
-    var dayEl = btn.closest('.pl-day'), day = dayTxt(dayEl.dataset.date), parts = [], extra = [], OPT = {};
+    var dayEl = btn.closest('.pl-day'), day = dayTxt(dayEl.dataset.date), Q = [], OPT = {}, qn = 0, empty = [];
     [].forEach.call(dayEl.querySelectorAll('li.pl-sec a.pl-qc-opt'), function(a){ OPT[a.closest('li.pl-sec')._k + a.getAttribute('href').split('#hl:')[1]] = 1; });
     [].forEach.call(dayEl.querySelectorAll(':scope > ul.pl-day-list > li'), function(li){
       if(li.hidden || li.classList.contains('pl-gone')) return;
       var k = li.dataset.s, ss = ownSecs(li);
-      if(ss.length){
-        var es = ss.map(function(x){ return ENT[k + x.dataset.sid]; }).filter(Boolean);
-        parts.push({t: 'learn', k: k, secs: es.map(function(s){ return {s: s, ids: s[8] || []}; })});
-        es.forEach(function(s){ if((s[9] || []).length) extra.push({k: k, s: s, ids: s[9]}); });
-      } else if(li.dataset.test) parts.push({t: 'test', k: k, key: li.dataset.test, ids: anyTestItems(li.dataset.test)});
-      else { var fl = [].map.call(li.querySelectorAll('ol.pl-focus a[href*="#hl:"]'), function(a){ return {id: a.getAttribute('href').split('#hl:')[1], t: a.textContent.replace(/^[^\d]+/, '')}; });
-        if(fl.length) parts.push({t: 'focus', k: k, list: fl}); }
+      if(ss.length) ss.forEach(function(x){ var e = ENT[k + x.dataset.sid]; if(!e) return;
+        (e[8] || []).forEach(function(id){ if(!OPT[k + id]) Q.push({t: 'learn', k: k, id: id, s: e, n: ++qn}); }); });
+      else if(li.dataset.test){ var ids = anyTestItems(li.dataset.test); if(!ids.length && ALLT[li.dataset.test]) empty.push(ALLT[li.dataset.test].title + ' · ' + NAMES[k]);
+        ids.forEach(function(id, i){ Q.push({t: 'test', k: k, id: id, key: li.dataset.test, n: i + 1, of: ids.length}); }); }
+      else [].forEach.call(li.querySelectorAll('ol.pl-focus a[href*="#hl:"]'), function(a, i){ var id = a.getAttribute('href').split('#hl:')[1], e = ENT[k + id.replace(/(-q\d+)?-sample$/, '')]; if(e) Q.push({t: 'focus', k: k, id: id, s: e, n: i + 1}); });
     });
-    // כל התמונות, מהאתר של כל קורס
-    var need = [];
-    var add = function(k, dir, id, suf){ need.push([k, dir, id, suf]); };
-    parts.forEach(function(p){
-      if(p.t === 'learn') p.secs.forEach(function(x){ x.ids.forEach(function(id){ add(p.k, 'exam-img/', id, '.jpg'); }); });
-      if(p.t === 'test') p.ids.forEach(function(id){ add(p.k, 'review-img/', id, '-q.jpg'); });
-      if(p.t === 'focus') p.list.forEach(function(x){ add(p.k, 'exam-img/', x.id, '.jpg'); });
-    });
-    extra.forEach(function(x){ x.ids.forEach(function(id){ add(x.k, 'exam-img/', id, '.jpg'); }); });
-    if(!need.length) return Promise.reject({msg: 'אין שאלות ביום הזה.'});
+    if(!Q.length) return Promise.reject({msg: 'אין שאלות ביום הזה.'});
     var IM = {}, cur = 0;
-    function worker(){ if(cur >= need.length) return Promise.resolve(); var a = need[cur++], u = BASE[a[0]] + a[1];
-      return idx(u + 'index.json').then(function(inf){ if(!inf.q[a[2]]) throw new Error('img ' + a[2]); return jpg(u + a[2] + a[3], inf.q[a[2]]); }).then(function(im){ IM[a[0] + a[2]] = im; return worker(); }); }
+    function worker(){ if(cur >= Q.length) return Promise.resolve(); var a = Q[cur++], tt = a.t === 'test', u = BASE[a.k] + (tt ? 'review-img/' : 'exam-img/');
+      return idx(u + 'index.json').then(function(inf){ if(!inf.q[a.id]) throw new Error('img ' + a.id); return jpg(u + a.id + (tt ? '-q.jpg' : '.jpg'), inf.q[a.id]); }).then(function(im){ IM[a.k + a.id] = im; return worker(); }); }
     return Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]).then(function(){
-      var D = Doc(), qn = 0, nL = 0, nT = 0, nF = 0, nX = 0;
-      parts.forEach(function(p){ if(p.t === 'learn') p.secs.forEach(function(x){ nL += x.ids.length; }); if(p.t === 'test') nT += p.ids.length; if(p.t === 'focus') nF += p.list.length; });
-      extra.forEach(function(x){ nX += x.ids.length; });
-      var has = [nL ? nL + ' שאלות ללמידה' : '', nF ? nF + ' שאלות לחזרה ממוקדת' : '', nT ? nT + ' שאלות מבחן' : '', nX ? nX + ' שאלות נוספות בסוף (לא חובה)' : ''].filter(Boolean).join(' · ');
-      D.text([['כל השאלות של ' + day, 40, true], ['חדו״א 1 ואלגברה לינארית, לפי סדר הלימוד בלוח', 26, true, '#34445E'], [has, 26, false, '#555'],
-        ['בכל סעיף: קוראים את ההסבר באתר, פותרים כאן לבד, ורק אחר כך פותחים את הפתרון באתר.', 24, false, '#555']], 4);
+      var D = Doc(), cnt = function(t){ return Q.filter(function(x){ return x.t === t; }).length; };
+      var has = [cnt('learn') ? cnt('learn') + ' שאלות ללמידה' : '', cnt('focus') ? cnt('focus') + ' שאלות לחזרה ממוקדת' : '', cnt('test') ? cnt('test') + ' שאלות מבחן' : ''].filter(Boolean).join(' · ');
+      D.text([['השאלות של ' + day, 40, true], [has + ' · רק שאלות חובה, לפי סדר הלימוד', 26, false, '#555']]
+        .concat(empty.length ? [['עוד אין שאלות ל: ' + empty.join(', ') + ' (נבנה מטעויות במבחנים שנבדקו)', 24, false, '#555']] : []), 4);
       D.rule();
-      var part = function(t, sub, fresh){ if(fresh) D.page(); D.text([[t, 36, true, '#1E3A5F']].concat(sub ? [[sub, 24, false, '#555']] : []), 4); D.rule(); };
-      parts.forEach(function(p, pi){
-        var nm = NAMES[p.k];
-        if(p.t === 'learn'){
-          part(nm, p.secs.length === 1 ? 'סעיף ' + p.secs[0].s[1] : 'סעיפים ' + p.secs[0].s[1] + ' עד ' + p.secs[p.secs.length - 1].s[1], pi > 0);
-          p.secs.forEach(function(x){
-            var s = x.s, head = ['סעיף ' + s[1] + ' · ' + s[2], 32, true, '#34445E'];
-            if(!x.ids.length){ D.text([head, ['(אין בסעיף הזה שאלה לדוגמה - לקרוא את ההסבר באתר)', 24, false, '#888']], 8); return; }
-            x.ids.forEach(function(id, j){ qn++; drawQ(D, s, BASE[p.k], id, IM[p.k + id], j ? null : head, 'שאלה ' + qn + ' · ' + nm + (OPT[p.k + id] ? ' · לא חובה' : '')); });
-          });
-        } else if(p.t === 'focus'){
-          part('🎯 חזרה ממוקדת · ' + nm, 'פותרים שוב בלי להציץ, ואז בודקים מול הפתרון באתר.', pi > 0);
-          p.list.forEach(function(x, j){ D.block([['חזרה ' + (j + 1) + ' · ' + x.t, 28, true]], IM[p.k + x.id], 200); D.lines(300); });
-        } else {
-          var t = ALLT[p.key]; if(!t) return;
-          part('📝 ' + t.title + ' · ' + nm, p.ids.length ? 'בתנאי מבחן, עם דף הנוסחאות בלבד. אחר כך מצלמים ומגישים באתר, בכפתור "להתחלת המבחן".' : 'עוד אין שאלות: מבחן הטעויות נבנה מהשאלות שקיבלו פחות מ-70 במבחנים שנבדקו.', pi > 0);
-          p.ids.forEach(function(id, j){
-            var it = ALLI[id], room = it.mc ? 170 : 430, gl = (it.guide || []).map(function(g){ return g[0] + ' ' + g[2]; });
-            D.block([['שאלה ' + (j + 1) + ' במבחן  ·  ' + it.label + (it.subs ? '  ·  ' + subsTxt(it) : ''), 28, true]]
-              .concat(gl.length ? [['איך פותרים - במדריך: ' + gl.join('  ·  '), 24, false, '#2B4C8C']] : []), IM[p.k + id], room);
-            if(it.mc) D.text([['התשובה שבחרתי: ______', 24, true, '#555']], 2);
-            D.lines(room);
-          });
-        }
+      Q.forEach(function(q, i){
+        if(i) D.page();
+        var nm = NAMES[q.k], im = IM[q.k + q.id];
+        if(q.t !== 'test'){ drawQ(D, q.s, BASE[q.k], q.id, im, (q.t === 'focus' ? 'חזרה ממוקדת ' : 'שאלה ') + q.n + ' · ' + nm); return; }
+        var t = ALLT[q.key], it = ALLI[q.id], gl = (it.guide || []).map(function(g){ return g[0] + ' ' + g[2]; });
+        D.block([[t.title + ' · ' + nm + ' · שאלה ' + q.n + ' מתוך ' + q.of, 34, true], [it.label + (it.subs ? '  ·  ' + subsTxt(it) : ''), 24, false, '#24384F']]
+          .concat(gl.length ? wrapLines('איך פותרים - במדריך: ' + gl.join('  ·  '), 22, false, '#2B4C8C') : []), im, 120);
+        D.lines((it.ln || 6) * 26);
+        if(!D.fits(60)) D.page();
+        D.text([[it.mc ? 'התשובה שבחרתי: ______' : 'התשובה הסופית:', 26, true, '#1E6B3A']], 2); if(!it.mc) D.lines(26);
       });
-      if(extra.length){
-        part('שאלות נוספות - לא חובה', 'שאר השאלות של הסעיפים שלמדת היום. רק אם נשאר זמן או אם רוצים עוד תרגול.', true);
-        extra.forEach(function(x){ x.ids.forEach(function(id, j){ qn++; drawQ(D, x.s, BASE[x.k], id, IM[x.k + id], j ? null : ['סעיף ' + x.s[1] + ' · ' + x.s[2], 32, true, '#34445E'], 'שאלה ' + qn + ' · ' + NAMES[x.k] + ' · לא חובה', true); }); });
-      }
-      return {blob: D.pdf(), name: 'כל השאלות - ' + day + '.pdf', mist: parts.some(function(p){ return p.t === 'test' && (ALLT[p.key] || {}).kind === 'mistakes'; })};
+      return {blob: D.pdf(), name: 'השאלות - ' + day + '.pdf', mist: Q.some(function(q){ return q.t === 'test' && (ALLT[q.key] || {}).kind === 'mistakes'; }) || empty.length > 0};
     });
   }
   function testPdf(key){
@@ -1313,7 +1279,7 @@
               ['אחרי הפתרון: לצלם את הדפים ולהגיש באתר בכפתור "להתחלת המבחן" - שם הם נבדקים.', 24, false, '#555']], 4);
       D.rule();
       imgs.forEach(function(im, i){
-        var it = DATA.items[ids[i]], room = it.mc ? 170 : 430;
+        var it = DATA.items[ids[i]], room = (it.ln || 6) * 26; if(i) D.page();
         var gl = (it.guide || []).map(function(g){ return g[0] + ' ' + g[2]; });
         D.block([['שאלה ' + (i + 1) + '  ·  ' + it.label + (it.subs ? '  ·  ' + subsTxt(it) : ''), 28, true]]
           .concat(gl.length ? [['איך פותרים - במדריך: ' + gl.join('  ·  '), 24, false, '#2B4C8C']] : []), im, room);
@@ -1459,7 +1425,7 @@
       tmr = setTimeout(function(){
         var sel = window.getSelection(); if(!sel || sel.isCollapsed || !sel.rangeCount){ btn.hidden = true; return; }
         var r = sel.getRangeAt(0), w = where(r.commonAncestorContainer);
-        var box = document.createElement('div'); box.appendChild(r.cloneContents());
+        var box = document.createElement('div'); box.appendChild(r.cloneContents()); [].forEach.call(box.querySelectorAll('.fs-tag'), function(x){ x.remove(); });
         var t = text(box);
         if(!w || t.length < 2){ btn.hidden = true; return; }
         picked = {text: t.slice(0, 1500), w: w, frag: box}; btn.hidden = false;
@@ -1556,19 +1522,33 @@
       var wait = bubble('xa-ai xa-wait', '<p>⏳ Gemini כותב הסבר…</p>');
       ctl = new AbortController();
       // מהיר: מודל בלי "חשיבה" ארוכה, והתשובה מוצגת תוך כדי כתיבה (streaming)
-      var MODELS = [{m: 'gemini-2.5-flash', g: {temperature: 0.3, maxOutputTokens: 1500, thinkingConfig: {thinkingBudget: 0}}},
-                    {m: 'gemini-2.5-flash-lite', g: {temperature: 0.3, maxOutputTokens: 1500}},
-                    {m: 'gemini-flash-latest', g: {temperature: 0.3, maxOutputTokens: 1500}}], mi = 0, tries = 0;
+      // הסדר: מודל מהיר ומעודכן עם "חשיבה" מינימלית, ורק אם הוא לא זמין - הבא. מה שעבד נזכר לפעם הבאה.
+      // (מודלי 2.5 פתוחים רק למי שכבר השתמש בהם; בלי הגבלת חשיבה המודל חושב הרבה לפני המילה הראשונה)
+      var G = {temperature: 0.3, maxOutputTokens: 3000}, T = function(x){ return Object.assign({}, G, {thinkingConfig: x}); };
+      var TRY = [], add = function(m, cs){ cs.forEach(function(c, i){ TRY.push({id: m + '/' + i, m: m, g: c}); }); };
+      add('gemini-3.8-flash', [T({thinkingLevel: 'minimal'}), T({thinkingLevel: 'low'})]);
+      add('gemini-flash-lite-latest', [T({thinkingLevel: 'minimal'}), G]);
+      add('gemini-flash-latest', [T({thinkingLevel: 'low'}), G]);
+      add('gemini-2.5-flash', [T({thinkingBudget: 0})]);
+      var good = ''; try { good = localStorage.getItem('mathExplainModel_v1') || ''; } catch(e){}
+      TRY.sort(function(a, b){ return (b.id === good) - (a.id === good); });
+      var ti = 0, limited = false, FIRST = 12000, t0 = Date.now(), clock = setInterval(function(){
+        if(!wait.classList.contains('xa-wait')) return; var s = Math.round((Date.now() - t0) / 1000);
+        wait.innerHTML = '<p>⏳ Gemini כותב הסבר… (' + s + ' שנ׳' + (ti ? ', עברתי למודל אחר' : '') + ')</p>'; }, 1000);
+      function skip(sameModel){ var m = TRY[ti].m; ti++; if(!sameModel) while(ti < TRY.length && TRY[ti].m === m) ti++; return ti < TRY.length; }
       function go(){
-        tries++; var M = MODELS[mi], acc = '';
-        return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + M.m + ':streamGenerateContent?alt=sse', {method: 'POST', signal: ctl.signal,
+        var M = TRY[ti], acc = '', one = new AbortController(), late = false, stopAll = function(){ one.abort(); };
+        ctl.signal.addEventListener('abort', stopAll, {once: true});
+        var tm = setTimeout(function(){ late = true; one.abort(); }, ti === TRY.length - 1 ? 60000 : FIRST);   // לא התחיל לענות - עוברים למודל הבא
+        var fin = function(){ clearTimeout(tm); ctl.signal.removeEventListener('abort', stopAll); };
+        return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + M.m + ':streamGenerateContent?alt=sse', {method: 'POST', signal: one.signal,
           headers: {'content-type': 'application/json', 'x-goog-api-key': key},
           body: JSON.stringify({systemInstruction: {parts: [{text: SYS}]}, contents: hist, generationConfig: M.g})})
         .then(function(r){
           if(r.ok && r.body && r.body.getReader){
             var rd = r.body.getReader(), dec = new TextDecoder(), buf = '';
             var pump = function(){ return rd.read().then(function(x){
-              if(x.done){ if(!acc) throw {m: 'לא התקבלה תשובה. אפשר לנסות שוב.'}; return acc; }
+              if(x.done){ if(!acc) throw {next: 1}; try { localStorage.setItem('mathExplainModel_v1', M.id); } catch(e){} return acc; }
               buf += dec.decode(x.value, {stream: true});
               var lines = buf.split('\n'); buf = lines.pop();
               lines.forEach(function(l){
@@ -1577,21 +1557,23 @@
                   if(c && c.content) acc += (c.content.parts || []).filter(function(p){ return !p.thought; }).map(function(p){ return p.text || ''; }).join('');
                 } catch(e){}
               });
-              if(acc){ wait.classList.remove('xa-wait'); wait.innerHTML = fmt(acc); }
+              if(acc){ clearTimeout(tm); wait.classList.remove('xa-wait'); wait.innerHTML = fmt(acc); }
               return pump(); }); };
             return pump();
           }
-          if(r.ok) return r.text().then(function(){ throw {m: 'לא התקבלה תשובה. אפשר לנסות שוב.'}; });
           return r.text().then(function(m){
             if(r.status === 400 && /API_KEY|api key/i.test(m)) throw {m: 'המפתח של Google לא תקין. אפשר לעדכן אותו ב"✨ חיפוש חכם".'};
-            if((r.status === 429 || r.status >= 500 || r.status === 404 || r.status === 400) && tries < 5 && mi < MODELS.length){
-              var next = r.status === 429 && tries % 2 === 1 ? mi : mi + 1;
-              if(next >= MODELS.length){ next = MODELS.length - 1; }
-              var delay = next === mi ? 1500 : 0; mi = next;
-              return new Promise(function(ok){ setTimeout(ok, delay); }).then(go);
-            }
-            throw {m: r.status === 429 ? 'הגעת למגבלת השימוש של Google לרגע. נסי שוב בעוד דקה.' : 'Google לא ענה (' + r.status + '). נסי שוב.'};
+            if(r.status === 429) limited = true;
+            throw {next: 1, same: r.status === 400, st: r.status};
           });
+        }).then(function(t){ fin(); return t; }, function(e){
+          fin();
+          if(ctl.signal.aborted) throw {name: 'AbortError'};
+          if(e && e.m) throw e;
+          if(acc) return acc;                                   // נקטע באמצע - מציגים מה שהגיע
+          if(!late && !(e && e.next) && navigator.onLine === false) throw {m: 'אין חיבור לאינטרנט. נסי שוב.'};
+          if(skip(!late && e && e.same)) return go();
+          throw {m: limited ? 'הגעת למגבלת השימוש של Google לרגע. נסי שוב בעוד דקה.' : 'Google לא ענה' + (e && e.st ? ' (' + e.st + ')' : '') + '. נסי שוב.'};
         });
       }
       go().then(function(t){
@@ -1599,7 +1581,7 @@
       }, function(e){
         hist.pop(); if(e && e.name === 'AbortError'){ wait.remove(); return; }
         wait.classList.remove('xa-wait'); wait.innerHTML = '<p>⚠️ ' + esc(e && e.m || 'אין חיבור לאינטרנט. נסי שוב.') + '</p>';
-      }).then(function(){ busy = false; form.querySelector('button').disabled = false; });
+      }).then(function(){ clearInterval(clock); busy = false; form.querySelector('button').disabled = false; });
     }
     btn.addEventListener('click', function(){
       if(!picked) return;

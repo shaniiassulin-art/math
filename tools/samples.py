@@ -293,7 +293,7 @@ def render_one(sid, d, tips=(), num=None):
             f'<span class="sb-show">הצגת הפתרון</span><span class="sb-hide">הסתרת הפתרון</span></button>'
             f'<span class="sample-hint">כדאי לנסות לבד קודם</span>'
             f'<div class="sample-sol" id="{sid}-sol" hidden>{steps}'
-            f'<div class="sol-ans"><span class="sol-ans-lbl">✅ התשובה</span> {mathify(d["ans"])}</div></div>'
+            f'<div class="sol-ans{" ans-f" if re.fullmatch(r"[$][^$]+[$][.]?", d["ans"].strip()) else ""}"><span class="sol-ans-lbl">✅ התשובה</span> {mathify(d["ans"])}</div></div>'
             f'</div><!-- sample:end -->')
 
 

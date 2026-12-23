@@ -245,3 +245,9 @@
     document.querySelectorAll('.content .dia').forEach(function(d){ d.tabIndex = 0; d.title = 'לחיצה להגדלה'; });
   } catch(e){}
 })();
+
+// תגית "בדף הנוסחאות" באתר החומר (אין שם את החלון של הלוח) - פותחת את הקובץ בעמוד הנכון
+document.addEventListener('click', function(e){
+  var t = e.target.closest && e.target.closest('.fs-tag'); if(!t || document.querySelector('.fsv')) return;
+  window.open('files/formulas.pdf#page=' + t.getAttribute('data-fs-page'), '_blank', 'noopener');
+});
