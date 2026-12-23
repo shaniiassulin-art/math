@@ -2,15 +2,20 @@
 // L = ימי הלמידה של קורס אחד לפי הסדר: [{date, secs: [{id, min, q: [שאלות החובה]}]}]. מחזיר {תאריך: [מזהים לפי סדר הקורס]}.
 // הכללים: מה שסומן מופיע רק ביום שבו סומן (סימון ישן בלי תאריך - ביום שעבר), ולעולם לא בתוכנית של היום או של יום עתידי.
 // מה שלא סומן - רק מ-cut והלאה, מחולק מחדש באותו יחס בין הימים אם משהו השתנה.
-function amPlanSplit(L, done, today, cut){
+// nv = סעיף שלא הופיע באף מבחן: אם לא סומן הוא נשאר ביום שלו ולא עובר הלאה.
+// snap = {תאריך: [מה שהופיע בלוח באותו יום]}. out.ghosts = {תאריך: [מה שהיה באותו יום ועבר ליום אחר]} - כדי שיום שעבר ייראה כמו שהיה.
+function amPlanSplit(L, done, today, cut, snap){
   var out = {}, all = [], order = {};
-  L.forEach(function(d){ out[d.date] = []; d.secs.forEach(function(s){ order[s.id] = all.length; all.push({id: s.id, day: d.date, m0: s.min, m: amPlanMin(s, done)}); }); });
+  L.forEach(function(d){ out[d.date] = []; d.secs.forEach(function(s){ order[s.id] = all.length; all.push({id: s.id, nv: s.nv, day: d.date, m0: s.min, m: amPlanMin(s, done)}); }); });
+  out.ghosts = {}; snap = snap || {};
   if(!L.length) return out;
   var dates = L.map(function(d){ return d.date; });
   var last = function(lim, strict){ var r = null; dates.forEach(function(x){ if(strict ? x < lim : x <= lim) r = x; }); return r; };
+  var shown = function(id){ var r = null; dates.forEach(function(d){ if(d < cut && (snap[d] || []).indexOf(id) >= 0) r = d; }); return r; };
   var moved = false, undone = [], doneFut = {};
   all.forEach(function(s){
     var v = done[s.id];
+    if(!v && s.nv){ var home = shown(s.id) || (s.day < cut && !snap[s.day] ? s.day : null); if(home){ out[home].push(s.id); return; } }
     if(!v){ undone.push(s); if(s.day < cut) moved = true; return; }
     var to = typeof v === 'string' ? (v === today ? (out[today] ? today : last(today)) : last(v < today ? v : today, v >= today))
       : s.day < today ? s.day : last(today, true);
@@ -33,6 +38,9 @@ function amPlanSplit(L, done, today, cut){
       while(i < undone.length && (n === fut.length - 1 || acc + undone[i].m / 2 <= target)){ out[d.date].push(undone[i].id); acc += undone[i].m; i++; }
     });
   }
+  dates.forEach(function(d){ if(d >= cut) return;
+    var was = snap[d] || all.filter(function(s){ return s.day === d && !done[s.id]; }).map(function(s){ return s.id; });
+    var g = was.filter(function(id){ return id in order && out[d].indexOf(id) < 0; }); if(g.length) out.ghosts[d] = g; });
   dates.forEach(function(d){ out[d].sort(function(a, b){ return order[a] - order[b]; }); });
   return out;
 }

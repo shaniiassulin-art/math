@@ -909,7 +909,7 @@ def build(site, data):
                 qs.append(f'<a class="pl-qc{" pl-qc-opt" if rs else ""}" href="{b}#hl:{x}" title="שאלה {qn} בקובץ השאלות = '
                           + (f'שאלה לדוגמה {n} מתוך {len(ids)} בסעיף' if len(ids) > 1 else 'השאלה לדוגמה בסעיף') + (' (לא חובה)' if rs else '') + f'">{qn}</a>'
                           + (why(rs) if rs else ''))
-            out.append(f'<li class="pl-sec" data-sid="{sid}" data-min="{sec_min(k, u, sid)}"><label class="pl-cb pl-cb-s"><input type="checkbox" aria-label="סיימתי את סעיף {u}.{j}"></label><div class="pl-sec-b"><a href="{b}#{sid}">' + (f'<span class="pl-st-t">{hm(SCH[0][2][(k, sid)])}</span>' if (k, sid) in SCH[0][2] else '')
+            out.append(f'<li class="pl-sec" data-sid="{sid}" data-min="{sec_min(k, u, sid)}"{' data-nv="1"' if status(k, sid) == 'skip' else ''}><label class="pl-cb pl-cb-s"><input type="checkbox" aria-label="סיימתי את סעיף {u}.{j}"></label><div class="pl-sec-b"><a href="{b}#{sid}">' + (f'<span class="pl-st-t">{hm(SCH[0][2][(k, sid)])}</span>' if (k, sid) in SCH[0][2] else '')
                        + f'<span class="pl-sn">{u}.{j}</span> {bdi(t)}'
                        + (' <span class="pl-fs" title="משתמשים בדף הנוסחאות">📄</span>' if sid in FORMULAS[k] else '')
                        + ({2: ' <span class="pl-sec-hot" title="חוזר הרבה במבחנים">🔥🔥</span>', 1: ' <span class="pl-sec-hot" title="חוזר במבחנים">🔥</span>'}.get(prio_tier(k, sid), '')) + '</a>'
@@ -946,7 +946,7 @@ def build(site, data):
                              f'אחר כך לפתוח ולהשוות ל"איך מזהים" ול"שלבי הפתרון".</div><ul class="pl-secs">{wl}</ul></div></li>')
             if d['secs']: steps.append(f'<li class="pl-task" data-id="{key}-learn"><label class="pl-cb"><input type="checkbox" aria-label="סיימתי ללמוד"></label><div class="pl-body">{tm(key + "-learn")}'
                          f'<span class="pl-t">📖 ללמוד במדריך · {rng}</span>'
-                         f'<div class="pl-how">בכל סעיף: קוראים את ההסבר, פותרים לבד את שאלת הדוגמה, ורק אז פותחים את הפתרון. סיימת סעיף? מסמנים ✓ לידו - סעיף שלא סומן - הלוח מחלק אותו מחדש על ימי הלמידה הבאים. אפשר לסמן גם כל שאלה לחוד. שאלה עם <b>!</b> היא לא חובה - לחיצה על ה-! מסבירה למה. '
+                         f'<div class="pl-how">בכל סעיף: קוראים את ההסבר, פותרים לבד את שאלת הדוגמה, ורק אז פותחים את הפתרון. סיימת סעיף? מסמנים ✓ לידו - סעיף שלא סומן - הלוח מחלק אותו מחדש על ימי הלמידה הבאים (חוץ ממה שלא הופיע באף מבחן). אפשר לסמן גם כל שאלה לחוד. שאלה עם <b>!</b> היא לא חובה - לחיצה על ה-! מסבירה למה. '
                          f'בסעיף עם 📄 - מוצאים את הנוסחה בדף הנוסחאות (הכפתור בתוך הסעיף).</div>'
                          f'<ol class="pl-secs">{lis}</ol>'
                          f'<div class="pl-act"><button type="button" class="pl-file" data-file="learn" data-base="{b}" data-name="{esc(SUBJ[k]["name"])}" '
@@ -1047,7 +1047,7 @@ def build(site, data):
          'פותרים על דף, מצלמים ומגישים (באמריקאיות בוחרים תשובה בדף). הבדיקה היא מול הפתרון של המבחן, ומקבלים ציון ומשוב לכל שאלה.</li></ol>'
          '<p class="pl-intro">⏰ כל יום מתחיל ב-9:00 - ליד כל משימה, סעיף והפסקה כתובה השעה. לוחצים על תאריך בלוח השנה ורואים את הלוז של אותו יום.</p>'
          '<p class="pl-intro">בסוף הלוח: מבחנים מלאים שלא הופיעו במבחנים היומיים, ומבחן טעויות - כל שאלה שקיבלה פחות מ-70. בדיקת הפתרונות הכתובים משתמשת במפתח של "✨ חיפוש חכם".</p>'
-         '<p class="pl-intro">סעיף שלא סימנת ✓ עד חצות עובר לתחילת יום הלמידה הבא, וכל השעות אחריו זזות בהתאם.</p>'
+         '<p class="pl-intro">סעיף שלא סימנת ✓ עד חצות עובר לימי הלמידה הבאים, והיום עצמו נשאר כמו שהיה. סעיף עם התגית \"לא הופיע באף מבחן\" לא עובר הלאה.</p>'
          '<p class="pl-intro">בכל יום לומדים חדו״א ואלגברה לסירוגין, בחלקים של עד שעה ועשרים. יום אחד מתחיל בחדו״א, והיום הבא באלגברה. בימים של מבחן מלא מתחילים במבחן.</p></details>',
          '<div class="pl-top">'
          + ''.join(f'<div class="pl-prog" data-s="{k}"><div class="pl-prog-h">{SUBJ[k]["icon"]} {SUBJ[k]["name"]} <b class="pl-pc">0%</b></div>'
@@ -1162,7 +1162,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261223z"
+THEME_V = "20261223A"
 
 
 def theme(page):
@@ -1227,7 +1227,7 @@ def write_hub_data(section):
                     rest = art[li.start():]; one['secs'] = []
                     for x in rest[:rest.index('</ol>')].split('<li class="pl-sec"')[1:]:
                         sid, mn = re.search(r'data-sid="([^"]+)" data-min="(\d+)"', x).groups()
-                        one['secs'].append(dict(id=f'{k}-sec-{sid}', min=int(mn), n=re.search(r'class="pl-sn">([^<]+)<', x).group(1),
+                        one['secs'].append(dict(**({'nv': 1} if ' data-nv="1"' in x[:200] else {}), id=f'{k}-sec-{sid}', min=int(mn), n=re.search(r'class="pl-sn">([^<]+)<', x).group(1),
                                                 q=[f'{k}-q-{h}' for h in re.findall(r'<a class="pl-qc" href="[^"]*#hl:([^"]+)"', x)]))
                 tasks.append(one)
             none = re.search(r'<li class="pl-none" data-s="%s">.*?<span class="pl-t">(.*?)</span>' % k, art, flags=re.S)

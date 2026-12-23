@@ -2,7 +2,7 @@
 // עובד רק אחרי שמפעילים אותו בלוח ומחברים מכשירים עם קוד. מפתח ה-Gemini לא נשלח.
 (function(){
   try {
-  var KEY = 'studyPlan_v2', RES = KEY + ':tests', PUSH = KEY + ':pushed', CODE = 'syncCode_v1', DEV = 'syncDev_v1', LOG = 'syncLog_v1', VER = 'syncVer_v1', SENT = 'syncSent_v1', LAST = 'syncLast_v1';
+  var KEY = 'studyPlan_v2', RES = KEY + ':tests', PUSH = KEY + ':pushed', DAYS = KEY + ':days', CODE = 'syncCode_v1', DEV = 'syncDev_v1', LOG = 'syncLog_v1', VER = 'syncVer_v1', SENT = 'syncSent_v1', LAST = 'syncLast_v1';
   function raw(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
   function load(k, d){ try { var v = JSON.parse(raw(k) || 'null'); return v == null ? d : v; } catch(e){ return d; } }
   function put(k, v){ try { if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); return true; } catch(e){ return false; } }
@@ -15,17 +15,21 @@
   var derived = function(id){ return /^\d{4}-\d\d-\d\d-[A-Z]-learn$/.test(id); };   // מחושב בכל מכשיר מהסעיפים עצמם
   var rank = function(v){ return typeof v === 'string' ? 2 : v ? 1 : 0; };
 
+  // מה שהופיע בלוח בכל יום (studyPlan_v2:days) נשלח כמזהים d:<תאריך>:<סעיף>
+  var meta = function(id){ return id === '__pushed' || id.slice(0, 2) === 'd:'; };
   // מה השתנה כאן מאז הפעם הקודמת -> נרשם עם שעה
   var restored = false, opened = true;   // הבדיקה הראשונה אחרי פתיחת הדף
   function stamp(){
     var T = load(LOG, null), first = !T, now = Date.now(); T = T || {};
-    var had = Object.keys(T).some(function(id){ return id !== '__pushed' && T[id][1]; });
+    var had = Object.keys(T).some(function(id){ return !meta(id) && T[id][1]; });
     var L = load(KEY, {}), p = load(PUSH, ''), start = opened; opened = false;
     // כל הסימונים נעלמו בין ביקור לביקור = הדפדפן מחק אותם, לא את. משחזרים מהרישום במקום למחוק גם בשאר המכשירים
     // (הסרה אמיתית נרשמת תמיד מיד, עוד לפני שהדף נסגר)
     if(had && (raw(KEY) === null || (start && !Object.keys(L).some(function(id){ return L[id] && !derived(id); })))){ restored = apply(T, {}); return T; }
     var cur = {}; Object.keys(L).forEach(function(id){ if(!derived(id) && L[id]) cur[id] = typeof L[id] === 'string' ? L[id] : 1; });
     if(p) cur.__pushed = p;
+    if(raw(DAYS) === null) Object.keys(T).forEach(function(id){ if(id.slice(0, 2) === 'd:' && T[id][1]) cur[id] = 1; });
+    else { var D = load(DAYS, {}); Object.keys(D).forEach(function(d){ D[d].forEach(function(id){ cur['d:' + d + ':' + id] = 1; }); }); }
     Object.keys(cur).forEach(function(id){ if(!T[id] || T[id][1] !== cur[id]) T[id] = [first ? 1 : now, cur[id]]; });
     Object.keys(T).forEach(function(id){ if(T[id][1] && !cur[id]) T[id] = [now, 0]; });
     put(LOG, T); return T;
@@ -36,9 +40,12 @@
   function apply(T, R){
     var L = load(KEY, {}), N = {}, ch = false;
     Object.keys(L).forEach(function(id){ if(derived(id)) N[id] = L[id]; });
-    Object.keys(T).forEach(function(id){ if(id !== '__pushed' && T[id][1]) N[id] = T[id][1]; });
+    Object.keys(T).forEach(function(id){ if(!meta(id) && T[id][1]) N[id] = T[id][1]; });
     var ids = Object.keys(N); if(ids.length !== Object.keys(L).filter(function(i){ return L[i]; }).length || ids.some(function(i){ return N[i] !== L[i]; })){ put(KEY, N); ch = true; }
     var p = T.__pushed && T.__pushed[1] || '', d = new Date(), td = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    var D0 = load(DAYS, {}), D1 = {}; Object.keys(T).sort().forEach(function(id){ var m = /^d:(\d{4}-\d\d-\d\d):(.+)$/.exec(id); if(m && T[id][1]) (D1[m[1]] = D1[m[1]] || []).push(m[2]); });
+    var same = function(x, y){ return (x || []).slice().sort().join() === (y || []).slice().sort().join(); }, dd = Object.keys(Object.assign({}, D0, D1)).filter(function(k){ return !same(D0[k], D1[k]); });
+    if(dd.length){ put(DAYS, D1); if(dd.some(function(k){ return k < td; })) ch = true; }
     if(p !== (load(PUSH, '') || '')){ if(p === td || load(PUSH, '') === td) ch = true; put(PUSH, p ? JSON.stringify(p) : null); }
     var r0 = load(RES, {}), rc = false; Object.keys(R || {}).forEach(function(k){ if(!r0[k] || r0[k].at < R[k].at){ r0[k] = R[k]; rc = true; } });
     if(rc) put(RES, r0);

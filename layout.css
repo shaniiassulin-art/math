@@ -651,7 +651,7 @@ body.am .fx li{ display:list-item; margin:0 0 6px; padding:0; border:0; backgrou
 body.am .fx-f{ margin:8px 0; padding:10px 8px; border-radius:6px; background:#F4F7FA; overflow-x:auto; overflow-y:hidden; direction:ltr; text-align:center; font-size:1.05rem; }
 body.am .fx-f > div{ padding:4px 0; min-width:max-content; } body.am .fx-f math{ display:inline-block; } body.am .fx-n{ white-space:nowrap; }
 body.am .fsv-head .fsv-zoom{ background:#fff; color:#1E3A5F; border-color:#C9D3DD; }
-body.am .fsv .fx{ flex:none; max-height:58vh; overflow:auto; margin:0; border-width:0 0 2px; border-radius:0; }
+
 body.am .fsv-what .fx-vbtn{ margin:6px 0 0; }
 @media (max-width:640px){ body.am .fx-f{ font-size:1rem; padding-inline:4px; } }
 .fx-lock{ overflow:hidden; }
@@ -661,3 +661,13 @@ body.am .fx-sheet-h{ display:flex; align-items:center; justify-content:space-bet
 body.am .fx-sheet-h button{ width:44px; height:44px; border:0; background:transparent; color:#1E3A5F; font-size:1.2rem; cursor:pointer; }
 body.am .fx-sheet .fx{ margin:0; border:0; border-radius:0; overflow:auto; overscroll-behavior:contain; padding:16px 16px calc(28px + env(safe-area-inset-bottom)); }
 body.am details.proof > summary math{ color:inherit; }
+/* ---------- בלי גלילה פנימית בתוך ההסברים: נוסחה רחבה מתחלקת לשורות (amFit ב-layout.js) ---------- */
+body.am :is(.content, .fx, .xa-body) :is(p, li, h3, h4, .q, .formula, .mline, .fl-f, .fl-step, .kv-v, .sol-line, .sol-ans, .sol-formula, .sample-q, .tip-t, .tip-f, .eg, .sc-st, .fx-f, .rv-ox){ overflow:visible!important; min-width:0; }
+body.am .content :is(.sample-sol, .steps) .fl-f{ overflow:visible!important; }
+body.am .content :is(.kv-v, .fl-f, .sol-formula, .tip-f){ white-space:normal; }
+body.am .content table{ overflow:visible!important; }
+body.am .fx-f > div{ min-width:0; }
+.am-br{ display:block; max-width:100%; text-align:center; direction:ltr; }
+.am-br > span{ display:block; margin:0 0 6px; } .am-br > span:last-child{ margin-bottom:0; }
+body.am .fsv-pages > .fx{ position:sticky; inset-inline-start:0; width:100%; max-height:none; overflow:visible; margin:0 0 12px; border-width:1px; border-radius:8px; }
+body.am .xa-quote :is(.sample-btn, button){ display:none; }

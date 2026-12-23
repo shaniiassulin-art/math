@@ -68,15 +68,19 @@
   .xa-top{ display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid #EEE7DA; }
   .xa-x{ width:44px; height:44px; border:0; background:transparent; font-size:1.2rem; cursor:pointer; border-radius:50%; }
   .xa-body{ overflow:auto; padding:12px 16px; }
-  .xa-quote{ padding:8px 12px; border-inline-start:4px solid #F0D96A; background:#FFF8D6; border-radius:8px; font-size:.92rem; color:#4A4F5C; white-space:pre-wrap; max-height:140px; overflow:auto; }
-  .xa-chat{ display:grid; gap:10px; margin-top:12px; }
+  .xa-quote{ padding:8px 12px; border-inline-start:4px solid #F0D96A; background:#FFF8D6; border-radius:8px; font-size:.92rem; color:#4A4F5C; white-space:pre-wrap; }
+  .xa-chat{ display:grid; grid-template-columns:minmax(0,1fr); gap:10px; margin-top:12px; } .xa-msg{ min-width:0; }
   .xa-msg{ padding:10px 14px; border-radius:14px; line-height:1.7; }
   .xa-msg{ direction:rtl; text-align:right; }
   .xa-msg p{ margin:0 0 8px; }
   .xa-msg p.xa-f{ direction:ltr; text-align:center; unicode-bidi:isolate; font-size:1.02rem; } .xa-msg p:last-child{ margin:0; }
   .xa-ai{ background:#F4F1FA; }
   .xa-me{ background:#EEF3FF; justify-self:start; max-width:85%; }
-  .xa-m{ unicode-bidi:isolate; white-space:nowrap; }
+  .xa-m{ unicode-bidi:isolate; white-space:nowrap; } .xa-ai math{ font-size:1.12em; } .xa-ai p, .xa-li > div{ line-height:2; }
+  .xa-eq{ direction:ltr; unicode-bidi:isolate; text-align:center; margin:10px 0; padding:12px 10px; border:1px solid #D5DEE7; border-radius:8px; background:#fff; font-size:1.12rem; line-height:1.9; }
+  .xa-eq math{ font-size:1.1em; } .xa-h{ margin:16px 0 6px !important; font-weight:800; color:#1E3A5F; } .xa-h:first-child{ margin-top:0 !important; }
+  .xa-li{ display:flex; align-items:flex-start; gap:10px; margin:12px 0 6px; } .xa-li > div{ flex:1; min-width:0; }
+  .xa-no{ flex:none; min-width:26px; height:26px; margin-top:4px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; background:#1E3A5F; color:#fff; font-size:.85rem; font-weight:700; }
   .xa-ask .xa-more{ border-top:2px solid #34445E; background:#F7F8FA; }
   .xa-hint{ margin:0; color:#4A4F5C; font-size:.95rem; line-height:1.6; }
   .xa-wait{ color:#5B5F6B; }
@@ -183,10 +187,8 @@
   .pl-body .pl-how{ margin-top:4px; }
   .pl-file{ height:auto !important; min-height:40px; padding:8px 14px !important; border-radius:14px !important; line-height:1.35; text-align:start; }
   .pl-secs li.pl-sec .pl-cb-s{ margin:0 !important; }
-  .pl-ghost{ display:flex; align-items:flex-start; gap:8px; opacity:.75; }
-  .pl-ghost .pl-sec-b > a{ color:#8A5A00; text-decoration:none; }
-  .pl-ghost-ic{ flex:0 0 32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:800; color:#8A5A00; background:#FFF4E0; border-radius:8px; }
-  .pl-ghost-tag{ display:inline-block; padding:1px 8px; border-radius:100px; background:#FFF4E0; color:#8A4B00; font-size:.78rem; font-weight:800; }
+  .pl-secs li.pl-gsec{ display:flex; align-items:flex-start; gap:8px; } .pl-secs li.pl-gsec .pl-sec-b{ flex:1; min-width:0; } .pl-secs li.pl-gsec .pl-cb-s{ margin:0 !important; padding-top:5px; }
+  .pl-gtag{ display:block; width:fit-content; margin:2px 0 6px; padding:1px 10px; border-radius:6px; background:#EAF0F7; color:#1E3A5F; font-size:.82rem; font-weight:700; line-height:1.7; }
   .pl-secs li.pl-sec.done .pl-sec-b > a{ text-decoration:none; color:#1E6B3A; }
   .pl-secs li.pl-sec.done .pl-sec-b > a::after{ content:' ✓ סומן'; font-size:.78rem; font-weight:800; color:#1E6B3A; background:#E3F4E8; padding:1px 8px; border-radius:100px; margin-inline-start:6px; }
   .pr-row{ display:inline-block; margin:4px 0 8px; padding:3px 12px; border-radius:100px; font-size:.85rem; font-weight:800; }
@@ -493,14 +495,15 @@
     });
   });
   paint = (function(p){ return function(){ p.apply(this, arguments); secItems.forEach(qPaint); }; })(paint);
-  function ownSecs(li){ return [].slice.call(li.querySelectorAll('li.pl-sec')); }
+  // pl-gsec = סעיף שהיה ביום שעבר ועבר הלאה: נשאר מוצג ביום שלו, ולא נספר פעמיים
+  function ownSecs(li){ return [].slice.call(li.querySelectorAll('li.pl-sec, li.pl-gsec')); }
   // כל הסעיפים של הקורס באותו יום - גם אלה שבחלקי ההמשך (interleave)
   function secsIn(lt){ return ownSecs(lt.closest('.pl-day') || lt).filter(function(x){ return x._learn === lt; }); }
-  function isLearnParent(li){ return /-learn$/.test(li.dataset.id || '') && !!li.querySelector('li.pl-sec'); }
+  function isLearnParent(li){ return /-learn$/.test(li.dataset.id || '') && !!li.querySelector('li.pl-sec, li.pl-gsec'); }
   // המשימה "ללמוד" מסומנת כשכל הסעיפים שבה מסומנים (כך גם הלוח בעמוד הראשי רואה אותה)
   function syncLearn(){
     tasks.forEach(function(lt){ if(!isLearnParent(lt)) return;
-      var all = secsIn(lt).every(function(x){ return done[x.dataset.id]; });
+      var must = secsIn(lt).filter(function(x){ return !x.dataset.nv; }), all = (must.length ? must : secsIn(lt)).every(function(x){ return done[x.dataset.id]; });
       if(all !== !!done[lt.dataset.id]) mark(lt.dataset.id, all); });
   }
   function ddmm(iso){ var p = iso.split('-'); return (+p[2]) + '.' + (+p[1]); }
@@ -534,7 +537,7 @@
       if(ol){
         var a0 = t, run = 0;
         [].forEach.call(ol.querySelectorAll('.pl-brk-in'), function(x){ x.remove(); });
-        [].forEach.call(ol.querySelectorAll('li.pl-sec'), function(li, n){
+        [].forEach.call(ol.querySelectorAll('li.pl-sec, li.pl-gsec'), function(li, n){
           var m = +li.dataset.min || 15;
           if(!lunch && t >= LUNCH_AT){
             lunch = true;
@@ -574,23 +577,35 @@
     d.querySelector('.pl-dh').insertAdjacentElement('afterend', x);
   });
   // מספור השאלות על המסך = המספור בקובץ היומי (רצף אחד לשני הקורסים)
-  function numberDay(day){ var n = 0; [].forEach.call(day.querySelectorAll('li.pl-sec .pl-qc'), function(c){
+  function numberDay(day){ var n = 0; [].forEach.call(day.querySelectorAll('li.pl-sec .pl-qc, li.pl-gsec .pl-qc'), function(c){
     if(c.classList.contains('pl-qc-opt')){ c.textContent = 'רשות'; c.title = 'לא חובה - לא נכנסת לקובץ היומי'; return; }
     n++; c.textContent = n; c.title = 'שאלה ' + n + ' בקובץ השאלות של היום'; }); }
+  // מה שהופיע בכל יום נשמר, כדי שיום שעבר יישאר בדיוק כמו שהיה
+  var SNAP = KEY + ':days', snap = load(SNAP, {});
+  function ghostOf(li, lt, day){
+    var g = li.cloneNode(true), a = g.querySelector('.pl-sec-b > a'), cb = g.querySelector('.pl-cb-s input'), t = document.createElement('span');
+    g.className = 'pl-gsec'; g._k = li._k; g._learn = lt; g._day = day; [].forEach.call(g.querySelectorAll('.pl-qd input'), function(x){ x.disabled = true; });
+    t.className = 'pl-gtag'; g._paint = function(){ var d = !!done[g.dataset.id]; cb.checked = d; t.textContent = d ? '✓ סומן ביום אחר' : '↪ לא סומן, עבר לימים הבאים'; }; a.after(t);
+    cb.addEventListener('change', function(){ mark(g.dataset.id, cb.checked); syncLearn(); saveDone(); paint(); });
+    return g;
+  }
   function reflow(){
-    var cut = cutDate();
+    var cut = cutDate(), now = [];
     ['C', 'A'].forEach(function(k){
       var learnOf = {}, byId = {}, L = [];
       days.forEach(function(d){ var lt = d.querySelector('.pl-task[data-s="' + k + '"][data-id$="-learn"]'); if(!lt) return;
         learnOf[d.dataset.date] = lt;
-        L.push({date: d.dataset.date, secs: ownSecs(lt).map(function(li){ byId[li.dataset.id] = li; return {id: li.dataset.id, min: +li.dataset.min0 || +li.dataset.min || 15, q: qIds(li)}; })}); });
-      var split = amPlanSplit(L, done, today, cut);
+        L.push({date: d.dataset.date, secs: ownSecs(lt).map(function(li){ byId[li.dataset.id] = li; return {id: li.dataset.id, nv: !!li.dataset.nv, min: +li.dataset.min0 || +li.dataset.min || 15, q: qIds(li)}; })}); });
+      var split = amPlanSplit(L, done, today, cut, snap), pos = {}, np = 0; L.forEach(function(d){ d.secs.forEach(function(x){ pos[x.id] = np++; }); });
+      now = now.concat(split[today] || []);
       L.forEach(function(d){
         var lt = learnOf[d.date], ol = lt.querySelector('ol.pl-secs'), day = lt.closest('.pl-day');
-        split[d.date].forEach(function(id){ var li = byId[id]; ol.appendChild(li); li._day = day; li._learn = lt; });
+        var gh = split.ghosts[d.date] || [], ids = split[d.date].concat(gh).sort(function(a, b){ return pos[a] - pos[b]; });
+        ids.forEach(function(id){ var li = byId[id]; if(gh.indexOf(id) >= 0) li = ghostOf(li, lt, day); else { li._day = day; li._learn = lt; } ol.appendChild(li); });
       });
-      L.forEach(function(d){ var lt = learnOf[d.date], none = !split[d.date].length; lt.classList.toggle('pl-gone', none); lt.hidden = none; });
+      L.forEach(function(d){ var lt = learnOf[d.date], none = !split[d.date].length && !(split.ghosts[d.date] || []).length; lt.classList.toggle('pl-gone', none); lt.hidden = none; });
     });
+    if(cut === today && days.some(function(d){ return d.dataset.date === today; }) && JSON.stringify(snap[today]) !== JSON.stringify(now)){ snap[today] = now; store(SNAP, snap); }
     days.forEach(relayout);
     syncLearn(); saveDone();
   }
@@ -607,7 +622,7 @@
     return out;
   }
   function interleave(day){
-    if(day.dataset.date < today) return;
+    if(day.dataset.date < today && !snap[day.dataset.date]) return;
     var list = day.querySelector(':scope > ul.pl-day-list');
     var ls = [].slice.call(list.children).filter(function(li){ return isLearnParent(li) && !li.classList.contains('pl-gone'); });
     if(ls.length !== 2) return;
@@ -648,7 +663,7 @@
     relayout(day);
   }
   var carry = function(){ reflow(); days.forEach(interleave); days.forEach(numberDay);
-    days.forEach(function(d){ var x = d.querySelector('.pl-dayfile'); if(x) x.hidden = !d.querySelector('li.pl-sec .pl-qc, ol.pl-focus') && ![].some.call(d.querySelectorAll('.pl-test'), function(t){ return anyTestItems(t.dataset.test).length; }); }); };
+    days.forEach(function(d){ var x = d.querySelector('.pl-dayfile'); if(x) x.hidden = !d.querySelector('li.pl-sec .pl-qc:not(.pl-qc-opt), li.pl-gsec .pl-qc:not(.pl-qc-opt), ol.pl-focus') && ![].some.call(d.querySelectorAll('.pl-test'), function(t){ return anyTestItems(t.dataset.test).length; }); }); };
   // בחצות: טוענים מחדש - והלוח משקלל את עצמו לפי היום החדש
   (function atMidnight(){
     var n = new Date(), next = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 5);
@@ -656,11 +671,11 @@
   })();
   function isDone(li){
     if(li.classList.contains('pl-sec')) return !!done[li.dataset.id];
-    if(isLearnParent(li) || li.classList.contains('pl-cont')) return !li.querySelector('.pl-ghost') && ownSecs(li).every(function(x){ return done[x.dataset.id]; });
+    if(isLearnParent(li) || li.classList.contains('pl-cont')) return ownSecs(li).every(function(x){ return done[x.dataset.id]; });
     return li.dataset.test ? !!res[li.dataset.test] : !!done[li.dataset.id];
   }
   // מה נספר: כל סעיף בנפרד, ושאר המשימות (חימום, מבחן); משימת "ללמוד" עצמה לא נספרת פעמיים
-  function countables(root){ return [].slice.call(root.querySelectorAll('.pl-task:not(.pl-opt):not(.pl-gone):not(.pl-cont), li.pl-sec')).filter(function(li){ return !isLearnParent(li); }); }
+  function countables(root){ return [].slice.call(root.querySelectorAll('.pl-task:not(.pl-opt):not(.pl-gone):not(.pl-cont), li.pl-sec')).filter(function(li){ return !isLearnParent(li) && !li.dataset.nv; }); }   // סעיף שלא הופיע באף מבחן הוא רשות ולא נספר
   var empty = document.createElement('p'); empty.className = 'pl-empty'; empty.hidden = true;
   sec.querySelector('.pl-tools').insertAdjacentElement('afterend', empty);
   function fmtDate(ts){ var d = new Date(ts); return d.getDate() + '.' + (d.getMonth() + 1); }
@@ -676,17 +691,18 @@
         if(btn) btn.textContent = r ? 'משוב / הגשה מחדש' : 'להתחלת המבחן';
       }
     });
+    [].forEach.call(sec.querySelectorAll('li.pl-gsec'), function(g){ g._paint(); });
     secItems.forEach(function(li){ var on = !!done[li.dataset.id]; li.classList.toggle('done', on); li.querySelector('.pl-cb-s input').checked = on; });
     countables(sec).forEach(function(li){ var s = li.classList.contains('pl-sec') ? li._k : li.closest('[data-s]').dataset.s; tot[s]++; if(isDone(li)) ok[s]++; });
     days.forEach(function(d){
       var all = countables(d), n = all.filter(isDone).length;
-      var gh = d.querySelectorAll('.pl-ghost').length;
+      var gh = d.querySelectorAll('li.pl-gsec').length;
       var full = n === all.length && !gh, past = d.dataset.date < today, now = d.dataset.date === today;
       d.classList.toggle('is-done', full); d.classList.toggle('is-today', now);
       if(now && !d._schedOpened){ d._schedOpened = 1; var sc = d.querySelector('.pl-sched'); if(sc) sc.open = true; }
       d.classList.toggle('is-future', d.dataset.date > today);
       d.classList.toggle('is-late', past && !full);
-      d.querySelector('.pl-badge').textContent = now ? 'היום' : past ? (gh ? '✓ ' + n + ' סומנו · ↪ ' + gh + ' עברו ליום הבא' : full ? '✓ הושלם' : (all.length - n) + ' לא הושלמו') : full && all.length ? '✓ הושלם' : '';
+      d.querySelector('.pl-badge').textContent = now ? 'היום' : past ? (gh ? '✓ ' + n + ' סומנו · ↪ ' + gh + ' עברו הלאה' : full ? '✓ הושלם' : (all.length - n) + ' לא הושלמו') : full && all.length ? '✓ הושלם' : '';
       var cb2 = sec.querySelector('.pl-cd[data-date="' + d.dataset.date + '"]');
       if(cb2){ cb2.classList.toggle('is-today', now); cb2.classList.toggle('is-done', full && all.length > 0); cb2.classList.toggle('is-late', past && !full); }
     });
@@ -1115,7 +1131,7 @@
     fsWhat.textContent = what ? '🔎 מחפשים: ' + what : '';
     var ox = fsv.querySelector('.fx'); if(ox) ox.remove();
     if(what && window.amFx){ var xb = document.createElement('button'), bx = null; xb.type = 'button'; xb.className = 'fx-vbtn'; xb.textContent = '💡 הסבר הנוסחה'; xb.setAttribute('aria-expanded', 'false'); fsWhat.appendChild(xb);
-      xb.addEventListener('click', function(){ if(bx && !bx.dataset.err) bx.hidden = !bx.hidden; else { if(bx) bx.remove(); bx = document.createElement('div'); bx.className = 'fx'; fsWhat.insertAdjacentElement('afterend', bx); window.amFx.fill(bx, what, ''); } xb.setAttribute('aria-expanded', String(!bx.hidden)); }); }
+      xb.addEventListener('click', function(){ if(bx && !bx.dataset.err) bx.hidden = !bx.hidden; else { if(bx) bx.remove(); bx = document.createElement('div'); bx.className = 'fx'; fsPages.insertBefore(bx, fsPages.firstChild); window.amFx.fill(bx, what, ''); } fsPages.scrollTop = 0; xb.setAttribute('aria-expanded', String(!bx.hidden)); }); }
     fsv.hidden = false; document.body.classList.add('plt-open');
     var go = function(){ fsGo(pg || 1); };
     var im = fsPages.querySelector('img[data-pg="' + (pg || 1) + '"]');
@@ -1228,7 +1244,7 @@
   }
   function dayPdf(btn){
     var dayEl = btn.closest('.pl-day'), day = dayTxt(dayEl.dataset.date), Q = [], OPT = {}, qn = 0, empty = [];
-    [].forEach.call(dayEl.querySelectorAll('li.pl-sec a.pl-qc-opt'), function(a){ OPT[a.closest('li.pl-sec')._k + a.getAttribute('href').split('#hl:')[1]] = 1; });
+    [].forEach.call(dayEl.querySelectorAll('li.pl-sec a.pl-qc-opt, li.pl-gsec a.pl-qc-opt'), function(a){ OPT[a.closest('li.pl-sec, li.pl-gsec')._k + a.getAttribute('href').split('#hl:')[1]] = 1; });
     [].forEach.call(dayEl.querySelectorAll(':scope > ul.pl-day-list > li'), function(li){
       if(li.hidden || li.classList.contains('pl-gone')) return;
       var k = li.dataset.s, ss = ownSecs(li);
@@ -1455,7 +1471,7 @@
     modal.addEventListener('click', function(e){ if(e.target === modal) close(); });
     document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !modal.hidden) close(); });
     // כל קטע שאינו עברית (נוסחה) נעטף ב-LTR מבודד; סוגריים/פיסוק שבקצוות ושייכים לעברית נשארים בחוץ
-    var RUN = /[^\u0590-\u05FF\u0001\u0002]+/g, EDGE = /[\s.,:;!?"'״׳]/, OPN = /[(\[{]/, CLS = /[)\]}]/;
+    var RUN = /[^\u0590-\u05FF\u0001\u0002\uE000-\uF8FF]+/g, EDGE = /[\s.,:;!?"'״׳]/, OPN = /[(\[{]/, CLS = /[)\]}]/;
     function bal(x){ return (x.match(/[(\[{]/g) || []).length - (x.match(/[)\]}]/g) || []).length; }
     function ltr(t){
       return t.replace(RUN, function(m, at, all){
@@ -1486,26 +1502,47 @@
       return t.replace(/\(([A-Za-z0-9⁰¹²³⁴⁵⁶⁷⁸⁹ⁿπ]+)\)\/\(([A-Za-z0-9⁰¹²³⁴⁵⁶⁷⁸⁹ⁿπ]+)\)/g, '$1/$2');
     }
     var HEB = /[\u0590-\u05FF]/;
-    function fmt(t){
-      var lines = untex(t).replace(/\r/g, '').split('\n'), out = [], para = [];
+    // Gemini כותב נוסחאות ב-LaTeX בין $...$ (בתוך משפט) או $$...$$ (בשורה נפרדת), ו-Temml מצייר אותן כמו באתר
+    var TEX = null;
+    function loadTex(){ return TEX || (TEX = window.temml ? Promise.resolve() : new Promise(function(ok){ var x = document.createElement('script'); x.src = '../temml.min.js'; x.onload = x.onerror = function(){ ok(); }; document.head.appendChild(x); })); }
+    function draw(tex, block){
+      tex = tex.trim(); if(!tex) return '';
+      if(window.temml && !/[\u0590-\u05FF]/.test(tex.replace(/\\text\s*\{[^{}]*\}/g, ''))) try { return window.temml.renderToString(tex, {displayMode: block, throwOnError: true, trust: false}).replace(/^<math[^>]*>/, '<math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"' + (block ? ' displaystyle="true"' : '') + '>'); } catch(e){}
+      return '<span class="xa-m" dir="ltr">' + esc(untex(tex)) + '</span>';
+    }
+    function fmt(t, part){
+      var F = [], put = function(tex, block){ if(F.length > 6000) return tex; F.push([tex, block]); return String.fromCharCode(0xE000 + F.length - 1); };
+      t = t.replace(/\r/g, '').replace(/[\uE000-\uF8FF]/g, '').replace(/```[a-z]*\n?/g, '');
+      t = t.replace(/\\\[([\s\S]*?)\\\]/g, '$$$$$1$$$$').replace(/\\\(([\s\S]*?)\\\)/g, '$$$1$$');
+      t = t.replace(/\$\$([\s\S]+?)\$\$/g, function(m, x){ return '\n' + put(x, true) + '\n'; }).replace(/\$([^$\n]+?)\$/g, function(m, x){ return put(x, false); });
+      if(part){ var o = t.search(/\$|\\\[|\\\(/); if(o >= 0) t = t.slice(0, o); }      // נוסחה שעוד נכתבת - מחכים שתסתיים
+      var lines = untex(t).split('\n'), out = [], para = [], FO = /^[\uE000-\uF8FF][\s.,:;]*$/;
+      var math = function(h, big){ return h.replace(/[\uE000-\uF8FF]/g, function(c){ var f = F[c.charCodeAt(0) - 0xE000]; return f ? draw(f[0], big || f[1]) : ''; }); };
       function flush(){ if(para.length){ out.push('<p>' + para.join('<br>') + '</p>'); para = []; } }
       lines.forEach(function(raw){
-        var l = raw.trim();
-        if(!l){ flush(); return; }
-        l = l.replace(/^#+\s*/, '').replace(/^[*\-•]\s+/, '• ');
+        var l = raw.trim(), num, bul, head;
+        if(!l || /^[-*_]{3,}$/.test(l) || /^[.,:;]$/.test(l)){ flush(); return; }
+        if(FO.test(l.replace(/\*\*/g, ''))){ flush(); out.push('<div class="xa-eq" dir="ltr">' + math(l.replace(/\*\*|[\s.,:;]+$/g, ''), true) + '</div>'); return; }
+        head = /^#+\s+/.test(l) || /^\*\*[^*]+\*\*:?$/.test(l); l = l.replace(/^#+\s*/, '');
+        num = /^\*{0,2}(\d{1,2})[.)]\*{0,2}\s+(.*)$/.exec(l); bul = /^[*\-•]\s+(.*)$/.exec(l); if(num) l = num[2]; else if(bul) l = bul[1];
         var h = l.replace(/\*\*(.+?)\*\*/g, '\u0001$1\u0002').replace(/\*/g, '');
-        h = ltr(h).replace(/\u0001/g, '<b>').replace(/\u0002/g, '</b>');
-        if(!HEB.test(l)){ flush(); out.push('<p class="xa-f" dir="ltr">' + h + '</p>'); return; }   // שורה של נוסחה בלבד
+        h = math(ltr(h).replace(/\u0001/g, '<b>').replace(/\u0002/g, '</b>'));
+        if(head){ flush(); out.push('<p class="xa-h">' + h.replace(/<\/?b>/g, '') + '</p>'); return; }
+        if(num || bul){ flush(); out.push('<div class="xa-li"><span class="xa-no">' + (num ? num[1] : '•') + '</span><div>' + h + '</div></div>'); return; }
+        if(!HEB.test(l) && !/[\uE000-\uF8FF]/.test(l)){ flush(); out.push('<div class="xa-eq" dir="ltr">' + h + '</div>'); return; }   // שורה של נוסחה בלבד
         para.push(h);
       });
       flush(); return out.join('');
     }
+    function show(el, t, part){ el.innerHTML = fmt(t, part); if(window.amFit) window.amFit(el); }
     function bubble(cls, html){ var d = document.createElement('div'); d.className = 'xa-msg ' + cls; d.innerHTML = html; chat.appendChild(d); d.scrollIntoView({block: 'nearest'}); return d; }
     var SYS = 'את/ה מורה פרטי/ת סבלני/ת למתמטיקה בקורס ' + (DATA.name || '') + ' באוניברסיטה. הסטודנטית לומדת ממדריך באתר, ומסמנת קטע שהיא לא מבינה (מהסבר, משלב בפתרון או מפתרון של שאלה). '
       + 'הסבירי בעברית פשוטה וברורה את הקטע שסומן: מה בדיוק קורה בו, למה זה נכון ומאיפה זה בא - צעד אחר צעד, עם המספרים מהשאלה עצמה. אם עוזר - דוגמה קטנה. '
       + 'היצמדי לשיטה ולסימונים של המדריך שמופיע בהקשר, ואל תפתרי את השאלה בדרך אחרת. אם הקטע שסומן נכון, אל תתקני אותו. '
       + 'תשובה קצרה וממוקדת (עד כ-200 מילים, אלא אם נשאלה שאלת המשך שמחייבת יותר). '
-      + 'כתבי מתמטיקה בטקסט פשוט עם סימנים כמו x², x³, √, ∫, ≤, ≥, ≠, →, ∞, π, (a)/(b) - בלי LaTeX ובלי סימני $. בלי כותרות; מותר להדגיש מילים בודדות ב-**כך** ולכתוב שלבים בשורות נפרדות.';
+      + 'כתיבת מתמטיקה: כל ביטוי מתמטי, גם קצר כמו $x$ או $f(x)$, ב-LaTeX בין סימני דולר. בתוך משפט $...$ וקצר בלבד. כל חישוב, משוואה או דוגמה - בשורה נפרדת לגמרי בין $$...$$, ורק צעד אחד בכל שורה כזאת (לא שרשרת ארוכה של שוויונות, אלא כמה שורות $$...$$ זו אחר זו, עם כמה מילים בעברית ביניהן). '
+      + 'שברים תמיד עם \\frac, שורשים עם \\sqrt, חזקות עם ^{ }, גבולות עם \\lim_{ }, אינטגרלים עם \\int, מטריצות עם \\begin{bmatrix} ומערכות עם \\begin{cases}. בלי מילים בעברית בתוך הנוסחאות. '
+      + 'מבנה: משפט פתיחה קצר, אחריו השלבים ממוספרים (1. 2. 3.) כשכל שלב מתחיל בשורה חדשה, ואם יש דוגמה - שורה נפרדת **דוגמה** ומתחתיה החישוב. מותר להדגיש מילים בודדות ב-**כך**.';
     function send(){
       var key = ''; try { key = localStorage.getItem('mathGeminiKey_v1') || ''; } catch(e){}
       if(!key){
@@ -1513,13 +1550,13 @@
           .querySelector('.xa-key').addEventListener('click', function(){ close(); var o = document.querySelector('[data-ai-open]'); if(o) o.click(); });
         hist.pop(); return;
       }
-      busy = true; form.querySelector('button').disabled = true;
+      busy = true; form.querySelector('button').disabled = true; loadTex();
       var wait = bubble('xa-ai xa-wait', '<p>⏳ Gemini כותב הסבר…</p>');
       ctl = new AbortController();
       // מהיר: מודל בלי "חשיבה" ארוכה, והתשובה מוצגת תוך כדי כתיבה (streaming)
       // הסדר: מודל מהיר ומעודכן עם "חשיבה" מינימלית, ורק אם הוא לא זמין - הבא. מה שעבד נזכר לפעם הבאה.
       // (מודלי 2.5 פתוחים רק למי שכבר השתמש בהם; בלי הגבלת חשיבה המודל חושב הרבה לפני המילה הראשונה)
-      var G = {temperature: 0.3, maxOutputTokens: 3000}, T = function(x){ return Object.assign({}, G, {thinkingConfig: x}); };
+      var G = {temperature: 0.3, maxOutputTokens: 4000}, T = function(x){ return Object.assign({}, G, {thinkingConfig: x}); };
       var TRY = [], add = function(m, cs){ cs.forEach(function(c, i){ TRY.push({id: m + '/' + i, m: m, g: c}); }); };
       add('gemini-3.8-flash', [T({thinkingLevel: 'minimal'}), T({thinkingLevel: 'low'})]);
       add('gemini-flash-lite-latest', [T({thinkingLevel: 'minimal'}), G]);
@@ -1552,7 +1589,7 @@
                   if(c && c.content) acc += (c.content.parts || []).filter(function(p){ return !p.thought; }).map(function(p){ return p.text || ''; }).join('');
                 } catch(e){}
               });
-              if(acc){ clearTimeout(tm); wait.classList.remove('xa-wait'); wait.innerHTML = fmt(acc); }
+              if(acc){ clearTimeout(tm); wait.classList.remove('xa-wait'); show(wait, acc, true); }
               return pump(); }); };
             return pump();
           }
@@ -1572,7 +1609,7 @@
         });
       }
       go().then(function(t){
-        hist.push({role: 'model', parts: [{text: t}]}); wait.classList.remove('xa-wait'); wait.innerHTML = fmt(t);
+        hist.push({role: 'model', parts: [{text: t}]}); wait.classList.remove('xa-wait'); show(wait, t); loadTex().then(function(){ show(wait, t); });
       }, function(e){
         hist.pop(); if(e && e.name === 'AbortError'){ wait.remove(); return; }
         wait.classList.remove('xa-wait'); wait.innerHTML = '<p>⚠️ ' + esc(e && e.m || 'אין חיבור לאינטרנט. נסי שוב.') + '</p>';
@@ -1580,7 +1617,7 @@
     }
     btn.addEventListener('click', function(){
       if(!picked) return;
-      var p = picked; btn.hidden = true;
+      var p = picked; btn.hidden = true; loadTex();
       var qd = modal.querySelector('.xa-quote'); qd.innerHTML = ''; qd.appendChild(p.frag);
       chat.innerHTML = ''; hist = [];
       first = 'ההקשר מהמדריך:\n' + context(p.w) + '\n\nהקטע שהסטודנטית סימנה ולא מבינה:\n«' + p.text + '»\n\n';

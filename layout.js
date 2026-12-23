@@ -278,7 +278,7 @@ try { amBars(document); } catch(e){}
       var open = hit.length ? hit.slice(0, 2) : ks.slice(0, 1);
       box.innerHTML = ks.map(function(k){ var x = d.e[k]; return ks.length === 1 ? '<div class="fx-one"><h4>' + x.t + '</h4>' + x.h + '</div>'
         : '<details class="fx-one"' + (open.indexOf(k) >= 0 ? ' open' : '') + '><summary>' + x.t + '</summary>' + x.h + '</details>'; }).join('');
-      amBars(box);
+      amBars(box); if(window.amFit){ window.amFit(box); if(!box._amT){ box._amT = 1; box.addEventListener("toggle", function(){ window.amFit(box); }, true); } }
     }, function(){ box.textContent = 'ההסבר לא נטען. לבדוק את האינטרנט וללחוץ שוב.'; box.dataset.err = '1'; });
   }
   window.amFx = {fill: fill};
@@ -308,4 +308,69 @@ try { amBars(document); } catch(e){}
     t.insertAdjacentElement('afterend', b);
   });
   document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('.fx-btn'); if(b){ e.preventDefault(); toggle(b); } });
+})();
+
+/* ---------- נוסחה שרחבה מהמקום שלה ----------
+   במקום פס גלילה בתוך ההסבר: מחלקים אותה לכמה שורות לפני סימן שוויון (או פסיק / פלוס), ורק אם אין איפה לחלק - מקטינים אותה. */
+(function(){
+  'use strict';
+  var IMP = /^(⇒|⟹|⇔|⟺|⟸)$/, REL = /^(=|≤|≥|<|>|≠|≈|→|⇒|⟹|⇔|⟺|⟸|∈|⊆|∣)$/, OPEN = /^[(\[{⟨]$/, CLOSE = /^[)\]}⟩]$/;
+  function blockOf(m){ var b = m.parentElement; while(b.parentElement && /^(inline|contents|ruby|math)/.test(getComputedStyle(b).display) && getComputedStyle(b).display !== 'inline-block' && getComputedStyle(b).display !== 'inline-flex') b = b.parentElement; return b; }
+  function room(b){ var c = getComputedStyle(b); return b.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); }
+  function undo(b){ [].forEach.call(b.querySelectorAll('.am-br'), function(x){ if(x._math) x.replaceWith(x._math); }); [].forEach.call(b.querySelectorAll('math[data-am-fs]'), function(m){ m.style.fontSize = ''; m.removeAttribute('data-am-fs'); }); }
+  function shrink(m, w){ var r = m.getBoundingClientRect().width; if(r > w + 1){ m.style.fontSize = Math.max(0.5, Math.floor(98 * w / r) / 100) + 'em'; m.setAttribute('data-am-fs', '1'); } }
+  function split(m, w){
+    var row = m; while(row.children.length === 1 && /^(mrow|mstyle|semantics)$/.test(row.children[0].localName)) row = row.children[0];
+    if(row.localName === 'semantics') row = row.children[0];
+    var k = [], add = function(x){ if(x.localName === 'mrow' && x.children.length > 2 && x.getBoundingClientRect().width > w) [].forEach.call(x.children, add); else k.push(x); };   // קבוצה בסוגריים שרחבה מדי - מחלקים גם בתוכה
+    [].forEach.call(row.children, add); if(k.length < 3 || !/^(math|mrow|mstyle)$/.test(row.localName)) return null;
+    var R = k.map(function(x){ return x.getBoundingClientRect(); }), depth = 0, br = [];
+    k.forEach(function(x, i){
+      var t = x.localName === 'mo' ? x.textContent.trim() : '', p = i && k[i - 1].localName === 'mo' ? k[i - 1].textContent.trim() : '';
+      if(CLOSE.test(t)) depth--;
+      if(i > 0){ if(depth <= 0 && (IMP.test(t) || /^[,;]$/.test(p))) br.push([i, 1]); else if(REL.test(t) && depth <= 0) br.push([i, 2]); else if(/^[,;]$/.test(p) && depth <= 1) br.push([i, 3]); else if(/^[+\-−]$/.test(t) && !REL.test(p) && !/^[(\[{,;]$/.test(p)) br.push([i, depth <= 0 ? 3 : 4]); }
+      if(OPEN.test(t)) depth++;
+    });
+    if(!br.length) return null;
+    var cuts = [0], at = 0, end = R[k.length - 1].right;
+    while(end - R[at].left > w){
+      var ok = br.filter(function(b){ return b[0] > at && R[b[0] - 1].right - R[at].left <= w; }), best = null;
+      [1, 2, 3, 4].some(function(c){ var x = ok.filter(function(b){ return b[1] === c && R[b[0] - 1].right - R[at].left > w * (c < 3 ? 0.2 : 0.35); }); if(x.length){ best = x[x.length - 1][0]; return true; } return false; });
+      if(best === null){ var nx = br.filter(function(b){ return b[0] > at + (at ? 1 : 0); })[0]; if(!nx) break; best = nx[0]; }
+      cuts.push(best); at = best;
+    }
+    if(cuts.length < 2) return null;
+    var out = document.createElement('span'); out.className = 'am-br'; out._math = m;
+    cuts.forEach(function(a, n){
+      var mm = m.cloneNode(false), line = document.createElement('span'), host = mm; mm.removeAttribute('data-am-fs');
+      if(row !== m){ host = row.cloneNode(false); mm.appendChild(host); }
+      k.slice(a, cuts[n + 1]).forEach(function(x){ host.appendChild(x.cloneNode(true)); });
+      line.appendChild(mm); out.appendChild(line);
+    });
+    m.replaceWith(out); return out;
+  }
+  function fit(b){
+    var w = room(b); if(w < 40 || b._amW === b.clientWidth) return; b._amW = b.clientWidth;
+    undo(b); w = room(b);
+    [].slice.call(b.querySelectorAll('math')).filter(function(m){ return blockOf(m) === b && m.getBoundingClientRect().width > w + 1; }).forEach(function(m){
+      var s = split(m, w); if(s) [].forEach.call(s.querySelectorAll('math'), function(x){ shrink(x, w); }); else shrink(m, w); });
+    b._amW = b.clientWidth;
+  }
+  // קווי הדטרמיננטה: בגובה המטריצה, משני הצדדים
+  [].forEach.call(document.querySelectorAll('mtable'), function(t){ [['previousElementSibling', 'prefix'], ['nextElementSibling', 'postfix']].forEach(function(x){
+    var o = t[x[0]]; if(o && o.localName === 'mo' && /^[|∣]$/.test(o.textContent.trim())){ o.textContent = '|'; o.setAttribute('stretchy', 'true'); o.setAttribute('fence', 'true'); o.setAttribute('form', x[1]); } }); });
+  function boxes(root){ var S = new Set(); [].forEach.call(root.querySelectorAll('math'), function(m){ S.add(blockOf(m)); }); return S; }
+  var io = window.IntersectionObserver ? new IntersectionObserver(function(es){
+    var G = new Set(); es.forEach(function(e){ if(e.isIntersecting) G.add(e.target._amG); });
+    G.forEach(function(g){ g.forEach(function(b){ if(b.isConnected && b.offsetWidth) fit(b); }); });
+  }, {rootMargin: '300px'}) : null;
+  window.amFit = function(root){ boxes(root).forEach(function(b){ b._amW = 0; fit(b); }); };
+  function watch(){
+    if(!io) return; io.disconnect(); var M = new Map();
+    boxes(document.body).forEach(function(b){ var r = b.closest('.sample, h3.q, section, article') || document.body; if(!M.has(r)) M.set(r, []); M.get(r).push(b); });
+    M.forEach(function(g){ g.forEach(function(b){ b._amG = g; io.observe(b); }); });
+  }
+  var W = window.innerWidth, t = 0;
+  window.addEventListener('resize', function(){ if(window.innerWidth === W) return; W = window.innerWidth; clearTimeout(t); t = setTimeout(watch, 200); });
+  watch(); if(document.fonts && document.fonts.ready) document.fonts.ready.then(watch);
 })();
