@@ -104,14 +104,44 @@
   window.addEventListener('pagehide', function(){ sync(true); });
   window.addEventListener('online', function(){ sync(); });
 
+  // סריקת הברקוד מתוך האתר. התמונה מהמצלמה מפוענחת במכשיר עצמו ולא נשלחת לשום מקום
+  function scan(){
+    if(document.querySelector('.am-scan')) return;
+    var w = document.createElement('div'); w.className = 'am-scan'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'סריקת הברקוד');
+    w.innerHTML = '<div class="am-scan-in"><b>סריקת הברקוד</b><p>במכשיר שכבר מחובר: לוח הלמידה ← "☁️ מסונכרן". מכוונים את המצלמה לברקוד שמופיע שם.</p>'
+      + '<div class="am-scan-v"><video playsinline muted autoplay></video></div><p role="status">פותחת את המצלמה...</p>'
+      + '<div class="am-scan-b"><label tabindex="0" role="button">בחירת תמונה של הברקוד<input type="file" accept="image/*" hidden></label><button type="button">סגירה</button></div></div>';
+    document.body.appendChild(w);
+    var v = w.querySelector('video'), m = w.querySelector('[role=status]'), f = w.querySelector('input'), x = w.querySelector('button'), back = document.activeElement, st = null, off = false, cv = document.createElement('canvas'), cx = cv.getContext('2d', {willReadFrequently: true});
+    function close(){ off = true; if(st) st.getTracks().forEach(function(t){ t.stop(); }); document.removeEventListener('keydown', key); w.remove(); if(back && back.focus) back.focus(); }
+    function key(e){ if(e.key === 'Escape') close(); }
+    function read(src, sw, sh, max){ var k = Math.min(1, max / Math.max(sw, sh)); cv.width = Math.round(sw * k); cv.height = Math.round(sh * k); cx.drawImage(src, 0, 0, cv.width, cv.height); var r = window.jsQR(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height); return r && r.data; }
+    // רק ברקוד של הסנכרון; כל ברקוד אחר לא עושה כלום
+    function got(t){ if(!t) return false; var c = /\/sync\/#/.test(t) ? norm(t) : ''; if(!c){ m.textContent = 'זה ברקוד אחר. צריך את הברקוד שמופיע בלוח הלמידה.'; return false; }
+      off = true; if(st) st.getTracks().forEach(function(z){ z.stop(); }); m.textContent = '✓ נסרק. מחברת...'; start(c).then(function(){ location.reload(); }); return true; }
+    function tick(){ if(off) return; if(v.readyState >= 2 && v.videoWidth && got(read(v, v.videoWidth, v.videoHeight, 720))) return; setTimeout(tick, 180); }
+    x.addEventListener('click', close); document.addEventListener('keydown', key); x.focus();
+    f.parentNode.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); f.click(); } });
+    var lib = window.jsQR ? Promise.resolve() : new Promise(function(ok, no){ var s = document.createElement('script'); s.src = '/sync/jsqr.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    f.addEventListener('change', function(){ var file = f.files[0]; if(!file) return; var im = new Image(), u = URL.createObjectURL(file); f.value = '';
+      im.onerror = function(){ m.textContent = 'לא הצלחתי לפתוח את התמונה.'; };
+      im.onload = function(){ lib.then(function(){ var t = read(im, im.naturalWidth, im.naturalHeight, 1000) || read(im, im.naturalWidth, im.naturalHeight, 1800); URL.revokeObjectURL(u); if(!t) m.textContent = 'לא מצאתי ברקוד בתמונה. לנסות תמונה קרובה וחדה יותר.'; else got(t); }); }; im.src = u; });
+    var cam = navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: 'environment', width: {ideal: 1280}}}) : Promise.reject({name: 'NotFoundError'});
+    cam.then(function(s){ st = s; if(off){ s.getTracks().forEach(function(t){ t.stop(); }); return; } v.srcObject = s; var pl = v.play(); if(pl && pl.catch) pl.catch(function(){});
+      return lib.then(function(){ m.textContent = 'מחפשת ברקוד...'; tick(); }, function(){ m.textContent = 'הסורק לא נטען. לבדוק את האינטרנט ולנסות שוב.'; });
+    }).catch(function(e){ w.querySelector('.am-scan-v').hidden = true; m.textContent = e && e.name === 'NotAllowedError' ? 'אין לאתר הרשאה למצלמה. אפשר לאשר אותה בהגדרות, או לבחור תמונה של הברקוד.' : 'לא הצלחתי לפתוח את המצלמה. אפשר לצלם את הברקוד ולבחור את התמונה.'; });
+  }
+  window.amSync.scan = scan;
+
   // אייקון במסך הבית (אייפון / אייפד) שומר בנפרד מהדפדפן: אם הוא לא מחובר - אומרים מה לעשות
   var app = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
   if(app && !code() && raw('syncAsked_v1') !== '1'){
     var ask = document.createElement('div'); ask.className = 'am-askjoin';
-    ask.innerHTML = '<b>לחבר את האייקון הזה לסימונים שלך?</b><p>האייקון במסך הבית שומר בנפרד מהדפדפן. מדביקים כאן את הקישור או הקוד מהלוח, פעם אחת.</p>'
+    ask.innerHTML = '<b>לחבר את האייקון הזה לסימונים שלך?</b><p>האייקון במסך הבית שומר בנפרד מהדפדפן. סורקים פעם אחת את הברקוד ממכשיר שכבר מחובר.</p><div><button type="button" data-j="2">📷 סריקת הברקוד</button></div><p>או להדביק את הקישור או הקוד:</p>'
       + '<input type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="קוד או קישור הסנכרון" placeholder="XXXX-XXXX-XXXX-XXXX"><div><button type="button" data-j="1">חיבור</button><button type="button" data-j="0">לא עכשיו</button></div><p role="status"></p>';
     document.body.appendChild(ask);
     ask.addEventListener('click', function(e){ var j = e.target.dataset && e.target.dataset.j; if(!j) return;
+      if(j === '2'){ scan(); return; }
       if(j === '0'){ put('syncAsked_v1', '1'); ask.remove(); return; }
       var c = norm(ask.querySelector('input').value), m = ask.querySelector('[role=status]'); if(!c){ m.textContent = 'הקוד לא מלא. צריך 16 אותיות ומספרים, או את הקישור כולו.'; return; }
       m.textContent = 'מחברת...'; start(c).then(function(){ location.reload(); }); });
@@ -133,15 +163,16 @@
     if(!bx) return;
     var c = code();
     bx.innerHTML = '<b>🔄 סנכרון בין המכשירים</b>' + (c
-      ? '<p class="pl-how">המכשיר הזה מחובר. כדי לחבר מכשיר נוסף: סורקים את הקוד במצלמה של הטלפון, או פותחים בו את הקישור. עושים את זה פעם אחת בכל מכשיר.</p>'
+      ? '<p class="pl-how">המכשיר הזה מחובר. כדי לחבר מכשיר נוסף: פותחים בו את לוח הלמידה, לוחצים "🔄 סנכרון בין המכשירים" ואז "📷 סריקת הברקוד". עושים את זה פעם אחת בכל מכשיר.</p>'
         + '<div class="am-qr" role="img" aria-label="קוד לסריקה שמחבר מכשיר נוסף"></div>'
         + '<div class="pl-row"><button type="button" class="pl-btn" data-a="copy">🔗 העתקת הקישור</button></div>'
         + '<p class="pl-how">או להקליד במכשיר השני את הקוד: <b dir="ltr" class="am-code">' + c.replace(/(.{4})(?=.)/g, '$1-') + '</b></p>'
         + '<p class="pl-how">הקישור והקוד אישיים: מי שיש לו אותם יכול לראות ולשנות את הסימונים שלך.</p>'
-        + '<div class="pl-row"><button type="button" class="pl-chip" data-a="off">ניתוק המכשיר הזה</button><button type="button" class="pl-chip" data-a="wipe">מחיקת הסימונים מהשרת</button></div>'
+        + '<div class="pl-row"><button type="button" class="pl-chip" data-a="scan">חיבור לברקוד ממכשיר אחר</button><button type="button" class="pl-chip" data-a="off">ניתוק המכשיר הזה</button><button type="button" class="pl-chip" data-a="wipe">מחיקת הסימונים מהשרת</button></div>'
       : '<p class="pl-how">מה שמסמנים במכשיר אחד יופיע בכל המכשירים המחוברים. בשרת נשמרים רק הסימונים ותוצאות המבחנים, בלי שם ובלי מייל.</p>'
-        + '<div class="pl-row"><button type="button" class="pl-btn" data-a="on">הפעלת הסנכרון</button></div>'
-        + '<label class="am-codein"><span>כבר הפעלת במכשיר אחר? להדביק כאן את הקוד או הקישור:</span><input type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label>'
+        + '<p class="pl-how"><b>כבר הפעלת במכשיר אחר?</b> סורקים את הברקוד שמופיע בו:</p><div class="pl-row"><button type="button" class="pl-btn" data-a="scan">📷 סריקת הברקוד</button></div>'
+        + '<p class="pl-how"><b>זה המכשיר הראשון?</b></p><div class="pl-row"><button type="button" class="pl-btn" data-a="on">הפעלת הסנכרון</button></div>'
+        + '<label class="am-codein"><span>אפשר גם להדביק את הקוד או הקישור:</span><input type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label>'
         + '<div class="pl-row"><button type="button" class="pl-chip" data-a="join">חיבור המכשיר</button></div>')
       + '<p class="am-syncmsg" aria-live="polite">' + esc(msg || '') + '</p>';
     if(c){ var q = bx.querySelector('.am-qr'), go = function(){ var z = window.qrcode(0, 'M'); z.addData(link()); z.make(); q.innerHTML = z.createSvgTag({cellSize: 4, margin: 8, scalable: true}); };
@@ -152,6 +183,7 @@
     bx = document.createElement('div'); bx.className = 'pl-panel am-syncbox'; tools.insertAdjacentElement('afterend', bx); btn.setAttribute('aria-expanded', 'true'); draw();
     bx.addEventListener('click', function(e){
       var a = e.target.dataset && e.target.dataset.a; if(!a) return;
+      if(a === 'scan') scan();
       if(a === 'on') start().then(function(){ draw(status === 'ok' ? '✓ הסנכרון פועל. עכשיו מחברים את המכשיר השני.' : 'לא הצלחתי להתחבר לשרת. ננסה שוב לבד בעוד רגע.'); });
       if(a === 'join'){ var c = norm(bx.querySelector('input').value); if(!c){ bx.querySelector('.am-syncmsg').textContent = 'הקוד לא מלא. צריך 16 אותיות ומספרים.'; return; } start(c).then(function(){ location.reload(); }); }
       if(a === 'copy'){ var u = link(), m = bx.querySelector('.am-syncmsg'); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function(){ m.textContent = '✓ הקישור הועתק. שולחים אותו לעצמך ופותחים במכשיר השני.'; }, function(){ m.innerHTML = '<span dir="ltr">' + esc(u) + '</span>'; }); }
