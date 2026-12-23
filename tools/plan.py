@@ -669,6 +669,20 @@ def samples_of(k, sid):
     return sorted(ids, key=lambda x: int(rx.match(x).group(2) or 1))
 
 
+_SRC = {}
+
+
+def src_of(k):
+    """{שאלה לדוגמה: המקור שלה}, כמו שכתוב באתר (samples.py רץ לפני הלוח)"""
+    if k not in _SRC:
+        page = open(os.path.join(ROOT, SUBJ[k]['site'], 'index.html'), encoding='utf-8').read()
+        _SRC[k] = {}
+        for part in re.split(r'(?=<div class="box box-q sample")', page)[1:]:
+            i = re.search(r'id="(ex[\w-]+-sample)"', part[:200]); f = re.search(r'המקור:</b>(.*?)</span>(?:</span>|<a )', part[:3000], re.S)
+            if i and f: _SRC[k][i.group(1)] = html.unescape(re.sub(r'<[^>]+>', '', f.group(1))).strip()
+    return _SRC[k]
+
+
 def schedule(i, units, items, tests, days):
     """הלו"ז של יום i: שורות לראש היום, זמנים למשימות (לפי data-id) ושעת התחלה לכל סעיף"""
     rows, task, sec = [], {}, {}
@@ -842,7 +856,7 @@ def build(site, data):
                        + (' <span class="pl-fs" title="משתמשים בדף הנוסחאות">📄</span>' if sid in FORMULAS[k] else '')
                        + ({2: ' <span class="pl-sec-hot" title="חוזר הרבה במבחנים">🔥🔥</span>', 1: ' <span class="pl-sec-hot" title="חוזר במבחנים">🔥</span>'}.get(prio_tier(k, sid), '')) + '</a>'
                        + (f'<div class="pl-qrow"><span>{"שאלות" if len(qs) > 1 else "שאלה"} בקובץ:</span>{"".join(qs)}'
-                          + (f'<span class="pl-qx">{"עוד שאלה אחת בסעיף הזה במדריך, שלא נכנסה לקובץ" if extra == 1 else f"עוד {extra} שאלות בסעיף הזה במדריך, שלא נכנסו לקובץ"}{why(("הנושא כמעט לא מופיע במבחנים, אז לקובץ השאלות של היום נכנסו רק השאלות שכתובות כאן. " if prio_tier(k, sid) == 0 else "השאלות הנוספות הן באותה שיטה כמו אלה שבקובץ. ") + "אפשר למצוא אותן במדריך, בסוף הסעיף, ולפתור אם יש זמן.")}</span>' if extra > 0 else '') + '</div>' if qs else '<div class="pl-q0">אין בסעיף שאלה לדוגמה - רק לקרוא</div>') + '</div></li>')
+                          + (f'<span class="pl-qx">{"עוד שאלה אחת, לא חובה - בסוף הקובץ" if extra == 1 else f"עוד {extra} שאלות, לא חובה - בסוף הקובץ"}{why(("הנושא כמעט לא מופיע במבחנים, אז חובה לפתור רק את השאלות הממוספרות כאן. " if prio_tier(k, sid) == 0 else "השאלות הנוספות הן באותה שיטה כמו אלה שבקובץ. ") + "הן נמצאות בסוף הקובץ היומי וגם במדריך, ואפשר לפתור אותן אם יש זמן.")}</span>' if extra > 0 else '') + '</div>' if qs else '<div class="pl-q0">אין בסעיף שאלה לדוגמה - רק לקרוא</div>') + '</div></li>')
         return ''.join(out)
 
     def test_qs(k, key):
@@ -879,7 +893,7 @@ def build(site, data):
                          f'<ol class="pl-secs">{lis}</ol>'
                          f'<div class="pl-act"><button type="button" class="pl-file" data-file="learn" data-base="{b}" data-name="{esc(SUBJ[k]["name"])}" '
                          f'data-day="{day.isoformat()}" data-rng="{esc(rng)}" '
-                         f'data-secs="{esc(json.dumps([[sid, f"{u}.{j}", t, steps_of(k, sid), [f"{w} · עמ׳ {p}" for p, w in FORMULAS[k].get(sid, [])], {str(q): v for q, v in _HL_ALL.get((k, sid), {}).items()}, sol_titles(k, sid), None, samples_plan(k, sid)] for u, j, sid, t in d["secs"]], ensure_ascii=False))}" '
+                         f'data-secs="{esc(json.dumps([[sid, f"{u}.{j}", t, steps_of(k, sid), [f"{w} · עמ׳ {p}" for p, w in FORMULAS[k].get(sid, [])], {str(q): v for q, v in _HL_ALL.get((k, sid), {}).items()}, sol_titles(k, sid), None, samples_plan(k, sid), samples_of(k, sid)[len(samples_plan(k, sid)):], {x: src_of(k).get(x, "") for x in samples_of(k, sid)}] for u, j, sid, t in d["secs"]], ensure_ascii=False))}" '
                          f'data-warm="{esc(json.dumps([[sid, f"{u}.{j}", t, when] for when, (u, j, sid, t) in d.get("warm", [])], ensure_ascii=False))}">'
                          f'📄 קובץ השאלות של היום, עם מקום לפתרון</button></div></div></li>')
             if d['test']:
@@ -1062,7 +1076,10 @@ def build(site, data):
     for (k, sid), d in HL.items():
         if k == here: hl[sid] = {str(n): v for n, v in d.items()}
     hlx = {iid: d for iid, d in HLX.items() if (iid[:2].isdigit()) == (here == 'C')}
-    pdata = dict(subj=here, name=SUBJ[here]['name'], hl=hl, hlx=hlx, tests=mine, items={i: items[i] for i in sorted(need)}, fsPages=FS_PAGES[here], cal=cal)
+    pdata = dict(subj=here, name=SUBJ[here]['name'], hl=hl, hlx=hlx, tests=mine, items={i: items[i] for i in sorted(need)},
+                 # המבחנים של הקורס השני - רק מה שצריך לקובץ היומי המשותף
+                 xt=dict(tests={key: t for key, t in tests.items() if t['subj'] != here},
+                         items={i: {x: items[i][x] for x in ('label', 'mc', 'subs', 'guide') if x in items[i]} for t in tests.values() if t['subj'] != here for i in t['items']}), fsPages=FS_PAGES[here], cal=cal)
     h.append('<script type="application/json" id="planData">' + json.dumps(pdata, ensure_ascii=False).replace('</', '<\\/') + '</script>')
     h.append('</section><!-- plan:end -->\n')
     return ''.join(h)
@@ -1071,7 +1088,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read() if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261223f"
+THEME_V = "20261223h"
 
 
 def theme(page):
@@ -1130,7 +1147,10 @@ def write_hub_data(section):
                 if both and not li.group(1).endswith('-learn'): tm_ = ''      # השעה המדויקת נקבעת בלוח
                 elif both:
                     tm_ = 'פותחים איתו את היום · לסירוגין' if art.index('-learn"') + 1 > art.index(li.group(1)) else 'לסירוגין עם הקורס השני'
-                tasks.append(dict(id=li.group(1), test=bool(li.group(2)), t=html.unescape(t), sub=sub, time=tm_))
+                one = dict(id=li.group(1), test=bool(li.group(2)), t=html.unescape(t), sub=sub, time=tm_)
+                if li.group(1).endswith('-learn'):      # הסעיפים - כדי לספור משימות כמו בלוח
+                    rest = art[li.start():]; one['secs'] = [f'{k}-sec-{x}' for x in re.findall(r'<li class="pl-sec" data-sid="([^"]+)"', rest[:rest.index('</ol>')])]
+                tasks.append(one)
             none = re.search(r'<li class="pl-none" data-s="%s">.*?<span class="pl-t">(.*?)</span>' % k, art, flags=re.S)
             day[k] = dict(tasks=tasks, note=html.unescape(none.group(1)) if none else '')
         out.append(day)

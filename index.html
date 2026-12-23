@@ -130,9 +130,9 @@
   .today-key{ margin:12px 0 0; padding:10px 12px; border-radius:10px; background:#FCF1F1; color:var(--rust); font-weight:700; font-size:.92rem; }
   .today-key a, .today-late a{ color:inherit; }
 </style>
-  <link rel="stylesheet" href="redesign.css?v=20261223f">
-  <link rel="stylesheet" href="site-fixes.css?v=20261223f">
-  <link rel="stylesheet" href="layout.css?v=20261223f">
+  <link rel="stylesheet" href="redesign.css?v=20261223h">
+  <link rel="stylesheet" href="site-fixes.css?v=20261223h">
+  <link rel="stylesheet" href="layout.css?v=20261223h">
 </head>
 <body class="am am-hub">
 <!-- hub:topbar:start -->
@@ -283,14 +283,16 @@
     var cols = '', late = 0;
     ['C', 'A'].forEach(function(k){
       var site = P.sites[k], tot = 0, ok = 0;
-      days.forEach(function(d){ d[k].tasks.forEach(function(t){ tot++; var y = isDone(t); if(y) ok++; else if(d.date < today) late++; }); });
+      days.forEach(function(d){ d[k].tasks.forEach(function(t){
+        if(t.secs){ t.secs.forEach(function(x){ tot++; if(done[x]) ok++; }); return; }   // סעיפים שלא הספקת מתחלקים מחדש בלוח, ולכן הם לא באיחור
+        tot++; var y = isDone(t); if(y) ok++; else if(d.date < today) late++; }); });
       var pc = tot ? Math.round(100 * ok / tot) : 0;
       var li = day[k].tasks.map(function(t){
         var href = site + (t.test ? '?test=' + encodeURIComponent(t.id) : '') + '#plan-' + day.date, y = isDone(t);
         return '<li' + (y ? ' class="ok"' : '') + '><a href="' + esc(href) + '"><span class="st" aria-hidden="true">' + (y ? '✓' : '') + '</span><span>' + (t.time ? '<small class="tm">⏰ ' + esc(t.time) + '</small>' : '') + '<b>' + esc(t.t) + '</b>'
           + (t.sub ? '<small>' + esc(t.sub) + '</small>' : '') + '</span><span class="go">' + (t.test ? (y ? 'משוב' : 'למבחן') : 'פתיחה') + ' ←</span></a></li>';
       }).join('');
-      cols += '<div class="today-col"><div class="today-ch">' + esc(P.icons[k] + ' ' + P.names[k]) + '<span class="today-pc">' + ok + '/' + tot + ' · ' + pc + '%</span></div>'
+      cols += '<div class="today-col"><div class="today-ch">' + esc(P.icons[k] + ' ' + P.names[k]) + '<span class="today-pc">' + 'הושלמו ' + ok + ' מתוך ' + tot + ' משימות</span></div>'
         + '<div class="today-bar"><i style="width:' + pc + '%"></i></div><ul class="today-list">' + li + '</ul>'
         + (day[k].note ? '<p class="today-note">' + esc(day[k].note.replace(/^\d+\.\s*/, '')) + ' - אין במבחנים שאלות על הסעיפים של היום.</p>' : '') + '</div>';
     });

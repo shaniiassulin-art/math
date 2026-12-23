@@ -593,3 +593,10 @@ body.am .content [id]{ scroll-margin-top:16px!important; }
 /* כפתור המבחן בלוח: היה טקסט לבן על רקע לבן */
 body.am #plan .pl-act .pl-test-btn{ background:#1E3A5F!important; border-color:#1E3A5F!important; color:#fff!important; }
 body.am #plan .pl-task.done .pl-act .pl-test-btn{ background:#fff!important; color:#1E3A5F!important; }
+/* מקור השאלה לדוגמה: תרגיל, שאלה וסעיף - שורה מלאה, בלי חיתוך */
+body.am .sample-src{ display:flex!important; flex-direction:column; align-items:flex-start; gap:6px; white-space:normal!important; overflow:visible!important; opacity:1!important; }
+body.am .sample-top{ display:flex; flex-wrap:wrap; gap:6px; }
+body.am .sample-top .sample-num{ margin:0!important; }
+body.am .sample-from{ font-size:.95rem; line-height:1.6; color:#24384F; font-weight:600; }
+body.am .sample-from > span{ display:inline-block; unicode-bidi:isolate; }
+body.am .sample-open{ display:inline-flex; align-items:center; min-height:32px; font-size:.86rem; font-weight:600; color:#24577F!important; text-decoration:underline; text-underline-offset:3px; }

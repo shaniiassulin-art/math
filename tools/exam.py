@@ -130,7 +130,8 @@ EXAM_ASSETS = r"""<!-- exam:start -->
     if(el.closest('.xm') || !el.closest('section.exercise') || !el.querySelector('.sample-sol')) return;
     if(!topic){ topic = {id:'all', name:'כללי', unit: unit, qs: []}; topics.push(topic); tById.all = topic; }
     var srcEl = el.querySelector('.sample-src'), src = '';
-    if(srcEl){ var c = srcEl.cloneNode(true); var n = c.querySelector('.sample-num'); if(n) n.remove(); src = txt(c).replace(/^📍\s*/, ''); }
+    if(srcEl && srcEl.dataset.src) src = srcEl.dataset.src;
+    else if(srcEl){ var c = srcEl.cloneNode(true); var n = c.querySelector('.sample-num'); if(n) n.remove(); src = txt(c).replace(/^📍\s*/, ''); }
     var file = (src.split(' · ')[0] || 'קובץ').replace(/^תרגול נוסף ל/, '');
     var sol = el.querySelector('.sample-sol');
     var score = sol ? sol.querySelectorAll('.sol-step').length * 3 + sol.querySelectorAll('.sol-line, .formula, .mline, .kv-row, .fl-row').length * 0.6 + txt(el.querySelector('.sample-q')).length / 120 : 1;

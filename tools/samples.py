@@ -228,6 +228,10 @@ def tips_block(items):
     return '<div class="tip-row">' + ''.join(btns) + '</div>' + ''.join(panels)
 
 
+import sample_src   # noqa: E402  איזה תרגיל, שאלה וסעיף + קישור לקובץ
+SITE = ['']          # האתר שנבנה עכשיו
+
+
 def norm_src(src):
     """one uniform, short source line: '<file> · <where>'"""
     t = re.sub(r'^הנתונים של ', '', src.strip())
@@ -283,9 +287,7 @@ def render_one(sid, d, tips=(), num=None):
         raise ValueError(f'{sid}: tips point to missing lines {sorted(lost)}')
     steps = steps.replace('</div><!--/flow--><div class="flow">', '<div class="fl-arr">↓</div>')   # consecutive calculation steps: one chain with arrows
     return (f'\n      <!-- sample:start --><div class="box box-q sample" id="{sid}-sample">'
-            f'<div class="box-title"><span class="sample-src">'
-            + (f'<span class="sample-num">{num[0]} מתוך {num[1]}</span>' if num and num[1] > 1 else '')
-            + f'📍 {norm_src(d["src"])}</span></div>'
+            f'<div class="box-title">{sample_src.html(SITE[0], sid, norm_src(d["src"]), num)}</div>'
             f'<p class="sample-q">{mathify(d["q"])}</p>'
             f'<button type="button" class="sample-btn" aria-expanded="false" aria-controls="{sid}-sol">'
             f'<span class="sb-show">הצגת הפתרון</span><span class="sb-hide">הסתרת הפתרון</span></button>'
@@ -1082,6 +1084,7 @@ def apply(site, page):
 def main():
     for site in SITES:
         p = os.path.join(ROOT, site, 'index.html')
+        SITE[0] = site
         page, missing, n = apply(site, open(p, encoding='utf-8').read())
         page = R.fix_cols(R.fix_bars(page))
         open(p, 'w', encoding='utf-8').write(page)
