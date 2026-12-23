@@ -113,6 +113,7 @@ def status(k, sid):
 
 def opt_reason(k, sid, x):
     """למה השאלה לא חובה. בנושא שחוזר במבחנים כל שאלות התרגול חובה (בקשת הסטודנטית, 23.12)"""
+    if status(k, sid) == 'skip': return 'הנושא הזה לא הופיע באף מבחן עבר, ולכן השאלה לא חובה ולא נכנסת לקובץ היומי. אפשר לפתור אותה אם יש זמן.'
     return None if prio_tier(k, sid) else PF.reason(k, x)
 
 
@@ -525,7 +526,7 @@ def inject_prio(k, page):
             lis = ''.join(f'<li><a href="#rv-{q["id"]}-sample">{esc(ex[q["exam"]])} · {esc(q["num"])}</a></li>' for q in show)
             if kept: lis += f'<li>{"עוד שאלה אחת שמורה" if kept == 1 else f"עוד {kept} שאלות שמורות"} למבחנים המלאים בסוף הלוח</li>'
             box = f'<details class="pr-row pr-{t} pr-d"><summary>{lab} · לשאלות</summary><ul>{lis}</ul></details>'
-        elif st == 'base': box = f'<div class="pr-row pr-b">🧰 לא נשאל לבד, אבל צריך אותו בשאלות מבחן. {bdi(exam_focus.BASE[k][sid])}.</div>'
+        elif st == 'base': box = f'<div class="pr-row pr-b">🧰 לא נשאל ישירות במבחני העבר, אבל צריך לדעת אותו כדי להצליח במבחן. {bdi(exam_focus.BASE[k][sid])}.</div>'
         else: box = f'<div class="pr-row pr-s">⚪ לא הופיע באף אחד מ-{tot} מבחני העבר שבאתר, גם לא בתת-סעיף.</div>'
         page = page[:m.end()] + '<!--pr-->' + box + '<!--/pr-->' + page[m.end():]
     return page
@@ -687,7 +688,7 @@ def why(text, label='למה לא חובה?'):
 
 
 def samples_plan(k, sid):
-    return samples_of(k, sid)[:QCAP[prio_tier(k, sid)] if status(k, sid) == 'exam' else 2]
+    return samples_of(k, sid)[:2 if status(k, sid) == 'skip' else QCAP[prio_tier(k, sid)]]
 
 
 def r5(m): return -(-m // 5) * 5
@@ -912,9 +913,9 @@ def build(site, data):
                        + f'<span class="pl-sn">{u}.{j}</span> {bdi(t)}'
                        + (' <span class="pl-fs" title="משתמשים בדף הנוסחאות">📄</span>' if sid in FORMULAS[k] else '')
                        + ({2: ' <span class="pl-sec-hot" title="חוזר הרבה במבחנים">🔥🔥</span>', 1: ' <span class="pl-sec-hot" title="חוזר במבחנים">🔥</span>'}.get(prio_tier(k, sid), '')) + '</a>'
-                       + ('<span class="pl-never">⚪ לא הופיע באף מבחן</span>' if status(k, sid) == 'skip' else '')
-                       + (f'<div class="pl-qrow"><span>{"שאלות" if len(qs) > 1 else "שאלה"} בקובץ:</span>{"".join(qs)}'
-                          + (f'<span class="pl-qx">{"עוד שאלה אחת, לא חובה - במדריך" if extra == 1 else f"עוד {extra} שאלות, לא חובה - במדריך"}{why(("הנושא כמעט לא מופיע במבחנים, אז חובה לפתור רק את השאלות הממוספרות כאן. " if prio_tier(k, sid) == 0 else "השאלות הנוספות הן באותה שיטה כמו אלה שבקובץ. ") + "הן נמצאות במדריך, בסוף הסעיף, ואפשר לפתור אותן אם יש זמן.")}</span>' if extra > 0 else '') + '</div>' if qs else '<div class="pl-q0">אין בסעיף שאלה לדוגמה - רק לקרוא</div>') + '</div></li>')
+                       + ('<span class="pl-never">⚪ לא הופיע באף מבחן</span>' if status(k, sid) == 'skip' else '<span class="pl-never pl-need">🧰 לא נשאל ישירות, אבל צריך לדעת למבחן</span>' if status(k, sid) == 'base' else '')
+                       + (f'<div class="pl-qrow"><span>{"שאלות" if len(qs) > 1 else "שאלה"}{"" if status(k, sid) == "skip" else " בקובץ"}:</span>{"".join(qs)}'
+                          + (f'<span class="pl-qx">{"עוד שאלה אחת, לא חובה - במדריך" if extra == 1 else f"עוד {extra} שאלות, לא חובה - במדריך"}{why(("הנושא לא הופיע באף מבחן, אז אף שאלה בו לא חובה. " if status(k, sid) == "skip" else "הנושא כמעט לא מופיע במבחנים, אז חובה לפתור רק את השאלות הממוספרות כאן. " if prio_tier(k, sid) == 0 else "השאלות הנוספות הן באותה שיטה כמו אלה שבקובץ. ") + "הן נמצאות במדריך, בסוף הסעיף, ואפשר לפתור אותן אם יש זמן.")}</span>' if extra > 0 else '') + '</div>' if qs else '<div class="pl-q0">אין בסעיף שאלה לדוגמה - רק לקרוא</div>') + '</div></li>')
         return ''.join(out)
 
     def test_qs(k, key):
@@ -1099,7 +1100,7 @@ def build(site, data):
     pr.append('</details>')
     h.insert(3, ''.join(pr))
     sk = ['<details class="pl-intro-d pl-skip"><summary>⚪ רשימה: הסעיפים שלא הופיעו באף מבחן</summary>'
-          '<p class="pl-intro">אף שאלה במבחנים שבאתר לא בדקה את הסעיפים האלה, גם לא בתת-סעיף. הם נמצאים בלוח כמו כל סעיף אחר, עם התגית "⚪ לא הופיע באף מבחן". זה לא מבטיח שהם לא יופיעו, רק שהסיכוי נמוך.</p>']
+          '<p class="pl-intro">אף שאלה במבחנים שבאתר לא בדקה את הסעיפים האלה, גם לא בתת-סעיף. הם נמצאים בלוח כמו כל סעיף אחר, עם התגית "⚪ לא הופיע באף מבחן", אבל השאלות שלהם רשות ולא נכנסות לקובץ היומי. זה לא מבטיח שהם לא יופיעו, רק שהסיכוי נמוך.</p>']
     for k in SUBJ:
         b = '' if SUBJ[k]['site'] == site else f'../{SUBJ[k]["site"]}/'
         ls = [(u, j, sid, t) for u in units[k] for j, (sid, t) in enumerate(units[k][u]['secs'], 1) if status(k, sid) == 'skip']
@@ -1161,7 +1162,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261223y"
+THEME_V = "20261223z"
 
 
 def theme(page):

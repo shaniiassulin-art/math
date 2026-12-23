@@ -167,7 +167,7 @@
   .pl-fl{ white-space:nowrap; font-size:.85rem; }
   .pl-fl a{ color:var(--pl); font-weight:700; }
   .pl-opt .pl-t{ color:var(--ink-soft, #5B5F6B); }
-  .pl-act{ margin-top:6px; }
+  .pl-act{ margin-top:6px; } .pl-act:not([hidden]){ display:flex; flex-wrap:wrap; gap:12px; }
   /* תיקוני עיצוב כלליים */
   .sidebar{ box-shadow:none; }
   #menuToggle:checked ~ .layout .sidebar{ box-shadow:-10px 0 30px rgba(0,0,0,.35); }
@@ -193,6 +193,7 @@
   .pr-d{ display:block; width:fit-content; max-width:100%; border-radius:10px; } .pr-d summary{ min-height:32px; line-height:32px; cursor:pointer; } .pr-d ul{ margin:4px 0 8px; padding:0 20px 0 0; font-weight:600; line-height:1.9; }
   .pr-0{ background:#EEF3F8; } .pr-b{ background:#EEF3F8; border-radius:10px; } .pr-s{ background:#F1F2F4; border-radius:10px; }
   .pl-never{ display:block; width:fit-content; margin:2px 0 6px; padding:1px 10px; border-radius:6px; background:#ECEEF1; color:#4A5462; font-size:.82rem; font-weight:700; line-height:1.7; }
+  .pl-need{ background:#FFF4E0; color:#7A4A00; }
   .pl-skl{ list-style:none; } .pl-topic{ margin:8px 0; padding:0 20px 0 0; } .pl-topic li{ margin:6px 0; }
   .pr-2{ background:#FFE9DE; color:#9A3412; } .pr-1{ background:#FFF4E0; color:#8A4B00; }
   ol.pl-focus{ margin:8px 0 0; padding-inline-start:22px; display:grid; gap:4px; font-size:.92rem; }
@@ -223,6 +224,8 @@
   .plan-section.one-day .pl-day:not(.is-sel){ display:none !important; }
   .plan-section.one-day .pl-day.is-sel, .plan-section.one-day .pl-week{ display:block !important; }
   .plan-section.one-day .pl-wh{ display:none; }
+  .plan-section.one-day .pl-week:not(:has(.pl-day.is-sel)){ display:none !important; }
+  .plan-section.one-day .pl-week{ border:0 !important; background:none !important; padding:0 !important; }
   .pl-ov{ margin:10px 0 14px; border:1.5px solid #E4DCCB; border-radius:16px; background:#fff; padding:0 14px; }
   .pl-ov > summary{ cursor:pointer; min-height:48px; display:flex; align-items:center; font-weight:800; font-size:1.02rem; color:var(--pl); }
   .pl-ov-w{ margin:12px 0 6px; font-size:.95rem; } .pl-ov-w span{ color:#5B5F6B; font-weight:600; font-size:.85rem; }
@@ -345,10 +348,6 @@
   .pl-row{ display:flex; flex-wrap:wrap; gap:8px; }
   .pl-extra{ margin:0 0 10px; }
   .pl-dayfile{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:12px 14px 0; }
-  /* סעיף שסומן - שורה אחת בלבד, בלי השאלות שלו */
-  #plan li.pl-sec.done .pl-qrow, #plan li.pl-sec.done .pl-q0{ display:none !important; }
-  .pl-fold .pl-how, .pl-fold ol.pl-secs, .pl-fold .pl-act{ display:none !important; }
-  .pl-foldb{ display:inline-flex; align-items:center; min-height:36px; padding:0 12px; margin-inline-start:8px; border:1px solid #BFD9C8; border-radius:8px; background:#EEF7F1; color:#1E6B3A; font:inherit; font-size:.86rem; font-weight:700; cursor:pointer; }
   .pl-lk{ font-weight:800; font-size:1.05rem; margin:18px 0 6px; }
   .pl-lu{ border:1px solid #DCE3EA; border-radius:8px; margin:0 0 8px; background:#fff; }
   .pl-lu summary{ display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:46px; padding:0 14px; font-weight:700; cursor:pointer; }
@@ -362,7 +361,6 @@
   .am-syncbox .am-qr{ width:200px; max-width:70vw; margin:8px 0 14px; padding:6px; background:#fff; border:1px solid #DCE3EA; border-radius:8px; } .am-syncbox .am-qr svg{ display:block; width:100%; height:auto; }
   .am-codein{ display:block; margin:16px 0 8px; } .am-codein span{ display:block; margin-bottom:6px; font-weight:600; } .am-codein input{ width:100%; max-width:340px; min-height:46px; box-sizing:border-box; padding:0 12px; border:1px solid #B9C4CF; border-radius:8px; font:600 1rem/1 ui-monospace, Menlo, Consolas, monospace; }
   .am-code{ font-family:ui-monospace, Menlo, Consolas, monospace; } .am-syncmsg{ min-height:1.6em; margin:10px 0 0; font-weight:700; color:#1E6B3A; overflow-wrap:anywhere; }
-  .pl-foldb[hidden]{ display:none !important; }
   .pl-dayfile[hidden]{ display:none !important; }
   .pl-dayfile-s{ font-size:.88rem; color:#5B6675; }
 </style>
@@ -666,21 +664,11 @@
   var empty = document.createElement('p'); empty.className = 'pl-empty'; empty.hidden = true;
   sec.querySelector('.pl-tools').insertAdjacentElement('afterend', empty);
   function fmtDate(ts){ var d = new Date(ts); return d.getDate() + '.' + (d.getMonth() + 1); }
-  // חלק שכולו סומן - מתקפל לשורה אחת, ואפשר לפתוח אותו
-  function foldDone(li, on){
-    li.classList.toggle('pl-fold', on && !li._open);
-    var b = li.querySelector('.pl-foldb');
-    if(on && !b){ b = document.createElement('button'); b.type = 'button'; b.className = 'pl-foldb'; li.querySelector('.pl-t').insertAdjacentElement('afterend', b);
-      b.addEventListener('click', function(){ li._open = !li._open; foldDone(li, true); }); }
-    if(b){ b.hidden = !on; b.textContent = li._open ? 'הסתרה' : '✓ סיימת · הצגה'; b.setAttribute('aria-expanded', li._open ? 'true' : 'false'); }
-    if(!on) li._open = false;
-  }
   function paint(){
     var tot = {C: 0, A: 0}, ok = {C: 0, A: 0};
     tasks.forEach(function(li){
       var on = isDone(li), s = li.closest('[data-s]').dataset.s;
       li.classList.toggle('done', on);
-      if(isLearnParent(li) || li.classList.contains('pl-cont')) foldDone(li, on);
       var cb = li.querySelector('.pl-cb input'); if(cb) cb.checked = on;
       if(li.dataset.test){
         var r = res[li.dataset.test], box = li.querySelector('.pl-res'), btn = li.querySelector('button.pl-test-btn');
