@@ -1085,10 +1085,10 @@ def build(site, data):
     return ''.join(h)
 
 
-ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read() if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
+ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261223h"
+THEME_V = "20261223i"
 
 
 def theme(page):
@@ -1149,7 +1149,11 @@ def write_hub_data(section):
                     tm_ = 'פותחים איתו את היום · לסירוגין' if art.index('-learn"') + 1 > art.index(li.group(1)) else 'לסירוגין עם הקורס השני'
                 one = dict(id=li.group(1), test=bool(li.group(2)), t=html.unescape(t), sub=sub, time=tm_)
                 if li.group(1).endswith('-learn'):      # הסעיפים - כדי לספור משימות כמו בלוח
-                    rest = art[li.start():]; one['secs'] = [f'{k}-sec-{x}' for x in re.findall(r'<li class="pl-sec" data-sid="([^"]+)"', rest[:rest.index('</ol>')])]
+                    rest = art[li.start():]; one['secs'] = []
+                    for x in rest[:rest.index('</ol>')].split('<li class="pl-sec"')[1:]:
+                        sid, mn = re.search(r'data-sid="([^"]+)" data-min="(\d+)"', x).groups()
+                        one['secs'].append(dict(id=f'{k}-sec-{sid}', min=int(mn), n=re.search(r'class="pl-sn">([^<]+)<', x).group(1),
+                                                q=[f'{k}-q-{h}' for h in re.findall(r'<a class="pl-qc" href="[^"]*#hl:([^"]+)"', x)]))
                 tasks.append(one)
             none = re.search(r'<li class="pl-none" data-s="%s">.*?<span class="pl-t">(.*?)</span>' % k, art, flags=re.S)
             day[k] = dict(tasks=tasks, note=html.unescape(none.group(1)) if none else '')

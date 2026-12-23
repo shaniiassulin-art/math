@@ -25,16 +25,88 @@
 "sub": "",
 "time": "פותחים איתו את היום · לסירוגין",
 "secs": [
-"C-sec-ex1-s1",
-"C-sec-ex1-s2",
-"C-sec-ex1-s3",
-"C-sec-ex1-s4",
-"C-sec-ex1-s5",
-"C-sec-ex1-s6",
-"C-sec-ex1-s7",
-"C-sec-ex1-s8",
-"C-sec-ex1-s9",
-"C-sec-ex1-s10"
+{
+"id": "C-sec-ex1-s1",
+"min": 30,
+"n": "1.1",
+"q": [
+"C-q-ex1-s1-sample",
+"C-q-ex1-s1-q2-sample"
+]
+},
+{
+"id": "C-sec-ex1-s2",
+"min": 20,
+"n": "1.2",
+"q": [
+"C-q-ex1-s2-sample"
+]
+},
+{
+"id": "C-sec-ex1-s3",
+"min": 20,
+"n": "1.3",
+"q": [
+"C-q-ex1-s3-sample"
+]
+},
+{
+"id": "C-sec-ex1-s4",
+"min": 30,
+"n": "1.4",
+"q": [
+"C-q-ex1-s4-sample",
+"C-q-ex1-s4-q2-sample"
+]
+},
+{
+"id": "C-sec-ex1-s5",
+"min": 20,
+"n": "1.5",
+"q": [
+"C-q-ex1-s5-sample"
+]
+},
+{
+"id": "C-sec-ex1-s6",
+"min": 20,
+"n": "1.6",
+"q": [
+"C-q-ex1-s6-sample"
+]
+},
+{
+"id": "C-sec-ex1-s7",
+"min": 20,
+"n": "1.7",
+"q": [
+"C-q-ex1-s7-sample"
+]
+},
+{
+"id": "C-sec-ex1-s8",
+"min": 20,
+"n": "1.8",
+"q": [
+"C-q-ex1-s8-sample"
+]
+},
+{
+"id": "C-sec-ex1-s9",
+"min": 20,
+"n": "1.9",
+"q": [
+"C-q-ex1-s9-sample"
+]
+},
+{
+"id": "C-sec-ex1-s10",
+"min": 20,
+"n": "1.10",
+"q": [
+"C-q-ex1-s10-sample"
+]
+}
 ]
 }
 ],
@@ -49,10 +121,38 @@
 "sub": "",
 "time": "לסירוגין עם הקורס השני",
 "secs": [
-"A-sec-ex1-s1",
-"A-sec-ex1-s2",
-"A-sec-ex1-s3",
-"A-sec-ex1-s4"
+{
+"id": "A-sec-ex1-s1",
+"min": 20,
+"n": "1.1",
+"q": [
+"A-q-ex1-s1-sample"
+]
+},
+{
+"id": "A-sec-ex1-s2",
+"min": 20,
+"n": "1.2",
+"q": [
+"A-q-ex1-s2-sample"
+]
+},
+{
+"id": "A-sec-ex1-s3",
+"min": 20,
+"n": "1.3",
+"q": [
+"A-q-ex1-s3-sample"
+]
+},
+{
+"id": "A-sec-ex1-s4",
+"min": 20,
+"n": "1.4",
+"q": [
+"A-q-ex1-s4-sample"
+]
+}
 ]
 }
 ],
@@ -78,15 +178,78 @@
 "sub": "",
 "time": "פותחים איתו את היום · לסירוגין",
 "secs": [
-"C-sec-ex1-s11",
-"C-sec-ex1-s12",
-"C-sec-ex1-s13",
-"C-sec-ex1-s14",
-"C-sec-ex1-s15",
-"C-sec-ex1-s16",
-"C-sec-ex1-s17",
-"C-sec-ex1-s18",
-"C-sec-ex1-s19"
+{
+"id": "C-sec-ex1-s11",
+"min": 20,
+"n": "1.11",
+"q": [
+"C-q-ex1-s11-sample"
+]
+},
+{
+"id": "C-sec-ex1-s12",
+"min": 20,
+"n": "1.12",
+"q": [
+"C-q-ex1-s12-sample"
+]
+},
+{
+"id": "C-sec-ex1-s13",
+"min": 20,
+"n": "1.13",
+"q": [
+"C-q-ex1-s13-sample"
+]
+},
+{
+"id": "C-sec-ex1-s14",
+"min": 20,
+"n": "1.14",
+"q": [
+"C-q-ex1-s14-sample"
+]
+},
+{
+"id": "C-sec-ex1-s15",
+"min": 20,
+"n": "1.15",
+"q": [
+"C-q-ex1-s15-sample"
+]
+},
+{
+"id": "C-sec-ex1-s16",
+"min": 20,
+"n": "1.16",
+"q": [
+"C-q-ex1-s16-sample"
+]
+},
+{
+"id": "C-sec-ex1-s17",
+"min": 20,
+"n": "1.17",
+"q": [
+"C-q-ex1-s17-sample"
+]
+},
+{
+"id": "C-sec-ex1-s18",
+"min": 20,
+"n": "1.18",
+"q": [
+"C-q-ex1-s18-sample"
+]
+},
+{
+"id": "C-sec-ex1-s19",
+"min": 20,
+"n": "1.19",
+"q": [
+"C-q-ex1-s19-sample"
+]
+}
 ]
 }
 ],
@@ -108,11 +271,50 @@
 "sub": "",
 "time": "לסירוגין עם הקורס השני",
 "secs": [
-"A-sec-ex1-s5",
-"A-sec-ex1-s6",
-"A-sec-ex1-s7",
-"A-sec-ex1-s8",
-"A-sec-ex1-s9"
+{
+"id": "A-sec-ex1-s5",
+"min": 20,
+"n": "1.5",
+"q": [
+"A-q-ex1-s5-sample"
+]
+},
+{
+"id": "A-sec-ex1-s6",
+"min": 30,
+"n": "1.6",
+"q": [
+"A-q-ex1-s6-sample",
+"A-q-ex1-s6-q2-sample"
+]
+},
+{
+"id": "A-sec-ex1-s7",
+"min": 30,
+"n": "1.7",
+"q": [
+"A-q-ex1-s7-sample",
+"A-q-ex1-s7-q2-sample"
+]
+},
+{
+"id": "A-sec-ex1-s8",
+"min": 30,
+"n": "1.8",
+"q": [
+"A-q-ex1-s8-sample",
+"A-q-ex1-s8-q3-sample"
+]
+},
+{
+"id": "A-sec-ex1-s9",
+"min": 30,
+"n": "1.9",
+"q": [
+"A-q-ex1-s9-sample",
+"A-q-ex1-s9-q4-sample"
+]
+}
 ]
 }
 ],
@@ -131,15 +333,82 @@
 "sub": "",
 "time": "פותחים איתו את היום · לסירוגין",
 "secs": [
-"C-sec-ex2-s1",
-"C-sec-ex2-s2",
-"C-sec-ex2-s3",
-"C-sec-ex2-s4",
-"C-sec-ex2-s5",
-"C-sec-ex2-s6",
-"C-sec-ex2-s7",
-"C-sec-ex2-s8",
-"C-sec-ex2-s9"
+{
+"id": "C-sec-ex2-s1",
+"min": 20,
+"n": "2.1",
+"q": [
+"C-q-ex2-s1-sample"
+]
+},
+{
+"id": "C-sec-ex2-s2",
+"min": 30,
+"n": "2.2",
+"q": [
+"C-q-ex2-s2-sample",
+"C-q-ex2-s2-q2-sample"
+]
+},
+{
+"id": "C-sec-ex2-s3",
+"min": 20,
+"n": "2.3",
+"q": [
+"C-q-ex2-s3-sample"
+]
+},
+{
+"id": "C-sec-ex2-s4",
+"min": 20,
+"n": "2.4",
+"q": [
+"C-q-ex2-s4-sample"
+]
+},
+{
+"id": "C-sec-ex2-s5",
+"min": 20,
+"n": "2.5",
+"q": [
+"C-q-ex2-s5-sample"
+]
+},
+{
+"id": "C-sec-ex2-s6",
+"min": 30,
+"n": "2.6",
+"q": [
+"C-q-ex2-s6-sample",
+"C-q-ex2-s6-q2-sample"
+]
+},
+{
+"id": "C-sec-ex2-s7",
+"min": 20,
+"n": "2.7",
+"q": [
+"C-q-ex2-s7-sample"
+]
+},
+{
+"id": "C-sec-ex2-s8",
+"min": 30,
+"n": "2.8",
+"q": [
+"C-q-ex2-s8-sample",
+"C-q-ex2-s8-q2-sample"
+]
+},
+{
+"id": "C-sec-ex2-s9",
+"min": 30,
+"n": "2.9",
+"q": [
+"C-q-ex2-s9-sample",
+"C-q-ex2-s9-q2-sample"
+]
+}
 ]
 }
 ],
@@ -154,11 +423,48 @@
 "sub": "",
 "time": "לסירוגין עם הקורס השני",
 "secs": [
-"A-sec-ex1-s10",
-"A-sec-ex1-s11",
-"A-sec-ex1-s12",
-"A-sec-ex1-s13",
-"A-sec-ex1-s14"
+{
+"id": "A-sec-ex1-s10",
+"min": 30,
+"n": "1.10",
+"q": [
+"A-q-ex1-s10-sample",
+"A-q-ex1-s10-q2-sample"
+]
+},
+{
+"id": "A-sec-ex1-s11",
+"min": 30,
+"n": "1.11",
+"q": [
+"A-q-ex1-s11-sample",
+"A-q-ex1-s11-q2-sample"
+]
+},
+{
+"id": "A-sec-ex1-s12",
+"min": 20,
+"n": "1.12",
+"q": [
+"A-q-ex1-s12-sample"
+]
+},
+{
+"id": "A-sec-ex1-s13",
+"min": 20,
+"n": "1.13",
+"q": [
+"A-q-ex1-s13-sample"
+]
+},
+{
+"id": "A-sec-ex1-s14",
+"min": 20,
+"n": "1.14",
+"q": [
+"A-q-ex1-s14-sample"
+]
+}
 ]
 }
 ],
@@ -177,17 +483,96 @@
 "sub": "",
 "time": "פותחים איתו את היום · לסירוגין",
 "secs": [
-"C-sec-ex2-s10",
-"C-sec-ex2-s11",
-"C-sec-ex2-s12",
-"C-sec-ex2-s13",
-"C-sec-ex2-s14",
-"C-sec-ex3-s1",
-"C-sec-ex3-s2",
-"C-sec-ex3-s3",
-"C-sec-ex3-s4",
-"C-sec-ex3-s5",
-"C-sec-ex3-s6"
+{
+"id": "C-sec-ex2-s10",
+"min": 20,
+"n": "2.10",
+"q": [
+"C-q-ex2-s10-sample"
+]
+},
+{
+"id": "C-sec-ex2-s11",
+"min": 20,
+"n": "2.11",
+"q": [
+"C-q-ex2-s11-sample"
+]
+},
+{
+"id": "C-sec-ex2-s12",
+"min": 20,
+"n": "2.12",
+"q": [
+"C-q-ex2-s12-sample"
+]
+},
+{
+"id": "C-sec-ex2-s13",
+"min": 20,
+"n": "2.13",
+"q": [
+"C-q-ex2-s13-sample"
+]
+},
+{
+"id": "C-sec-ex2-s14",
+"min": 20,
+"n": "2.14",
+"q": [
+"C-q-ex2-s14-sample"
+]
+},
+{
+"id": "C-sec-ex3-s1",
+"min": 20,
+"n": "3.1",
+"q": [
+"C-q-ex3-s1-sample"
+]
+},
+{
+"id": "C-sec-ex3-s2",
+"min": 30,
+"n": "3.2",
+"q": [
+"C-q-ex3-s2-sample",
+"C-q-ex3-s2-q2-sample"
+]
+},
+{
+"id": "C-sec-ex3-s3",
+"min": 20,
+"n": "3.3",
+"q": [
+"C-q-ex3-s3-sample"
+]
+},
+{
+"id": "C-sec-ex3-s4",
+"min": 30,
+"n": "3.4",
+"q": [
+"C-q-ex3-s4-sample",
+"C-q-ex3-s4-q2-sample"
+]
+},
+{
+"id": "C-sec-ex3-s5",
+"min": 20,
+"n": "3.5",
+"q": [
+"C-q-ex3-s5-sample"
+]
+},
+{
+"id": "C-sec-ex3-s6",
+"min": 20,
+"n": "3.6",
+"q": [
+"C-q-ex3-s6-sample"
+]
+}
 ]
 }
 ],
@@ -202,13 +587,63 @@
 "sub": "",
 "time": "לסירוגין עם הקורס השני",
 "secs": [
-"A-sec-ex2-s1",
-"A-sec-ex2-s2",
-"A-sec-ex2-s3",
-"A-sec-ex2-s4",
-"A-sec-ex2-s5",
-"A-sec-ex2-s6",
-"A-sec-ex2-s7"
+{
+"id": "A-sec-ex2-s1",
+"min": 20,
+"n": "2.1",
+"q": [
+"A-q-ex2-s1-sample"
+]
+},
+{
+"id": "A-sec-ex2-s2",
+"min": 20,
+"n": "2.2",
+"q": [
+"A-q-ex2-s2-sample"
+]
+},
+{
+"id": "A-sec-ex2-s3",
+"min": 20,
+"n": "2.3",
+"q": [
+"A-q-ex2-s3-sample"
+]
+},
+{
+"id": "A-sec-ex2-s4",
+"min": 20,
+"n": "2.4",
+"q": [
+"A-q-ex2-s4-sample"
+]
+},
+{
+"id": "A-sec-ex2-s5",
+"min": 30,
+"n": "2.5",
+"q": [
+"A-q-ex2-s5-sample",
+"A-q-ex2-s5-q2-sample"
+]
+},
+{
+"id": "A-sec-ex2-s6",
+"min": 20,
+"n": "2.6",
+"q": [
+"A-q-ex2-s6-sample"
+]
+},
+{
+"id": "A-sec-ex2-s7",
+"min": 20,
+"n": "2.7",
+"q": [
+"A-q-ex2-s7-sample"
+]
+}
 ]
 }
 ],
@@ -227,16 +662,87 @@
 "sub": "",
 "time": "לסירוגין עם הקורס השני",
 "secs": [
-"C-sec-ex3-s7",
-"C-sec-ex3-s8",
-"C-sec-ex3-s9",
-"C-sec-ex3-s10",
-"C-sec-ex3-s11",
-"C-sec-ex3-s12",
-"C-sec-ex3-s13",
-"C-sec-ex3-s14",
-"C-sec-ex3-s15",
-"C-sec-ex4-s1"
+{
+"id": "C-sec-ex3-s7",
+"min": 20,
+"n": "3.7",
+"q": [
+"C-q-ex3-s7-sample"
+]
+},
+{
+"id": "C-sec-ex3-s8",
+"min": 20,
+"n": "3.8",
+"q": [
+"C-q-ex3-s8-sample"
+]
+},
+{
+"id": "C-sec-ex3-s9",
+"min": 20,
+"n": "3.9",
+"q": [
+"C-q-ex3-s9-sample"
+]
+},
+{
+"id": "C-sec-ex3-s10",
+"min": 20,
+"n": "3.10",
+"q": [
+"C-q-ex3-s10-sample"
+]
+},
+{
+"id": "C-sec-ex3-s11",
+"min": 20,
+"n": "3.11",
+"q": [
+"C-q-ex3-s11-sample"
+]
+},
+{
+"id": "C-sec-ex3-s12",
+"min": 20,
+"n": "3.12",
+"q": [
+"C-q-ex3-s12-sample"
+]
+},
+{
+"id": "C-sec-ex3-s13",
+"min": 20,
+"n": "3.13",
+"q": [
+"C-q-ex3-s13-sample"
+]
+},
+{
+"id": "C-sec-ex3-s14",
+"min": 20,
+"n": "3.14",
+"q": [
+"C-q-ex3-s14-sample"
+]
+},
+{
+"id": "C-sec-ex3-s15",
+"min": 20,
+"n": "3.15",
+"q": [
+"C-q-ex3-s15-sample"
+]
+},
+{
+"id": "C-sec-ex4-s1",
+"min": 30,
+"n": "4.1",
+"q": [
+"C-q-ex4-s1-sample",
+"C-q-ex4-s1-q2-sample"
+]
+}
 ]
 }
 ],
@@ -251,11 +757,46 @@
 "sub": "",
 "time": "פותחים איתו את היום · לסירוגין",
 "secs": [
-"A-sec-ex2-s8",
-"A-sec-ex3-s1",
-"A-sec-ex3-s2",
-"A-sec-ex3-s3",
-"A-sec-ex3-s4"
+{
+"id": "A-sec-ex2-s8",
+"min": 20,
+"n": "2.8",
+"q": [
+"A-q-ex2-s8-sample"
+]
+},
+{
+"id": "A-sec-ex3-s1",
+"min": 25,
+"n": "3.1",
+"q": [
+"A-q-ex3-s1-sample"
+]
+},
+{
+"id": "A-sec-ex3-s2",
+"min": 25,
+"n": "3.2",
+"q": [
+"A-q-ex3-s2-sample"
+]
+},
+{
+"id": "A-sec-ex3-s3",
+"min": 25,
+"n": "3.3",
+"q": [
+"A-q-ex3-s3-sample"
+]
+},
+{
+"id": "A-sec-ex3-s4",
+"min": 25,
+"n": "3.4",
+"q": [
+"A-q-ex3-s4-sample"
+]
+}
 ]
 },
 {
@@ -281,16 +822,91 @@
 "sub": "",
 "time": "פותחים איתו את היום · לסירוגין",
 "secs": [
-"C-sec-ex4-s2",
-"C-sec-ex4-s3",
-"C-sec-ex4-s4",
-"C-sec-ex4-s5",
-"C-sec-ex4-s6",
-"C-sec-ex4-s7",
-"C-sec-ex4-s8",
-"C-sec-ex4-s9",
-"C-sec-ex4-s10",
-"C-sec-ex4-s11"
+{
+"id": "C-sec-ex4-s2",
+"min": 20,
+"n": "4.2",
+"q": [
+"C-q-ex4-s2-sample"
+]
+},
+{
+"id": "C-sec-ex4-s3",
+"min": 30,
+"n": "4.3",
+"q": [
+"C-q-ex4-s3-sample",
+"C-q-ex4-s3-q2-sample"
+]
+},
+{
+"id": "C-sec-ex4-s4",
+"min": 20,
+"n": "4.4",
+"q": [
+"C-q-ex4-s4-sample"
+]
+},
+{
+"id": "C-sec-ex4-s5",
+"min": 20,
+"n": "4.5",
+"q": [
+"C-q-ex4-s5-sample"
+]
+},
+{
+"id": "C-sec-ex4-s6",
+"min": 20,
+"n": "4.6",
+"q": [
+"C-q-ex4-s6-sample"
+]
+},
+{
+"id": "C-sec-ex4-s7",
+"min": 20,
+"n": "4.7",
+"q": [
+"C-q-ex4-s7-sample"
+]
+},
+{
+"id": "C-sec-ex4-s8",
+"min": 30,
+"n": "4.8",
+"q": [
+"C-q-ex4-s8-sample",
+"C-q-ex4-s8-q2-sample"
+]
+},
+{
+"id": "C-sec-ex4-s9",
+"min": 20,
+"n": "4.9",
+"q": [
+"C-q-ex4-s9-sample"
+]
+},
+{
+"id": "C-sec-ex4-s10",
+"min": 20,
+"n": "4.10",
+"q": [
+"C-q-ex4-s10-sample"
+]
+},
+{
+"id": "C-sec-ex4-s11",
+"min": 50,
+"n": "4.11",
+"q": [
+"C-q-ex4-s11-sample",
+"C-q-ex4-s11-q2-sample",
+"C-q-ex4-s11-q3-sample",
+"C-q-ex4-s11-q4-sample"
+]
+}
 ]
 }
 ],
@@ -305,11 +921,48 @@
 "sub": "",
 "time": "לסירוגין עם הקורס השני",
 "secs": [
-"A-sec-ex4-s1",
-"A-sec-ex4-s2",
-"A-sec-ex4-s3",
-"A-sec-ex4-s4",
-"A-sec-ex4-s5"
+{
+"id": "A-sec-ex4-s1",
+"min": 40,
+"n": "4.1",
+"q": [
+"A-q-ex4-s1-sample",
+"A-q-ex4-s1-q2-sample"
+]
+},
+{
+"id": "A-sec-ex4-s2",
+"min": 25,
+"n": "4.2",
+"q": [
+"A-q-ex4-s2-sample"
+]
+},
+{
+"id": "A-sec-ex4-s3",
+"min": 25,
+"n": "4.3",
+"q": [
+"A-q-ex4-s3-sample"
+]
+},
+{
+"id": "A-sec-ex4-s4",
+"min": 25,
+"n": "4.4",
+"q": [
+"A-q-ex4-s4-sample"
+]
+},
+{
+"id": "A-sec-ex4-s5",
+"min": 40,
+"n": "4.5",
+"q": [
+"A-q-ex4-s5-sample",
+"A-q-ex4-s5-q2-sample"
+]
+}
 ]
 }
 ],
@@ -328,14 +981,71 @@
 "sub": "",
 "time": "לסירוגין עם הקורס השני",
 "secs": [
-"C-sec-ex4-s12",
-"C-sec-ex4-s13",
-"C-sec-ex4-s14",
-"C-sec-ex4-s15",
-"C-sec-ex5-s1",
-"C-sec-ex5-s2",
-"C-sec-ex5-s3",
-"C-sec-ex5-s4"
+{
+"id": "C-sec-ex4-s12",
+"min": 20,
+"n": "4.12",
+"q": [
+"C-q-ex4-s12-sample"
+]
+},
+{
+"id": "C-sec-ex4-s13",
+"min": 20,
+"n": "4.13",
+"q": [
+"C-q-ex4-s13-sample"
+]
+},
+{
+"id": "C-sec-ex4-s14",
+"min": 20,
+"n": "4.14",
+"q": [
+"C-q-ex4-s14-sample"
+]
+},
+{
+"id": "C-sec-ex4-s15",
+"min": 20,
+"n": "4.15",
+"q": [
+"C-q-ex4-s15-sample"
+]
+},
+{
+"id": "C-sec-ex5-s1",
+"min": 40,
+"n": "5.1",
+"q": [
+"C-q-ex5-s1-sample",
+"C-q-ex5-s1-q2-sample"
+]
+},
+{
+"id": "C-sec-ex5-s2",
+"min": 25,
+"n": "5.2",
+"q": [
+"C-q-ex5-s2-sample"
+]
+},
+{
+"id": "C-sec-ex5-s3",
+"min": 25,
+"n": "5.3",
+"q": [
+"C-q-ex5-s3-sample"
+]
+},
+{
+"id": "C-sec-ex5-s4",
+"min": 25,
+"n": "5.4",
+"q": [
+"C-q-ex5-s4-sample"
+]
+}
 ]
 },
 {
@@ -357,11 +1067,47 @@
 "sub": "",
 "time": "פותחים איתו את היום · לסירוגין",
 "secs": [
-"A-sec-ex4-s6",
-"A-sec-ex4-s7",
-"A-sec-ex5-s1",
-"A-sec-ex5-s2",
-"A-sec-ex5-s3"
+{
+"id": "A-sec-ex4-s6",
+"min": 25,
+"n": "4.6",
+"q": [
+"A-q-ex4-s6-sample"
+]
+},
+{
+"id": "A-sec-ex4-s7",
+"min": 25,
+"n": "4.7",
+"q": [
+"A-q-ex4-s7-sample"
+]
+},
+{
+"id": "A-sec-ex5-s1",
+"min": 25,
+"n": "5.1",
+"q": [
+"A-q-ex5-s1-sample"
+]
+},
+{
+"id": "A-sec-ex5-s2",
+"min": 25,
+"n": "5.2",
+"q": [
+"A-q-ex5-s2-sample"
+]
+},
+{
+"id": "A-sec-ex5-s3",
+"min": 40,
+"n": "5.3",
+"q": [
+"A-q-ex5-s3-sample",
+"A-q-ex5-s3-q2-sample"
+]
+}
 ]
 }
 ],
@@ -380,13 +1126,62 @@
 "sub": "",
 "time": "פותחים איתו את היום · לסירוגין",
 "secs": [
-"C-sec-ex5-s5",
-"C-sec-ex6-s1",
-"C-sec-ex6-s2",
-"C-sec-ex6-s3",
-"C-sec-ex6-s4",
-"C-sec-ex6-s5",
-"C-sec-ex6-s6"
+{
+"id": "C-sec-ex5-s5",
+"min": 25,
+"n": "5.5",
+"q": [
+"C-q-ex5-s5-sample"
+]
+},
+{
+"id": "C-sec-ex6-s1",
+"min": 25,
+"n": "6.1",
+"q": [
+"C-q-ex6-s1-sample"
+]
+},
+{
+"id": "C-sec-ex6-s2",
+"min": 25,
+"n": "6.2",
+"q": [
+"C-q-ex6-s2-sample"
+]
+},
+{
+"id": "C-sec-ex6-s3",
+"min": 25,
+"n": "6.3",
+"q": [
+"C-q-ex6-s3-sample"
+]
+},
+{
+"id": "C-sec-ex6-s4",
+"min": 25,
+"n": "6.4",
+"q": [
+"C-q-ex6-s4-sample"
+]
+},
+{
+"id": "C-sec-ex6-s5",
+"min": 25,
+"n": "6.5",
+"q": [
+"C-q-ex6-s5-sample"
+]
+},
+{
+"id": "C-sec-ex6-s6",
+"min": 25,
+"n": "6.6",
+"q": [
+"C-q-ex6-s6-sample"
+]
+}
 ]
 },
 {
@@ -408,10 +1203,39 @@
 "sub": "",
 "time": "לסירוגין עם הקורס השני",
 "secs": [
-"A-sec-ex5-s4",
-"A-sec-ex5-s5",
-"A-sec-ex6-s1",
-"A-sec-ex6-s2"
+{
+"id": "A-sec-ex5-s4",
+"min": 25,
+"n": "5.4",
+"q": [
+"A-q-ex5-s4-sample"
+]
+},
+{
+"id": "A-sec-ex5-s5",
+"min": 25,
+"n": "5.5",
+"q": [
+"A-q-ex5-s5-sample"
+]
+},
+{
+"id": "A-sec-ex6-s1",
+"min": 40,
+"n": "6.1",
+"q": [
+"A-q-ex6-s1-sample",
+"A-q-ex6-s1-q2-sample"
+]
+},
+{
+"id": "A-sec-ex6-s2",
+"min": 25,
+"n": "6.2",
+"q": [
+"A-q-ex6-s2-sample"
+]
+}
 ]
 }
 ],
@@ -430,13 +1254,63 @@
 "sub": "",
 "time": "לסירוגין עם הקורס השני",
 "secs": [
-"C-sec-ex6-s7",
-"C-sec-ex7-s1",
-"C-sec-ex7-s2",
-"C-sec-ex7-s3",
-"C-sec-ex7-s4",
-"C-sec-ex7-s5",
-"C-sec-ex7-s6"
+{
+"id": "C-sec-ex6-s7",
+"min": 25,
+"n": "6.7",
+"q": [
+"C-q-ex6-s7-sample"
+]
+},
+{
+"id": "C-sec-ex7-s1",
+"min": 40,
+"n": "7.1",
+"q": [
+"C-q-ex7-s1-sample",
+"C-q-ex7-s1-q2-sample"
+]
+},
+{
+"id": "C-sec-ex7-s2",
+"min": 25,
+"n": "7.2",
+"q": [
+"C-q-ex7-s2-sample"
+]
+},
+{
+"id": "C-sec-ex7-s3",
+"min": 25,
+"n": "7.3",
+"q": [
+"C-q-ex7-s3-sample"
+]
+},
+{
+"id": "C-sec-ex7-s4",
+"min": 25,
+"n": "7.4",
+"q": [
+"C-q-ex7-s4-sample"
+]
+},
+{
+"id": "C-sec-ex7-s5",
+"min": 25,
+"n": "7.5",
+"q": [
+"C-q-ex7-s5-sample"
+]
+},
+{
+"id": "C-sec-ex7-s6",
+"min": 25,
+"n": "7.6",
+"q": [
+"C-q-ex7-s6-sample"
+]
+}
 ]
 },
 {
@@ -458,10 +1332,39 @@
 "sub": "",
 "time": "פותחים איתו את היום · לסירוגין",
 "secs": [
-"A-sec-ex6-s3",
-"A-sec-ex6-s4",
-"A-sec-ex6-s5",
-"A-sec-ex6-s6"
+{
+"id": "A-sec-ex6-s3",
+"min": 40,
+"n": "6.3",
+"q": [
+"A-q-ex6-s3-sample",
+"A-q-ex6-s3-q2-sample"
+]
+},
+{
+"id": "A-sec-ex6-s4",
+"min": 25,
+"n": "6.4",
+"q": [
+"A-q-ex6-s4-sample"
+]
+},
+{
+"id": "A-sec-ex6-s5",
+"min": 25,
+"n": "6.5",
+"q": [
+"A-q-ex6-s5-sample"
+]
+},
+{
+"id": "A-sec-ex6-s6",
+"min": 25,
+"n": "6.6",
+"q": [
+"A-q-ex6-s6-sample"
+]
+}
 ]
 },
 {
@@ -487,12 +1390,54 @@
 "sub": "",
 "time": "פותחים איתו את היום · לסירוגין",
 "secs": [
-"C-sec-ex7-s7",
-"C-sec-ex8-s1",
-"C-sec-ex8-s2",
-"C-sec-ex8-s3",
-"C-sec-ex8-s4",
-"C-sec-ex8-s5"
+{
+"id": "C-sec-ex7-s7",
+"min": 25,
+"n": "7.7",
+"q": [
+"C-q-ex7-s7-sample"
+]
+},
+{
+"id": "C-sec-ex8-s1",
+"min": 25,
+"n": "8.1",
+"q": [
+"C-q-ex8-s1-sample"
+]
+},
+{
+"id": "C-sec-ex8-s2",
+"min": 25,
+"n": "8.2",
+"q": [
+"C-q-ex8-s2-sample"
+]
+},
+{
+"id": "C-sec-ex8-s3",
+"min": 25,
+"n": "8.3",
+"q": [
+"C-q-ex8-s3-sample"
+]
+},
+{
+"id": "C-sec-ex8-s4",
+"min": 25,
+"n": "8.4",
+"q": [
+"C-q-ex8-s4-sample"
+]
+},
+{
+"id": "C-sec-ex8-s5",
+"min": 25,
+"n": "8.5",
+"q": [
+"C-q-ex8-s5-sample"
+]
+}
 ]
 },
 {
@@ -521,9 +1466,31 @@
 "sub": "",
 "time": "לסירוגין עם הקורס השני",
 "secs": [
-"A-sec-ex7-s1",
-"A-sec-ex7-s2",
-"A-sec-ex7-s3"
+{
+"id": "A-sec-ex7-s1",
+"min": 40,
+"n": "7.1",
+"q": [
+"A-q-ex7-s1-sample",
+"A-q-ex7-s1-q2-sample"
+]
+},
+{
+"id": "A-sec-ex7-s2",
+"min": 25,
+"n": "7.2",
+"q": [
+"A-q-ex7-s2-sample"
+]
+},
+{
+"id": "A-sec-ex7-s3",
+"min": 25,
+"n": "7.3",
+"q": [
+"A-q-ex7-s3-sample"
+]
+}
 ]
 },
 {
@@ -549,12 +1516,54 @@
 "sub": "",
 "time": "לסירוגין עם הקורס השני",
 "secs": [
-"C-sec-ex8-s6",
-"C-sec-ex9-s1",
-"C-sec-ex9-s2",
-"C-sec-ex9-s3",
-"C-sec-ex9-s4",
-"C-sec-ex10-s1"
+{
+"id": "C-sec-ex8-s6",
+"min": 25,
+"n": "8.6",
+"q": [
+"C-q-ex8-s6-sample"
+]
+},
+{
+"id": "C-sec-ex9-s1",
+"min": 25,
+"n": "9.1",
+"q": [
+"C-q-ex9-s1-sample"
+]
+},
+{
+"id": "C-sec-ex9-s2",
+"min": 25,
+"n": "9.2",
+"q": [
+"C-q-ex9-s2-sample"
+]
+},
+{
+"id": "C-sec-ex9-s3",
+"min": 25,
+"n": "9.3",
+"q": [
+"C-q-ex9-s3-sample"
+]
+},
+{
+"id": "C-sec-ex9-s4",
+"min": 25,
+"n": "9.4",
+"q": [
+"C-q-ex9-s4-sample"
+]
+},
+{
+"id": "C-sec-ex10-s1",
+"min": 25,
+"n": "10.1",
+"q": [
+"C-q-ex10-s1-sample"
+]
+}
 ]
 },
 {
@@ -576,10 +1585,39 @@
 "sub": "",
 "time": "פותחים איתו את היום · לסירוגין",
 "secs": [
-"A-sec-ex7-s4",
-"A-sec-ex7-s5",
-"A-sec-ex7-s6",
-"A-sec-ex8-s1"
+{
+"id": "A-sec-ex7-s4",
+"min": 25,
+"n": "7.4",
+"q": [
+"A-q-ex7-s4-sample"
+]
+},
+{
+"id": "A-sec-ex7-s5",
+"min": 25,
+"n": "7.5",
+"q": [
+"A-q-ex7-s5-sample"
+]
+},
+{
+"id": "A-sec-ex7-s6",
+"min": 40,
+"n": "7.6",
+"q": [
+"A-q-ex7-s6-sample",
+"A-q-ex7-s6-q2-sample"
+]
+},
+{
+"id": "A-sec-ex8-s1",
+"min": 25,
+"n": "8.1",
+"q": [
+"A-q-ex8-s1-sample"
+]
+}
 ]
 },
 {
@@ -605,11 +1643,47 @@
 "sub": "",
 "time": "פותחים איתו את היום · לסירוגין",
 "secs": [
-"C-sec-ex10-s2",
-"C-sec-ex10-s3",
-"C-sec-ex10-s4",
-"C-sec-ex11-s1",
-"C-sec-ex11-s2"
+{
+"id": "C-sec-ex10-s2",
+"min": 25,
+"n": "10.2",
+"q": [
+"C-q-ex10-s2-sample"
+]
+},
+{
+"id": "C-sec-ex10-s3",
+"min": 25,
+"n": "10.3",
+"q": [
+"C-q-ex10-s3-sample"
+]
+},
+{
+"id": "C-sec-ex10-s4",
+"min": 40,
+"n": "10.4",
+"q": [
+"C-q-ex10-s4-sample",
+"C-q-ex10-s4-q2-sample"
+]
+},
+{
+"id": "C-sec-ex11-s1",
+"min": 25,
+"n": "11.1",
+"q": [
+"C-q-ex11-s1-sample"
+]
+},
+{
+"id": "C-sec-ex11-s2",
+"min": 25,
+"n": "11.2",
+"q": [
+"C-q-ex11-s2-sample"
+]
+}
 ]
 },
 {
@@ -631,10 +1705,39 @@
 "sub": "",
 "time": "לסירוגין עם הקורס השני",
 "secs": [
-"A-sec-ex8-s2",
-"A-sec-ex8-s3",
-"A-sec-ex9-s1",
-"A-sec-ex9-s2"
+{
+"id": "A-sec-ex8-s2",
+"min": 25,
+"n": "8.2",
+"q": [
+"A-q-ex8-s2-sample"
+]
+},
+{
+"id": "A-sec-ex8-s3",
+"min": 25,
+"n": "8.3",
+"q": [
+"A-q-ex8-s3-sample"
+]
+},
+{
+"id": "A-sec-ex9-s1",
+"min": 40,
+"n": "9.1",
+"q": [
+"A-q-ex9-s1-sample",
+"A-q-ex9-s1-q2-sample"
+]
+},
+{
+"id": "A-sec-ex9-s2",
+"min": 25,
+"n": "9.2",
+"q": [
+"A-q-ex9-s2-sample"
+]
+}
 ]
 },
 {
@@ -660,13 +1763,63 @@
 "sub": "",
 "time": "לסירוגין עם הקורס השני",
 "secs": [
-"C-sec-ex11-s3",
-"C-sec-ex11-s4",
-"C-sec-ex11-s5",
-"C-sec-ex11-s6",
-"C-sec-ex11-s7",
-"C-sec-ex11-s8",
-"C-sec-ex11-s9"
+{
+"id": "C-sec-ex11-s3",
+"min": 25,
+"n": "11.3",
+"q": [
+"C-q-ex11-s3-sample"
+]
+},
+{
+"id": "C-sec-ex11-s4",
+"min": 25,
+"n": "11.4",
+"q": [
+"C-q-ex11-s4-sample"
+]
+},
+{
+"id": "C-sec-ex11-s5",
+"min": 25,
+"n": "11.5",
+"q": [
+"C-q-ex11-s5-sample"
+]
+},
+{
+"id": "C-sec-ex11-s6",
+"min": 40,
+"n": "11.6",
+"q": [
+"C-q-ex11-s6-sample",
+"C-q-ex11-s6-q2-sample"
+]
+},
+{
+"id": "C-sec-ex11-s7",
+"min": 25,
+"n": "11.7",
+"q": [
+"C-q-ex11-s7-sample"
+]
+},
+{
+"id": "C-sec-ex11-s8",
+"min": 25,
+"n": "11.8",
+"q": [
+"C-q-ex11-s8-sample"
+]
+},
+{
+"id": "C-sec-ex11-s9",
+"min": 25,
+"n": "11.9",
+"q": [
+"C-q-ex11-s9-sample"
+]
+}
 ]
 }
 ],
@@ -681,11 +1834,47 @@
 "sub": "",
 "time": "פותחים איתו את היום · לסירוגין",
 "secs": [
-"A-sec-ex9-s3",
-"A-sec-ex9-s4",
-"A-sec-ex9-s5",
-"A-sec-ex9-s6",
-"A-sec-ex9-s7"
+{
+"id": "A-sec-ex9-s3",
+"min": 25,
+"n": "9.3",
+"q": [
+"A-q-ex9-s3-sample"
+]
+},
+{
+"id": "A-sec-ex9-s4",
+"min": 25,
+"n": "9.4",
+"q": [
+"A-q-ex9-s4-sample"
+]
+},
+{
+"id": "A-sec-ex9-s5",
+"min": 25,
+"n": "9.5",
+"q": [
+"A-q-ex9-s5-sample"
+]
+},
+{
+"id": "A-sec-ex9-s6",
+"min": 40,
+"n": "9.6",
+"q": [
+"A-q-ex9-s6-sample",
+"A-q-ex9-s6-q2-sample"
+]
+},
+{
+"id": "A-sec-ex9-s7",
+"min": 25,
+"n": "9.7",
+"q": [
+"A-q-ex9-s7-q2-sample"
+]
+}
 ]
 },
 {
@@ -711,15 +1900,78 @@
 "sub": "",
 "time": "פותחים איתו את היום · לסירוגין",
 "secs": [
-"C-sec-ex11-s10",
-"C-sec-ex12-s1",
-"C-sec-ex12-s2",
-"C-sec-ex12-s3",
-"C-sec-ex12-s4",
-"C-sec-ex12-s5",
-"C-sec-ex12-s6",
-"C-sec-ex12-s7",
-"C-sec-ex12-s8"
+{
+"id": "C-sec-ex11-s10",
+"min": 25,
+"n": "11.10",
+"q": [
+"C-q-ex11-s10-sample"
+]
+},
+{
+"id": "C-sec-ex12-s1",
+"min": 25,
+"n": "12.1",
+"q": [
+"C-q-ex12-s1-sample"
+]
+},
+{
+"id": "C-sec-ex12-s2",
+"min": 25,
+"n": "12.2",
+"q": [
+"C-q-ex12-s2-sample"
+]
+},
+{
+"id": "C-sec-ex12-s3",
+"min": 25,
+"n": "12.3",
+"q": [
+"C-q-ex12-s3-sample"
+]
+},
+{
+"id": "C-sec-ex12-s4",
+"min": 25,
+"n": "12.4",
+"q": [
+"C-q-ex12-s4-sample"
+]
+},
+{
+"id": "C-sec-ex12-s5",
+"min": 25,
+"n": "12.5",
+"q": [
+"C-q-ex12-s5-sample"
+]
+},
+{
+"id": "C-sec-ex12-s6",
+"min": 25,
+"n": "12.6",
+"q": [
+"C-q-ex12-s6-sample"
+]
+},
+{
+"id": "C-sec-ex12-s7",
+"min": 25,
+"n": "12.7",
+"q": [
+"C-q-ex12-s7-sample"
+]
+},
+{
+"id": "C-sec-ex12-s8",
+"min": 25,
+"n": "12.8",
+"q": [
+"C-q-ex12-s8-sample"
+]
+}
 ]
 },
 {
@@ -741,10 +1993,39 @@
 "sub": "",
 "time": "לסירוגין עם הקורס השני",
 "secs": [
-"A-sec-ex10-s1",
-"A-sec-ex10-s2",
-"A-sec-ex10-s3",
-"A-sec-ex10-s4"
+{
+"id": "A-sec-ex10-s1",
+"min": 25,
+"n": "10.1",
+"q": [
+"A-q-ex10-s1-sample"
+]
+},
+{
+"id": "A-sec-ex10-s2",
+"min": 40,
+"n": "10.2",
+"q": [
+"A-q-ex10-s2-sample",
+"A-q-ex10-s2-q2-sample"
+]
+},
+{
+"id": "A-sec-ex10-s3",
+"min": 25,
+"n": "10.3",
+"q": [
+"A-q-ex10-s3-sample"
+]
+},
+{
+"id": "A-sec-ex10-s4",
+"min": 25,
+"n": "10.4",
+"q": [
+"A-q-ex10-s4-sample"
+]
+}
 ]
 }
 ],
@@ -763,11 +2044,46 @@
 "sub": "",
 "time": "לסירוגין עם הקורס השני",
 "secs": [
-"C-sec-ex12-s9",
-"C-sec-ex12-s10",
-"C-sec-ex12-s11",
-"C-sec-ex13-s1",
-"C-sec-ex13-s2"
+{
+"id": "C-sec-ex12-s9",
+"min": 25,
+"n": "12.9",
+"q": [
+"C-q-ex12-s9-sample"
+]
+},
+{
+"id": "C-sec-ex12-s10",
+"min": 25,
+"n": "12.10",
+"q": [
+"C-q-ex12-s10-sample"
+]
+},
+{
+"id": "C-sec-ex12-s11",
+"min": 25,
+"n": "12.11",
+"q": [
+"C-q-ex12-s11-sample"
+]
+},
+{
+"id": "C-sec-ex13-s1",
+"min": 25,
+"n": "13.1",
+"q": [
+"C-q-ex13-s1-sample"
+]
+},
+{
+"id": "C-sec-ex13-s2",
+"min": 25,
+"n": "13.2",
+"q": [
+"C-q-ex13-s2-sample"
+]
+}
 ]
 },
 {
@@ -796,8 +2112,23 @@
 "sub": "",
 "time": "פותחים איתו את היום · לסירוגין",
 "secs": [
-"A-sec-ex10-s5",
-"A-sec-ex10-s6"
+{
+"id": "A-sec-ex10-s5",
+"min": 40,
+"n": "10.5",
+"q": [
+"A-q-ex10-s5-sample",
+"A-q-ex10-s5-q2-sample"
+]
+},
+{
+"id": "A-sec-ex10-s6",
+"min": 25,
+"n": "10.6",
+"q": [
+"A-q-ex10-s6-sample"
+]
+}
 ]
 },
 {
@@ -830,10 +2161,38 @@
 "sub": "",
 "time": "11:50-14:15",
 "secs": [
-"C-sec-ex13-s3",
-"C-sec-ex13-s4",
-"C-sec-ex13-s5",
-"C-sec-ex13-s6"
+{
+"id": "C-sec-ex13-s3",
+"min": 25,
+"n": "13.3",
+"q": [
+"C-q-ex13-s3-sample"
+]
+},
+{
+"id": "C-sec-ex13-s4",
+"min": 25,
+"n": "13.4",
+"q": [
+"C-q-ex13-s4-sample"
+]
+},
+{
+"id": "C-sec-ex13-s5",
+"min": 25,
+"n": "13.5",
+"q": [
+"C-q-ex13-s5-sample"
+]
+},
+{
+"id": "C-sec-ex13-s6",
+"min": 25,
+"n": "13.6",
+"q": [
+"C-q-ex13-s6-sample"
+]
+}
 ]
 },
 {

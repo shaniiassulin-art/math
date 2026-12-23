@@ -537,7 +537,8 @@ def hub(cfg, sites, old_keys):
 '''
     tpl = open(os.path.join(ROOT, 'hub_template.html'), encoding='utf-8').read()
     apple = open(os.path.join(ROOT, 'apple-touch-icon.png.b64'), encoding='utf-8').read().strip()
-    return (tpl.replace('{{TITLE}}', e(cfg['hub_title']))
+    return (tpl.replace('{{PLAN_CORE}}', open(os.path.join(ROOT, 'tools', 'plan_core.js'), encoding='utf-8').read().strip())
+               .replace('{{TITLE}}', e(cfg['hub_title']))
                .replace('{{SUBTITLE}}', e(cfg['hub_subtitle']))
                .replace('{{GROUPS}}', groups)
                .replace('{{TOOLS}}', hub_tools(sites))

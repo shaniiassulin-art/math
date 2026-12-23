@@ -130,9 +130,9 @@
   .today-key{ margin:12px 0 0; padding:10px 12px; border-radius:10px; background:#FCF1F1; color:var(--rust); font-weight:700; font-size:.92rem; }
   .today-key a, .today-late a{ color:inherit; }
 </style>
-  <link rel="stylesheet" href="redesign.css?v=20261223h">
-  <link rel="stylesheet" href="site-fixes.css?v=20261223h">
-  <link rel="stylesheet" href="layout.css?v=20261223h">
+  <link rel="stylesheet" href="redesign.css?v=20261223i">
+  <link rel="stylesheet" href="site-fixes.css?v=20261223i">
+  <link rel="stylesheet" href="layout.css?v=20261223i">
 </head>
 <body class="am am-hub">
 {{TOPBAR}}  <header class="top hub-hero">
@@ -212,6 +212,7 @@
 })();
 </script>
 <script>
+{{PLAN_CORE}}
 // "היום בלוח הלמידה": המשימות של היום מ-plan.json (נבנה ב-tools/plan.py), והסימונים מהדפדפן (אותו מפתח כמו בלוח)
 (function(){
   try {
@@ -233,14 +234,23 @@
     else if(day.date !== today){ msg.hidden = false; msg.textContent = 'היום אין לימוד לפי הלוח. היום הבא:'; }
     document.getElementById('todayDate').textContent = day.name + ' · ' + dm(day.date);
     var cols = '', late = 0;
+    // אותה חלוקה כמו בלוח עצמו: מה שכבר סומן לא חוזר לתוכנית, ומה שלא הספקת מתחלק מחדש
+    var cut = today;
+    if(load('studyPlan_v2:pushed', '') === today){ var t1 = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1); cut = t1.getFullYear() + '-' + pad(t1.getMonth() + 1) + '-' + pad(t1.getDate()); }
     ['C', 'A'].forEach(function(k){
       var site = P.sites[k], tot = 0, ok = 0;
       days.forEach(function(d){ d[k].tasks.forEach(function(t){
-        if(t.secs){ t.secs.forEach(function(x){ tot++; if(done[x]) ok++; }); return; }   // סעיפים שלא הספקת מתחלקים מחדש בלוח, ולכן הם לא באיחור
+        if(t.secs){ t.secs.forEach(function(x){ tot++; if(done[x.id]) ok++; }); return; }   // סעיפים שלא הספקת מתחלקים מחדש בלוח, ולכן הם לא באיחור
         tot++; var y = isDone(t); if(y) ok++; else if(d.date < today) late++; }); });
       var pc = tot ? Math.round(100 * ok / tot) : 0;
-      var li = day[k].tasks.map(function(t){
-        var href = site + (t.test ? '?test=' + encodeURIComponent(t.id) : '') + '#plan-' + day.date, y = isDone(t);
+      var L = [], info = {};
+      days.forEach(function(d){ d[k].tasks.forEach(function(t){ if(t.secs){ L.push({date: d.date, secs: t.secs}); t.secs.forEach(function(x){ info[x.id] = x; }); } }); });
+      var mine = (amPlanSplit(L, done, today, cut)[day.date] || []).map(function(id){ return info[id]; }), todo = mine.filter(function(x){ return !done[x.id]; });
+      var li = day[k].tasks.filter(function(t){ return !t.secs || mine.length; }).map(function(t){
+        if(t.secs){ var nn = todo.map(function(x){ return x.n; });
+          t = {id: t.id, sum: 1, fin: !todo.length, time: todo.length ? t.time : '', t: todo.length ? '📖 ללמוד · ' + (nn.length === 1 ? 'סעיף ' + nn[0] : 'סעיפים ' + nn[0] + ' עד ' + nn[nn.length - 1]) : '📖 סיימת את הסעיפים של היום',
+            sub: (todo.length ? 'נשארו ' + todo.length + ' סעיפים' : '') + (todo.length && mine.length > todo.length ? ' · ' : '') + (mine.length > todo.length ? 'כבר סימנת היום ' + (mine.length - todo.length) : '')}; }
+        var href = site + (t.test ? '?test=' + encodeURIComponent(t.id) : '') + '#plan-' + day.date, y = t.sum ? t.fin : isDone(t);
         return '<li' + (y ? ' class="ok"' : '') + '><a href="' + esc(href) + '"><span class="st" aria-hidden="true">' + (y ? '✓' : '') + '</span><span>' + (t.time ? '<small class="tm">⏰ ' + esc(t.time) + '</small>' : '') + '<b>' + esc(t.t) + '</b>'
           + (t.sub ? '<small>' + esc(t.sub) + '</small>' : '') + '</span><span class="go">' + (t.test ? (y ? 'משוב' : 'למבחן') : 'פתיחה') + ' ←</span></a></li>';
       }).join('');
