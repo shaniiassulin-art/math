@@ -46,15 +46,16 @@ def _link(site, t):
         pg = next((segs[0][0] for lab, segs in F.slices(f['layout']) if lab == (part, int(q)) and segs), None)
     pg = PAGE.get((site, fid, part, int(q)), pg)
     return (f'<a class="sample-open" href="files/{f["pdf"]}{f"#page={pg}" if pg else ""}" target="_blank" rel="noopener">'
-            f'לשאלה בקובץ המקורי{f", עמ׳ {pg}" if pg else ""} ↗</a>')
+            f'לשאלה בקובץ המקורי{f", עמ׳ {pg}" if pg else ""}{", בכותרת תרגול נוסף" if ex else ""} ↗</a>')
 
 
 def pretty(site, sid, t):
-    """'תרגול נוסף לתרגיל 1 · שאלה 3ב' -> ['תרגיל בית 1', 'חלק "תרגול נוסף"', 'שאלה 3', 'סעיף ב']"""
+    """'תרגול נוסף לתרגיל 1 · שאלה 3ב' -> ['תרגיל בית 1', 'חלק ב', 'שאלה 3', 'סעיף ב']
+    בכל קובץ של תרגיל בית בחדו״א: חלק א = השאלות הרגילות, חלק ב = "תרגול נוסף" בהמשך הקובץ (המספור מתחיל שוב מ-1)"""
     out = t.split(' · ')
     if site == 'calculus-1':
         m = re.fullmatch(r'(תרגול נוסף ל)?תרגיל (\d+)', out[0])
-        if m: out[:1] = [f'תרגיל בית {m.group(2)}'] + (['בחלק "תרגול נוסף"'] if m.group(1) else [])
+        if m: out[:1] = [f'תרגיל בית {m.group(2)}'] + ['חלק ב' if m.group(1) else 'חלק א']
     q = out[-1]
     m = re.fullmatch(r'(שאלה \d+)([א-ת])(?:-([א-ת]))?', q)
     if m: out[-1:] = [m.group(1), f'סעיפים {m.group(2)}-{m.group(3)}' if m.group(3) else f'סעיף {m.group(2)}']
@@ -69,11 +70,24 @@ def pretty(site, sid, t):
     return out
 
 
+def topic_src(site, src):
+    """שורת המקור של נושא: 'תרגיל 1, שאלה 2(ג); תרגול נוסף, שאלות 3, 4' -> 'תרגיל בית 1: חלק א, שאלה 2(ג) · חלק ב, שאלות 3, 4'"""
+    if site != 'calculus-1': return src
+    out, cur = [], None
+    for cl in re.split(r'\s*;\s*', src):
+        m = re.match(r'(תרגול נוסף)?(?: ל)?(?:תרגיל (\d+))?,?\s*(.*)$', cl)
+        if not m or not (m.group(1) or m.group(2)): out.append(cl); continue
+        n = m.group(2) or cur
+        out.append(('' if n == cur else f'תרגיל בית {n}: ') + ('חלק ב' if m.group(1) else 'חלק א') + (', ' + m.group(3) if m.group(3) else ''))
+        cur = n
+    return ' · '.join(out)
+
+
 def html(site, sid, t, num):
     m = re.match(r'ex(\d+)-s(\d+)', sid)
     chips = pretty(site, sid, t)
     n = (f'<span class="sample-num">{num[0]} מתוך {num[1]}</span>' if num and num[1] > 1 else '')
     top = (f'<span class="sample-top"><span class="sample-num">נושא {m.group(1)}.{m.group(2)}</span>{n}</span>' if m else n)
-    data = t if not PART.get(site, {}).get(sid) else t + ' · ' + PART[site][sid]
+    data = ' · '.join(chips)
     return (f'<span class="sample-src" data-src="{data.replace(chr(34), "&quot;")}">{top}'
             f'<span class="sample-from"><b>📍 המקור:</b> {" · ".join(f"<span>{x}</span>" for x in chips)}</span>{_link(site, t)}</span>')

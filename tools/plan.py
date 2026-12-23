@@ -323,7 +323,7 @@ def build_data():
                 if label == (p, n):
                     crop = dict(w=lay['w'], x=lay.get('crop') or [0, lay['w']], segs=[[a, round(b, 1), round(c, 1)] for a, b, c in segs])
                     page = segs[0][0] if segs else None
-        lbl = file_name(f) + (' · תרגול נוסף' if p == 'extra' else '') + f' · שאלה {n}'
+        lbl = file_name(f) + ((' · חלק ב' if p == 'extra' else ' · חלק א') if k == 'C' else '') + f' · שאלה {n}'
         items[iid] = dict(k='hw', f=f, part=p, n=n, subs=subs, label=lbl, fl=file_name(f), crop=crop, page=page)
         return iid
 
@@ -799,7 +799,7 @@ def build(site, data):
         b = base(k)
         out = []
         for (f, p), ns in by.items():
-            nm = file_name(f) + (' · תרגול נוסף' if p == 'extra' else '')
+            nm = file_name(f) + ((' · חלק ב' if p == 'extra' else ' · חלק א') if k == 'C' else '')
             out.append(f'<li><b>{nm}:</b> {"שאלה" if len(ns) == 1 else "שאלות"} {", ".join(map(str, ns))} '
                        f'<span class="pl-fl"><a href="{b}files/{f}.pdf" target="_blank" rel="noopener">קובץ</a> · '
                        f'<a href="{b}files/{f}-solution.pdf" target="_blank" rel="noopener">פתרון</a></span></li>')

@@ -847,7 +847,7 @@
         if(it.crop){ var bx = document.createElement('div'); bx.className = 'plt-img'; q.appendChild(bx); drawCrop(it, bx); }
         var a = document.createElement('a'); a.className = 'plt-open'; a.target = '_blank'; a.rel = 'noopener';
         a.href = 'files/' + it.f + '.pdf' + (it.page ? '#page=' + it.page : '');
-        a.textContent = it.crop ? 'פתיחת הקובץ המקורי ↗' : 'פתיחת השאלה בקובץ ↗ (' + it.fl + (it.part === 'extra' ? ', בחלק "תרגול נוסף"' : '') + ', שאלה ' + it.n + ')';
+        a.textContent = it.crop ? 'פתיחת הקובץ המקורי ↗' : 'פתיחת השאלה בקובץ ↗ (' + it.fl + (it.part === 'extra' ? ', חלק ב (תרגול נוסף)' : '') + ', שאלה ' + it.n + ')';
         q.appendChild(a);
       } else {
         var src = document.getElementById('rv-' + id + '-sample'), ex = document.createElement('div'); ex.className = 'plt-ex';

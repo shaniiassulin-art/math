@@ -9,6 +9,7 @@ sys.path.insert(0, HERE)
 import reminders as R
 import selfcheck
 import topic_graphs
+import sample_src
 
 _d = importlib.util.spec_from_file_location('diagrams_u', os.path.join(HERE, 'samples', 'diagrams.py'))
 DIA = importlib.util.module_from_spec(_d); _d.loader.exec_module(DIA)
@@ -80,7 +81,7 @@ def warn_items(w):
 def section(n, num, d, site=''):
     sid = f'ex{n}-{d["id"]}'
     h = f'\n      <h3 class="q" id="{sid}">{num}. {mathify(d["title"])}</h3>\n'
-    h += f'      <div class="src-tag">📍 {html.escape(d["src"])}</div>\n'
+    h += f'      <div class="src-tag">📍 {html.escape(sample_src.topic_src(site, d["src"]))}</div>\n'
     h += f'      <div class="callout callout-id"><div class="callout-title"></div><p>{mathify(d["ident"])}</p></div>\n'
     h += topic_graphs.render(site, sid, mathify)      # 📈 גרף הרעיון
     for title, ls in d.get('defs', []):        # 📘 the definition itself (theory site)

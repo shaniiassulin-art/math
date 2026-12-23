@@ -269,8 +269,8 @@ def slices(lay):
     return runs
 
 
-PART_NAMES = {'main': 'שאלה', 'extra': 'תרגול נוסף · שאלה'}
-PART_JUMP = {'main': 'קפיצה לשאלה:', 'extra': 'תרגול נוסף:'}
+PART_NAMES = {'main': 'שאלה', 'extra': 'חלק ב · שאלה'}
+PART_JUMP = {'main': 'קפיצה לשאלה:', 'extra': 'חלק ב (תרגול נוסף):'}
 
 
 def linked_parts(f, cfg):
