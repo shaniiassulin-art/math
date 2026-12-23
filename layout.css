@@ -660,3 +660,4 @@ body.am .fx-sheet-in{ display:flex; flex-direction:column; width:100%; max-heigh
 body.am .fx-sheet-h{ display:flex; align-items:center; justify-content:space-between; padding:8px 16px; border-bottom:1px solid #C9D3DD; font:700 1.05rem/1.6 Assistant, Arial, sans-serif; color:#1E3A5F; }
 body.am .fx-sheet-h button{ width:44px; height:44px; border:0; background:transparent; color:#1E3A5F; font-size:1.2rem; cursor:pointer; }
 body.am .fx-sheet .fx{ margin:0; border:0; border-radius:0; overflow:auto; overscroll-behavior:contain; padding:16px 16px calc(28px + env(safe-area-inset-bottom)); }
+body.am details.proof > summary math{ color:inherit; }

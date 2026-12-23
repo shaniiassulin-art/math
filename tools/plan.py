@@ -36,8 +36,8 @@ SUBJ = {'C': dict(site='calculus-1', name='חדו״א 1', icon='📈', other='ב
                   units=['calculus_12', 'calculus_34', 'calculus_510', 'calculus_1113'], rv='review_calculus',
                   learned={'func', 'limits', 'cont', 'deriv', 'mvt', 'analysis', 'indef', 'definite', 'improper'}),
         'A': dict(site='algebra-solutions', name='אלגברה לינארית', icon='🧮', other='באתר האלגברה',
-                  units=['algebra_solutions_u', 'algebra_solutions_u2'], rv='review_algebra',
-                  learned={'complex', 'matrices', 'systems', 'det', 'spaces'})}
+                  units=['algebra_solutions_u', 'algebra_solutions_u2', 'algebra_solutions_u3'], rv='review_algebra',
+                  learned={'complex', 'matrices', 'systems', 'det', 'spaces', 'diag'})}
 D = dt.date
 DAYS = [D(2026, 12, 20) + dt.timedelta(days=i) for i in range(26)]
 DAYS = [d for d in DAYS if d.weekday() not in (4, 5)]            # בלי שישי ושבת: 20 ימים, א׳-ה׳
@@ -73,11 +73,11 @@ LEARN = {
           (13, 1, 6)],                                                   # חדו״א: 16 ימי לימוד (יש 3 יחידות אינטגרלים)
     'A': [(1, 1, 4), (1, 5, 9), (1, 10, 14), (2, 1, 5), (2, 6, 8),
           (3, 1, 4), (4, 1, 4), [(4, 5, 7), (5, 1, 2)], (5, 3, 5), (6, 1, 3),
-          (6, 4, 6), (7, 1, 6), [(8, 1, 3), (9, 1, 3)], [(9, 4, 7), (10, 1, 2)], (10, 3, 6)],
+          (6, 4, 6), (7, 1, 6), [(8, 1, 3), (9, 1, 3)], [(9, 4, 7), (10, 1, 2)], [(10, 3, 6), (11, 1, 6)]],
 }
 # המבחן היומי: רק שאלות ממבחנים קודמים (לא מהקבצים - הדוגמאות במדריך הן כבר השאלות מהקבצים).
 # כל שאלה נכנסת ביום שבו מסיימים את הסעיפים שהיא צריכה (need_unit). יותר מ-CAP באותו יום - עוברות ליום הבא.
-DAILY_EXAMS = {'C': {'21A', '22A', '22B', '23A', '23B', '24A', '24S', '25S', '26Q', '27Q', '25B'}, 'A': {'A', 'B'}}
+DAILY_EXAMS = {'C': {'21A', '22A', '22B', '23A', '23B', '24A', '24S', '25S', '26Q', '27Q', '27M', '25B'}, 'A': {'A', 'B'}}
 # אחרי ימי הלימוד - מבחנים שלא היו במבחנים היומיים (המבחנים החדשים ביותר)
 FINAL = {
     'C': [('exam', ['25A'], 'מועד א תשפ״ה'), ('exam', ['26A', '27S'], 'מועד א תשפ״ו + בחינה לדוגמה תשפ״ז'),
@@ -85,8 +85,8 @@ FINAL = {
     'A': [('exam', ['S'], 'מבחן הדוגמה'), ('mistakes', None, 'מבחן טעויות'), ('review', None, 'חזרה'),
           ('catchup', None, 'השלמות'), ('mistakes', None, 'מבחן טעויות - סבב שני')],
 }
-CAP = 9
-CAP_END = 12      # בשני ימי הלימוד האחרונים (אינטגרל מסוים ומוכלל) מותר יותר - אין אחריהם ימי לימוד
+CAP = 11
+CAP_END = 14      # בשני ימי הלימוד האחרונים (אינטגרל מסוים ומוכלל) מותר יותר - אין אחריהם ימי לימוד
 
 
 # ---------------------------------------------------------------- סדר עדיפויות: מה חוזר הכי הרבה במבחני החזרה
@@ -228,7 +228,7 @@ def need_unit(k, q):
         if has('לופיטל', 'קמיר', 'פיתול', 'אסימפטוט'): u = max(u, 8)
         if 'analysis' in T and has('קיצון', 'חקירה', 'עלייה', 'ירידה') and not has('אסימפטוט'): u = max(u, 9)
         return u
-    u = max({'complex': 2, 'matrices': 4, 'systems': 5, 'det': 7, 'spaces': 9}[t] for t in T)
+    u = max({'complex': 2, 'matrices': 4, 'systems': 5, 'det': 7, 'spaces': 9, 'diag': 11}[t] for t in T)
     if 'matrices' in T and has('הפיכ', '^{-1}', 'הופכית'): u = max(u, 6)
     if 'spaces' in T and not has('Span', 'פורש', 'תלוי', 'צירוף'): u = max(u, 8)
     if 'spaces' in T and has('בסיס', '\\dim', 'ממד', '_\\Gamma'): u = max(u, 10)
@@ -985,7 +985,7 @@ def build(site, data):
             hid = f'{key}-hw-{h["id"]}'
             if h.get('kind') == 'topic':
                 m_ = review.data(SUBJ[k]['rv']); nm = {q['id']: dict(m_.EXAMS)[q['exam']] + ' · ' + q['num'] for q in m_.Q}
-                lis = ''.join(f'<li><a href="../algebra-theory/#ex11-s{n}">📖 {esc(t)}</a> <small>· בחומר הקורס, 11.{n}</small></li>' for n, t in h['th']) \
+                lis = ''.join(f'<li><a href="../algebra-theory/#ex12-s{n}">📖 {esc(t)}</a> <small>· בחומר הקורס, 12.{n}</small></li>' for n, t in h['th']) \
                     + ''.join(f'<li><a href="{b}#rv-{q}-sample">📝 {esc(nm[q])}</a></li>' for q in h['qs'])
                 steps.append(f'<li class="pl-task" data-id="{hid}"><label class="pl-cb"><input type="checkbox" aria-label="סיימתי"></label><div class="pl-body">{tm(hid)}'
                              f'<span class="pl-t">🎯 {esc(h["title"])}</span><div class="pl-how">{esc(h["note"]) + " " if h["note"] else ""}'
@@ -1160,7 +1160,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261223u"
+THEME_V = "20261223w"
 
 
 def theme(page):

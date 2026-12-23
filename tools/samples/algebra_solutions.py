@@ -729,6 +729,11 @@ _g = {}
 exec(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'algebra_solutions_2.py'), encoding='utf-8').read(), _g)
 SAMPLES.update(_g['SAMPLES'])
 
+# יחידה 11 (דרגה ולכסון, תרגיל 10) - בקובץ נפרד
+_g = {}
+exec(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'algebra_solutions_3.py'), encoding='utf-8').read(), _g)
+SAMPLES.update(_g['SAMPLES'])
+
 # שאלות מהתרגילים הממוחשבים (WeBWorK) - אחרי השאלות של דפי התרגול באותו סעיף
 _g = {}
 exec(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'webwork.py'), encoding='utf-8').read(), _g)

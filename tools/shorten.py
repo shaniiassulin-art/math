@@ -98,7 +98,7 @@ SHORTEN_ASSETS = r"""<!-- shorten:start -->
       return load('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js'); });
     return libs;
   }
-  var $ = function(id){ return document.getElementById(id); };
+  function $(id){ return document.getElementById(id); }
   function status(t){ $('shStatus').textContent = t; }
   function note(t){ $('shNote').textContent = t; $('shNote').hidden = !t; }
 
