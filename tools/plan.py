@@ -1114,7 +1114,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261223q"
+THEME_V = "20261223t"
 
 
 def theme(page):
@@ -1205,3 +1205,7 @@ if __name__ == '__main__':
     # מסגרת העמוד (סרגל עליון, סרגל צד, פתיחת הקורס) - אחרי הצבעים, תמיד אחרון
     import layout
     layout.main(THEME_V)
+    # הסברים לנוסחאות שהאתרים מפנים אליהן בדף הנוסחאות (נכשל אם יש הפניה בלי הסבר)
+    import fs_explain
+    _R = lambda s: open(os.path.join(ROOT, s, 'index.html'), encoding='utf-8').read()
+    fs_explain.build({'C': [_R('calculus-1')], 'A': [_R('algebra-solutions'), _R('algebra-theory')]})

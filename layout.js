@@ -251,3 +251,61 @@ document.addEventListener('click', function(e){
   var t = e.target.closest && e.target.closest('.fs-tag'); if(!t || document.querySelector('.fsv')) return;
   window.open('files/formulas.pdf#page=' + t.getAttribute('data-fs-page'), '_blank', 'noopener');
 });
+
+// הקו של הצמוד מעל ביטוי שלם (a+bi): הרבה גופנים מציירים אותו קצר מדי. כאן הוא קו אמיתי ברוחב הביטוי
+function amBars(root){
+  var N = 'http://www.w3.org/1998/Math/MathML';
+  root.querySelectorAll('mover').forEach(function(m){
+    var a = m.lastElementChild; if(m.children.length !== 2 || !/^[\u203E\u2015]$/.test(a.textContent.trim())) return;
+    var t = document.createElementNS(N, 'mtable'), r = document.createElementNS(N, 'mtr'), d = document.createElementNS(N, 'mtd');
+    t.setAttribute('class', 'am-ov'); d.setAttribute('style', 'border-top:1.4px solid currentColor;padding:2px 1px 0'); if(m.closest('math').getAttribute('displaystyle') === 'true') t.setAttribute('displaystyle', 'true');
+    d.appendChild(m.firstElementChild); r.appendChild(d); t.appendChild(r); m.replaceWith(t);
+  });
+}
+try { amBars(document); } catch(e){}
+
+// "הסבר הנוסחה": ליד כל הפניה לדף הנוסחאות. ההסברים ב-fs-explain/*.json (המקור: tools/fs_explain.py), נטענים בלחיצה הראשונה
+(function(){
+  var ver = ((document.querySelector('script[src*="layout.js"]') || {}).src || '').split('?')[1] || '', C = /\/calculus-1\//.test(location.pathname) ? 'C' : 'A', data = null, uid = 0;
+  function load(){ return data || (data = fetch('../fs-explain/' + C + '.json?' + ver).then(function(r){ if(!r.ok) throw new Error('fs-explain'); return r.json(); }).catch(function(e){ data = null; throw e; })); }
+  // line = השורה שבה מופיע הכפתור: כשיש כמה נוסחאות באותו סעיף, נפתחת זו שמתאימה לשורה
+  function fill(box, what, line){
+    box.textContent = 'טוענת את ההסבר...';
+    return load().then(function(d){
+      var ks = d.map[what] || [], hit = ks.filter(function(k){ return d.e[k].x && new RegExp(d.e[k].x).test(line || ''); });
+      if(!ks.length){ box.textContent = 'אין הסבר לנוסחה הזאת.'; return; }
+      if(hit.length && ks.length > 1) ks = hit.concat(ks.filter(function(k){ return hit.indexOf(k) < 0; }));
+      var open = hit.length ? hit.slice(0, 2) : ks.slice(0, 1);
+      box.innerHTML = ks.map(function(k){ var x = d.e[k]; return ks.length === 1 ? '<div class="fx-one"><h4>' + x.t + '</h4>' + x.h + '</div>'
+        : '<details class="fx-one"' + (open.indexOf(k) >= 0 ? ' open' : '') + '><summary>' + x.t + '</summary>' + x.h + '</details>'; }).join('');
+      amBars(box);
+    }, function(){ box.textContent = 'ההסבר לא נטען. לבדוק את האינטרנט וללחוץ שוב.'; box.dataset.err = '1'; });
+  }
+  window.amFx = {fill: fill};
+  function flat(el){ var c = el.cloneNode(true); c.querySelectorAll('button,.fx').forEach(function(x){ x.remove(); }); return c.textContent.replace(/\s+/g, ' '); }
+  // בטלפון: חלון ברוחב מלא מתחתית המסך (בתוך שלבי הפתרון אין מספיק רוחב לנוסחאות)
+  function sheet(b){
+    var w = document.createElement('div'), line = b.closest('.in-fs'); w.className = 'fx-sheet'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'הסבר הנוסחה');
+    w.innerHTML = '<div class="fx-sheet-in"><div class="fx-sheet-h"><b>💡 הסבר הנוסחה</b><button type="button" aria-label="סגירה">✕</button></div><div class="fx"></div></div>';
+    function key(e){ if(e.key === 'Escape'){ e.stopImmediatePropagation(); shut(); } }
+    function shut(){ document.removeEventListener('keydown', key, true); w.remove(); document.documentElement.classList.remove('fx-lock'); b.focus({preventScroll: true}); }
+    w.addEventListener('click', function(e){ if(e.target === w || e.target.closest('.fx-sheet-h button')) shut(); });
+    document.addEventListener('keydown', key, true); document.body.appendChild(w); document.documentElement.classList.add('fx-lock'); w.querySelector('button').focus();
+    fill(w.querySelector('.fx'), b.getAttribute('data-fx'), line ? flat(line) : '');
+  }
+  function toggle(b){
+    var id = b.getAttribute('aria-controls'), box = id && document.getElementById(id);
+    if(box && box.dataset.err){ box.remove(); box = null; }
+    if(box){ box.hidden = !box.hidden; b.setAttribute('aria-expanded', String(!box.hidden)); return; }
+    if(window.innerWidth <= 700){ sheet(b); return; }
+    var line = b.closest('.in-fs'), at = line || b.closest('.fs-step, .fs-row') || b, wrap = at.closest('.kv, .flow'); if(wrap) at = wrap;
+    box = document.createElement('div'); box.className = 'fx'; box.id = 'fx' + (++uid); box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'הסבר הנוסחה');
+    at.insertAdjacentElement('afterend', box); b.setAttribute('aria-controls', box.id); b.setAttribute('aria-expanded', 'true');
+    fill(box, b.getAttribute('data-fx'), line ? flat(line) : '');
+  }
+  document.querySelectorAll('.fs-tag[data-fs-what], .fs-chip[data-fs-what]').forEach(function(t){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'fx-btn'; b.textContent = '💡 הסבר הנוסחה'; b.setAttribute('data-fx', t.getAttribute('data-fs-what')); b.setAttribute('aria-expanded', 'false');
+    t.insertAdjacentElement('afterend', b);
+  });
+  document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('.fx-btn'); if(b){ e.preventDefault(); toggle(b); } });
+})();

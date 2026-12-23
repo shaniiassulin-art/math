@@ -1121,6 +1121,9 @@
     if(!fsLoaded){ fsLoaded = true;
       for(var i = 1; i <= (DATA.fsPages || 1); i++){ var im = document.createElement('img'); im.dataset.pg = i; im.alt = 'דף הנוסחאות, עמוד ' + i; im.src = 'files/formulas-p' + i + '.webp'; fsPages.appendChild(im); } }
     fsWhat.textContent = what ? '🔎 מחפשים: ' + what : '';
+    var ox = fsv.querySelector('.fx'); if(ox) ox.remove();
+    if(what && window.amFx){ var xb = document.createElement('button'), bx = null; xb.type = 'button'; xb.className = 'fx-vbtn'; xb.textContent = '💡 הסבר הנוסחה'; xb.setAttribute('aria-expanded', 'false'); fsWhat.appendChild(xb);
+      xb.addEventListener('click', function(){ if(bx && !bx.dataset.err) bx.hidden = !bx.hidden; else { if(bx) bx.remove(); bx = document.createElement('div'); bx.className = 'fx'; fsWhat.insertAdjacentElement('afterend', bx); window.amFx.fill(bx, what, ''); } xb.setAttribute('aria-expanded', String(!bx.hidden)); }); }
     fsv.hidden = false; document.body.classList.add('plt-open');
     var go = function(){ fsGo(pg || 1); };
     var im = fsPages.querySelector('img[data-pg="' + (pg || 1) + '"]');
@@ -1402,7 +1405,7 @@
         case 'munder': return k(0) + '_' + w(k(1));
         case 'mover': return k(0) + '^' + w(k(1));
         case 'munderover': return k(0) + '_' + w(k(1)) + '^' + w(k(2));
-        case 'mtable': return '[' + c.map(lin).join('; ') + ']';
+        case 'mtable': if(n.getAttribute('class') === 'am-ov') return '(' + k(0) + ')^‾'; return '[' + c.map(lin).join('; ') + ']';
         case 'mtr': return c.map(lin).join(', ');
         case 'annotation': case 'annotation-xml': return '';
         case 'svg': return '';
@@ -1425,7 +1428,7 @@
       tmr = setTimeout(function(){
         var sel = window.getSelection(); if(!sel || sel.isCollapsed || !sel.rangeCount){ btn.hidden = true; return; }
         var r = sel.getRangeAt(0), w = where(r.commonAncestorContainer);
-        var box = document.createElement('div'); box.appendChild(r.cloneContents()); [].forEach.call(box.querySelectorAll('.fs-tag'), function(x){ x.remove(); });
+        var box = document.createElement('div'); box.appendChild(r.cloneContents()); [].forEach.call(box.querySelectorAll('.fs-tag, .fx-btn, .fx'), function(x){ x.remove(); });
         var t = text(box);
         if(!w || t.length < 2){ btn.hidden = true; return; }
         picked = {text: t.slice(0, 1500), w: w, frag: box}; btn.hidden = false;
