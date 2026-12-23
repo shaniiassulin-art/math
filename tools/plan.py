@@ -730,7 +730,8 @@ def schedule(i, units, items, tests, days):
                 pause(BREAK); add('do', 60, f'{SUBJ[k]["icon"]} {SUBJ[k]["name"]}: סיכומי היחידות', f'{key}-keys')
             pause(BREAK); add('do', 30, f'{SUBJ[k]["icon"]} {SUBJ[k]["name"]}: דף הנוסחאות', f'{key}-sheet')
 
-    order = ['C', 'A']
+    # יום אחד מתחיל בחדו״א והיום הבא באלגברה (23.12 חדו״א, 24.12 אלגברה...). החלוקה לחלקים לסירוגין בתוך היום - interleave ב-plan_assets.html
+    order = ['C', 'A'] if i < FREEZE or i % 2 else ['A', 'C']
     learning = [k for k in order if days[k][i]['t'] == 'learn']
     exams = [k for k in order if days[k][i]['t'] in ('exam', 'mistakes')]
     # שיעורי בית שצריך להתחיל מהם את היום
@@ -966,7 +967,8 @@ def build(site, data):
          'פותרים על דף, מצלמים ומגישים (באמריקאיות בוחרים תשובה בדף). הבדיקה היא מול הפתרון של המבחן, ומקבלים ציון ומשוב לכל שאלה.</li></ol>'
          '<p class="pl-intro">⏰ כל יום מתחיל ב-9:00 - ליד כל משימה, סעיף והפסקה כתובה השעה. לוחצים על תאריך בלוח השנה ורואים את הלוז של אותו יום.</p>'
          '<p class="pl-intro">בסוף הלוח: מבחנים מלאים שלא הופיעו במבחנים היומיים, ומבחן טעויות - כל שאלה שקיבלה פחות מ-70. בדיקת הפתרונות הכתובים משתמשת במפתח של "✨ חיפוש חכם".</p>'
-         '<p class="pl-intro">סעיף שלא סימנת ✓ עד חצות עובר לתחילת יום הלמידה הבא, וכל השעות אחריו זזות בהתאם.</p></details>',
+         '<p class="pl-intro">סעיף שלא סימנת ✓ עד חצות עובר לתחילת יום הלמידה הבא, וכל השעות אחריו זזות בהתאם.</p>'
+         '<p class="pl-intro">בכל יום לומדים חדו״א ואלגברה לסירוגין, בחלקים של עד שעה ועשרים. יום אחד מתחיל בחדו״א, והיום הבא באלגברה. בימים של מבחן מלא מתחילים במבחן.</p></details>',
          '<div class="pl-top">'
          + ''.join(f'<div class="pl-prog" data-s="{k}"><div class="pl-prog-h">{SUBJ[k]["icon"]} {SUBJ[k]["name"]} <b class="pl-pc">0%</b></div>'
                    f'<div class="pl-bar"><i></i></div><div class="pl-pn"></div></div>' for k in ['C', 'A'])
@@ -1069,7 +1071,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read() if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261223e"
+THEME_V = "20261223f"
 
 
 def theme(page):
@@ -1122,7 +1124,13 @@ def write_hub_data(section):
                 t = re.sub(r'<[^>]+>', '', li.group(3)).strip()
                 sub = html.unescape(re.sub(r'<[^>]+>', '', li.group(4) or '')).strip(' ·')
                 tmm = re.search(r'<span class="pl-time">⏰ (.*?)</span>', li.group(0))
-                tasks.append(dict(id=li.group(1), test=bool(li.group(2)), t=html.unescape(t), sub=sub, time=tmm.group(1) if tmm else ''))
+                tm_ = tmm.group(1) if tmm else ''
+                # למידה של שני הקורסים באותו יום היא לסירוגין - כאן רק מי מתחיל, והשעות המדויקות בלוח
+                both = all(f'{m.group(1)}-{x}-learn' in art for x in SUBJ)
+                if both and not li.group(1).endswith('-learn'): tm_ = ''      # השעה המדויקת נקבעת בלוח
+                elif both:
+                    tm_ = 'פותחים איתו את היום · לסירוגין' if art.index('-learn"') + 1 > art.index(li.group(1)) else 'לסירוגין עם הקורס השני'
+                tasks.append(dict(id=li.group(1), test=bool(li.group(2)), t=html.unescape(t), sub=sub, time=tm_))
             none = re.search(r'<li class="pl-none" data-s="%s">.*?<span class="pl-t">(.*?)</span>' % k, art, flags=re.S)
             day[k] = dict(tasks=tasks, note=html.unescape(none.group(1)) if none else '')
         out.append(day)

@@ -590,3 +590,6 @@ body.am .content [id]{ scroll-margin-top:16px!important; }
   body.am .unit-map a{ flex-direction:row; align-items:center; gap:10px; min-height:44px; padding:8px 14px; }
   body.am .um-n{ flex:0 0 auto; } body.am .um-t{ font-size:.95rem; } body.am .um-c{ margin:0; margin-inline-start:auto; padding:0; flex:0 0 auto; }
 }
+/* כפתור המבחן בלוח: היה טקסט לבן על רקע לבן */
+body.am #plan .pl-act .pl-test-btn{ background:#1E3A5F!important; border-color:#1E3A5F!important; color:#fff!important; }
+body.am #plan .pl-task.done .pl-act .pl-test-btn{ background:#fff!important; color:#1E3A5F!important; }
