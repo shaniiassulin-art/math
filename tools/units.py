@@ -8,6 +8,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import reminders as R
 import selfcheck
+import topic_graphs
 
 _d = importlib.util.spec_from_file_location('diagrams_u', os.path.join(HERE, 'samples', 'diagrams.py'))
 DIA = importlib.util.module_from_spec(_d); _d.loader.exec_module(DIA)
@@ -76,11 +77,12 @@ def warn_items(w):
     return out
 
 
-def section(n, num, d):
+def section(n, num, d, site=''):
     sid = f'ex{n}-{d["id"]}'
     h = f'\n      <h3 class="q" id="{sid}">{num}. {mathify(d["title"])}</h3>\n'
     h += f'      <div class="src-tag">📍 {html.escape(d["src"])}</div>\n'
     h += f'      <div class="callout callout-id"><div class="callout-title"></div><p>{mathify(d["ident"])}</p></div>\n'
+    h += topic_graphs.render(site, sid, mathify)      # 📈 גרף הרעיון
     for title, ls in d.get('defs', []):        # 📘 the definition itself (theory site)
         h += (f'      <div class="box box-def"><div class="box-title">{mathify(title)}</div>'
               + S.render_lines(ls) + '</div>\n')
@@ -148,7 +150,7 @@ def unit(u, site='', prev=None, nxt=None, total=0):
         toc += f'<li class="toc-part-li"><a href="#ex{n}-p{pi}" class="toc-part-link" data-ex="{n}">{html.escape(ptitle)}</a></li>\n'
         for d in secs:
             num += 1
-            h += section(n, num, d)
+            h += section(n, num, d, site)
             toc += f'<li><a href="#ex{n}-{d["id"]}" data-ex="{n}">{num}. {mathify(d["title"])}</a></li>\n'
     h += f'\n      <div class="summary-sheet">\n        <div class="summary-sheet-title">{u.get("sum_title", f"✅ סיכום תרגיל {n} - דף נוסחאות מחשבתי")}</div>\n'
     h += ''.join(f'        <p><b>{mathify(a)}:</b> {mathify(b)}</p>\n' for a, b in u['summary'])
