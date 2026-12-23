@@ -27,6 +27,7 @@ sys.path.insert(0, HERE)
 import review  # noqa: E402
 from plan_hl import HL as _HL_ALL  # noqa: E402
 import files_section  # noqa: E402
+from ltr import bdi  # noqa: E402  כיוון של ביטויים בתוך עברית
 
 SITES = ['calculus-1', 'algebra-solutions']
 SUBJ = {'C': dict(site='calculus-1', name='חדו״א 1', icon='📈', other='באתר החדו״א',
@@ -300,7 +301,7 @@ def build_data():
                 for _, ss in u['parts']:
                     for s in ss:
                         sid = f'ex{u["n"]}-{s["id"]}'
-                        secs.append((sid, s['title']))
+                        secs.append((sid, s['title'].replace('det(A בחזקת -1)', 'det(A⁻¹)')))
                         srcs[(k, sid)] = parse_src(s.get('src', ''), k, u['n'])
                 units[k][u['n']] = dict(short=u['short'], secs=secs)
     cfg = {k: json.load(open(os.path.join(ROOT, SUBJ[k]['site'], 'files', 'files.json'), encoding='utf-8')) for k in SUBJ}
@@ -635,7 +636,7 @@ def why(text, label='למה לא חובה?'):
     """❗ קטן שנפתח בלחיצה ומסביר למה משהו לא חובה"""
     t = re.sub(r'\[\[ex(\d+)-s(\d+)\]\]', lambda m: f'סעיף {m.group(1)}.{m.group(2)}', text)
     return (f'<details class="pl-why"><summary aria-label="{label}" title="{label}">!</summary>'
-            f'<span class="pl-why-t"><b>לא חובה.</b> {esc(t)}</span></details>')
+            f'<span class="pl-why-t"><b>לא חובה.</b> {bdi(t)}</span></details>')
 
 
 def samples_plan(k, sid):
@@ -852,7 +853,7 @@ def build(site, data):
                           + (f'שאלה לדוגמה {n} מתוך {len(ids)} בסעיף' if len(ids) > 1 else 'השאלה לדוגמה בסעיף') + (' (לא חובה)' if rs else '') + f'">{qn}</a>'
                           + (why(rs) if rs else ''))
             out.append(f'<li class="pl-sec" data-sid="{sid}" data-min="{sec_min(k, u, sid)}"><label class="pl-cb pl-cb-s"><input type="checkbox" aria-label="סיימתי את סעיף {u}.{j}"></label><div class="pl-sec-b"><a href="{b}#{sid}">' + (f'<span class="pl-st-t">{hm(SCH[0][2][(k, sid)])}</span>' if (k, sid) in SCH[0][2] else '')
-                       + f'<span class="pl-sn">{u}.{j}</span> {esc(t)}'
+                       + f'<span class="pl-sn">{u}.{j}</span> {bdi(t)}'
                        + (' <span class="pl-fs" title="משתמשים בדף הנוסחאות">📄</span>' if sid in FORMULAS[k] else '')
                        + ({2: ' <span class="pl-sec-hot" title="חוזר הרבה במבחנים">🔥🔥</span>', 1: ' <span class="pl-sec-hot" title="חוזר במבחנים">🔥</span>'}.get(prio_tier(k, sid), '')) + '</a>'
                        + (f'<div class="pl-qrow"><span>{"שאלות" if len(qs) > 1 else "שאלה"} בקובץ:</span>{"".join(qs)}'
@@ -866,7 +867,7 @@ def build(site, data):
                     'אחרי הבדיקה, במשוב של כל שאלה יש קישור לסעיף במדריך שמלמד איך פותרים אותה.</div>')
         b = base(k)
         lis = ''.join(f'<li><b>שאלה {n}</b> · {esc(items[iid]["label"])}<span class="pl-qg">'
-                      + ''.join(f'<a href="{b}#hl:{sid}~{iid}">📖 {num} {esc(gt)}</a>' for num, sid, gt in items[iid]['guide']) + '</span></li>'
+                      + ''.join(f'<a href="{b}#hl:{sid}~{iid}">📖 {num} {bdi(gt)}</a>' for num, sid, gt in items[iid]['guide']) + '</span></li>'
                       for n, iid in enumerate(tt['items'], 1))
         return f'<details class="pl-tq"><summary>השאלות במבחן ואיפה לומדים אותן במדריך</summary><ol class="pl-qs">{lis}</ol></details>'
 
@@ -930,7 +931,7 @@ def build(site, data):
             if h.get('kind') == 'focus':
                 names = {sid: f'{u}.{j} {t}' for u in units[k] for j, (sid, t) in enumerate(units[k][u]['secs'], 1)}
                 pp, tot = prio(k)
-                lis = ''.join(f'<li><a href="{b}#hl:{sid}-sample">{"🔥🔥" if prio_tier(k, sid) == 2 else "🔥"} {esc(names[sid])}</a>'
+                lis = ''.join(f'<li><a href="{b}#hl:{sid}-sample">{"🔥🔥" if prio_tier(k, sid) == 2 else "🔥"} {bdi(names[sid])}</a>'
                               f' <small>· ב-{pp[sid][0]} מתוך {tot} מבחנים</small></li>' for sid in h['sids'] if sid in names)
                 steps.append(f'<li class="pl-task" data-id="{hid}"><label class="pl-cb"><input type="checkbox" aria-label="סיימתי"></label><div class="pl-body">{tm(hid)}'
                              f'<span class="pl-t">{esc(h["title"])} ({h["n"]} סעיפים)</span>'
@@ -941,7 +942,7 @@ def build(site, data):
             names = {sid: f'{u}.{j} {t}' for u in units[k] for j, (sid, t) in enumerate(units[k][u]['secs'], 1)}
             lis = ''.join(f'<li><b>שאלה {n}</b> · <span dir="ltr">{esc(lab)}</span><span class="pl-qg">'
                           f'<a href="{b}#hl:{smp}">📖 לשאלה במדריך - עם שלבי הפתרון</a>'
-                          + ''.join(f'<a href="{b}#{sid}">סעיף {esc(names[sid])}</a>' for sid in sids) + '</span></li>' for n, lab, sids, smp in h['items'])
+                          + ''.join(f'<a href="{b}#{sid}">סעיף {bdi(names[sid])}</a>' for sid in sids) + '</span></li>' for n, lab, sids, smp in h['items'])
             steps.append(f'<li class="pl-task" data-id="{hid}"><label class="pl-cb"><input type="checkbox" aria-label="הגשתי"></label><div class="pl-body">{tm(hid)}'
                          f'<span class="pl-t">📝 {esc(h["title"])} ({h["n"]} שאלות)</span>'
                          f'<div class="pl-how">' + ('מתחילים בזה את היום. ' if h.get('first') else '') + f'תוספת ליום - לא במקום הלמידה של יחידה {h["unit"]}'
@@ -1030,7 +1031,7 @@ def build(site, data):
         top = [sid for sid in sorted(p_, key=lambda x: (-p_[x][0], -p_[x][1], x)) if prio_tier(k, sid) and sid in names]
         b = '' if SUBJ[k]['site'] == site else f'../{SUBJ[k]["site"]}/'
         pr.append(f'<h4 class="pl-ov-w">{SUBJ[k]["icon"]} {SUBJ[k]["name"]} <span>({tot} מבחנים)</span></h4><ol class="pl-focus">'
-                  + ''.join(f'<li><a href="{b}#{sid}">{"🔥🔥" if prio_tier(k, sid) == 2 else "🔥"} {names[sid][0]} {esc(names[sid][1])}</a> <small>· ב-{p_[sid][0]} מבחנים, {p_[sid][1]} שאלות</small></li>' for sid in top) + '</ol>')
+                  + ''.join(f'<li><a href="{b}#{sid}">{"🔥🔥" if prio_tier(k, sid) == 2 else "🔥"} {names[sid][0]} {bdi(names[sid][1])}</a> <small>· ב-{p_[sid][0]} מבחנים, {p_[sid][1]} שאלות</small></li>' for sid in top) + '</ol>')
     pr.append('</details>')
     h.insert(3, ''.join(pr))
     SCH = [None]
@@ -1088,7 +1089,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261223i"
+THEME_V = "20261223l"
 
 
 def theme(page):

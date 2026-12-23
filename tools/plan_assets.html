@@ -355,6 +355,9 @@
   .pl-lsave{ position:sticky; bottom:0; display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:12px 0; background:#fff; border-top:1px solid #DCE3EA; }
   .pl-lsend{ margin-top:14px; } .pl-lmsg{ display:block; margin-top:8px; overflow-wrap:anywhere; }
   .pl-got{ padding:12px 14px; border:1px solid #BFD9C8; border-radius:8px; background:#EEF7F1; color:#1E6B3A; font-weight:700; }
+  .am-syncbox .am-qr{ width:200px; max-width:70vw; margin:8px 0 14px; padding:6px; background:#fff; border:1px solid #DCE3EA; border-radius:8px; } .am-syncbox .am-qr svg{ display:block; width:100%; height:auto; }
+  .am-codein{ display:block; margin:16px 0 8px; } .am-codein span{ display:block; margin-bottom:6px; font-weight:600; } .am-codein input{ width:100%; max-width:340px; min-height:46px; box-sizing:border-box; padding:0 12px; border:1px solid #B9C4CF; border-radius:8px; font:600 1rem/1 ui-monospace, Menlo, Consolas, monospace; }
+  .am-code{ font-family:ui-monospace, Menlo, Consolas, monospace; } .am-syncmsg{ min-height:1.6em; margin:10px 0 0; font-weight:700; color:#1E6B3A; overflow-wrap:anywhere; }
   .pl-foldb[hidden]{ display:none !important; }
   .pl-dayfile[hidden]{ display:none !important; }
   .pl-dayfile-s{ font-size:.88rem; color:#5B6675; }
@@ -1653,8 +1656,6 @@
     var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pl-btn'; btn.id = 'plLearned'; btn.textContent = '✅ לסמן מה כבר למדתי';
     var tools = sec.querySelector('.pl-tools'); tools.insertBefore(btn, tools.firstChild);
     var bx = null;
-    function linkOf(){ var by = {C: [], A: []}; secItems.forEach(function(li){ if(done[li.dataset.id]) by[li._k].push(num(li)); });
-      return location.origin + location.pathname + '?learned=C' + by.C.join(',') + '_A' + by.A.join(',') + '#plan'; }
     function open(){
       if(bx){ bx.remove(); bx = null; btn.setAttribute('aria-expanded', 'false'); return; }
       btn.setAttribute('aria-expanded', 'true'); bx = document.createElement('div'); bx.className = 'pl-panel pl-learned';
@@ -1666,11 +1667,9 @@
         order.forEach(function(u){ var n = us[u].filter(function(li){ return done[li.dataset.id]; }).length;
           h += '<details class="pl-lu"' + (n && n < us[u].length ? ' open' : '') + '><summary><span>יחידה ' + u + '</span><small></small></summary><label class="pl-lall"><input type="checkbox" data-all="1"><span>כל היחידה</span></label>'
             + us[u].map(function(li){ var a = li.querySelector('.pl-sec-b > a').cloneNode(true); [].forEach.call(a.querySelectorAll('.pl-st-t, .pl-fs, .pl-sec-hot, .pl-sn'), function(x){ x.remove(); });
-              return '<label><input type="checkbox" data-id="' + li.dataset.id + '"' + (done[li.dataset.id] ? ' checked' : '') + '><span><b>' + num(li) + '</b> ' + esc(a.textContent.replace(/\s+/g, ' ').trim()) + '</span></label>'; }).join('') + '</details>'; });
+              return '<label><input type="checkbox" data-id="' + li.dataset.id + '"' + (done[li.dataset.id] ? ' checked' : '') + '><span><b>' + num(li) + '</b> ' + a.innerHTML.replace(/\s+/g, ' ').trim() + '</span></label>'; }).join('') + '</details>'; });
       });
-      bx.innerHTML = h + '<div class="pl-lsave"><button type="button" class="pl-btn" data-save="1">שמירה ועדכון התוכנית</button><span></span></div>'
-        + '<div class="pl-lsend"><b>להעביר למכשיר אחר</b><p class="pl-how">הסימונים נשמרים בכל מכשיר בנפרד. שולחים לעצמך את הקישור, פותחים אותו במכשיר השני, והסימונים מתווספים שם.</p>'
-        + '<button type="button" class="pl-chip" data-send="1">🔗 העתקת קישור עם הסימונים שלי</button><span class="pl-lmsg" aria-live="polite"></span></div>';
+      bx.innerHTML = h + '<div class="pl-lsave"><button type="button" class="pl-btn" data-save="1">שמירה ועדכון התוכנית</button><span></span></div>';
       tools.insertAdjacentElement('afterend', bx);
       var sync = function(){ [].forEach.call(bx.querySelectorAll('.pl-lu'), function(d){ var c = [].slice.call(d.querySelectorAll('input[data-id]')), n = c.filter(function(x){ return x.checked; }).length, al = d.querySelector('[data-all]');
           al.checked = n === c.length; al.indeterminate = n > 0 && n < c.length; d.querySelector('small').textContent = n + ' מתוך ' + c.length; });
@@ -1682,8 +1681,6 @@
         store(SEEN, 1); return saveDone(); }
       bx.addEventListener('click', function(e){
         if(e.target.dataset.save){ if(keep()) location.reload(); }
-        if(e.target.dataset.send){ keep(); var u = linkOf(), m = bx.querySelector('.pl-lmsg'), show = function(){ m.innerHTML = 'זה הקישור: <a dir="ltr" href="' + esc(u) + '">' + esc(u) + '</a>'; };
-          if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function(){ m.textContent = '✓ הקישור הועתק. עכשיו שולחים אותו לעצמך ופותחים במכשיר השני.'; }, show); else show(); }
       });
       bx.scrollIntoView({block: 'start'});
     }

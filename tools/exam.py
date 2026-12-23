@@ -330,6 +330,26 @@ EXAM_ASSETS = r"""<!-- exam:start -->
     return fetch('exam-img/index.json', {cache: 'no-cache'}).then(function(r){ if(!r.ok) throw new Error('index'); return r.json(); }).then(function(j){ IMG_INFO = j; return j; });
   }
   function b64bytes(d){ var s = atob(d.split(',')[1]), a = new Uint8Array(s.length); for(var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+  // ביטוי מתמטי בתוך עברית (|z|=1, f(x)=a) - כיוון קבוע משמאל לימין. אותו כלל כמו tools/ltr.py
+  function ltrRuns(t){
+    return String(t).replace(/(\S)\u00B7(?=\S)/g, '$1\u22C5').replace(/[^\u0590-\u05FF\u2190-\u21FF\u2600-\u27BF\uD800-\uDFFF"\u201C\u201D\u00B7?!:;]+/g, function(seg){
+      return seg.replace(/(?:[^,]|,(?! ))+/g, function(x){
+        var s = 0, e = x.length, ok = true, a, b;
+        do {
+          a = s; b = e;
+          while(s < e && ' -–,.\'׳'.indexOf(x[s]) >= 0) s++;
+          while(e > s && ' -–,.\''.indexOf(x[e - 1]) >= 0) e--;
+          var st = [], bad = [];
+          for(var i = s; i < e; i++){ if(x[i] === '(' || x[i] === '[') st.push(i); else if(x[i] === ')' || x[i] === ']'){ if(st.length && x[st[st.length - 1]] === (x[i] === ')' ? '(' : '[')) st.pop(); else bad.push(i); } }
+          if(bad.length && bad[bad.length - 1] === e - 1) e--; else if(bad.length && bad[0] === s) s++;
+          else if(st.length && st[0] === s) s++; else if(st.length && st[st.length - 1] === e - 1) e--;
+          else if(bad.length || st.length){ ok = false; break; }
+        } while(s !== a || e !== b);
+        var r = x.slice(s, e);
+        return ok && /[A-Za-z\u0391-\u03C9ℂℝ√∞]/.test(r) && /[^A-Za-z0-9 ]/.test(r) ? x.slice(0, s) + '\u2066' + r + '\u2069' + x.slice(e) : x;
+      });
+    });
+  }
   function textImg(lines){   // lines: [[text, px, bold, color]] -> jpeg {bytes,w,h}; 1360px = רוחב התוכן
     var W = 1360, pad = 6, H = pad * 2;
     lines.forEach(function(l){ H += Math.round(l[1] * 1.45); });
@@ -337,7 +357,7 @@ EXAM_ASSETS = r"""<!-- exam:start -->
     var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
     g.direction = 'rtl'; g.textAlign = 'right'; g.textBaseline = 'top';
     var y = pad;
-    lines.forEach(function(l){ g.font = (l[2] ? '700 ' : '400 ') + l[1] + "px Assistant, 'Arial Hebrew', Arial, sans-serif"; g.fillStyle = l[3] || '#1F2A47'; g.fillText(l[0], W - 2, y + l[1] * 0.12); y += Math.round(l[1] * 1.45); });
+    lines.forEach(function(l){ g.font = (l[2] ? '700 ' : '400 ') + l[1] + "px Assistant, 'Arial Hebrew', Arial, sans-serif"; g.fillStyle = l[3] || '#1F2A47'; g.fillText(ltrRuns(l[0]), W - 2, y + l[1] * 0.12); y += Math.round(l[1] * 1.45); });
     return {bytes: b64bytes(c.toDataURL('image/jpeg', 0.9)), w: W, h: H};
   }
   function makePdf(pages){   // pages: [[{img, x, y, w, h} | {line:[x1,y1,x2,y2]}]] - נקודות, y מלמעלה

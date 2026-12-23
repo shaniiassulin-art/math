@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-sync-page>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>חיבור מכשיר · AllMath</title>
+<style>
+body{ margin:0; min-height:100vh; display:grid; place-items:center; background:#F5F7F9; color:#1F2A3A; font:400 1.05rem/1.7 Assistant, 'Arial Hebrew', Arial, sans-serif; }
+main{ width:min(92vw, 420px); background:#fff; border:1px solid #DCE3EA; border-radius:10px; padding:28px 24px; box-sizing:border-box; }
+h1{ font-size:1.35rem; margin:0 0 8px; } p{ margin:0 0 18px; }
+a{ display:flex; align-items:center; justify-content:center; min-height:48px; border-radius:8px; background:#1E3A5F; color:#fff; font-weight:700; text-decoration:none; }
+</style>
+</head>
+<body><main><h1 id="t">מחברת את המכשיר...</h1><p id="m">רק רגע.</p><a href="/calculus-1/#plan" id="go" hidden>ללוח הלמידה</a></main>
+<script src="/sync.js?v=20261223l"></script>
+<script>
+(function(){
+  var t = document.getElementById('t'), m = document.getElementById('m'), go = document.getElementById('go');
+  var end = function(a, b){ t.textContent = a; m.textContent = b; go.hidden = false; };
+  var c = window.amSync && amSync.norm(location.hash);
+  if(!c){ end('הקישור לא מלא', 'פותחים את לוח הלמידה במכשיר המחובר, לוחצים על "מסונכרן" ומעתיקים שוב את הקישור.'); return; }
+  try { localStorage.setItem('syncTest', '1'); localStorage.removeItem('syncTest'); } catch(e){ end('אי אפשר לשמור בדפדפן הזה', 'כנראה זו גלישה בסתר. פותחים את הקישור בחלון רגיל.'); return; }
+  amSync.start(c).then(function(){
+    var ok = !!localStorage.getItem('syncLast_v1') && amSync.code() === c, n = 0;
+    try { var s = JSON.parse(localStorage.getItem('studyPlan_v2') || '{}'); n = Object.keys(s).filter(function(k){ return /^[CA]-sec-/.test(k) && s[k]; }).length; } catch(e){}
+    if(ok) end('✓ המכשיר מחובר', 'מעכשיו כל מה שמסמנים כאן מופיע גם בשאר המכשירים, ולהפך. ' + (n ? 'כרגע מסומנים ' + n + ' נושאים.' : 'עוד אין נושאים מסומנים.'));
+    else end('החיבור עוד לא הושלם', amSync.code() ? 'השרת לא ענה. הסנכרון ינסה שוב לבד כשתיכנסי ללוח.' : 'הסנכרון הזה נמחק. צריך להפעיל סנכרון חדש בלוח הלמידה.');
+  });
+})();
+</script>
+</body>
+</html>

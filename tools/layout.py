@@ -292,8 +292,8 @@ def apply(site, page, v):
     page = page.replace('</head>', '  ' + BOOT + '\n</head>', 1)
     # 6. הסקריפט של הפריסה
     page = re.sub(r'\s*<link rel="stylesheet" href="\.\./layout\.css\?v=[^"]*">', '', page)
-    page = re.sub(r'\s*<script src="\.\./layout\.js\?v=[^"]*" defer></script>', '', page)
-    page = page.replace('</head>', f'  <link rel="stylesheet" href="../layout.css?v={v}">\n  <script src="../layout.js?v={v}" defer></script>\n</head>', 1)
+    page = re.sub(r'\s*<script src="\.\./(?:layout|sync)\.js\?v=[^"]*" defer></script>', '', page)
+    page = page.replace('</head>', f'  <link rel="stylesheet" href="../layout.css?v={v}">\n  <script src="../layout.js?v={v}" defer></script>\n  <script src="../sync.js?v={v}" defer></script>\n</head>', 1)
     page = page.replace('<body>', '<body class="am">', 1) if '<body>' in page else page
     return page
 
@@ -302,7 +302,8 @@ def hub_assets(page, v):
     """דף הבית (ותבנית דף הבית): אותה גרסת עיצוב בכל הקישורים, ו-layout.css אחרי השאר"""
     page = re.sub(r'(href="(?:redesign|site-fixes)\.css\?v=)[^"]*"', lambda m: m.group(1) + v + '"', page)
     page = re.sub(r'\s*<link rel="stylesheet" href="layout\.css\?v=[^"]*">', '', page)
-    return page.replace('</head>', f'  <link rel="stylesheet" href="layout.css?v={v}">\n</head>', 1)
+    page = re.sub(r'\s*<script src="sync\.js\?v=[^"]*" defer></script>', '', page)
+    return page.replace('</head>', f'  <link rel="stylesheet" href="layout.css?v={v}">\n  <script src="sync.js?v={v}" defer></script>\n</head>', 1)
 
 
 def main(v=None):
