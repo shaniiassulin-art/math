@@ -290,6 +290,8 @@
   .plt-mc label:has(input:focus-visible){ outline:3px solid var(--pl-line); }
   .plt-ex .box-title{ display:none; }
   .plt-ex .sample-q{ margin:0; }
+  .plt-solh{ margin:0 0 14px; align-items:center; } .plt-solh p{ flex:1 1 100%; margin:0; }
+  .plt-solq .sample{ margin:0 !important; padding:0 !important; border:0 !important; background:none !important; box-shadow:none !important; } .plt-solq .plt-links{ margin-top:12px; }
   .plt-up{ display:flex; flex-direction:column; gap:10px; margin:6px 0 12px; padding:14px; border-radius:14px; border:2px dashed var(--pl-line); background:#fff; }
   .plt-upbtn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:0 18px; border-radius:12px; background:var(--pl-soft); color:var(--pl); font-weight:800; cursor:pointer; border:1.5px solid var(--pl-line); }
   .plt-upbtn input{ position:absolute; opacity:0; width:1px; height:1px; }
@@ -825,6 +827,36 @@
     if(res[key]) showResult(); else showForm();
   }
 
+  // כל הפתרונות של המבחן יחד: אותן שאלות ואותם פתרונות שבעמוד "מבחני חזרה"
+  function openSol(key){
+    var t = DATA.tests[key]; if(!t) return;
+    cur = {key: key, test: t, items: testItems(key), photos: []};
+    mTitle.textContent = 'הפתרונות המלאים · ' + t.title + ' · ' + DATA.name + ' · ' + fmtDate(new Date(key.slice(0, 10) + 'T12:00').getTime());
+    mBody.innerHTML = '';
+    var hd = document.createElement('div'); hd.className = 'plt-row plt-solh';
+    hd.innerHTML = !cur.items.length ? '<p>אין כרגע שאלות במבחן הזה: עוד אין טעויות במבחנים שנבדקו.</p>'
+      : (res[key] ? '' : '<p>עוד לא הגשת את המבחן הזה. כדאי לפתור לבד, ורק אז להסתכל כאן.</p>') + '<button type="button" class="plt-sec" data-back>' + (res[key] ? 'למשוב שקיבלתי' : 'למבחן עצמו') + '</button>';
+    mBody.appendChild(hd); var bk = hd.querySelector('[data-back]'); if(bk) bk.addEventListener('click', function(){ openTest(key); });
+    cur.items.forEach(function(id, i){
+      var it = DATA.items[id], src = document.getElementById('rv-' + id + '-sample'), q = document.createElement('div'), s;
+      q.className = 'plt-q plt-solq'; q.innerHTML = '<div class="plt-qh"><span class="plt-qn">' + (i + 1) + '</span><span>' + esc(it.label) + '</span></div>'; mBody.appendChild(q);
+      if(!src){ q.insertAdjacentHTML('beforeend', '<a href="files/' + esc(it.f) + '-solution.pdf" target="_blank" rel="noopener">הפתרון הרשמי ↗</a>'); return; }
+      s = src.cloneNode(true);
+      var o = src.querySelectorAll('.am-br'); [].forEach.call(s.querySelectorAll('.am-br'), function(x, n){ if(o[n] && o[n]._math) x.replaceWith(o[n]._math.cloneNode(true)); });
+      [].forEach.call(s.querySelectorAll('.box-title, .sample-btn, .sample-hint, .fx'), function(x){ x.remove(); });
+      s.removeAttribute('id'); [].forEach.call(s.querySelectorAll('[id]'), function(x){ x.id = 'sol-' + x.id; }); [].forEach.call(s.querySelectorAll('[aria-controls]'), function(x){ x.setAttribute('aria-controls', 'sol-' + x.getAttribute('aria-controls')); });
+      var so = s.querySelector('.sample-sol'); if(so) so.hidden = false;
+      q.appendChild(s);
+      var gd = document.createElement('div'); gd.className = 'plt-links'; gd.innerHTML = (it.guide || []).map(function(g){ return '<a href="#hl:' + esc(g[1]) + '~' + esc(id) + '">📖 במדריך: ' + esc(g[0] + ' ' + g[2]) + '</a>'; }).join('');
+      [].forEach.call(gd.children, function(a){ a.addEventListener('click', function(){ close(); }); }); q.appendChild(gd);
+    });
+    modal.hidden = false; document.body.classList.add('plt-open'); modal.scrollTop = 0;
+    if(window.amFit) window.amFit(mBody);
+  }
+  document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('button[data-sol]'); if(b) openSol(b.getAttribute('data-sol')); });
+  mBody.addEventListener('click', function(e){ var b = e.target.closest('.plt-solq .tip-btn[aria-controls]'), x = b && document.getElementById(b.getAttribute('aria-controls')); if(!x) return;
+    x.hidden = !x.hidden; b.setAttribute('aria-expanded', String(!x.hidden)); if(window.amFit) window.amFit(x); });
+
   function drawCrop(it, box){
     var c = it.crop, base = 'files/' + it.f + '-p';
     c.segs.forEach(function(sg){
@@ -980,7 +1012,7 @@
       mBody.appendChild(q);
     });
     var row = document.createElement('div'); row.className = 'plt-row';
-    row.innerHTML = '<button type="button" class="plt-sec" data-again>הגשה מחדש</button><button type="button" class="plt-sec" data-close>סגירה</button>';
+    row.innerHTML = '<button type="button" class="plt-sec" data-sol="' + esc(cur.key) + '">📖 הפתרונות המלאים</button><button type="button" class="plt-sec" data-again>הגשה מחדש</button><button type="button" class="plt-sec" data-close>סגירה</button>';
     mBody.appendChild(row);
     mBody.querySelectorAll('[data-close]').forEach(function(a){ a.addEventListener('click', function(){ close(); }); });
     row.querySelector('[data-again]').addEventListener('click', function(){ cur.photos = []; showForm(); modal.scrollTop = 0; });
@@ -1677,6 +1709,8 @@
   (function(){ var F = /^(sin|cos|tan|cot|tg|ctg|ln|log|arcsin|arccos|arctan|arctg|sinh|cosh|exp|lim|max|min|det|rank|dim|span|Span|Re|Im)$/;
     [].forEach.call(document.getElementsByTagName('mi'), function(m){ var t = m.textContent; if(t.length > 1 && F.test(t) && m.previousElementSibling) m.classList.add('fn-sp'); }); })();
   // ---------- פתיחה ממקום אחר (?test=...) ----------
+  var ms = /[?&]sol=([^&#]*)/.exec(location.search);
+  if(ms && DATA.tests[decodeURIComponent(ms[1])]){ try { history.replaceState(null, '', location.pathname + location.hash); } catch(x){} setTimeout(function(){ openSol(decodeURIComponent(ms[1])); }, 600); }
   var m = /[?&]test=([^&#]*)/.exec(location.search);
   // קישור ממכשיר אחר: ?learned=C1.1,1.2_A1.1 - מוסיף סימונים, לא מוחק כלום
   var got = /[?&]learned=C([\d.,]*)_A([\d.,]*)/.exec(location.search.replace(/%2C/gi, ',')), gotN = 0;

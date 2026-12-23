@@ -662,9 +662,9 @@ body.am .fx-sheet-h button{ width:44px; height:44px; border:0; background:transp
 body.am .fx-sheet .fx{ margin:0; border:0; border-radius:0; overflow:auto; overscroll-behavior:contain; padding:16px 16px calc(28px + env(safe-area-inset-bottom)); }
 body.am details.proof > summary math{ color:inherit; }
 /* ---------- בלי גלילה פנימית בתוך ההסברים: נוסחה רחבה מתחלקת לשורות (amFit ב-layout.js) ---------- */
-body.am :is(.content, .fx, .xa-body) :is(p, li, h3, h4, .q, .formula, .mline, .fl-f, .fl-step, .kv-v, .sol-line, .sol-ans, .sol-formula, .sample-q, .tip-t, .tip-f, .eg, .sc-st, .fx-f, .rv-ox){ overflow:visible!important; min-width:0; }
+body.am :is(.content, .fx, .xa-body, .plt-body) :is(p, li, h3, h4, .q, .formula, .mline, .fl-f, .fl-step, .kv-v, .sol-line, .sol-ans, .sol-formula, .sample-q, .tip-t, .tip-f, .eg, .sc-st, .fx-f, .rv-ox){ overflow:visible!important; min-width:0; }
 body.am .content :is(.sample-sol, .steps) .fl-f{ overflow:visible!important; }
-body.am .content :is(.kv-v, .fl-f, .sol-formula, .tip-f){ white-space:normal; }
+body.am :is(.content, .plt-body) :is(.kv-v, .fl-f, .sol-formula, .tip-f){ white-space:normal; }
 body.am .content table{ overflow:visible!important; }
 body.am .fx-f > div{ min-width:0; }
 .am-br{ display:block; max-width:100%; text-align:center; direction:ltr; }

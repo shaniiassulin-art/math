@@ -877,8 +877,10 @@ def build(site, data):
             what = ('שאלה אחת ממבחנים קודמים' if n_ex == 1 else f'{n_ex} שאלות ממבחנים קודמים') + (
                 (' (אמריקאית)' if n_ex == 1 else f' ({n_mc} אמריקאיות)') if n_mc else '') + ' על מה שכבר למדת'
         btn = (f'<button type="button" class="pl-test-btn" data-test="{key}">להתחלת המבחן</button>'
-               f'<button type="button" class="pl-file" data-file="test" data-key="{key}">📄 המבחן כקובץ, עם מקום לפתרון</button>' if k == here else
-               f'<a class="pl-test-btn" href="{base(k)}?test={key}#plan-{key[:10]}">למבחן {SUBJ[k]["other"]} ↗</a>')
+               f'<button type="button" class="pl-file" data-file="test" data-key="{key}">📄 המבחן כקובץ, עם מקום לפתרון</button>'
+               f'<button type="button" class="pl-file" data-sol="{key}">📖 הפתרונות המלאים</button>' if k == here else
+               f'<a class="pl-test-btn" href="{base(k)}?test={key}#plan-{key[:10]}">למבחן {SUBJ[k]["other"]} ↗</a>'
+               f'<a class="pl-file" href="{base(k)}?sol={key}#plan-{key[:10]}">📖 הפתרונות המלאים ↗</a>')
         return (f'<li class="pl-task pl-test" data-id="{key}" data-test="{key}"><span class="pl-st" aria-hidden="true"></span><div class="pl-body">{tm(key)}'
                 f'<span class="pl-t">📝 {esc(t["title"])}</span> <span class="pl-sub">· {what}</span>'
                 f'{test_qs(k, key)}<div class="pl-res"></div><div class="pl-act">{btn}</div></div></li>')
@@ -1163,7 +1165,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261223B"
+THEME_V = "20261223C"
 
 
 def theme(page):
