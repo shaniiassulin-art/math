@@ -6956,11 +6956,16 @@ try {
   #plan li.pl-sec.done .pl-qrow, #plan li.pl-sec.done .pl-q0{ display:none !important; }
   .pl-fold .pl-how, .pl-fold ol.pl-secs, .pl-fold .pl-act{ display:none !important; }
   .pl-foldb{ display:inline-flex; align-items:center; min-height:36px; padding:0 12px; margin-inline-start:8px; border:1px solid #CFE3D6; border-radius:8px; background:#EDF2F7; color:#24533F; font:inherit; font-size:.86rem; font-weight:700; cursor:pointer; }
-  .pl-oldm{ border:2px solid #365B7D !important; }
-  .pl-oldm-h{ font-weight:800; margin:12px 0 4px; }
-  .pl-oldm label{ display:flex; align-items:center; gap:10px; min-height:44px; padding:4px 0; border-bottom:1px solid #EDF2F7; cursor:pointer; }
-  .pl-oldm label input{ width:20px; height:20px; flex:none; }
-  .pl-oldm .pl-row{ margin-top:12px; }
+  .pl-lk{ font-weight:800; font-size:1.05rem; margin:18px 0 6px; }
+  .pl-lu{ border:1px solid #E2E7ED; border-radius:8px; margin:0 0 8px; background:#fff; }
+  .pl-lu summary{ display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:46px; padding:0 14px; font-weight:700; cursor:pointer; }
+  .pl-lu summary small{ font-weight:600; color:#667085; }
+  .pl-lu label{ display:flex; align-items:center; gap:10px; min-height:44px; padding:4px 14px; border-top:1px solid #EDF2F7; cursor:pointer; line-height:1.5; }
+  .pl-lu .pl-lall{ font-weight:700; background:#F6F7F9; }
+  .pl-lu label input{ width:20px; height:20px; flex:none; margin:0; }
+  .pl-lsave{ position:sticky; bottom:0; display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:12px 0; background:#fff; border-top:1px solid #E2E7ED; }
+  .pl-lsend{ margin-top:14px; } .pl-lmsg{ display:block; margin-top:8px; overflow-wrap:anywhere; }
+  .pl-got{ padding:12px 14px; border:1px solid #CFE3D6; border-radius:8px; background:#EDF2F7; color:#24533F; font-weight:700; }
   .pl-foldb[hidden]{ display:none !important; }
   .pl-dayfile[hidden]{ display:none !important; }
   .pl-dayfile-s{ font-size:.88rem; color:#667085; }
@@ -8285,22 +8290,58 @@ function amPlanMin(s, done){
     [].forEach.call(document.getElementsByTagName('mi'), function(m){ var t = m.textContent; if(t.length > 1 && F.test(t) && m.previousElementSibling) m.classList.add('fn-sp'); }); })();
   // ---------- פתיחה ממקום אחר (?test=...) ----------
   var m = /[?&]test=([^&#]*)/.exec(location.search);
+  // קישור ממכשיר אחר: ?learned=C1.1,1.2_A1.1 - מוסיף סימונים, לא מוחק כלום
+  var got = /[?&]learned=C([\d.,]*)_A([\d.,]*)/.exec(location.search.replace(/%2C/gi, ',')), gotN = 0;
+  if(got){
+    var want = {}; [['C', got[1]], ['A', got[2]]].forEach(function(x){ x[1].split(',').forEach(function(n){ if(n) want[x[0] + n] = 1; }); });
+    secItems.forEach(function(li){ var id = li.dataset.id; if(want[li._k + li.querySelector('.pl-sn').textContent.trim()] && !done[id]){ done[id] = 1; changes[id] = 1; gotN++; } });
+    saveDone(); try { history.replaceState(null, '', location.pathname + '#plan'); } catch(x){}
+    var gm = document.createElement('p'); gm.className = 'pl-got'; gm.textContent = gotN ? '✓ התווספו ' + gotN + ' נושאים שלמדת, והתוכנית עודכנה.' : 'כל הנושאים שבקישור כבר היו מסומנים כאן.';
+    sec.querySelector('.pl-tools').insertAdjacentElement('beforebegin', gm);
+  }
   carry();
-  // ---------- בדיקה חד-פעמית של סימונים בלי תאריך (מגרסאות קודמות; חלקם אולי סומנו בטעות על ידי האתר) ----------
+  // ---------- "מה כבר למדתי": כל הנושאים במקום אחד - מסמנים הכול בבת אחת, והתוכנית מתעדכנת ----------
   (function(){
-    var ACK = 'studyPlan_v2:oldMarksOk', old = secItems.filter(function(li){ return done[li.dataset.id] === 1; });
-    if(!old.length || load(ACK, 0) === 1) return;
-    var bx = document.createElement('div'); bx.className = 'pl-panel pl-oldm';
-    bx.innerHTML = '<b>לבדוק פעם אחת: האם באמת למדת את אלה?</b><p class="pl-how">אלה סעיפים שמסומנים ✓ מהימים הקודמים. בגלל תקלה (שתוקנה) ייתכן שהאתר סימן חלק מהם לבד. '
-      + 'מה שלא למדת - להוריד ממנו את ה-✓, והוא יחזור לתוכנית.</p>' + ['C', 'A'].map(function(k){ var xs = old.filter(function(li){ return li._k === k; });
-        return xs.length ? '<div class="pl-oldm-h">' + NAMES[k] + '</div>' + xs.map(function(li){ var a = li.querySelector('.pl-sec-b > a').cloneNode(true); [].forEach.call(a.querySelectorAll('.pl-st-t, .pl-fs, .pl-sec-hot'), function(x){ x.remove(); });
-          return '<label><input type="checkbox" checked data-id="' + li.dataset.id + '"><span>' + esc(a.textContent.replace(/\s+/g, ' ').trim()) + '</span></label>'; }).join('') : ''; }).join('')
-      + '<div class="pl-row"><button type="button" class="pl-btn">שמירה ועדכון התוכנית</button></div>';
-    sec.querySelector('.pl-tools').insertAdjacentElement('afterend', bx);
-    bx.querySelector('button').addEventListener('click', function(){
-      [].forEach.call(bx.querySelectorAll('input'), function(i){ if(!i.checked) mark(i.dataset.id, false); });
-      store(ACK, 1); saveDone(); location.reload();
-    });
+    var SEEN = 'studyPlan_v2:learnedSeen', num = function(li){ return li.querySelector('.pl-sn').textContent.trim(); };
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pl-btn'; btn.id = 'plLearned'; btn.textContent = '✅ לסמן מה כבר למדתי';
+    var tools = sec.querySelector('.pl-tools'); tools.insertBefore(btn, tools.firstChild);
+    var bx = null;
+    function linkOf(){ var by = {C: [], A: []}; secItems.forEach(function(li){ if(done[li.dataset.id]) by[li._k].push(num(li)); });
+      return location.origin + location.pathname + '?learned=C' + by.C.join(',') + '_A' + by.A.join(',') + '#plan'; }
+    function open(){
+      if(bx){ bx.remove(); bx = null; btn.setAttribute('aria-expanded', 'false'); return; }
+      btn.setAttribute('aria-expanded', 'true'); bx = document.createElement('div'); bx.className = 'pl-panel pl-learned';
+      var h = '<b>מה כבר למדתי?</b><p class="pl-how">מסמנים כל נושא שלמדת, ובסוף לוחצים על "שמירה". מה שמסומן יוצא מהתוכנית, וכל השאר מתחלק מחדש על הימים שנשארו.</p>';
+      ['C', 'A'].forEach(function(k){
+        h += '<div class="pl-lk">' + NAMES[k] + '</div>'; var us = {}, order = [];
+        secItems.filter(function(li){ return li._k === k; }).sort(function(a, b){ var x = num(a).split('.'), y = num(b).split('.'); return x[0] - y[0] || x[1] - y[1]; })
+          .forEach(function(li){ var u = num(li).split('.')[0]; if(!us[u]){ us[u] = []; order.push(u); } us[u].push(li); });
+        order.forEach(function(u){ var n = us[u].filter(function(li){ return done[li.dataset.id]; }).length;
+          h += '<details class="pl-lu"' + (n && n < us[u].length ? ' open' : '') + '><summary><span>יחידה ' + u + '</span><small></small></summary><label class="pl-lall"><input type="checkbox" data-all="1"><span>כל היחידה</span></label>'
+            + us[u].map(function(li){ var a = li.querySelector('.pl-sec-b > a').cloneNode(true); [].forEach.call(a.querySelectorAll('.pl-st-t, .pl-fs, .pl-sec-hot, .pl-sn'), function(x){ x.remove(); });
+              return '<label><input type="checkbox" data-id="' + li.dataset.id + '"' + (done[li.dataset.id] ? ' checked' : '') + '><span><b>' + num(li) + '</b> ' + esc(a.textContent.replace(/\s+/g, ' ').trim()) + '</span></label>'; }).join('') + '</details>'; });
+      });
+      bx.innerHTML = h + '<div class="pl-lsave"><button type="button" class="pl-btn" data-save="1">שמירה ועדכון התוכנית</button><span></span></div>'
+        + '<div class="pl-lsend"><b>להעביר למכשיר אחר</b><p class="pl-how">הסימונים נשמרים בכל מכשיר בנפרד. שולחים לעצמך את הקישור, פותחים אותו במכשיר השני, והסימונים מתווספים שם.</p>'
+        + '<button type="button" class="pl-chip" data-send="1">🔗 העתקת קישור עם הסימונים שלי</button><span class="pl-lmsg" aria-live="polite"></span></div>';
+      tools.insertAdjacentElement('afterend', bx);
+      var sync = function(){ [].forEach.call(bx.querySelectorAll('.pl-lu'), function(d){ var c = [].slice.call(d.querySelectorAll('input[data-id]')), n = c.filter(function(x){ return x.checked; }).length, al = d.querySelector('[data-all]');
+          al.checked = n === c.length; al.indeterminate = n > 0 && n < c.length; d.querySelector('small').textContent = n + ' מתוך ' + c.length; });
+        bx.querySelector('.pl-lsave span').textContent = bx.querySelectorAll('input[data-id]:checked').length + ' נושאים מסומנים'; };
+      sync();
+      bx.addEventListener('change', function(e){ if(e.target.dataset.all) [].forEach.call(e.target.closest('.pl-lu').querySelectorAll('input[data-id]'), function(x){ x.checked = e.target.checked; }); sync(); });
+      function keep(){ [].forEach.call(bx.querySelectorAll('input[data-id]'), function(i){ var id = i.dataset.id;
+          if(i.checked && !done[id]){ done[id] = 1; changes[id] = 1; } else if(!i.checked && done[id]) mark(id, false); });
+        store(SEEN, 1); return saveDone(); }
+      bx.addEventListener('click', function(e){
+        if(e.target.dataset.save){ if(keep()) location.reload(); }
+        if(e.target.dataset.send){ keep(); var u = linkOf(), m = bx.querySelector('.pl-lmsg'), show = function(){ m.innerHTML = 'זה הקישור: <a dir="ltr" href="' + esc(u) + '">' + esc(u) + '</a>'; };
+          if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function(){ m.textContent = '✓ הקישור הועתק. עכשיו שולחים אותו לעצמך ופותחים במכשיר השני.'; }, show); else show(); }
+      });
+      bx.scrollIntoView({block: 'start'});
+    }
+    btn.addEventListener('click', open);
+    if(!load(SEEN, 0) && secItems.some(function(li){ return done[li.dataset.id] === 1; })) btn.classList.add('pl-hint');
   })();
   setOpen();
   update();
