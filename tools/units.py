@@ -7,6 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import reminders as R
+import selfcheck
 
 _d = importlib.util.spec_from_file_location('diagrams_u', os.path.join(HERE, 'samples', 'diagrams.py'))
 DIA = importlib.util.module_from_spec(_d); _d.loader.exec_module(DIA)
@@ -137,7 +138,7 @@ def unit(u, site='', prev=None, nxt=None, total=0):
             m = re.match(r'^(חלק\s*\d+)\s*[-–:]\s*(.+)$', pt)
             lab, ttl = (m.group(1), m.group(2)) if m else (f'חלק {pi}', pt)
             h += (f'<li class="um-{(pi - 1) % 4}"><a href="#ex{n}-p{pi}"><span class="um-n">{html.escape(lab)}</span>'
-                  f'<span class="um-t">{html.escape(ttl)}</span><span class="um-c">{len(sc)} נושאים</span></a></li>')
+                  f'<span class="um-t">{html.escape(ttl)}</span><span class="um-c">{"נושא אחד" if len(sc) == 1 else f"{len(sc)} נושאים"}</span></a></li>')
         h += '</ol></nav>\n'
     toc = (f'<li class="toc-group"><details class="toc-details" id="details-{n}"><summary><a href="#ex{n}" class="top-link" data-ex="{n}">'
            f'<span class="num">{u.get("badge", n)}</span><span>{html.escape(u["short"])}</span></a></summary><ul class="sub-toc">\n')
@@ -153,7 +154,7 @@ def unit(u, site='', prev=None, nxt=None, total=0):
     h += ''.join(f'        <p><b>{mathify(a)}:</b> {mathify(b)}</p>\n' for a, b in u['summary'])
     h += '      </div>\n'
     h += (f'\n      <div class="key-idea">\n        <h4>{u.get("key_title", f"💡 הדבר שהכי חשוב להבין מכל תרגיל {n}")}</h4>\n        <p>{mathify(u["key"])}</p>\n      </div>\n'
-          + pager(prev, nxt) +
+          + selfcheck.render(site, n, mathify) + pager(prev, nxt) +
           '      <div class="end-of-exercise"></div>\n    </section>\n')
     toc += '</ul></details></li>\n'
     return h, toc

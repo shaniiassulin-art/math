@@ -525,3 +525,68 @@ body.am .collapse-all-btn{ margin-top:4px!important; }
   body.am .toc .sub-toc > li:not(.toc-part-li) > a.active::before{ top:15px; }
 }
 body.am .toc-details[open] > summary > a.top-link,body.am .toc-details > summary > a.top-link:hover{ background:transparent!important; }
+
+/* ============ 11. יחידה אחת על המסך, עמוד פתיחה, בדיקה עצמית, ניגודיות ============ */
+body.am{ --ink-3:#667386; --note:#865304; }
+body.am .content > [hidden]{ padding:0!important; margin:0!important; }
+body.am .content > .hero[hidden]:not([hidden="until-found"]){ display:none!important; }
+body.am .content > .exercise{ padding-top:0!important; }
+body.am.am-intro .am-rail .rail-tip{ display:none; }
+/* רשימת היחידות בעמוד הפתיחה */
+body.am .hero > :is(.tags,.part-nav){ display:none!important; }
+body.am .hero > .am-units{ align-self:stretch; margin-top:8px!important; }
+body.am .am-units-h{ margin:0 0 12px!important; font-size:1.35rem!important; font-weight:800; color:var(--ink)!important; }
+body.am .am-units ol{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr)); gap:12px; }
+body.am .am-units li{ margin:0; }
+body.am .am-units li a{ position:relative; display:flex; gap:14px; height:100%; box-sizing:border-box; padding:16px; overflow:hidden; border-radius:var(--r); border:1px solid var(--line); background:#fff; color:var(--ink); text-decoration:none; }
+body.am .am-units li a:hover{ border-color:var(--action); }
+body.am .am-units li a::after{ content:""; position:absolute; bottom:0; right:0; height:3px; width:var(--p,0%); background:var(--ok); }
+body.am .au-n{ flex:0 0 32px; display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:var(--t-blue); color:var(--brand); font-size:.9rem; font-weight:700; }
+body.am .am-units .is-done .au-n{ background:var(--ok); color:#fff; }
+body.am .au-b{ display:flex; flex-direction:column; gap:4px; min-width:0; }
+body.am .au-b b{ font-size:1rem; line-height:1.4; }
+body.am .au-d{ font-size:.86rem; line-height:1.5; color:var(--ink-2); }
+body.am .au-c{ margin-top:auto; font-size:.82rem; color:var(--ink-3); }
+body.am .am-resume{ display:flex; flex-direction:column; gap:2px; margin:0 0 16px; padding:14px 18px; border-radius:var(--r); background:var(--brand); color:#fff!important; text-decoration:none; }
+body.am .am-resume[hidden]{ display:none!important; }
+body.am .am-resume span{ font-size:.86rem; color:#D5DFEC; }
+body.am .am-resume b{ font-size:1.05rem; line-height:1.45; }
+body.am .am-resume:hover{ background:#1A2B40; }
+body.am-hub .top-inner > .am-resume{ max-width:560px; margin-top:20px!important; }
+/* סיימתי את הנושא */
+body.am .content article.topic > .am-done{ display:inline-flex; align-items:center; min-height:44px; margin-top:20px!important; padding:0 16px; border-radius:10px; border:1px solid var(--line-2); background:#fff; color:var(--ink-2); font:inherit; font-size:.92rem; font-weight:600; cursor:pointer; }
+body.am .content article.topic > .am-done:hover{ border-color:var(--ok); color:var(--ok); }
+body.am .content article.topic > .am-done[aria-pressed="true"]{ background:var(--t-green); border-color:var(--t-green-b); color:var(--ok); }
+/* בדיקה עצמית */
+body.am .content .exercise > .selfcheck{ margin-top:16px!important; padding:24px 26px; border:1px solid var(--line); border-radius:var(--r); background:#fff; }
+body.am .sc-h{ margin:0!important; font-size:1.2rem!important; font-weight:800; }
+body.am .sc-sub{ margin:4px 0 0!important; font-size:.92rem; color:var(--ink-2)!important; }
+body.am .sc-list{ margin:8px 0 0; padding:0; list-style:none; }
+body.am .sc-q{ padding:16px 0; border-top:1px solid var(--line); }
+body.am .sc-q:first-child{ border-top:0; }
+body.am .sc-q:last-child{ padding-bottom:0; }
+body.am .sc-st{ margin:0 0 10px!important; font-weight:600; }
+body.am .sc-btns{ display:flex; gap:8px; }
+body.am .sc-btns button{ min-height:44px; min-width:96px; padding:0 18px; border-radius:10px; border:1px solid var(--line-2); background:#fff; color:var(--ink); font:inherit; font-size:.95rem; font-weight:600; cursor:pointer; }
+body.am .sc-btns button:hover{ background:var(--soft); }
+body.am .sc-q.is-ok button[aria-pressed="true"]{ background:var(--t-green); border-color:var(--ok); color:var(--ok); }
+body.am .sc-q.is-bad button[aria-pressed="true"]{ background:var(--t-red); border-color:var(--err); color:var(--err); }
+body.am .sc-why{ margin-top:12px; padding:12px 16px; border-radius:10px; background:var(--soft); font-size:.96rem; line-height:1.7; }
+body.am .is-ok .sc-res{ color:var(--ok); } body.am .is-bad .sc-res{ color:var(--err); }
+body.am .sc-why a{ white-space:nowrap; font-weight:600; }
+/* ניגודיות וגודל טקסט */
+body.am .content :is(.fl-arr,.fl-n){ color:var(--ink-2)!important; }
+body.am .content .fl-arr,body.am .crumbs > span[aria-hidden]{ color:var(--ink-3)!important; }
+body.am .sidebar .toc-note{ color:#A9B6C7!important; }
+body.am .toc .sub-toc > li.toc-part-li a,body.am .toc .sub-toc a.toc-part-link{ font-size:.78rem!important; color:#9FB0C6!important; }
+body.am .sample-num{ font-size:.8rem!important; }
+body.am .content .pr-row{ color:#7A4A03!important; }
+body.am-hub :is(.site-meta,footer){ color:var(--ink-3)!important; }
+@media (max-width:880px){ body.am .content .exercise > .selfcheck{ padding:18px 16px; } body.am .content article.topic > .am-done{ width:100%; justify-content:center; } }
+body.am .content [id]{ scroll-margin-top:16px!important; }
+/* במובייל: חלקי היחידה כשורות צפופות, כדי להגיע מהר לחומר */
+@media (max-width:430px){
+  body.am .unit-map ol{ gap:8px; }
+  body.am .unit-map a{ flex-direction:row; align-items:center; gap:10px; min-height:44px; padding:8px 14px; }
+  body.am .um-n{ flex:0 0 auto; } body.am .um-t{ font-size:.95rem; } body.am .um-c{ margin:0; margin-inline-start:auto; padding:0; flex:0 0 auto; }
+}

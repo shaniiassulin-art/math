@@ -6,6 +6,71 @@
   if(!document.querySelector('.am-top')) return;
   var mt = document.getElementById('menuToggle');
 
+  // ---------- 0. יחידה אחת על המסך ----------
+  // כל התוכן נשאר בעמוד (החיפוש, מחולל המבחנים והלוח עובדים עליו כרגיל), אבל מוצגת רק היחידה שבה נמצאים.
+  // בדפדפנים שתומכים (hidden=until-found) גם Ctrl+F מוצא בתוך יחידות סגורות ופותח אותן.
+  try {
+    var views = [].slice.call(document.querySelectorAll('.content > .exercise, .content > #intro'));
+    var FOUND = 'onbeforematch' in document.documentElement, view = null;
+    var setView = function(v){
+      views.forEach(function(x){ if(x === v) x.removeAttribute('hidden'); else x.setAttribute('hidden', FOUND ? 'until-found' : ''); });
+      view = v; body.classList.toggle('am-intro', v.id === 'intro');
+      window.dispatchEvent(new Event('scroll'));
+    };
+    var viewOf = function(id){ var el = id && document.getElementById(id); return el ? views.filter(function(v){ return v.contains(el); })[0] || null : null; };
+    // מציג את היחידה שמכילה את id. מחזיר true אם התחלפה יחידה
+    window.amShow = function(id){ var v = viewOf(id); if(!v || v === view) return false; setView(v); window.scrollTo({top: 0, behavior: 'instant'}); return true; };
+    var idOf = function(h){ try { h = decodeURIComponent(h.replace(/^#/, '')); } catch(e){} var m = /^hl:([^~]+)/.exec(h); if(!m) return h; return document.getElementById(m[1]) ? m[1] : (/^ex\d+-s\d+/.exec(m[1]) || [''])[0]; };
+    window.amHash = function(){
+      var h = location.hash, id = idOf(h); if(!window.amShow(id)) return;
+      if(!/^#hl:/.test(h)){ var el = document.getElementById(id); if(el && el !== view) el.scrollIntoView({behavior: 'instant'}); }
+    };
+    setView(viewOf(window.__amUnit) || views[0]);
+    var bc = document.getElementById('amBootCss'); if(bc) bc.remove();
+    views.forEach(function(v){ v.addEventListener('beforematch', function(){ if(v !== view) setView(v); }); });
+    document.addEventListener('click', function(e){
+      var a = e.target.closest && e.target.closest('a[href^="#"]'); if(!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      window.amShow(idOf(a.getAttribute('href')));
+    }, true);
+    window.addEventListener('popstate', window.amHash);
+    // כניסה בקישור ישיר לנושא: קופצים אליו אחרי שהעמוד מוכן (ברענון של אותו עמוד - נשארים במקום השמור)
+    (function(){
+      var id = idOf(location.hash), el = /^#ex\d+-/.test(location.hash) && document.getElementById(id); if(!el) return;
+      var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}; if(nav.type === 'reload') return;
+      var stop = false; ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function(ev){ window.addEventListener(ev, function(){ stop = true; }, {passive: true, once: true}); });
+      [0, 300, 900].forEach(function(ms){ setTimeout(function(){ if(!stop && view && view.contains(el) && !body.classList.contains('am-tool')) el.scrollIntoView({behavior: 'instant'}); }, ms); });
+    })();
+  } catch(e){ var bc2 = document.getElementById('amBootCss'); if(bc2) bc2.remove(); }
+
+  // ---------- 0ב. המשך מהמקום שבו עצרת (בפתיחת הקורס ובדף הבית) ----------
+  try {
+    var LK = 'amLast_v1', slug = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean).pop() || '';
+    var lastOf = function(){ try { return JSON.parse(localStorage.getItem(LK) || '{}') || {}; } catch(e){ return {}; } };
+    var resume = document.getElementById('amResume');
+    var resumePaint = function(){ var l = lastOf()[slug]; if(!resume || !l) return;
+      resume.href = '#' + l.h; resume.innerHTML = ''; var k = document.createElement('span'), t = document.createElement('b');
+      k.textContent = 'להמשיך מהמקום שבו עצרת'; t.textContent = 'יחידה ' + l.u + ' · ' + l.t; resume.appendChild(k); resume.appendChild(t); resume.hidden = false; };
+    resumePaint();
+    var lt0 = 0;
+    window.addEventListener('scroll', function(){ clearTimeout(lt0); lt0 = setTimeout(function(){
+      if(body.classList.contains('am-tool')) return;
+      var a = document.querySelector('#tocList a.active'), h = a && a.getAttribute('href').slice(1); if(!h || !/^ex\d+/.test(h)) return;
+      var h3 = document.getElementById(h), src = h3 && (h3.matches('h2,h3') ? h3 : h3.querySelector('h2.ex-title')); if(!src) return;
+      var all = lastOf(), c = src.cloneNode(true); c.querySelectorAll('annotation').forEach(function(x){ x.remove(); });
+      all[slug] = {h: h, u: a.dataset.ex, t: c.textContent.replace(/\s+/g, ' ').trim().slice(0, 90), ts: Date.now()};
+      try { localStorage.setItem(LK, JSON.stringify(all)); } catch(e){} resumePaint(); }, 600); }, {passive: true});
+  } catch(e){}
+
+  // ---------- 0ג. בדיקה עצמית בסוף יחידה ----------
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('.sc-btns button'); if(!b) return;
+    var q = b.closest('.sc-q'), ok = b.dataset.a === q.dataset.ok;
+    q.querySelectorAll('.sc-btns button').forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    q.classList.toggle('is-ok', ok); q.classList.toggle('is-bad', !ok);
+    q.querySelector('.sc-res').textContent = (ok ? '✓ צדקת. ' : '✗ לא מדויק. ') + 'הטענה ' + (q.dataset.ok === '1' ? 'נכונה.' : 'לא נכונה.');
+    q.querySelector('.sc-why').hidden = false;
+  });
+
   // ---------- 1. שדה החיפוש: בסרגל העליון במחשב, בראש המגירה במובייל ----------
   try {
     var mq = window.matchMedia('(min-width: 881px)');
@@ -71,7 +136,7 @@
 
   // ---------- 4. התקדמות אמיתית מהלוח: ✓ ליד סעיף שסומן כבוצע ----------
   try {
-    var K = /\/calculus-1\//.test(location.pathname) ? 'C' : /\/algebra-solutions\//.test(location.pathname) ? 'A' : null;
+    var K = /\/calculus-1\//.test(location.pathname) ? 'C' : /\/algebra-solutions\//.test(location.pathname) ? 'A' : /\/algebra-theory\//.test(location.pathname) ? 'T' : null;
     if(K){
       var paint = function(){
         var st = {};
@@ -84,15 +149,37 @@
           });
           var top = g.querySelector('.top-link');
           if(top){ top.classList.toggle('is-done', secs.length > 0 && done === secs.length);
-            top.dataset.progress = secs.length ? done + '/' + secs.length : ''; }
+            top.dataset.progress = secs.length ? done + '/' + secs.length : '';
+            var uc = document.querySelector('.am-units a[data-ex="' + top.dataset.ex + '"]');
+            if(uc){ var n = uc.querySelector('.au-c'); uc.classList.toggle('is-done', done > 0 && done === secs.length);
+              n.textContent = n.dataset.n + ' נושאים' + (done ? ' · ' + done + ' הושלמו' : ''); uc.style.setProperty('--p', (secs.length ? 100 * done / secs.length : 0) + '%'); } }
         });
       };
       paint();
-      window.addEventListener('storage', paint);
+      // סימון "סיימתי" בסוף כל נושא - אותו סימון של הלוח (דרך תיבת הסימון שלו, אם הנושא נמצא בלוח)
+      var KEY = 'studyPlan_v2', read = function(){ try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e){ return {}; } };
+      var doneBtns = [];
+      var btnPaint = function(){ var st = read(); doneBtns.forEach(function(b){ var on = !!st[K + '-sec-' + b.dataset.sid];
+        b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = on ? '✓ סיימתי את הנושא הזה' : 'סימון: סיימתי את הנושא הזה'; }); };
+      document.querySelectorAll('.content article.topic').forEach(function(t){
+        var h = t.querySelector('h3.q[id]'); if(!h) return;
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'am-done'; b.dataset.sid = h.id; t.appendChild(b); doneBtns.push(b);
+        b.addEventListener('click', function(){
+          var id = K + '-sec-' + h.id, on = !read()[id], li = document.querySelector('#plan li.pl-sec[data-id="' + id + '"] .pl-cb-s input');
+          if(li){ li.checked = on; li.dispatchEvent(new Event('change', {bubbles: true})); }
+          else { var st = read(), d = new Date(), p2 = function(x){ return (x < 10 ? '0' : '') + x; };
+            if(on) st[id] = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); else delete st[id];
+            try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} }
+          paint(); btnPaint();
+        });
+      });
+      btnPaint();
+      var paint0 = paint; paint = function(){ paint0(); btnPaint(); };
+      window.addEventListener('storage', function(){ paint(); });
       document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') paint(); });
       var t = 0;
-      document.addEventListener('change', function(e){ if(e.target.closest && e.target.closest('#plan')){ clearTimeout(t); t = setTimeout(paint, 300); } });
-      new MutationObserver(function(){ clearTimeout(t); t = setTimeout(paint, 300); }).observe(body, {attributes: true, attributeFilter: ['class']});
+      document.addEventListener('change', function(e){ if(e.target.closest && e.target.closest('#plan')){ clearTimeout(t); t = setTimeout(function(){ paint(); }, 300); } });
+      new MutationObserver(function(){ clearTimeout(t); t = setTimeout(function(){ paint(); }, 300); }).observe(body, {attributes: true, attributeFilter: ['class']});
     }
   } catch(e){}
 
@@ -107,7 +194,7 @@
       var pct = Math.round(100 * done / all);
       ring.setAttribute('stroke-dasharray', pct + ' ' + (100 - pct));
       document.getElementById('amProgPct').textContent = pct + '%';
-      document.getElementById('amProgTxt').textContent = done + ' מתוך ' + all + ' נושאים סומנו בלוח הלמידה';
+      document.getElementById('amProgTxt').textContent = done + ' מתוך ' + all + ' נושאים הושלמו';
       card.hidden = false;
     };
     ringPaint();

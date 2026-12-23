@@ -130,9 +130,9 @@
   .today-key{ margin:12px 0 0; padding:10px 12px; border-radius:10px; background:#FCF1F1; color:var(--rust); font-weight:700; font-size:.92rem; }
   .today-key a, .today-late a{ color:inherit; }
 </style>
-  <link rel="stylesheet" href="redesign.css?v=20261222e">
-  <link rel="stylesheet" href="site-fixes.css?v=20261222e">
-  <link rel="stylesheet" href="layout.css?v=20261222e">
+  <link rel="stylesheet" href="redesign.css?v=20261223d">
+  <link rel="stylesheet" href="site-fixes.css?v=20261223d">
+  <link rel="stylesheet" href="layout.css?v=20261223d">
 </head>
 <body class="am am-hub">
 <!-- hub:topbar:start -->
@@ -144,6 +144,7 @@
       <p class="unit-kicker hub-kicker">AllMath · פלטפורמת לימוד במתמטיקה</p>
       <h1>מתמטיקה - כל אתרי הלימוד</h1>
       <p>כל אתרי הלימוד שלי במתמטיקה במקום אחד, מסודרים לפי מקצוע.</p>
+      <a class="am-resume" id="hubResume" hidden></a>
       <nav class="hub-jump" aria-label="בדף הזה"><a href="#today">המשך למידה</a><a href="#courses">הקורסים</a><a href="#tools">כלים ומשאבים</a></nav>
     </div>
   </header>
@@ -415,5 +416,14 @@
 })();
 </script>
 <!-- hub:topbar-assets:end -->
+<script>
+(function(){ try {
+  var all = JSON.parse(localStorage.getItem('amLast_v1') || '{}') || {}, names = {'calculus-1': 'חדו״א 1', 'algebra-solutions': 'אלגברה · תרגול', 'algebra-theory': 'אלגברה · חומר'};
+  var k = Object.keys(all).filter(function(x){ return names[x]; }).sort(function(a, b){ return all[b].ts - all[a].ts; })[0]; if(!k) return;
+  var a = document.getElementById('hubResume'), s = document.createElement('span'), b = document.createElement('b');
+  a.href = k + '/#' + all[k].h; s.textContent = 'להמשיך מהמקום שבו עצרת · ' + names[k]; b.textContent = 'יחידה ' + all[k].u + ' · ' + all[k].t;
+  a.appendChild(s); a.appendChild(b); a.hidden = false;
+} catch(e){} })();
+</script>
 </body>
 </html>

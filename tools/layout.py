@@ -102,11 +102,11 @@ def rail(site):
     tools += ('<li><button type="button" data-exam-open class="rail-btn"><span aria-hidden="true">🧪</span>מחולל מבחנים</button></li>'
               '<li><button type="button" class="rail-btn" data-ai-open><span aria-hidden="true">✨</span>חיפוש חכם</button></li>')
     prog = ''
-    if 'plan' in TOOLS[site]:
+    if True:
         prog = ('<section class="rail-card rail-progress" id="amProgress" hidden aria-labelledby="amProgH"><h2 id="amProgH">התקדמות בקורס</h2>'
                 '<div class="rail-prog"><svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" class="ring-bg"/>'
                 '<circle cx="22" cy="22" r="18" class="ring-fg" id="amRing" pathLength="100" stroke-dasharray="0 100"/></svg>'
-                '<b class="ring-pct" id="amProgPct">0%</b><p id="amProgTxt"></p></div><a class="rail-more" href="#plan">ללוח הלמידה ←</a></section>')
+                '<b class="ring-pct" id="amProgPct">0%</b><p id="amProgTxt"></p></div>' + ('<a class="rail-more" href="#plan">ללוח הלמידה ←</a>' if 'plan' in TOOLS[site] else '') + '</section>')
     return ('<!-- am:rail:start -->\n  <aside class="am-rail" aria-label="התקדמות וכלים">' + prog +
             f'<section class="rail-card rail-tools" aria-labelledby="amToolsH"><h2 id="amToolsH">כלים שימושיים</h2><ul>{tools}</ul></section>'
             '<section class="rail-card rail-tip" id="amTip" hidden aria-labelledby="amTipH"><h2 id="amTipH">טיפ ללמידה</h2><div id="amTipBody"></div></section>'
@@ -178,6 +178,51 @@ def wrap_topics(page):
     return ''.join(out)
 
 
+DESC = {'calculus-1': 'חדו״א 1 למבחן: שיטות פתרון לכל סוג שאלה, שלב אחרי שלב, עם שאלות פתורות, גרפים, קבצי הקורס ולוח למידה.',
+        'algebra-solutions': 'אלגברה לינארית למבחן: שיטות פתרון לכל סוג שאלה, שלב אחרי שלב, עם שאלות פתורות, קבצי הקורס ולוח למידה.',
+        'algebra-theory': 'אלגברה לינארית - כל החומר: הגדרות, משפטים, הוכחות, דוגמאות מחושבות ודפי נוסחאות מסכמים.'}
+
+# רץ לפני שהעמוד מצויר: איזו יחידה להציג (לפי הכתובת, או המקום האחרון שבו עצרת). layout.js ממשיך משם.
+BOOT = """<script id="amBoot">(function(){var u='intro';try{var h=decodeURIComponent(location.hash.slice(1)),m=/^(?:hl:)?(ex\\d+)(?:-|~|$)/.exec(h);
+if(m)u=m[1];else if(!h||!/^intro$/.test(h)){var s=JSON.parse(localStorage.getItem('mathPlace_v1:'+location.pathname)||'null');m=s&&/^(ex\\d+)(?:-|$)/.exec(s.a||'');if(m)u=m[1];}}catch(e){}
+window.__amUnit=u;var c=document.createElement('style');c.id='amBootCss';c.textContent='.content>.exercise:not(#'+u+')'+(u==='intro'?'':',.content>#intro')+'{display:none}';document.head.appendChild(c);
+window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})();</script>"""
+
+
+def units_grid(page):
+    """בעמוד הפתיחה: כל היחידות של הקורס, עם מספר הנושאים וההתקדמות (הטקסט - מתוכן העניינים ומכותרות החלקים)"""
+    old = dict(re.findall(r'<a href="#(ex\d+)"><b>.*?</b><span>(.*?)</span></a>', page))
+    out = ''
+    for m in re.finditer(r'<section class="exercise" id="(ex(\d+))".*?(?=<section class="exercise"|<!-- units:end -->)', page, re.S):
+        ex, n, u = m.group(1), m.group(2), m.group(0)
+        t = re.search(rf'<a href="#{ex}" class="top-link"[^>]*>\s*<span class="num">.*?</span>\s*<span>(.*?)</span>', page, re.S)
+        ttl = t.group(1) if t else re.search(r'<h2 class="ex-title">(.*?)</h2>', u, re.S).group(1)
+        d = old.get(ex) or ' · '.join(re.sub(r'^חלק\s*\S+\s*[-–:]\s*', '', x) for x in re.findall(r'<span class="um-t">(.*?)</span>', u, re.S) if 'האם AI' not in x)
+        k = len(re.findall(r'<h3 class="q"', u))
+        out += (f'<li><a href="#{ex}" data-ex="{n}"><span class="au-n">{n}</span><span class="au-b"><b>{ttl}</b>'
+                + (f'<span class="au-d">{d}</span>' if d else '') + f'<span class="au-c" data-n="{k}">{k} נושאים</span></span></a></li>')
+    return ('<!-- am:units:start --><div class="am-units"><p class="am-units-h">היחידות בקורס</p>'
+            '<a class="am-resume" id="amResume" hidden></a><ol>' + out + '</ol></div><!-- am:units:end -->')
+
+
+def unique_svg_ids(page):
+    """לכל איור מזהים משלו (clip, חצים): אותו מזהה חזר באיורים שונים, וכשהראשון מוסתר החצים והחיתוך נעלמו באחרים"""
+    k = [0]
+
+    def one(m):
+        svg = m.group(0)
+        if 'class="ring"' in svg[:60]: return svg
+        ids = set(re.findall(r'\sid="([^"]+)"', svg))
+        if not ids: return svg
+        k[0] += 1
+        for i in sorted(ids, key=len, reverse=True):
+            new = re.sub(r'__\d+$', '', i) + f'__{k[0]}'
+            svg = svg.replace(f'id="{i}"', f'id="{new}"').replace(f'url(#{i})', f'url(#{new})').replace(f'href="#{i}"', f'href="#{new}"')
+        return svg
+    parts = re.split(r'(<script\b.*?</script>)', page, flags=re.S)
+    return ''.join(x if i % 2 else re.sub(r'<svg\b.*?</svg>', one, x, flags=re.S) for i, x in enumerate(parts))
+
+
 def hub_header():
     """הסרגל העליון של דף הבית: לוגו, הקורסים, רענון (אין בו חיפוש בתוכן - החיפוש בתוך כל קורס)"""
     nav = '<nav class="am-courses" aria-label="קורסים">' + ''.join(f'<a href="{slug}/">{s}</a>' for slug, s, full in COURSES) + '</nav>'
@@ -225,6 +270,26 @@ def apply(site, page, v):
     # 5. תיקון באג קיים בסימון הנושא הפעיל בתוכן העניינים: עמודי הכלים המוסתרים (לוח, קבצים...) נספרו כאילו הם
     #    בראש העמוד (offsetTop = 0), ולכן אף נושא לא סומן. סופרים רק אלמנטים שמוצגים, וקישורים שעדיין בעמוד.
     page = page.replace('if(t.el.offsetTop <= y) current = t;', 'if(t.el.offsetParent && t.a.isConnected && t.el.offsetTop <= y) current = t;')
+    # 5ב. יחידה אחת על המסך: הסקריפטים הקיימים שמודדים מקום בעמוד מדלגים על יחידות מוסתרות, והחיפוש החכם פותח את היחידה לפני הקפיצה
+    page = page.replace('if(t.el.offsetParent && t.a.isConnected', "if(!t.el.closest('[hidden]') && t.el.offsetParent && t.a.isConnected")
+    page = page.replace("if(el.offsetParent === null || el.closest('[hidden], .sidebar, header, nav, .hub-topbar, button')) continue;",
+                        "if(el.closest('[hidden], .sidebar, header, nav, .hub-topbar, button') || el.offsetParent === null) continue;")
+    page = re.sub(r'function jump\(id\)\{(?!\s*if\(window\.amShow)', 'function jump(id){ if(window.amShow) amShow(id);', page)
+    # קישור ישיר לנושא: לא לדרוס אותו במקום השמור מהביקור הקודם
+    page = page.replace('const saved = localStorage.getItem(SCROLL_KEY);\n', 'const saved = location.hash ? null : localStorage.getItem(SCROLL_KEY);\n')
+    # באתר התיאוריה סקריפט ישן מחק את ה-# מהכתובת, ולכן קישורים ישירים (קבצים, מבחני חזרה, נושא) נפתחו בראש העמוד
+    page = re.sub(r"if \(location\.hash\) \{ try \{ history\.replaceState\(null, '', location\.pathname \+ location\.search\); \} catch\(e\)\{\} \}\s*window\.scrollTo\(0, 0\);\s*"
+                  r"window\.addEventListener\('load', \(\) => window\.scrollTo\(0, 0\)\);", '', page)
+    page = re.sub(r'<!-- am:units:start -->.*?<!-- am:units:end -->', '', page, flags=re.S)
+    grid = units_grid(page)
+    i = page.index('<section class="hero" id="intro">'); j = page.index('<details class="legend"', i)
+    page = page[:j] + grid + page[j:]
+    page = unique_svg_ids(page)
+    page = page.replace('אפשר לחפש בעמוד עם Ctrl+F - כל התוכן נמצא באותו דף אחד', 'שדה החיפוש מחפש בכל היחידות של הקורס')
+    page = re.sub(r'\s*<meta name="description"[^>]*>', '', page)
+    page = re.sub(r'\s*<script id="amBoot">.*?</script>', '', page, flags=re.S)
+    page = page.replace('</title>', f'</title>\n<meta name="description" content="{DESC[site]}">', 1)
+    page = page.replace('</head>', '  ' + BOOT + '\n</head>', 1)
     # 6. הסקריפט של הפריסה
     page = re.sub(r'\s*<link rel="stylesheet" href="\.\./layout\.css\?v=[^"]*">', '', page)
     page = re.sub(r'\s*<script src="\.\./layout\.js\?v=[^"]*" defer></script>', '', page)

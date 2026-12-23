@@ -977,7 +977,7 @@ def build(site, data):
          '<span class="pl-saved" id="plSaved" aria-live="polite"></span>'
          '<label class="pl-chip"><input type="checkbox" id="plOpen"><span>רק מה שעוד לא עשיתי</span></label></div>'
          '<div class="pl-row pl-extra"><button type="button" class="pl-chip pl-more" id="plCal">📅 להוסיף ליומן</button>'
-         '<button type="button" class="pl-chip pl-more" id="plSave">💾 גיבוי / העברה למכשיר אחר</button></div>'
+         '<button type="button" class="pl-chip pl-more" id="plBackup">💾 גיבוי / העברה למכשיר אחר</button></div>'
          '<div class="pl-panel" id="plSavePanel" hidden><b>💾 גיבוי ההתקדמות והעברה למכשיר אחר</b>'
          '<p class="pl-how">הסימונים והציונים נשמרים רק בדפדפן הזה. כדי להמשיך בטלפון אחרי המחשב (או להפך): מורידים כאן קובץ, ופותחים אותו בלוח שבמכשיר השני. '
          'שחזור לא מוחק כלום - הוא מוסיף את מה שבקובץ, ולכל מבחן נשמרת הבדיקה האחרונה.</p>'
@@ -1069,7 +1069,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read() if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261222e"
+THEME_V = "20261223d"
 
 
 def theme(page):
