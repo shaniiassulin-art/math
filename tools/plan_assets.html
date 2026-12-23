@@ -192,11 +192,7 @@
   .pr-row{ display:inline-block; margin:4px 0 8px; padding:3px 12px; border-radius:100px; font-size:.85rem; font-weight:800; }
   .pr-d{ display:block; width:fit-content; max-width:100%; border-radius:10px; } .pr-d summary{ min-height:32px; line-height:32px; cursor:pointer; } .pr-d ul{ margin:4px 0 8px; padding:0 20px 0 0; font-weight:600; line-height:1.9; }
   .pr-0{ background:#EEF3F8; } .pr-b{ background:#EEF3F8; border-radius:10px; } .pr-s{ background:#F1F2F4; border-radius:10px; }
-  .pl-secs > li.pl-optg{ display:block; margin:6px 0 10px; padding:8px 12px; border:1px dashed #B9C4CF; border-radius:8px; background:#F7F8F9; }
-  .pl-optg-h{ font-size:.86rem; line-height:1.5; color:#55606E; } .pl-optg-h b{ color:#3F4A57; margin-inline-end:4px; }
-  .pl-optg ul{ list-style:none; margin:4px 0 0; padding:0; } .pl-optg ul li{ display:flex; align-items:flex-start; gap:8px; margin:0; padding:2px 0; }
-  .pl-optg ul a{ flex:1; min-width:0; color:#55606E; } .pl-optg ul li.on a{ color:#1E6B3A; }
-  .plan-section.only-open .pl-optg{ display:none; }
+  .pl-never{ display:block; width:fit-content; margin:2px 0 6px; padding:1px 10px; border-radius:6px; background:#ECEEF1; color:#4A5462; font-size:.82rem; font-weight:700; line-height:1.7; }
   .pl-skl{ list-style:none; } .pl-topic{ margin:8px 0; padding:0 20px 0 0; } .pl-topic li{ margin:6px 0; }
   .pr-2{ background:#FFE9DE; color:#9A3412; } .pr-1{ background:#FFF4E0; color:#8A4B00; }
   ol.pl-focus{ margin:8px 0 0; padding-inline-start:22px; display:grid; gap:4px; font-size:.92rem; }
@@ -653,15 +649,7 @@
     setRng(ownTime(seq[0].lt), start, start + 1);
     relayout(day);
   }
-  // ---------- נושאי רשות: לא הופיעו באף מבחן ----------
-  // לא נספרים בזמן ובמשימות. נשארים צמודים לסעיף שלפניהם במדריך, גם כשהוא עובר ליום אחר.
-  var optG = [].slice.call(sec.querySelectorAll('li.pl-optg'));
-  function placeOpt(){ var by = {}; secItems.forEach(function(li){ by[li.dataset.id] = li; });
-    optG.forEach(function(g){ var a = by[g.dataset.after]; if(a) a.after(g); }); }
-  function paintOpt(){ optG.forEach(function(g){ [].forEach.call(g.querySelectorAll('input[data-oid]'), function(c){ c.checked = !!done[c.dataset.oid]; c.closest('li').classList.toggle('on', c.checked); }); }); }
-  optG.forEach(function(g){ g.addEventListener('change', function(e){ var id = e.target.dataset.oid; if(!id) return; mark(id, e.target.checked); saveDone(); paintOpt(); }); });
-  paint = (function(p){ return function(){ p.apply(this, arguments); paintOpt(); }; })(paint);
-  var carry = function(){ reflow(); days.forEach(interleave); placeOpt(); days.forEach(numberDay);
+  var carry = function(){ reflow(); days.forEach(interleave); days.forEach(numberDay);
     days.forEach(function(d){ var x = d.querySelector('.pl-dayfile'); if(x) x.hidden = !d.querySelector('li.pl-sec .pl-qc, ol.pl-focus') && ![].some.call(d.querySelectorAll('.pl-test'), function(t){ return anyTestItems(t.dataset.test).length; }); }); };
   // בחצות: טוענים מחדש - והלוח משקלל את עצמו לפי היום החדש
   (function atMidnight(){
