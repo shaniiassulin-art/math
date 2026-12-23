@@ -27,6 +27,7 @@ sys.path.insert(0, HERE)
 import review  # noqa: E402
 from plan_hl import HL as _HL_ALL  # noqa: E402
 import files_section  # noqa: E402
+import exam_focus  # noqa: E402  מה חובה לפי מבחני העבר
 import fs_marks  # noqa: E402  הדגשת שורות שמופיעות בדף הנוסחאות
 from ltr import bdi  # noqa: E402  כיוון של ביטויים בתוך עברית
 
@@ -76,7 +77,7 @@ LEARN = {
 }
 # המבחן היומי: רק שאלות ממבחנים קודמים (לא מהקבצים - הדוגמאות במדריך הן כבר השאלות מהקבצים).
 # כל שאלה נכנסת ביום שבו מסיימים את הסעיפים שהיא צריכה (need_unit). יותר מ-CAP באותו יום - עוברות ליום הבא.
-DAILY_EXAMS = {'C': {'21A', '22A', '22B', '23A', '23B'}, 'A': {'A', 'B'}}
+DAILY_EXAMS = {'C': {'21A', '22A', '22B', '23A', '23B', '24A', '24S', '25S', '26Q', '27Q', '25B'}, 'A': {'A', 'B'}}
 # אחרי ימי הלימוד - מבחנים שלא היו במבחנים היומיים (המבחנים החדשים ביותר)
 FINAL = {
     'C': [('exam', ['25A'], 'מועד א תשפ״ה'), ('exam', ['26A', '27S'], 'מועד א תשפ״ו + בחינה לדוגמה תשפ״ז'),
@@ -84,8 +85,8 @@ FINAL = {
     'A': [('exam', ['S'], 'מבחן הדוגמה'), ('mistakes', None, 'מבחן טעויות'), ('review', None, 'חזרה'),
           ('catchup', None, 'השלמות'), ('mistakes', None, 'מבחן טעויות - סבב שני')],
 }
-CAP = 6
-CAP_END = 9      # בשני ימי הלימוד האחרונים (אינטגרל מסוים ומוכלל) מותר יותר - אין אחריהם ימי לימוד
+CAP = 9
+CAP_END = 12      # בשני ימי הלימוד האחרונים (אינטגרל מסוים ומוכלל) מותר יותר - אין אחריהם ימי לימוד
 
 
 # ---------------------------------------------------------------- סדר עדיפויות: מה חוזר הכי הרבה במבחני החזרה
@@ -100,9 +101,19 @@ def prio(k):
         ex, n = {}, {}
         for q in m.Q:
             for sid in GUIDE.get(q['id'], []):
-                ex.setdefault(sid, set()).add(q['exam']); n[sid] = n.get(sid, 0) + 1
+                ex.setdefault(sid, set()).update([q['exam']] + list(q.get('also', []))); n[sid] = n.get(sid, 0) + 1
         _PRIO[k] = ({sid: (len(ex[sid]), n[sid]) for sid in ex}, len(m.EXAMS))
     return _PRIO[k]
+
+
+def status(k, sid):
+    """exam / base / skip - ראו exam_focus.py"""
+    return exam_focus.status(k, sid, prio(k)[0])
+
+
+def opt_reason(k, sid, x):
+    """למה השאלה לא חובה. בנושא שחוזר במבחנים כל שאלות התרגול חובה (בקשת הסטודנטית, 23.12)"""
+    return None if prio_tier(k, sid) else PF.reason(k, x)
 
 
 def prio_tier(k, sid):
@@ -118,9 +129,11 @@ FOCUS_DAYS = {'C': [D(2027, 1, 11), D(2027, 1, 12), D(2027, 1, 13)], 'A': [D(202
 
 
 def add_focus():
+    for i, tid, title, mins, th, qs, note in exam_focus.TOPICS:
+        HW.setdefault(DAYS[i], []).append(dict(k='A', id=tid, kind='topic', mins=mins, title=title, th=th, qs=qs, note=note))
     for k in SUBJ:
         p, tot = prio(k)
-        top = [sid for sid in sorted(p, key=lambda x: (-p[x][0], -p[x][1], x)) if prio_tier(k, sid) >= 1]
+        top = [sid for sid in sorted(p, key=lambda x: (-p[x][0], -p[x][1], x)) if prio_tier(k, sid) >= 1][:12 if k == 'C' else 9]      # רק הבולטים - שהימים האחרונים לא יהיו ארוכים מדי
         nd = len(FOCUS_DAYS[k])
         for i, day in enumerate(FOCUS_DAYS[k]):
             part = top[i::nd]
@@ -139,7 +152,7 @@ def balance_learn(k, units):
     """מחלק מחדש את הסעיפים מיום FREEZE והלאה, לפי הסדר. בלי TARGETS - אותו זמן למידה בכל יום;
     עם TARGETS - לפי היעד של כל יום (כך שגם עם המבחנים ושיעורי הבית כל יום ייצא באורך דומה)"""
     spec = [x if isinstance(x, list) else [x] for x in LEARN[k]]
-    rest = [(u, j) for sp in spec[FREEZE:] for u, a, b in sp for j in range(a, b + 1)]
+    rest = [(u, j) for sp in spec[FREEZE:] for u, a, b in sp for j in range(a, b + 1) if status(k, units[k][u]['secs'][j - 1][0]) != 'skip']
     mins = [sec_min(k, u, units[k][u]['secs'][j - 1][0]) for u, j in rest]
     nd = len(spec) - FREEZE
     tg = TARGETS.get(k) or [1] * nd
@@ -148,6 +161,7 @@ def balance_learn(k, units):
         left = sum(mins[i:]); target = left * max(tg[d], 1) / sum(max(x, 1) for x in tg[d:])
         take, acc = [], 0
         while i < len(rest) and (d == nd - 1 or acc + mins[i] / 2 <= target or not take):
+            if take and len(rest) - i <= nd - 1 - d: break        # שיישאר לפחות סעיף אחד לכל יום אחרי זה
             take.append(rest[i]); acc += mins[i]; i += 1
         groups = []
         for u, j in take:
@@ -339,6 +353,7 @@ def build_data():
                                   f'{l}. {x}' for l, x in zip('אבגדהוזח', op.split('|||'))) if op else ''), sol=sol)
         return q['id']
 
+    from plan_guide import GUIDE
     tests, days = {}, {k: [] for k in SUBJ}
     for k in SUBJ:
         LEARN[k] = balance_learn(k, units)
@@ -348,17 +363,17 @@ def build_data():
         unit_end = {}
         for i, spec in enumerate(LEARN[k]):
             for u, a, b in (spec if isinstance(spec, list) else [spec]):
-                if b == len(units[k][u]['secs']): unit_end[u] = i
+                if any(status(k, x[0]) != 'skip' for x in units[k][u]['secs'][a - 1:b]): unit_end[u] = i     # הסעיף האחרון של היחידה שבלוח
         due = {}
         for q in m.Q:
             if q['exam'] in DAILY_EXAMS[k] and learned(q):
-                due.setdefault(unit_end[need_unit(k, q)], []).append(q)
+                due.setdefault(max(unit_end[u] for u in unit_end if u <= max([need_unit(k, q)] + [int(x[2:].split('-')[0]) for x in GUIDE.get(q['id'], [])])), []).append(q)
         carry = []
         for i, spec in enumerate(LEARN[k]):
             spec = spec if isinstance(spec, list) else [spec]
             secs = []
             for u, a, b in spec:
-                secs += [(u, j + 1, sid, t) for j, (sid, t) in enumerate(units[k][u]['secs']) if a <= j + 1 <= b]
+                secs += [(u, j + 1, sid, t) for j, (sid, t) in enumerate(units[k][u]['secs']) if a <= j + 1 <= b and status(k, sid) != 'skip']
             today = carry + sorted(due.get(i, []), key=lambda q: (not q.get('mc'), q['id']))
             cap = 99 if i == len(LEARN[k]) - 1 else CAP_END if i >= len(LEARN[k]) - 2 else CAP
             pick, carry = today[:cap], today[cap:]
@@ -370,10 +385,6 @@ def build_data():
         assert not carry, (k, [q['id'] for q in carry])
         # חימום: בתחילת כל יום - סעיף אחד מאתמול וסעיף אחד משבוע שעבר (שליפה מהזיכרון, בלי להסתכל)
         for i in range(1, len(LEARN[k])):
-            wu = [('מאתמול', days[k][i - 1]['secs'][(i * 3) % len(days[k][i - 1]['secs'])])]
-            if i >= 5:
-                old = days[k][i - 5]['secs']
-                wu.append(('משבוע שעבר', old[(i * 7) % len(old)]))
             days[k][i]['warm'] = []   # בלי חימום (בקשת הסטודנטית)
         # מבחן טעויות שבועי - ביום חמישי, אם כבר היו מבחנים לפניו
         for i in (4, 9, 14):
@@ -496,16 +507,27 @@ def fs_chips(k, sid):
 
 
 def inject_prio(k, page):
-    """תגית ליד כותרת כל סעיף שחוזר במבחני החזרה: כמה מבחנים וכמה שאלות"""
+    """מתחת לכותרת כל סעיף: כמה הוא נשאל במבחני העבר, והשאלות עצמן. סעיף שלא נשאל - רק מציינים"""
     page = re.sub(r'<!--pr-->.*?<!--/pr-->', '', page, flags=re.S)
+    from plan_guide import GUIDE
     p, tot = prio(k)
-    for sid, (e, n) in p.items():
-        t = prio_tier(k, sid)
-        if not t: continue
+    m_ = review.data(SUBJ[k]['rv']); ex = dict(m_.EXAMS)
+    final = {x for kind, xs, _ in FINAL[k] if kind == 'exam' for x in xs}
+    for sid in re.findall(r'<h3 class="q" id="(ex\d+-s\d+)">', page):
         m = re.search(r'<h3 class="q" id="%s">.*?</h3>\s*(<div class="src-tag">.*?</div>)?' % re.escape(sid), page, flags=re.S)
         if not m: continue
-        lab = ('🔥🔥 חוזר הרבה במבחנים' if t == 2 else '🔥 חוזר במבחנים') + f': ב-{e} מתוך {tot} מבחני החזרה ({n} שאלות)'
-        page = page[:m.end()] + f'<!--pr--><div class="pr-row pr-{t}">{lab}</div><!--/pr-->' + page[m.end():]
+        st, t = status(k, sid), prio_tier(k, sid)
+        if st == 'exam':
+            e, n = p[sid]
+            lab = ('🔥🔥 חוזר הרבה במבחנים' if t == 2 else '🔥 חוזר במבחנים' if t else '📝 הופיע במבחן') + f': ב-{e} מתוך {tot} מבחנים'
+            qs = [q for q in m_.Q if sid in GUIDE.get(q['id'], [])]
+            show = [q for q in qs if not ({q['exam']} | set(q.get('also', []))) & final]; kept = len(qs) - len(show)
+            lis = ''.join(f'<li><a href="#rv-{q["id"]}-sample">{esc(ex[q["exam"]])} · {esc(q["num"])}</a></li>' for q in show)
+            if kept: lis += f'<li>{"עוד שאלה אחת שמורה" if kept == 1 else f"עוד {kept} שאלות שמורות"} למבחנים המלאים בסוף הלוח</li>'
+            box = f'<details class="pr-row pr-{t} pr-d"><summary>{lab} · לשאלות</summary><ul>{lis}</ul></details>'
+        elif st == 'base': box = f'<div class="pr-row pr-b">🧰 לא נשאל לבד, אבל צריך אותו בשאלות מבחן. {bdi(exam_focus.BASE[k][sid])}.</div>'
+        else: box = f'<div class="pr-row pr-s">⚪ לא הופיע באף אחד מ-{tot} המבחנים שבאתר. לא חובה ולא בלוח הלמידה.</div>'
+        page = page[:m.end()] + '<!--pr-->' + box + '<!--/pr-->' + page[m.end():]
     return page
 
 
@@ -646,12 +668,12 @@ def sec_min(k, u, sid=None):
     per = (10 if u <= 4 else 15) if k == 'C' else (10 if u <= 2 else 15)
     if not sid:
         return 10 + per
-    n = len([x for x in samples_plan(k, sid) if not PF.reason(k, x)])     # רק שאלות חובה נספרות בזמן
+    n = len([x for x in samples_plan(k, sid) if not opt_reason(k, sid, x)])     # רק שאלות חובה נספרות בזמן
     return 10 + per * n if n else 15
 
 
 # כמה שאלות לדוגמה נכנסות לקובץ היומי: בנושאים שכמעט לא מופיעים במבחנים - פחות (השאר נשארות במדריך, לא חובה)
-QCAP = {0: 2, 1: 4, 2: 99}
+QCAP = {0: 3, 1: 99, 2: 99}
 
 
 import plan_focus as PF   # noqa: E402  שאלות שחוזרות על מה שכבר תורגל - "לא חובה", עם הסבר
@@ -665,7 +687,7 @@ def why(text, label='למה לא חובה?'):
 
 
 def samples_plan(k, sid):
-    return samples_of(k, sid)[:QCAP[prio_tier(k, sid)]]
+    return samples_of(k, sid)[:1 if status(k, sid) == 'base' else QCAP[prio_tier(k, sid)]]
 
 
 def r5(m): return -(-m // 5) * 5
@@ -707,6 +729,13 @@ def src_of(k):
             i = re.search(r'id="(ex[\w-]+-sample)"', part[:200]); f = re.search(r'המקור:</b>(.*?)</span>(?:</span>|<a )', part[:3000], re.S)
             if i and f: _SRC[k][i.group(1)] = html.unescape(re.sub(r'<[^>]+>', '', f.group(1))).strip()
     return _SRC[k]
+
+
+def sec_range(d):
+    """'יחידה 3 (5 סעיפים) + יחידה 4 (2 סעיפים)'"""
+    n = {}
+    for u, *_ in d['secs']: n[u] = n.get(u, 0) + 1
+    return ' + '.join(f'יחידה {u} ({"סעיף אחד" if c == 1 else f"{c} סעיפים"})' for u, c in n.items())
 
 
 def schedule(i, units, items, tests, days):
@@ -794,6 +823,8 @@ def schedule(i, units, items, tests, days):
     for h in HW.get(DAYS[i], []):
         if h.get('first'): continue
         pause(BREAK)
+        if h.get('kind') == 'topic':
+            add('do', h['mins'], f'{SUBJ[h["k"]]["icon"]} {SUBJ[h["k"]]["name"]}: {h["title"]}', f'{DAYS[i].isoformat()}-{h["k"]}-hw-{h["id"]}'); continue
         if h.get('kind') == 'focus':
             add('do', h['mins'], f'{SUBJ[h["k"]]["icon"]} {SUBJ[h["k"]]["name"]}: 🎯 חזרה ממוקדת', f'{DAYS[i].isoformat()}-{h["k"]}-hw-{h["id"]}'); continue
         add('do', h['mins'], f'{SUBJ[h["k"]]["icon"]} {SUBJ[h["k"]]["name"]}: WeBWorK (שיעורי בית)', f'{DAYS[i].isoformat()}-{h["k"]}-hw-{h["id"]}')
@@ -873,7 +904,7 @@ def build(site, data):
             qs = []
             for n, x in enumerate(ids, 1):
                 qn += 1
-                rs = PF.reason(k, x)
+                rs = opt_reason(k, sid, x)
                 qs.append(f'<a class="pl-qc{" pl-qc-opt" if rs else ""}" href="{b}#hl:{x}" title="שאלה {qn} בקובץ השאלות = '
                           + (f'שאלה לדוגמה {n} מתוך {len(ids)} בסעיף' if len(ids) > 1 else 'השאלה לדוגמה בסעיף') + (' (לא חובה)' if rs else '') + f'">{qn}</a>'
                           + (why(rs) if rs else ''))
@@ -902,8 +933,7 @@ def build(site, data):
         b = base(k)
         steps = []
         if d['t'] == 'learn':
-            rng = ' + '.join(f'יחידה {u}' + (f', סעיפים {a}-{z}' if not (a == 1 and z == len(units[k][u]['secs'])) else ' כולה')
-                             for u, a, z in d['spec'])
+            rng = sec_range(d)
             lis = sec_list(k, d, b)
             if d.get('warm'):
                 wl = ''.join(f'<li><a href="{b}#{sid}"><span class="pl-sn">{u}.{j}</span> {esc(t)}</a> <span class="pl-sub">({when})</span></li>'
@@ -912,7 +942,7 @@ def build(site, data):
                              f'<span class="pl-t">⏱️ חימום, 5 דקות</span>'
                              f'<div class="pl-how">בלי לפתוח את הסעיף: לכתוב על דף איך מזהים את סוג השאלה ומה הצעד הראשון. '
                              f'אחר כך לפתוח ולהשוות ל"איך מזהים" ול"שלבי הפתרון".</div><ul class="pl-secs">{wl}</ul></div></li>')
-            steps.append(f'<li class="pl-task" data-id="{key}-learn"><label class="pl-cb"><input type="checkbox" aria-label="סיימתי ללמוד"></label><div class="pl-body">{tm(key + "-learn")}'
+            if d['secs']: steps.append(f'<li class="pl-task" data-id="{key}-learn"><label class="pl-cb"><input type="checkbox" aria-label="סיימתי ללמוד"></label><div class="pl-body">{tm(key + "-learn")}'
                          f'<span class="pl-t">📖 ללמוד במדריך · {rng}</span>'
                          f'<div class="pl-how">בכל סעיף: קוראים את ההסבר, פותרים לבד את שאלת הדוגמה, ורק אז פותחים את הפתרון. סיימת סעיף? מסמנים ✓ לידו - סעיף שלא סומן - הלוח מחלק אותו מחדש על ימי הלמידה הבאים. אפשר לסמן גם כל שאלה לחוד. שאלה עם <b>!</b> היא לא חובה - לחיצה על ה-! מסבירה למה. '
                          f'בסעיף עם 📄 - מוצאים את הנוסחה בדף הנוסחאות (הכפתור בתוך הסעיף).</div>'
@@ -953,6 +983,14 @@ def build(site, data):
         for h in HW.get(day, []):
             if h['k'] != k: continue
             hid = f'{key}-hw-{h["id"]}'
+            if h.get('kind') == 'topic':
+                m_ = review.data(SUBJ[k]['rv']); nm = {q['id']: dict(m_.EXAMS)[q['exam']] + ' · ' + q['num'] for q in m_.Q}
+                lis = ''.join(f'<li><a href="../algebra-theory/#ex11-s{n}">📖 {esc(t)}</a> <small>· בחומר הקורס, 11.{n}</small></li>' for n, t in h['th']) \
+                    + ''.join(f'<li><a href="{b}#rv-{q}-sample">📝 {esc(nm[q])}</a></li>' for q in h['qs'])
+                steps.append(f'<li class="pl-task" data-id="{hid}"><label class="pl-cb"><input type="checkbox" aria-label="סיימתי"></label><div class="pl-body">{tm(hid)}'
+                             f'<span class="pl-t">🎯 {esc(h["title"])}</span><div class="pl-how">{esc(h["note"]) + " " if h["note"] else ""}'
+                             f'{"פותרים לבד על דף, ורק אז פותחים את הפתרון." if h["qs"] else "קוראים ומסכמים את השיטה במשפט אחד לכל סעיף."}</div><ol class="pl-topic">{lis}</ol></div></li>')
+                continue
             if h.get('kind') == 'focus':
                 names = {sid: f'{u}.{j} {t}' for u in units[k] for j, (sid, t) in enumerate(units[k][u]['secs'], 1)}
                 pp, tot = prio(k)
@@ -1049,7 +1087,7 @@ def build(site, data):
     h.insert(2, ''.join(cg))
     pr = ['<details class="pl-intro-d pl-prio"><summary>🎯 סדר עדיפויות למבחן - מה חוזר הכי הרבה במבחני החזרה</summary>'
           '<p class="pl-intro">לפי כל השאלות במבחני החזרה: כמה מבחנים כל סעיף הופיע בהם. 🔥🔥 = חוזר הרבה, 🔥 = חוזר. '
-          'את הבסיס לומדים בכל מקרה (הלוח עובר על הכול), אבל לסעיפים האלה יש בימי הסיום גם חזרה ממוקדת.</p>']
+          'בסעיפים האלה כל שאלות התרגול חובה, ובימי הסיום יש עליהם גם חזרה ממוקדת.</p>']
     for k in SUBJ:
         p_, tot = prio(k)
         names = {sid: (f'{u}.{j}', t) for u in units[k] for j, (sid, t) in enumerate(units[k][u]['secs'], 1)}
@@ -1059,6 +1097,14 @@ def build(site, data):
                   + ''.join(f'<li><a href="{b}#{sid}">{"🔥🔥" if prio_tier(k, sid) == 2 else "🔥"} {names[sid][0]} {bdi(names[sid][1])}</a> <small>· ב-{p_[sid][0]} מבחנים, {p_[sid][1]} שאלות</small></li>' for sid in top) + '</ol>')
     pr.append('</details>')
     h.insert(3, ''.join(pr))
+    sk = ['<details class="pl-intro-d pl-skip"><summary>⚪ מה לא הופיע במבחני העבר - לא בלוח ולא בזמן הלמידה</summary>'
+          '<p class="pl-intro">הסעיפים האלה קיימים במדריך, אבל אף שאלה במבחנים שבאתר לא בדקה אותם. זה לא מבטיח שהם לא יופיעו, רק שהסיכוי נמוך. כדאי לפתוח אותם רק אם נשאר זמן.</p>']
+    for k in SUBJ:
+        b = '' if SUBJ[k]['site'] == site else f'../{SUBJ[k]["site"]}/'
+        ls = [(u, j, sid, t) for u in units[k] for j, (sid, t) in enumerate(units[k][u]['secs'], 1) if status(k, sid) == 'skip']
+        sk.append(f'<h4 class="pl-ov-w">{SUBJ[k]["icon"]} {SUBJ[k]["name"]} <span>({len(ls)} סעיפים · {prio(k)[1]} מבחנים נבדקו)</span></h4><ul class="pl-focus pl-skl">'
+                  + ''.join(f'<li><a href="{b}#{sid}">{u}.{j} {bdi(t)}</a></li>' for u, j, sid, t in ls) + '</ul>')
+    sk.append('</details>'); h.insert(4, ''.join(sk))
     SCH = [None]
     for i, day in enumerate(DAYS):
         SCH[0] = schedule(i, units, items, tests, days)
@@ -1085,7 +1131,7 @@ def build(site, data):
     def summary(k, i):
         d = days[k][i]
         if d['t'] == 'learn':
-            rng = ' + '.join(f'יחידה {u}' + (f' סעיפים {a}-{z}' if not (a == 1 and z == len(units[k][u]['secs'])) else ' כולה') for u, a, z in d['spec'])
+            rng = sec_range(d)
             out = ['חימום 5 דקות'] if d.get('warm') else []
             out.append('ללמוד ' + rng)
             if d['test']: out.append(f'מבחן יומי ({len(tests[d["test"]]["items"])} שאלות)')
@@ -1114,7 +1160,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261223t"
+THEME_V = "20261223u"
 
 
 def theme(page):
