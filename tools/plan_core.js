@@ -49,3 +49,11 @@ function amPlanMin(s, done){
   var q = s.q || [], n = q.filter(function(x){ return done[x]; }).length;
   return done[s.id] || !q.length ? s.min : Math.max(10, Math.round(s.min * (1 - 0.5 * n / q.length) / 5) * 5);
 }
+// באיזה יום מופיע מבחן: מה שלא נעשה בזמן עובר ליום הלמידה הבא; מה שנעשה באיחור נשאר ביום שבו נעשה. r = תוצאת המבחן, dates = ימי הלוח.
+function amTestDay(key, r, dates, cut){
+  var orig = key.slice(0, 10), d, iso, home = null;
+  if(!r) return orig >= cut ? orig : dates.filter(function(x){ return x >= cut; })[0] || orig;
+  d = new Date(r.first || r.at); iso = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  dates.forEach(function(x){ if(x <= iso) home = x; });
+  return home && home > orig ? home : orig;
+}

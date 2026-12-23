@@ -130,10 +130,10 @@
   .today-key{ margin:12px 0 0; padding:10px 12px; border-radius:10px; background:#FCF1F1; color:var(--rust); font-weight:700; font-size:.92rem; }
   .today-key a, .today-late a{ color:inherit; }
 </style>
-  <link rel="stylesheet" href="redesign.css?v=20261223A">
-  <link rel="stylesheet" href="site-fixes.css?v=20261223A">
-  <link rel="stylesheet" href="layout.css?v=20261223A">
-  <script src="sync.js?v=20261223A" defer></script>
+  <link rel="stylesheet" href="redesign.css?v=20261223B">
+  <link rel="stylesheet" href="site-fixes.css?v=20261223B">
+  <link rel="stylesheet" href="layout.css?v=20261223B">
+  <script src="sync.js?v=20261223B" defer></script>
 </head>
 <body class="am am-hub">
 <!-- hub:topbar:start -->
@@ -312,6 +312,14 @@ function amPlanMin(s, done){
   var q = s.q || [], n = q.filter(function(x){ return done[x]; }).length;
   return done[s.id] || !q.length ? s.min : Math.max(10, Math.round(s.min * (1 - 0.5 * n / q.length) / 5) * 5);
 }
+// באיזה יום מופיע מבחן: מה שלא נעשה בזמן עובר ליום הלמידה הבא; מה שנעשה באיחור נשאר ביום שבו נעשה. r = תוצאת המבחן, dates = ימי הלוח.
+function amTestDay(key, r, dates, cut){
+  var orig = key.slice(0, 10), d, iso, home = null;
+  if(!r) return orig >= cut ? orig : dates.filter(function(x){ return x >= cut; })[0] || orig;
+  d = new Date(r.first || r.at); iso = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  dates.forEach(function(x){ if(x <= iso) home = x; });
+  return home && home > orig ? home : orig;
+}
 // "היום בלוח הלמידה": המשימות של היום מ-plan.json (נבנה ב-tools/plan.py), והסימונים מהדפדפן (אותו מפתח כמו בלוח)
 (function(){
   try {
@@ -336,16 +344,24 @@ function amPlanMin(s, done){
     // אותה חלוקה כמו בלוח עצמו: מה שכבר סומן לא חוזר לתוכנית, ומה שלא הספקת מתחלק מחדש
     var cut = today;
     if(load('studyPlan_v2:pushed', '') === today){ var t1 = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1); cut = t1.getFullYear() + '-' + pad(t1.getMonth() + 1) + '-' + pad(t1.getDate()); }
+    // מבחן שלא נעשה בזמן עובר ליום הלמידה הבא - כמו בלוח עצמו
+    var dates = days.map(function(d){ return d.date; });
+    var empty = function(t){ return !res[t.id] && /טעויות/.test(t.t) && !Object.keys(res).some(function(x){ return x[11] === t.id[11] && x.slice(0, 10) <= t.id.slice(0, 10) && Object.keys(res[x].items || {}).some(function(i){ return res[x].items[i].s < 70; }); }); };   // מבחן טעויות בלי טעויות
+    var testDay = function(t){
+      if(empty(t)) return t.id.slice(0, 10);
+      return amTestDay(t.id, res[t.id], dates, cut); };
     ['C', 'A'].forEach(function(k){
       var site = P.sites[k], tot = 0, ok = 0;
       days.forEach(function(d){ d[k].tasks.forEach(function(t){
         if(t.secs){ t.secs.forEach(function(x){ if(x.nv) return; tot++; if(done[x.id]) ok++; }); return; }   // סעיפים שלא הספקת מתחלקים מחדש בלוח, ולכן הם לא באיחור
-        tot++; var y = isDone(t); if(y) ok++; else if(d.date < today) late++; }); });
+        tot++; var y = isDone(t); if(y) ok++; else if(t.test ? !empty(t) && testDay(t) < today : d.date < today) late++; }); });
       var pc = tot ? Math.round(100 * ok / tot) : 0;
       var L = [], info = {};
       days.forEach(function(d){ d[k].tasks.forEach(function(t){ if(t.secs){ L.push({date: d.date, secs: t.secs}); t.secs.forEach(function(x){ info[x.id] = x; }); } }); });
       var mine = (amPlanSplit(L, done, today, cut, load('studyPlan_v2:days', {}))[day.date] || []).map(function(id){ return info[id]; }), todo = mine.filter(function(x){ return !done[x.id]; });
-      var li = day[k].tasks.filter(function(t){ return !t.secs || mine.length; }).map(function(t){
+      var late1 = []; days.forEach(function(d){ if(d.date < day.date) d[k].tasks.forEach(function(t){ if(t.test && testDay(t) === day.date) late1.push(Object.assign({}, t, {time: '', sub: 'עבר מ-' + dm(d.date) + (t.sub ? ' · ' + t.sub : '')})); }); });
+      var own = day[k].tasks.filter(function(t){ return !t.test || testDay(t) === day.date; }), at = own.findIndex(function(t){ return t.test; }); if(at < 0) at = own.length;
+      var li = own.slice(0, at).concat(late1, own.slice(at)).filter(function(t){ return !t.secs || mine.length; }).map(function(t){
         if(t.secs){ var nn = todo.map(function(x){ return x.n; });
           t = {id: t.id, sum: 1, fin: !todo.length, time: todo.length ? t.time : '', t: todo.length ? '📖 ללמוד · ' + (nn.length === 1 ? 'סעיף ' + nn[0] : 'סעיפים ' + nn[0] + ' עד ' + nn[nn.length - 1]) : '📖 סיימת את הסעיפים של היום',
             sub: (todo.length ? 'נשארו ' + todo.length + ' סעיפים' : '') + (todo.length && mine.length > todo.length ? ' · ' : '') + (mine.length > todo.length ? 'כבר סימנת היום ' + (mine.length - todo.length) : '')}; }
@@ -355,7 +371,7 @@ function amPlanMin(s, done){
       }).join('');
       cols += '<div class="today-col"><div class="today-ch">' + esc(P.icons[k] + ' ' + P.names[k]) + '<span class="today-pc">' + 'הושלמו ' + ok + ' מתוך ' + tot + ' משימות</span></div>'
         + '<div class="today-bar"><i style="width:' + pc + '%"></i></div><ul class="today-list">' + li + '</ul>'
-        + (day[k].note ? '<p class="today-note">' + esc(day[k].note.replace(/^\d+\.\s*/, '')) + ' - אין במבחנים שאלות על הסעיפים של היום.</p>' : '') + '</div>';
+        + (day[k].note && !late1.length ? '<p class="today-note">' + esc(day[k].note.replace(/^\d+\.\s*/, '')) + ' - אין במבחנים שאלות על הסעיפים של היום.</p>' : '') + '</div>';
     });
     document.getElementById('todayCols').innerHTML = cols;
     document.getElementById('todayAll').href = P.sites.C + '#plan-' + day.date;

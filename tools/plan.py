@@ -409,11 +409,12 @@ def build_data():
                 days[k].append(dict(t=kind))
     # לכל שאלה: הסעיפים במדריך שמלמדים איך פותרים אותה (plan_guide.py)
     from plan_guide import GUIDE
-    where = {sid: (k, u, j, t) for k in units for u in units[k] for j, (sid, t) in enumerate(units[k][u]['secs'], 1)}
+    where = {(k, sid): (k, u, j, t) for k in units for u in units[k] for j, (sid, t) in enumerate(units[k][u]['secs'], 1)}
     for iid, it in items.items():
         if it['k'] != 'ex': continue
         assert iid in GUIDE, f'plan_guide.py: אין סעיפים לשאלה {iid}'
-        it['guide'] = [[f'{where[sid][1]}.{where[sid][2]}', sid, where[sid][3]] for sid in GUIDE[iid]]
+        kk = 'C' if iid[:2].isdigit() else 'A'      # אותם מזהי סעיפים קיימים בשני הקורסים
+        it['guide'] = [[f'{where[kk, sid][1]}.{where[kk, sid][2]}', sid, where[kk, sid][3]] for sid in GUIDE[iid]]
     return units, items, tests, days
 
 
@@ -1047,7 +1048,7 @@ def build(site, data):
          'פותרים על דף, מצלמים ומגישים (באמריקאיות בוחרים תשובה בדף). הבדיקה היא מול הפתרון של המבחן, ומקבלים ציון ומשוב לכל שאלה.</li></ol>'
          '<p class="pl-intro">⏰ כל יום מתחיל ב-9:00 - ליד כל משימה, סעיף והפסקה כתובה השעה. לוחצים על תאריך בלוח השנה ורואים את הלוז של אותו יום.</p>'
          '<p class="pl-intro">בסוף הלוח: מבחנים מלאים שלא הופיעו במבחנים היומיים, ומבחן טעויות - כל שאלה שקיבלה פחות מ-70. בדיקת הפתרונות הכתובים משתמשת במפתח של "✨ חיפוש חכם".</p>'
-         '<p class="pl-intro">סעיף שלא סימנת ✓ עד חצות עובר לימי הלמידה הבאים, והיום עצמו נשאר כמו שהיה. סעיף עם התגית \"לא הופיע באף מבחן\" לא עובר הלאה.</p>'
+         '<p class="pl-intro">סעיף שלא סימנת ✓ עד חצות עובר לימי הלמידה הבאים, והיום עצמו נשאר כמו שהיה. גם מבחן שלא נעשה עובר ליום הלמידה הבא. סעיף עם התגית \"לא הופיע באף מבחן\" לא עובר הלאה.</p>'
          '<p class="pl-intro">בכל יום לומדים חדו״א ואלגברה לסירוגין, בחלקים של עד שעה ועשרים. יום אחד מתחיל בחדו״א, והיום הבא באלגברה. בימים של מבחן מלא מתחילים במבחן.</p></details>',
          '<div class="pl-top">'
          + ''.join(f'<div class="pl-prog" data-s="{k}"><div class="pl-prog-h">{SUBJ[k]["icon"]} {SUBJ[k]["name"]} <b class="pl-pc">0%</b></div>'
@@ -1162,7 +1163,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261223A"
+THEME_V = "20261223B"
 
 
 def theme(page):

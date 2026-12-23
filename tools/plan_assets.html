@@ -662,7 +662,31 @@
     setRng(ownTime(seq[0].lt), start, start + 1);
     relayout(day);
   }
-  var carry = function(){ reflow(); days.forEach(interleave); days.forEach(numberDay);
+  // ---------- מבחן שלא נעשה ביום שלו עובר ליום הלמידה הבא; ביום המקורי נשאר סימן ----------
+  function moveTests(){
+    var cut = cutDate(), dates = days.map(function(d){ return d.dataset.date; }), byDate = {}, touched = [], ord = {};
+    days.forEach(function(d){ byDate[d.dataset.date] = d; });
+    function put(date, li){
+      var list = byDate[date].querySelector(':scope > ul.pl-day-list'), first = [].filter.call(list.children, function(x){ return x.matches('.pl-test, .pl-gtest') && !x._moved; })[0], br = document.createElement('li');
+      br.className = 'pl-brk'; br.innerHTML = '<span class="pl-time">⏰ 9:00-9:' + BRK + '</span> ☕ הפסקה';
+      if(first){ list.insertBefore(li, first); list.insertBefore(br, first); } else { list.appendChild(br); list.appendChild(li); }
+      [].forEach.call(list.querySelectorAll(':scope > .pl-none[data-s="' + li.dataset.s + '"]'), function(x){ x.remove(); });
+      if(touched.indexOf(date) < 0) touched.push(date);
+    }
+    [].slice.call(sec.querySelectorAll('.pl-test')).forEach(function(li){
+      var key = li.dataset.test, orig = key.slice(0, 10), r = res[key], T = ALLT[key];
+      if(!r && T && T.kind === 'mistakes' && !anyTestItems(key).length) return;      // מבחן טעויות ריק - אין מה להעביר
+      var home = amTestDay(key, r, dates, cut); if(home === orig || !byDate[home]) return;
+      var g = li.cloneNode(true), tag = document.createElement('span'), act = g.querySelector('.pl-act');
+      g.className = 'pl-task pl-cont pl-gtest'; g.removeAttribute('data-test'); g.removeAttribute('data-id'); if(act) act.remove();
+      tag.className = 'pl-gtag'; tag.textContent = r ? '✓ נעשה ב-' + ddmm(home) : '↪ לא נעשה, עבר ל-' + ddmm(home); g.querySelector('.pl-t').after(tag);
+      li.replaceWith(g);
+      var t2 = document.createElement('span'); t2.className = 'pl-gtag'; t2.textContent = '↪ עבר מ-' + ddmm(orig); li.querySelector('.pl-t').after(t2); li._moved = true; put(home, li);
+      dates.forEach(function(d){ if(d > orig && d < home){ var m = g.cloneNode(true); m._moved = true; put(d, m); } });      // גם בימים שבדרך נשאר סימן
+    });
+    touched.forEach(function(d){ relayout(byDate[d]); });
+  }
+  var carry = function(){ reflow(); days.forEach(interleave); moveTests(); days.forEach(numberDay);
     days.forEach(function(d){ var x = d.querySelector('.pl-dayfile'); if(x) x.hidden = !d.querySelector('li.pl-sec .pl-qc:not(.pl-qc-opt), li.pl-gsec .pl-qc:not(.pl-qc-opt), ol.pl-focus') && ![].some.call(d.querySelectorAll('.pl-test'), function(t){ return anyTestItems(t.dataset.test).length; }); }); };
   // בחצות: טוענים מחדש - והלוח משקלל את עצמו לפי היום החדש
   (function atMidnight(){
@@ -696,7 +720,7 @@
     countables(sec).forEach(function(li){ var s = li.classList.contains('pl-sec') ? li._k : li.closest('[data-s]').dataset.s; tot[s]++; if(isDone(li)) ok[s]++; });
     days.forEach(function(d){
       var all = countables(d), n = all.filter(isDone).length;
-      var gh = d.querySelectorAll('li.pl-gsec').length;
+      var gh = d.querySelectorAll('li.pl-gsec, .pl-gtest').length;
       var full = n === all.length && !gh, past = d.dataset.date < today, now = d.dataset.date === today;
       d.classList.toggle('is-done', full); d.classList.toggle('is-today', now);
       if(now && !d._schedOpened){ d._schedOpened = 1; var sc = d.querySelector('.pl-sched'); if(sc) sc.open = true; }
@@ -934,7 +958,7 @@
     save({score: ids.length ? Math.round(tot / ids.length) : 0, items: out, summary: summary, order: cur.items});
     showResult();
   }
-  function save(r){ r.at = Date.now(); res[cur.key] = r; if(!store(RES, res)) alert('לא הצלחתי לשמור בדפדפן. כדאי לצלם את המשוב.'); paint(); }
+  function save(r){ var was = res[cur.key]; r.at = Date.now(); r.first = was ? was.first || was.at : r.at; res[cur.key] = r; if(!store(RES, res)) alert('לא הצלחתי לשמור בדפדפן. כדאי לצלם את המשוב.'); paint(); }
 
   function showResult(){
     var r = res[cur.key], items = r.order || Object.keys(r.items || {});
