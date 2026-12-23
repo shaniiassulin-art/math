@@ -104,6 +104,19 @@
   window.addEventListener('pagehide', function(){ sync(true); });
   window.addEventListener('online', function(){ sync(); });
 
+  // אייקון במסך הבית (אייפון / אייפד) שומר בנפרד מהדפדפן: אם הוא לא מחובר - אומרים מה לעשות
+  var app = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if(app && !code() && raw('syncAsked_v1') !== '1'){
+    var ask = document.createElement('div'); ask.className = 'am-askjoin';
+    ask.innerHTML = '<b>לחבר את האייקון הזה לסימונים שלך?</b><p>האייקון במסך הבית שומר בנפרד מהדפדפן. מדביקים כאן את הקישור או הקוד מהלוח, פעם אחת.</p>'
+      + '<input type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="קוד או קישור הסנכרון" placeholder="XXXX-XXXX-XXXX-XXXX"><div><button type="button" data-j="1">חיבור</button><button type="button" data-j="0">לא עכשיו</button></div><p role="status"></p>';
+    document.body.appendChild(ask);
+    ask.addEventListener('click', function(e){ var j = e.target.dataset && e.target.dataset.j; if(!j) return;
+      if(j === '0'){ put('syncAsked_v1', '1'); ask.remove(); return; }
+      var c = norm(ask.querySelector('input').value), m = ask.querySelector('[role=status]'); if(!c){ m.textContent = 'הקוד לא מלא. צריך 16 אותיות ומספרים, או את הקישור כולו.'; return; }
+      m.textContent = 'מחברת...'; start(c).then(function(){ location.reload(); }); });
+  }
+
   // ---------- הכפתור והחלון בלוח הלמידה ----------
   var tools = document.querySelector('#plan .pl-tools'); if(!tools) return;
   var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pl-btn'; btn.id = 'plSync'; btn.setAttribute('aria-expanded', 'false');
