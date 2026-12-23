@@ -3,7 +3,7 @@
 
 _CONJ = r'הכלי לחילוק: כופלים מונה ומכנה ב<b>צמוד של המכנה</b>. במכנה יוצא תמיד מספר ממשי: $(a+bi)(a-bi)=a^2+b^2$.'
 _REAL = r'הכלי: $\omega$ ממשי בדיוק כש-$\omega=\overline\omega$ (כלומר $\omega-\overline\omega=0$), ומדומה טהור בדיוק כש-$\omega+\overline\omega=0$.'
-_ABS = r'הכלי: ערך מוחלט "מתפרק" על כפל, חילוק וחזקה: $|zw|=|z||w|$, $\ \left|\frac zw\right|=\frac{|z|}{|w|}$, $\ |z^n|=|z|^n$. ככה לא צריך לחשב את המספר עצמו.'
+_ABS = r'הכלי: ערך מוחלט "מתפרק" על כפל, חילוק וחזקה - אפשר לחשב ערך מוחלט של כל גורם לבד. ככה לא צריך לחשב את המספר עצמו.'
 _POL = r'הצגה קוטבית $re^{i\theta}$: $r$ הוא המרחק מהראשית, $\theta$ הזווית. קודם קובעים את הרביע לפי הסימנים, ואז מוצאים את הזווית.'
 _EQ = r'שני מספרים מרוכבים שווים בדיוק כשהחלקים הממשיים שווים <b>וגם</b> החלקים המדומים שווים. כך משוואה אחת נותנת שתיים.'
 
@@ -199,7 +199,7 @@ V2 = {
         (r'מציבים $z=a+bi$', [r'$$a+bi+i=i(a-bi-i)$$']),
         (r'מסדרים כל צד', [r'= שמאל | $a+(b+1)i$', r'= ימין | $ai-bi^2-i^2=(b+1)+ai$']),
         (r'משווים חלקים', [r'= ממשי | $a=b+1$', r'= מדומה | $b+1=a$', r'יצאה <b>אותה</b> משוואה פעמיים - אז יש אינסוף פתרונות.']),
-        (r'כותבים את כל הפתרונות עם פרמטר', [r'$$z=(b+1)+bi,\quad b\in\mathbb R$$', r'במישור אלה כל הנקודות על הישר $y=x-1$.']),
+        (r'כותבים את כל הפתרונות עם פרמטר', [r'$$z=(b+1)+bi,\quad b\in\mathbb R$$', r'במישור המרוכב זה קו ישר - אינסוף פתרונות.']),
     ],
     ans=r'$z=(b+1)+bi$ לכל $b$ ממשי'),
 ],
@@ -262,8 +262,8 @@ V2 = {
     steps=[
         (r'מה הנתון אומר על $|z|$?', [r'ערך מוחלט על שני הצדדים:', r'$$|z|^{5785}=|e^{i\frac{7\pi}8}|=1\ \Rightarrow\ |z|=1$$', r'כלומר $z\overline z=1$ - זה הכלי שנשתמש בו.']),
         (r'המכנה לא מתאפס', [r'אם $z=-1$ אז $z^{5785}=-1\neq e^{i\frac{7\pi}8}$, ולכן $z\neq-1$.']),
-        (r'מחשבים $\omega+\overline\omega$', [_REAL, r'$$\frac{(z-1)(\overline z+1)+(\overline z-1)(z+1)}{|z+1|^2}=\frac{2z\overline z-2}{|z+1|^2}$$']),
-        (r'מציבים $z\overline z=1$', [r'המונה $2-2=0$, ולכן $\omega+\overline\omega=0$.']),
+        (r'מחברים את המספר והצמוד שלו', [r'מספר הוא מדומה טהור בדיוק כשהסכום שלו עם הצמוד שלו הוא 0.', r'$$\frac{z-1}{z+1}+\overline{\left(\frac{z-1}{z+1}\right)}=\frac{z-1}{z+1}+\frac{\overline z-1}{\overline z+1}$$', r'$$=\frac{(z-1)(\overline z+1)+(\overline z-1)(z+1)}{(z+1)(\overline z+1)}=\frac{2z\overline z-2}{(z+1)(\overline z+1)}$$']),
+        (r'מציבים $z\overline z=1$', [r'המונה $2-2=0$, ולכן הסכום הוא 0.']),
     ],
     ans=r'$\frac{z-1}{z+1}$ מדומה טהור. מ.ש.ל.'),
   dict(src='תרגיל כיתה 1, שאלה 12',
@@ -287,18 +287,18 @@ V2 = {
     q=r'נתון $z\neq0$ המקיים $|z-i|=1$. הוכיחו ש-$\frac{z-2i}{iz}$ ממשי.',
     steps=[
         (r'משתמשים בסעיף א', [r'= מסעיף א | $|z|^2=2\operatorname{Im}(z)$']),
-        (r'הצמוד', [r'$$\overline\omega=\frac{\overline z+2i}{-i\overline z}=-\frac{\overline z+2i}{i\overline z}$$']),
-        (r'$\omega-\overline\omega$ במכנה משותף $iz\overline z$', [r'$$\frac{(z-2i)\overline z+(\overline z+2i)z}{iz\overline z}=\frac{2z\overline z+2i(z-\overline z)}{iz\overline z}$$']),
+        (r'הצמוד', [r'$$\overline{\left(\frac{z-2i}{iz}\right)}=\frac{\overline z+2i}{-i\overline z}=-\frac{\overline z+2i}{i\overline z}$$']),
+        (r'המספר פחות הצמוד שלו, במכנה משותף $iz\overline z$', [r'מספר הוא ממשי בדיוק כשהוא שווה לצמוד שלו, כלומר כשההפרש 0.', r'$$\frac{z-2i}{iz}-\overline{\left(\frac{z-2i}{iz}\right)}$$', r'$$=\frac{(z-2i)\overline z+(\overline z+2i)z}{iz\overline z}=\frac{2z\overline z+2i(z-\overline z)}{iz\overline z}$$']),
         (r'מציבים $z-\overline z=2i\operatorname{Im}(z)$', [r'המונה:', r'$$2|z|^2+2i\cdot2i\operatorname{Im}(z)=2|z|^2-4\operatorname{Im}(z)=0$$', r'(לפי סעיף א.)']),
     ],
     ans=r'$\frac{z-2i}{iz}$ ממשי. מ.ש.ל.'),
   dict(src='תרגיל בית 1, שאלה 8',
     q=r'הוכיחו שלכל $z\neq1+i$ המקיים $z\overline z=2$, המספר $\omega=\frac{z+1+i}{z-1-i}$ מדומה טהור.',
     steps=[
-        (r'מקצרים כתיבה', [r'מסמנים $c=1+i$:', r'= | $\omega=\frac{z+c}{z-c}$', r'= | $c\overline c=|1+i|^2=2$']),
-        (r'המונה של $\omega+\overline\omega$', [r'$$(z+c)(\overline z-\overline c)+(\overline z+\overline c)(z-c)$$']),
-        (r'פותחים - האיברים המעורבים מתבטלים', [r'= ראשון | $z\overline z-z\overline c+c\overline z-c\overline c$', r'= שני | $z\overline z-c\overline z+\overline cz-c\overline c$', r'$$\text{סכום}=2z\overline z-2c\overline c$$']),
-        (r'מציבים', [r'$$2\cdot2-2\cdot2=0$$']),
+        (r'מה צריך להראות?', [r'מדומה טהור: $\omega+\overline\omega=0$.', r'$$\overline\omega=\frac{\overline z+1-i}{\overline z-1+i}$$']),
+        (r'מחברים במכנה משותף', [r'$$\omega+\overline\omega=\frac{(z+1+i)(\overline z-1+i)+(\overline z+1-i)(z-1-i)}{(z-1-i)(\overline z-1+i)}$$']),
+        (r'פותחים את המונה - האיברים המעורבים מתבטלים', [r'= ראשון | $z\overline z-z+iz+\overline z+i\overline z-2$', r'= שני | $z\overline z-\overline z-i\overline z+z-iz-2$', r'$$\omega+\overline\omega=\frac{2z\overline z-4}{(z-1-i)(\overline z-1+i)}$$']),
+        (r'מציבים $z\overline z=2$', [r'$$2\cdot2-4=0$$']),
     ],
     ans=r'$\omega$ מדומה טהור. מ.ש.ל.'),
 ],
@@ -306,10 +306,10 @@ V2 = {
   dict(src='תרגיל בית 1, שאלה 6ב',
     q=r'תהי $z$ מספר מרוכב שמקיים $|z+1|=|z-1|$. הוכיחו ש-$iz$ הוא מספר ממשי.',
     steps=[
-        (r'נפטרים מהערך המוחלט', [r'מעלים בריבוע, ומשתמשים ב-$|w|^2=w\overline{w}$:', r'$$(z+1)(\overline{z}+1)=(z-1)(\overline{z}-1)$$']),
+        (r'נפטרים מהערך המוחלט', [r'מעלים בריבוע, ומשתמשים בזה שריבוע הערך המוחלט הוא המספר כפול הצמוד שלו:', r'$$(z+1)(\overline{z}+1)=(z-1)(\overline{z}-1)$$']),
         (r'פותחים ומבטלים איברים זהים', [r'$$z\overline{z}+z+\overline{z}+1=z\overline{z}-z-\overline{z}+1$$', r'$$2(z+\overline{z})=0$$']),
-        (r'מה זה אומר?', [r'$z+\overline{z}=2\operatorname{Re}(z)=0$ - $z$ מדומה טהור: $z=bi$.']),
-        (r'מסיקים', [r'$$iz=i\cdot bi=-b\in\mathbb R$$']),
+        (r'מה זה אומר?', [r'$z+\overline{z}=2\operatorname{Re}(z)=0$ - $z$ מדומה טהור.']),
+        (r'מסיקים', [r'$i$ כפול מספר מדומה טהור נותן מספר ממשי, ולכן $iz\in\mathbb R$.']),
     ],
     ans=r'$z$ מדומה טהור, ולכן $iz$ ממשי. מ.ש.ל.'),
   dict(src='תרגיל כיתה 1, שאלה 9',
@@ -326,7 +326,7 @@ V2 = {
     steps=[
         (r'פרמטר אחד', [r'= | $z=a+ai$']),
         (r'מחשבים כל צד', [r'= $|z-1|$ | $\sqrt{(a-1)^2+a^2}$', r'= $|z-i|$ | $\sqrt{a^2+(a-1)^2}$']),
-        (r'משווים', [r'אותם שני ריבועים, בסדר הפוך - שווים. בציור: הישר $y=x$ הוא האנך האמצעי בין 1 ל-$i$, ולכן כל נקודה עליו במרחק שווה משתיהן.']),
+        (r'משווים', [r'אותם שני ריבועים, בסדר הפוך - שווים. בציור: הישר שעליו $\operatorname{Re}(z)=\operatorname{Im}(z)$ הוא האנך האמצעי בין 1 ל-$i$, ולכן כל נקודה עליו במרחק שווה משתיהן.']),
     ],
     ans=r'$|z-1|=|z-i|$. מ.ש.ל.'),
   dict(dia=[(0, 'points:0:1:i:1:1:z')], src='תרגיל בית 1, שאלה 7א',
@@ -352,11 +352,11 @@ V2 = {
     steps=[
         (r'$|z|=1$', [r'$$|z|^{5785}=1\ \Rightarrow\ |z|=1$$']),
         (r'כותבים $z=e^{i\alpha}$ ומוציאים "חצי זווית"', [r'מחלקים מונה ומכנה ב-$e^{i\frac\alpha2}$:', r'$$\frac{e^{i\alpha}-1}{e^{i\alpha}+1}=\frac{e^{i\frac\alpha2}-e^{-i\frac\alpha2}}{e^{i\frac\alpha2}+e^{-i\frac\alpha2}}$$']),
-        (r'מזהים סינוס וקוסינוס', [r'= מונה | $2i\sin\frac\alpha2$', r'= מכנה | $2\cos\frac\alpha2$', r'$$\omega=i\tan\frac\alpha2$$', r'מספר ממשי כפול $i$ - מדומה טהור.']),
+        (r'מזהים סינוס וקוסינוס', [r'= מונה | $2i\sin\frac\alpha2$', r'= מכנה | $2\cos\frac\alpha2$', r'$$\frac{z-1}{z+1}=i\tan\frac\alpha2$$', r'מספר ממשי כפול $i$ - מדומה טהור.']),
     ],
-    ans=r'$\omega=i\tan\frac\alpha2$ - מדומה טהור. מ.ש.ל.'),
+    ans=r'$\frac{z-1}{z+1}=i\tan\frac\alpha2$ - מדומה טהור. מ.ש.ל.'),
   dict(src='תרגיל כיתה 1, שאלה 12',
-    q=r'$|z|=1$, $\ z\neq-i$. הוכיחו ש-$\frac{1+iz}{z+i}$ ממשי.',
+    q=r'$|z|=1$, $\ z\neq-i$. הוכיחו ש-$\omega=\frac{1+iz}{z+i}$ ממשי.',
     steps=[
         (r'הכלי', [r'= כש-$|z|=1$ | $\overline z=\frac1z$']),
         (r'מחשבים את $\overline\omega$ ומציבים', [r'$$\overline\omega=\frac{1-i\overline z}{\overline z-i}=\frac{1-\frac iz}{\frac1z-i}=\frac{z-i}{1-iz}$$', r'(כפלנו מונה ומכנה ב-$z$.)']),
@@ -393,40 +393,40 @@ V2 = {
   dict(dia=[(3, 'polar:-3:-3:−3−3i:r = 3√2:θ = −3π/4:a = −3:b = −3')], src='תרגיל כיתה 1, שאלה 14ד',
     q=r'רשמו הצגה קוטבית $re^{i\theta}$ למספר $-3-3i$.',
     steps=[
-        (r'באיזה רביע?', [_POL, r'$a=-3<0$ ו-$b=-3<0$: רביע שלישי.']),
-        (r'המרחק מהראשית', [r'$$r=\sqrt{9+9}=\sqrt{18}=3\sqrt{2}$$']),
+        (r'באיזה רביע?', [_POL, r'שני החלקים, $-3$ ו-$-3$, שליליים: $z$ ברביע השלישי.']),
+        (r'המרחק מהראשית', [r'$$|z|=\sqrt{9+9}=\sqrt{18}=3\sqrt{2}$$']),
         (r'זווית בסיס', [r'$$\tan\theta=\frac{-3}{-3}=1\ \Rightarrow\ \arctan1=\frac{\pi}{4}$$', r'אבל $\frac\pi4$ ברביע הראשון - צריך לתקן.']),
         (r'תיקון לפי הרביע', [r'ברביע השלישי מחסירים $\pi$:', r'$$\theta=\frac{\pi}{4}-\pi=-\frac{3\pi}{4}$$']),
-        (r'כותבים ובודקים', [r'$$-3-3i=3\sqrt{2}e^{-i\frac{3\pi}{4}}$$', r'בדיקה: $r\cos\theta=3\sqrt2\cdot\left(-\frac{\sqrt2}2\right)=-3$ ✓, וגם $r\sin\theta=-3$ ✓']),
+        (r'כותבים ובודקים', [r'$$-3-3i=3\sqrt{2}e^{-i\frac{3\pi}{4}}$$', r'בדיקה: $|z|\cos\theta=3\sqrt2\cdot\left(-\frac{\sqrt2}2\right)=-3$ ✓, וגם $|z|\sin\theta=-3$ ✓']),
     ],
     ans=r'$-3-3i=3\sqrt2e^{-i\frac{3\pi}{4}}$'),
   dict(dia=[(0, 'polar:0:2:2i:r = 2:θ = π/2:a = 0:b = 2')], src='תרגיל כיתה 1, שאלה 14א',
     q=r'רשמו הצגה קוטבית $re^{i\theta}$ ל-$2i$.',
     steps=[
-        (r'איפה הנקודה?', [r'על הציר המדומה החיובי, במרחק 2:', r'= | $r=2$', r'= | $\theta=\frac\pi2$ (רבע סיבוב)']),
+        (r'איפה הנקודה?', [r'על הציר המדומה החיובי, במרחק 2:', r'= | $|z|=2$', r'= | $\theta=\frac\pi2$ (רבע סיבוב)']),
         (r'כותבים', [r'$$2i=2e^{i\frac\pi2}$$']),
     ],
     ans=r'$2i=2e^{i\frac\pi2}$'),
   dict(dia=[(0, 'points:-4:0:−4')], src='תרגיל כיתה 1, שאלה 14ב',
     q=r'רשמו הצגה קוטבית ל-$-4$.',
     steps=[
-        (r'איפה הנקודה?', [r'על הציר הממשי השלילי:', r'= | $r=4$', r'= | $\theta=\pi$ (חצי סיבוב)']),
+        (r'איפה הנקודה?', [r'על הציר הממשי השלילי:', r'= | $|z|=4$', r'= | $\theta=\pi$ (חצי סיבוב)']),
         (r'כותבים', [r'$$-4=4e^{i\pi}$$']),
     ],
     ans=r'$-4=4e^{i\pi}$'),
   dict(dia=[(1, 'polar:5:5:5+5i:r = 5√2:θ = π/4:a = 5:b = 5')], src='תרגיל כיתה 1, שאלה 14ג',
     q=r'רשמו הצגה קוטבית ל-$5+5i$.',
     steps=[
-        (r'רביע', [r'= | $a=5>0,\ b=5>0$ - רביע ראשון, אין צורך בתיקון']),
-        (r'מרחק וזווית', [r'$$r=\sqrt{25+25}=5\sqrt2$$', r'$$\tan\theta=1\ \Rightarrow\ \theta=\frac\pi4$$']),
+        (r'רביע', [r'= | $5>0,\ 5>0$ - רביע ראשון, אין צורך בתיקון']),
+        (r'מרחק וזווית', [r'$$|z|=\sqrt{25+25}=5\sqrt2$$', r'$$\tan\theta=1\ \Rightarrow\ \theta=\frac\pi4$$']),
         (r'כותבים', [r'$$5+5i=5\sqrt2e^{i\frac\pi4}$$']),
     ],
     ans=r'$5\sqrt2e^{i\frac\pi4}$'),
   dict(dia=[(2, 'polar:2*sqrt(3):-2:2√3−2i:r = 4:θ = −π/6:a = 2√3:b = −2')], src='תרגיל כיתה 1, שאלה 14ה',
     q=r'רשמו הצגה קוטבית ל-$2\sqrt3-2i$.',
     steps=[
-        (r'רביע', [r'= | $a>0,\ b<0$ - רביע רביעי (זווית שלילית, בלי תיקון)']),
-        (r'מרחק', [r'$$r=\sqrt{12+4}=4$$']),
+        (r'רביע', [r'= | $2\sqrt3>0,\ -2<0$ - רביע רביעי (זווית שלילית, בלי תיקון)']),
+        (r'מרחק', [r'$$|z|=\sqrt{12+4}=4$$']),
         (r'זווית', [r'$$\tan\theta=\frac{-2}{2\sqrt3}=-\frac1{\sqrt3}\ \Rightarrow\ \theta=-\frac\pi6$$']),
         (r'כותבים', [r'$$2\sqrt3-2i=4e^{-i\frac\pi6}$$']),
     ],
@@ -434,7 +434,7 @@ V2 = {
   dict(dia=[(1, 'polar:4:3:4+3i:r = 5:θ ≈ 0.64:a = 4:b = 3')], src='תרגיל כיתה 1, שאלה 14ו',
     q=r'רשמו הצגה קוטבית ל-$4+3i$.',
     steps=[
-        (r'רביע ומרחק', [r'רביע ראשון.', r'$$r=\sqrt{16+9}=5$$']),
+        (r'רביע ומרחק', [r'רביע ראשון.', r'$$|z|=\sqrt{16+9}=5$$']),
         (r'זווית "לא יפה"', [r'$\frac34$ הוא לא טנגנס של זווית מוכרת, אז משאירים עם arctan:', r'$$\theta=\arctan\frac34\approx0.64$$']),
         (r'כותבים', [r'$$4+3i=5e^{i\arctan\frac34}\approx5e^{0.64i}$$']),
     ],
@@ -442,8 +442,8 @@ V2 = {
   dict(dia=[(2, 'polar:-1:sqrt(3):−6+6√3i:r = 12:θ = 2π/3:a = −6:b = 6√3')], src='תרגיל בית 1, שאלה 9א',
     q=r'רשמו הצגה קוטבית ל-$-6+6\sqrt3i$.',
     steps=[
-        (r'רביע', [r'= | $a<0,\ b>0$ - רביע שני']),
-        (r'מרחק', [r'$$r=\sqrt{36+108}=\sqrt{144}=12$$']),
+        (r'רביע', [r'= | $-6<0,\ 6\sqrt3>0$ - רביע שני']),
+        (r'מרחק', [r'$$|z|=\sqrt{36+108}=\sqrt{144}=12$$']),
         (r'זווית בסיס ותיקון', [r'$$\arctan\frac{6\sqrt3}{-6}=\arctan(-\sqrt3)=-\frac\pi3$$', r'ברביע השני מוסיפים $\pi$:', r'$$\theta=-\frac\pi3+\pi=\frac{2\pi}3$$']),
         (r'כותבים', [r'$$-6+6\sqrt3i=12e^{i\frac{2\pi}3}$$']),
     ],
@@ -451,8 +451,8 @@ V2 = {
   dict(dia=[(2, 'polar:2:-4:2−4i:r = 2√5:θ ≈ −1.107:a = 2:b = −4')], src='תרגיל בית 1, שאלה 9ב',
     q=r'רשמו הצגה קוטבית ל-$2-4i$.',
     steps=[
-        (r'רביע', [r'= | $a>0,\ b<0$ - רביע רביעי']),
-        (r'מרחק', [r'$$r=\sqrt{4+16}=2\sqrt5$$']),
+        (r'רביע', [r'= | $2>0,\ -4<0$ - רביע רביעי']),
+        (r'מרחק', [r'$$|z|=\sqrt{4+16}=2\sqrt5$$']),
         (r'זווית', [r'$$\tan\theta=-2\ \Rightarrow\ \theta=-\arctan2\approx-1.107$$']),
         (r'כותבים', [r'$$2-4i=2\sqrt5e^{-i\arctan2}$$']),
     ],
@@ -462,7 +462,7 @@ V2 = {
   dict(dia=[(0, 'polar:sqrt(3):1:√3+i:r = 2:θ = π/6:a = √3:b = 1')], src='תרגיל בית 1, שאלה 10א',
     q=r'רשמו בהצגה קרטזית: $(\sqrt{3}+i)^7$.',
     steps=[
-        (r'למה עוברים לקוטבי?', [r'לפתוח חזקה 7 בבינום זה ארוך. בצורה קוטבית זה צעד אחד (דה-מואבר): <b>מעלים את $r$ בחזקה, וכופלים את הזווית</b>.', r'$r=\sqrt{3+1}=2$, רביע ראשון, $\tan\theta=\frac1{\sqrt3}$:', r'$$\sqrt3+i=2e^{i\frac{\pi}{6}}$$']),
+        (r'למה עוברים לקוטבי?', [r'לפתוח חזקה 7 בבינום זה ארוך. בצורה קוטבית זה צעד אחד (דה-מואבר): <b>מעלים את המרחק בחזקה, וכופלים את הזווית</b>.', r'$|\sqrt3+i|=\sqrt{3+1}=2$, רביע ראשון, $\tan\theta=\frac1{\sqrt3}$:', r'$$\sqrt3+i=2e^{i\frac{\pi}{6}}$$']),
         (r'דה-מואבר', [r'$$(\sqrt{3}+i)^7=2^7e^{i\frac{7\pi}{6}}=128e^{i\frac{7\pi}{6}}$$']),
         (r'חוזרים לקרטזי', [r'= | $\cos\frac{7\pi}{6}=-\frac{\sqrt3}{2}$', r'= | $\sin\frac{7\pi}{6}=-\frac12$', r'$$128\left(-\frac{\sqrt3}{2}-\frac12i\right)=-64\sqrt{3}-64i$$']),
     ],
@@ -478,7 +478,7 @@ V2 = {
   dict(src='תרגיל כיתה 1, שאלה 15ב',
     q=r'רשמו בהצגה קרטזית: $\left(\frac1{\sqrt2}+\frac1{\sqrt2}i\right)^{-6}$.',
     steps=[
-        (r'הבסיס בצורה קוטבית', [r'= | $r=\sqrt{\frac12+\frac12}=1$', r'= | $\theta=\frac\pi4$']),
+        (r'הבסיס בצורה קוטבית', [r'= | $\left|\frac1{\sqrt2}+\frac1{\sqrt2}i\right|=\sqrt{\frac12+\frac12}=1$', r'= | $\theta=\frac\pi4$']),
         (r'דה-מואבר - גם עם מעריך שלילי', [r'$$e^{i\frac\pi4\cdot(-6)}=e^{-i\frac{3\pi}2}$$']),
         (r'מוסיפים סיבוב שלם וחוזרים לקרטזי', [r'$$-\frac{3\pi}2+2\pi=\frac\pi2\ \Rightarrow\ e^{i\frac\pi2}=i$$']),
     ],

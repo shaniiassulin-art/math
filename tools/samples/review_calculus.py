@@ -151,12 +151,15 @@ dict(id='21A-9', exam='21A', num='שאלה 9', pts=18, topics=['cont'], level=1,
 dict(id='21A-10', exam='21A', num='שאלה 10', pts=18, topics=['improper', 'indef'], level=2,
   q=r'הוכיחו שהאינטגרל המוכלל $\int_e^\infty\frac{\ln x}{x^2}\,dx$ מתכנס וחשבו את ערכו.',
   steps=[
+    (r'גבול במקום האינסוף', [
+      r'$$\int_e^\infty\frac{\ln x}{x^2}dx=\lim_{k\to\infty}\int_e^k\frac{\ln x}{x^2}dx$$']),
     (r'אינטגרציה בחלקים', [
-      r'$u=\ln x,\ v^{\prime}=x^{-2}$:',
-      r'$$\int\frac{\ln x}{x^2}dx=-\frac{\ln x}x+\int\frac1{x^2}dx=-\frac{\ln x+1}x+C$$']),
+      r'= | $f(x)=\ln x$, $\ g^{\prime}(x)=\frac1{x^2}$',
+      r'= | $f^{\prime}(x)=\frac1x$, $\ g(x)=-\frac1x$',
+      r'$$\int_e^k\frac{\ln x}{x^2}dx=\left[-\frac{\ln x}x\right]_e^k+\int_e^k\frac1{x^2}dx$$',
+      r'$$=\frac1e-\frac{\ln k}k-\frac1k+\frac1e$$']),
     (r'הגבול', [
-      r'↓ $\int_e^R\frac{\ln x}{x^2}dx=-\frac{\ln R+1}R+\frac2e$',
-      r'↓ $R\to\infty$: $\frac{\ln R}R\to0$ | לופיטל',
+      r'↓ $k\to\infty$: $\frac{\ln k}k\to0$ | לופיטל',
       r'↓ האינטגרל מתכנס ל-$\frac2e$']),
   ],
   ans=r'$\frac2e$'),
@@ -164,12 +167,14 @@ dict(id='21A-10', exam='21A', num='שאלה 10', pts=18, topics=['improper', 'in
 dict(id='21A-11', exam='21A', num='שאלה 11', pts=18, topics=['definite', 'indef'], level=2,
   q=r'חשבו את $\int_1^3\frac{x}{x^2-6x+13}\,dx$.',
   steps=[
-    (r'השלמה לריבוע ופירוק המונה', [
+    (r'השלמה לריבוע והצבה', [
       r'↓ $x^2-6x+13=(x-3)^2+4$',
-      r'↓ $x=(x-3)+3$']),
+      r'= הצבה | $t=x-3$, $\ x=t+3$, $\ dt=dx$',
+      r'= גבולות | $x=1\Rightarrow t=-2$, $\ x=3\Rightarrow t=0$',
+      r'$$\int_{-2}^0\frac{t+3}{t^2+4}dt$$']),
     (r'שני אינטגרלים', [
-      r'= | $\int\frac{x-3}{(x-3)^2+4}dx=\frac12\ln\left((x-3)^2+4\right)$',
-      r'= | $\int\frac3{(x-3)^2+4}dx=\frac32\arctan\frac{x-3}2$']),
+      r'= | $\int\frac{t}{t^2+4}dt=\frac12\ln(t^2+4)$',
+      r'= | $\int\frac3{t^2+4}dt=\frac32\arctan\frac t2$']),
     (r'מציבים גבולות', [
       r'↓ $\frac12(\ln4-\ln8)+\frac32\left(0-\arctan(-1)\right)$',
       r'↓ $=-\frac12\ln2+\frac{3\pi}8$']),
@@ -228,9 +233,10 @@ dict(id='22A-m5', exam='22A', num='שאלה 5 (אמריקאית)', pts=8, topics
   q=r'$f(x)=x+x\arctan x$. (A) $y=\left(1+\frac\pi2\right)x-1$ אסימפטוטה משופעת באינסוף. (B) $f$ קמורה (מחייכת) ב-$(0,\infty)$ וקעורה (עצובה) ב-$(-\infty,0)$. (C) $f$ קעורה ב-$(0,\infty)$ וקמורה ב-$(-\infty,0)$. מי נכונה? '
     + opts(r'נכונה: A; שגויות: B, C', r'נכונות: A, B; שגויה: C', r'נכונות: A, C; שגויה: B', r'כולן שגויות', r'נכונה: B; שגויות: A, C'),
   steps=[
-    (r'(A)', [
-      r'↓ $\frac{f(x)}x=1+\arctan x\to1+\frac\pi2$',
-      r'↓ $f(x)-\left(1+\frac\pi2\right)x=x\left(\arctan x-\frac\pi2\right)=\frac{\arctan x-\frac\pi2}{1/x}\to-1$ | לופיטל',
+    (r'(A) אסימפטוטה $y=ax+b$', [
+      r'↓ $a=\lim_{x\to\infty}\frac{f(x)}x=\lim(1+\arctan x)=1+\frac\pi2$',
+      r'↓ $b=\lim_{x\to\infty}(f(x)-ax)=\lim x\left(\arctan x-\frac\pi2\right)$',
+      r'↓ $=\lim\frac{\arctan x-\frac\pi2}{1/x}=-1$ | לופיטל',
       r'A נכונה.']),
     (r'(B), (C)', [
       r'$$f^{\prime\prime}(x)=\frac{2}{(1+x^2)^2}>0$$',
@@ -266,15 +272,15 @@ dict(id='22A-7', exam='22A', num='שאלה 7', pts=18, topics=['cont', 'analysis
   ans=r'עולה ב-$(0,e)$, יורדת ב-$(e,\infty)$; $\ y=1$'),
 
 dict(id='22A-8', exam='22A', num='שאלה 8', pts=18, topics=['mvt'], level=2,
-  q=r'$f$ גזירה ב-$\mathbb{R}$, $-2<f^{\prime}(x)<2$ לכל $x$, ו-$f(1)=3$. מצאו $\alpha,\beta$ כך ש-$\alpha<f(5)<\beta$.',
+  q=r'$f$ גזירה ב-$\mathbb{R}$, $-2<f^{\prime}(x)<2$ לכל $x$, ו-$f(1)=3$. מצאו שני מספרים $a,b$ כך ש-$a<f(5)<b$.',
   steps=[
     (r'לגראנז׳ בקטע $[1,5]$', [
-      r'יש $c\in(1,5)$ עם $f(5)-f(1)=4f^{\prime}(c)$.']),
+      r'יש $c\in(1,5)$ עם $f^{\prime}(c)=\frac{f(5)-f(1)}{5-1}=\frac{f(5)-3}4$.']),
     (r'חוסמים', [
-      r'↓ $-8<4f^{\prime}(c)<8$',
+      r'↓ $-2<\frac{f(5)-3}4<2$',
       r'↓ $-8<f(5)-3<8\Rightarrow-5<f(5)<11$']),
   ],
-  ans=r'$\alpha=-5,\ \beta=11$'),
+  ans=r'$a=-5,\ b=11$'),
 
 dict(id='22A-9', exam='22A', num='שאלה 9', pts=18, topics=['indef', 'improper'], level=2,
   q=r'(א) חשבו $\int\frac{x-4}{(x+1)(x^2+4)}dx$. (ב) קבעו אם $\int_5^\infty\frac{x-4}{(x+1)(x^2+4)}dx$ מתכנס או מתבדר.',
@@ -287,9 +293,10 @@ dict(id='22A-9', exam='22A', num='שאלה 9', pts=18, topics=['indef', 'imprope
     (r'האינטגרל', [
       r'$$-\ln|x+1|+\frac12\ln(x^2+4)+C=\ln\frac{\sqrt{x^2+4}}{|x+1|}+C$$']),
     (r'(ב)', [
-      r'↓ $\ln\frac{\sqrt{x^2+4}}{x+1}\to\ln1=0$ כש-$x\to\infty$',
+      r'$$\lim_{k\to\infty}\left[\ln\frac{\sqrt{x^2+4}}{|x+1|}\right]_5^k$$',
+      r'↓ $\ln\frac{\sqrt{k^2+4}}{k+1}\to\ln1=0$ כש-$k\to\infty$',
       r'↓ $\int_5^\infty=0-\ln\frac{\sqrt{29}}6=\ln\frac6{\sqrt{29}}$',
-      r'מתכנס (גם בהשוואה: האינטגרנד $\sim\frac1{x^2}$).']),
+      r'מתכנס (גם בהשוואה גבולית עם $g(x)=\frac1{x^2}$).']),
   ],
   ans=r'(א) $-\ln|x+1|+\frac12\ln(x^2+4)+C$; (ב) מתכנס, $\ln\frac6{\sqrt{29}}$'),
 
@@ -297,9 +304,10 @@ dict(id='22A-10', exam='22A', num='שאלה 10', pts=18, topics=['indef'], level
   q=r'חשבו $\int\sin^4(2x)\,dx$.',
   steps=[
     (r'הורדת חזקה', [
-      r'↓ $\sin^2u=\frac{1-\cos2u}2$',
-      r'↓ $\sin^4u=\frac{1-2\cos2u+\cos^22u}4=\frac{3-4\cos2u+\cos4u}8$',
-      r'↓ $u=2x$ | $\sin^4(2x)=\frac{3-4\cos4x+\cos8x}8$']),
+      r'הזהויות: $\sin^2\alpha=\frac12(1-\cos2\alpha)$, $\ \cos^2\alpha=\frac12(1+\cos2\alpha)$',
+      r'↓ $\sin^4(2x)=\left(\frac{1-\cos4x}2\right)^2=\frac14(1-2\cos4x+\cos^24x)$',
+      r'↓ $\cos^24x=\frac12(1+\cos8x)$',
+      r'↓ $\sin^4(2x)=\frac{3-4\cos4x+\cos8x}8$']),
     (r'מבצעים אינטגרל', [
       r'$$\frac{3x}8-\frac{\sin4x}8+\frac{\sin8x}{64}+C$$']),
   ],
@@ -334,7 +342,7 @@ dict(id='22B-m3', exam='22B', num='שאלה 3 (אמריקאית)', pts=8, topics
     + opts(r'$1$', r'$0$', r'לא קיים, $f$ לא גזירה ב-0', r'$\pi$', r'$\frac1\pi$'),
   steps=[
     (r'$f^{\prime}(0)$ לפי ההגדרה', [
-      r'$$f^{\prime}(0)=\lim_{h\to0}\frac{h^2\sin\frac1h}h=\lim h\sin\frac1h=0$$']),
+      r'$$f^{\prime}(0)=\lim_{\Delta x\to0}\frac{(\Delta x)^2\sin\frac1{\Delta x}-0}{\Delta x}=\lim_{\Delta x\to0}\Delta x\sin\frac1{\Delta x}=0$$']),
     (r'$f^{\prime}\left(\frac1\pi\right)$', [
       r'↓ $f^{\prime}(x)=2x\sin\frac1x-\cos\frac1x$',
       r'↓ $f^{\prime}\left(\frac1\pi\right)=\frac2\pi\sin\pi-\cos\pi=1$']),
@@ -368,9 +376,13 @@ dict(id='22B-m5', exam='22B', num='שאלה 5 (אמריקאית)', pts=8, topics
 dict(id='22B-m6', exam='22B', num='שאלה 6 (אמריקאית)', pts=8, topics=['improper'], level=1, mc=True, also=['25S'],
   q=r'$\int_0^\infty\frac{x}{(3x^2+1)^4}dx$: ' + opts(r'מתכנס ל-$\frac1{18}$', r'מתכנס ל-0', r'מתכנס ל-$-\frac13$', r'מתכנס ל-1', r'מתבדר'),
   steps=[
-    (r'פונקציה קדומה', [
-      r'$$\int\frac x{(3x^2+1)^4}dx=-\frac1{18(3x^2+1)^3}+C$$',
-      r'↓ $\int_0^R=\frac1{18}-\frac1{18(3R^2+1)^3}\to\frac1{18}$']),
+    (r'גבול והצבה', [
+      r'$$\int_0^\infty\frac{x}{(3x^2+1)^4}dx=\lim_{k\to\infty}\int_0^k\frac{x}{(3x^2+1)^4}dx$$',
+      r'= הצבה | $t=3x^2+1$, $\ dt=6x\,dx$',
+      r'= גבולות | $x=0\Rightarrow t=1$, $\ x=k\Rightarrow t=3k^2+1$']),
+    (r'מחשבים', [
+      r'$$\frac16\int_1^{3k^2+1}\frac{dt}{t^4}=\left[-\frac1{18t^3}\right]_1^{3k^2+1}$$',
+      r'↓ $=\frac1{18}-\frac1{18(3k^2+1)^3}\to\frac1{18}$']),
   ],
   ans=r'א'),
 
@@ -414,13 +426,15 @@ dict(id='22B-9', exam='22B', num='שאלה 9', pts=18, topics=['limits'], level=
 dict(id='22B-10', exam='22B', num='שאלה 10', pts=18, topics=['definite'], level=2, also=['25S'],
   q=r'חשבו $\int_{\ln\frac\pi2}^{\ln\pi}e^{2x}\sin(e^x)\,dx$.',
   steps=[
-    (r'הצבה $t=e^x$', [
-      r'= | $dt=e^xdx$, $\ e^{2x}dx=t\,dt$',
+    (r'הצבה $u=e^x$', [
+      r'= | $du=e^xdx$, $\ e^{2x}dx=u\,du$',
       r'= גבולות | $\frac\pi2\to\pi$',
-      r'$$\int_{\pi/2}^\pi t\sin t\,dt$$']),
+      r'$$\int_{\pi/2}^\pi u\sin u\,du$$']),
     (r'בחלקים', [
-      r'↓ $\left[-t\cos t+\sin t\right]_{\pi/2}^{\pi}$',
-      r'↓ $=(\pi+0)-(0+1)=\pi-1$']),
+      r'= | $f=u$, $\ g^{\prime}=\sin u$',
+      r'= | $f^{\prime}=1$, $\ g=-\cos u$',
+      r'↓ $\left[-u\cos u\right]_{\pi/2}^{\pi}+\int_{\pi/2}^\pi\cos u\,du$',
+      r'↓ $=\pi+\left[\sin u\right]_{\pi/2}^\pi=\pi-1$']),
   ],
   ans=r'$\pi-1$'),
 
@@ -504,11 +518,12 @@ dict(id='23A-7a', exam='23A', num='שאלה 7א', pts=9, topics=['analysis'], le
 dict(id='23A-7b', exam='23A', num='שאלה 7ב', pts=9, topics=['analysis', 'limits'], level=2,
   q=r'האם ל-$f(x)=x\ln\left(e+\frac1x\right)$ יש אסימפטוטה משופעת/אופקית באינסוף? אם כן מצאו אותה.',
   steps=[
-    (r'שיפוע', [
-      r'$$m=\lim\frac{f(x)}x=\lim\ln\left(e+\frac1x\right)=1$$']),
-    (r'חיתוך', [
-      r'↓ $b=\lim x\left(\ln\left(e+\frac1x\right)-1\right)=\lim\frac{\ln(e+t)-1}{t}$ | $t=\frac1x\to0$',
-      r'↓ $=\frac1e$ | הנגזרת של $\ln$ ב-$e$']),
+    (r'השיפוע $a$ באסימפטוטה $y=ax+b$', [
+      r'$$a=\lim_{x\to\infty}\frac{f(x)}x=\lim_{x\to\infty}\ln\left(e+\frac1x\right)=\ln e=1$$']),
+    (r'החיתוך $b$', [
+      r'↓ $b=\lim_{x\to\infty}(f(x)-x)=\lim x\left(\ln\left(e+\frac1x\right)-1\right)$',
+      r'↓ $=\lim\frac{\ln\left(e+\frac1x\right)-1}{\frac1x}$ | מצב $\frac00$',
+      r'↓ $=\lim\frac{\frac1{e+\frac1x}\cdot\left(-\frac1{x^2}\right)}{-\frac1{x^2}}=\frac1e$ | לופיטל']),
   ],
   ans=r'$y=x+\frac1e$'),
 
@@ -520,9 +535,11 @@ dict(id='23A-8', exam='23A', num='שאלה 8', pts=18, topics=['cont', 'mvt'], l
       r'= | $f(-10)=e^{-10}+7>0$',
       r'= | $f(0)=-2<0$',
       r'= | $f(10)=e^{10}-13>0$',
-      r'יש שורש ב-$(-10,0)$ ושורש ב-$(0,10)$.']),
+      r'יש $x_1\in(-10,0)$ ו-$x_2\in(0,10)$ עם $f(x_1)=f(x_2)=0$.']),
     (r'לכל היותר שניים - רול', [
-      r'אם היו 3 שורשים, לפי רול ל-$f^{\prime}$ היו 2 אפסים. אבל $f^{\prime}=e^x-1=0$ רק ב-$x=0$.']),
+      r'נניח בשלילה שיש שלושה פתרונות $c_1<c_2<c_3$.',
+      r'לפי רול יש $d_1\in(c_1,c_2)$ ו-$d_2\in(c_2,c_3)$ עם $f^{\prime}(d_1)=f^{\prime}(d_2)=0$.',
+      r'אבל $f^{\prime}(x)=e^x-1=0$ רק ב-$x=0$ - סתירה.']),
   ],
   ans=r'בדיוק שני פתרונות'),
 
@@ -601,18 +618,26 @@ dict(id='23B-m4', exam='23B', num='שאלה 4 (אמריקאית)', pts=8, topics
 dict(id='23B-m5', exam='23B', num='שאלה 5 (אמריקאית)', pts=8, topics=['definite'], level=1, mc=True,
   q=r'$\int_0^{\pi/2}3\sin^3x\,dx=$ ' + opts(r'2', r'1', r'3', r'4'),
   steps=[
-    (r'הצבה $u=\cos x$', [
+    (r'הצבה $t=\cos x$', [
+      r'= | $dt=-\sin x\,dx$, גבולות $1\to0$',
       r'↓ $\sin^3x=(1-\cos^2x)\sin x$',
-      r'↓ $3\int_0^1(1-u^2)du=3\cdot\frac23=2$']),
+      r'↓ $\int_1^0-3(1-t^2)dt=\int_0^1(3-3t^2)dt$',
+      r'↓ $=\left[3t-t^3\right]_0^1=2$']),
   ],
   ans=r'א'),
 
 dict(id='23B-m6', exam='23B', num='שאלה 6 (אמריקאית)', pts=8, topics=['improper'], level=2, mc=True,
   q=r'$\int_1^\infty\frac{\ln x}{x^4}dx$: ' + opts(r'מתכנס ל-$\frac19$', r'מתכנס ל-$\frac14$', r'מתכנס ל-1', r'מתכנס ל-$\frac1{16}$'),
   steps=[
+    (r'הצבה $t=\ln x$', [
+      r'= | $x=e^t$, $\ dt=\frac1xdx$',
+      r'$$\int\frac{\ln x}{x^4}dx=\int te^{-3t}dt$$']),
     (r'בחלקים', [
-      r'$$\int\frac{\ln x}{x^4}=-\frac{\ln x}{3x^3}+\int\frac1{3x^4}=-\frac{\ln x}{3x^3}-\frac1{9x^3}+C$$',
-      r'↓ מ-1 עד $\infty$: $0-\left(-\frac19\right)=\frac19$']),
+      r'= | $u=t$, $\ v^{\prime}=e^{-3t}$',
+      r'= | $u^{\prime}=1$, $\ v=-\frac{e^{-3t}}3$',
+      r'$$-\frac13te^{-3t}-\frac19e^{-3t}+C=-\frac{\ln x}{3x^3}-\frac1{9x^3}+C$$']),
+    (r'האינטגרל המוכלל', [
+      r'$$\lim_{k\to\infty}\left[-\frac{\ln x}{3x^3}-\frac1{9x^3}\right]_1^k=0+\frac19=\frac19$$']),
   ],
   ans=r'א'),
 
@@ -620,14 +645,16 @@ dict(id='23B-7', exam='23B', num='שאלה 7', pts=18, topics=['analysis', 'limi
   q=r'$f(x)=x\arctan x+\frac{\arctan x}x$. (א) הראו ש-$f$ זוגית. (ב) מהו סוג אי-הרציפות ב-$x_0=0$? האם יש אסימפטוטה אנכית שם? (ג) מצאו את האסימפטוטה של $f$ במינוס אינסוף.',
   steps=[
     (r'(א)', [
-      r'$\arctan$ אי-זוגית, ולכן $x\arctan x$ ו-$\frac{\arctan x}x$ זוגיות - וגם סכומן.']),
+      r'$$f(-x)=-x\arctan(-x)+\frac{\arctan(-x)}{-x}$$',
+      r'$$=x\arctan x+\frac{\arctan x}x=f(x)$$']),
     (r'(ב)', [
-      r'↓ $\lim_{x\to0}f=0+1=1$',
+      r'↓ $\lim_{x\to0}f(x)=0+1=1$',
       r'$f$ לא מוגדרת ב-0 והגבול סופי: אי-רציפות סליקה, אין אסימפטוטה אנכית.']),
-    (r'(ג) ב-$+\infty$, ואז זוגיות', [
-      r'↓ $\frac{f}x\to\frac\pi2$',
-      r'↓ $f-\frac\pi2x=x\left(\arctan x-\frac\pi2\right)+\frac{\arctan x}x\to-1$',
-      r'↓ ב-$+\infty$: $y=\frac\pi2x-1$; ובגלל הזוגיות ב-$-\infty$: $y=-\frac\pi2x-1$']),
+    (r'(ג) אסימפטוטה $y=ax+b$ ב-$-\infty$', [
+      r'↓ $a=\lim_{x\to-\infty}\frac{f(x)}x=\lim\left(\arctan x+\frac{\arctan x}{x^2}\right)=-\frac\pi2$',
+      r'↓ $b=\lim_{x\to-\infty}\left(f(x)+\frac\pi2x\right)=\lim x\left(\arctan x+\frac\pi2\right)$',
+      r'↓ $=\lim\frac{\arctan x+\frac\pi2}{\frac1x}=\lim\left(-\frac{x^2}{1+x^2}\right)=-1$ | לופיטל',
+      r'↓ $y=-\frac\pi2x-1$']),
   ],
   ans=r'סליקה, אין אסימפטוטה אנכית; ב-$-\infty$: $y=-\frac\pi2x-1$'),
 
@@ -635,10 +662,10 @@ dict(id='23B-8a', exam='23B', num='שאלה 8א', pts=9, topics=['cont'], level=
   q=r'$g$ רציפה בקטע $[0,1]$ ו-$g\left(\frac49\right)<g\left(\frac13\right)<g\left(\frac29\right)$. הוכיחו שיש $c$ בקטע כך ש-$g(c)=\frac{g\left(\frac49\right)+g\left(\frac13\right)+g\left(\frac29\right)}3$.',
   steps=[
     (r'הממוצע בין הקטן לגדול', [
-      r'נסמן $m$ - הממוצע. ממוצע של 3 מספרים נמצא בין הקטן לגדול:',
-      r'$$g\left(\tfrac49\right)<m<g\left(\tfrac29\right)$$']),
+      r'אם מחליפים את שלושת המחוברים בקטן ביותר - הסכום קטן, ואם בגדול ביותר - הסכום גדל:',
+      r'$$g\left(\tfrac49\right)<\frac{g\left(\frac49\right)+g\left(\frac13\right)+g\left(\frac29\right)}3<g\left(\tfrac29\right)$$']),
     (r'ערך הביניים בקטע $\left[\frac29,\frac49\right]$', [
-      r'$g$ רציפה שם ומקבלת את שני הערכים, ולכן יש $c\in\left(\frac29,\frac49\right)$ עם $g(c)=m$.']),
+      r'$g$ רציפה בקטע ומקבלת את שני הערכים שבקצוות. לכן יש $\frac29<c<\frac49$ שבו $g(c)$ שווה לממוצע.']),
   ],
   ans=r'קיים $c$ (משפט ערך הביניים)'),
 
@@ -744,9 +771,14 @@ dict(id='24A-3b', exam='24A', num='שאלה 3ב', pts=10, topics=['definite'], l
 dict(id='24A-4a', exam='24A', num='שאלה 4א', pts=10, topics=['indef'], level=1,
   q=r'חשבו $\int(x^2+1)\sin x\,dx$.',
   steps=[
-    (r'בחלקים פעמיים', [
-      r'↓ $\int(x^2+1)\sin x=-(x^2+1)\cos x+\int2x\cos x$',
-      r'↓ $\int2x\cos x=2x\sin x-\int2\sin x=2x\sin x+2\cos x$']),
+    (r'בחלקים - פעם ראשונה', [
+      r'= | $u=x^2+1$, $\ v^{\prime}=\sin x$',
+      r'= | $u^{\prime}=2x$, $\ v=-\cos x$',
+      r'$$-(x^2+1)\cos x+2\int x\cos x\,dx$$']),
+    (r'בחלקים - פעם שנייה', [
+      r'= | $u=x$, $\ v^{\prime}=\cos x$',
+      r'= | $u^{\prime}=1$, $\ v=\sin x$',
+      r'$$-(x^2+1)\cos x+2\left[x\sin x+\cos x\right]+C$$']),
   ],
   ans=r'$(1-x^2)\cos x+2x\sin x+C$'),
 
@@ -795,8 +827,8 @@ dict(id='24A-m5', exam='24A', num='שאלה 5 (אמריקאית)', pts=8, topics
   steps=[
     (r'משפט ודוגמאות נגדיות', [
       r'= א | משפט: גזירה ⇒ רציפה ✓',
-      r'= ב, ג | $|x|$ ב-0: רציפה ולא גזירה ✗',
-      r'= ד | $|x|+(-|x|)=0$ גזירה ✗']),
+      r'= ב, ג | $f(x)=|x|$ ב-0: רציפה ולא גזירה ✗',
+      r'= ד | $f(x)=|x|$, $g(x)=-|x|$ לא גזירות ב-0, אבל $h(x)=f(x)+g(x)=0$ גזירה ✗']),
   ],
   ans=r'א'),
 
@@ -826,9 +858,9 @@ dict(id='24S-2', exam='24S', num='שאלה 2', pts=20, topics=['analysis', 'mvt'
   q=r'הוכיחו כי לכל $x\in\left(0,\frac\pi2\right]$: $\ 1-x<\cos x$.',
   steps=[
     (r'פונקציית עזר', [
-      r'= | $h(x)=\cos x-1+x$, $\ h(0)=0$',
-      r'= | $h^{\prime}(x)=1-\sin x>0$ ב-$\left(0,\frac\pi2\right)$',
-      r'$h$ עולה ממש ב-$\left[0,\frac\pi2\right]$, ולכן $h(x)>h(0)=0$ ל-$x>0$.']),
+      r'= | $f(x)=x+\cos x-1$, $\ f(0)=0$',
+      r'= | $f^{\prime}(x)=1-\sin x>0$ ב-$\left(0,\frac\pi2\right)$',
+      r'$f$ עולה ממש ב-$\left[0,\frac\pi2\right]$, ולכן $f(x)>f(0)=0$ ל-$x>0$.']),
   ],
   ans=r'מתקיים'),
 
@@ -836,34 +868,44 @@ dict(id='24S-3a', exam='24S', num='שאלה 3א', pts=10, topics=['indef'], leve
   q=r'חשבו $\int\frac{x+7}{(x+2)(x^2+2x+5)}dx$.',
   steps=[
     (r'שברים חלקיים', [
+      r'$$\frac{x+7}{(x+2)(x^2+2x+5)}=\frac A{x+2}+\frac{Bx+C}{x^2+2x+5}$$',
       r'= $x=-2$ | $5=5A\Rightarrow A=1$',
-      r'= מקדם $x^2$ | $0=1+B\Rightarrow B=-1$',
-      r'= מקדם חופשי | $7=5+2C\Rightarrow C=1$',
-      r'$$\frac1{x+2}+\frac{1-x}{x^2+2x+5}$$']),
+      r'= $x=0$ | $7=5+2C\Rightarrow C=1$',
+      r'= מקדם $x^2$ | $0=A+B\Rightarrow B=-1$']),
     (r'החלק השני', [
-      r'↓ $1-x=-(x+1)+2$',
-      r'↓ $\int\frac{-(x+1)}{(x+1)^2+4}=-\frac12\ln(x^2+2x+5)$',
-      r'↓ $\int\frac2{(x+1)^2+4}=\arctan\frac{x+1}2$']),
+      r'↓ $x^2+2x+5=(x+1)^2+4$',
+      r'= הצבה | $u=x+1$, $\ du=dx$',
+      r'$$\int\frac{-x+1}{(x+1)^2+4}dx=\int\frac{-u+2}{u^2+4}du$$',
+      r'$$=-\frac12\ln(u^2+4)+\arctan\frac u2$$',
+      r'ומחזירים $u=x+1$.']),
   ],
   ans=r'$\ln|x+2|-\frac12\ln(x^2+2x+5)+\arctan\frac{x+1}2+C$'),
 
 dict(id='24S-3b', exam='24S', num='שאלה 3ב', pts=10, topics=['analysis', 'limits'], level=1,
   q=r'מצאו את האסימפטוטות של $f(x)=\arctan\frac x{x-2}$.',
   steps=[
-    (r'אופקית', [
-      r'$\frac x{x-2}\to1$ ב-$\pm\infty$ ⇒ $f\to\frac\pi4$: אסימפטוטה $y=\frac\pi4$.']),
     (r'אנכית?', [
-      r'ב-$x=2$: $f\to\pm\frac\pi2$ - גבולות סופיים, אין אסימפטוטה אנכית.']),
+      r'ב-$x=2$: $f(x)\to\pm\frac\pi2$ - גבולות סופיים, אין אסימפטוטה אנכית.']),
+    (r'משופעת או אופקית: $y=m_1x+n_1$ ב-$\infty$, $y=m_2x+n_2$ ב-$-\infty$', [
+      r'↓ $\frac x{x-2}\to1$, ולכן $f(x)\to\arctan1=\frac\pi4$ בשני הכיוונים',
+      r'= | $m_1=m_2=\lim\frac{f(x)}x=0$',
+      r'= | $n_1=n_2=\lim f(x)=\frac\pi4$',
+      r'אסימפטוטה אופקית $y=\frac\pi4$ ב-$\pm\infty$.']),
   ],
   ans=r'$y=\frac\pi4$ בלבד'),
 
 dict(id='24S-4a', exam='24S', num='שאלה 4א', pts=10, topics=['indef'], level=2,
   q=r'חשבו $\int\cos(\ln x)\,dx$.',
   steps=[
-    (r'בחלקים פעמיים', [
-      r'↓ $I=x\cos\ln x+\int\sin\ln x\,dx$ | $u=\cos\ln x,\ v^{\prime}=1$',
-      r'↓ $\int\sin\ln x=x\sin\ln x-I$',
-      r'↓ $2I=x(\cos\ln x+\sin\ln x)$']),
+    (r'בחלקים - פעם ראשונה', [
+      r'= | $u(x)=\cos(\ln x)$, $\ u^{\prime}(x)=-\frac{\sin(\ln x)}x$',
+      r'= | $v^{\prime}(x)=1$, $\ v(x)=x$',
+      r'$$\int\cos(\ln x)dx=x\cos(\ln x)+\int\sin(\ln x)dx$$']),
+    (r'בחלקים - פעם שנייה', [
+      r'= | $u(x)=\sin(\ln x)$, $\ v^{\prime}(x)=1$',
+      r'$$\int\sin(\ln x)dx=x\sin(\ln x)-\int\cos(\ln x)dx$$']),
+    (r'אותו אינטגרל בשני האגפים', [
+      r'$$2\int\cos(\ln x)dx=x\cos(\ln x)+x\sin(\ln x)$$']),
   ],
   ans=r'$\frac x2\left(\cos\ln x+\sin\ln x\right)+C$'),
 
@@ -932,8 +974,12 @@ dict(id='25A-1b', exam='25A', num='שאלה 1ב', pts=15, topics=['indef'], leve
     (r'חילוק', [
       r'$$\frac{x^3-1}{x^3+x}=1-\frac{x+1}{x(x^2+1)}$$']),
     (r'שברים חלקיים', [
-      r'$$\frac{x+1}{x(x^2+1)}=\frac1x+\frac{1-x}{x^2+1}$$']),
+      r'$$\frac{x+1}{x(x^2+1)}=\frac Ax+\frac{Bx+C}{x^2+1}$$',
+      r'= $x=0$ | $A=1$',
+      r'= מקדם $x^2$ | $0=A+B\Rightarrow B=-1$',
+      r'= מקדם $x$ | $C=1$']),
     (r'מצרפים', [
+      r'$$\int\left[1-\left(\frac1x+\frac{1-x}{x^2+1}\right)\right]dx$$',
       r'$$x-\ln|x|-\arctan x+\frac12\ln(x^2+1)+C$$']),
   ],
   ans=r'$x-\ln|x|-\arctan x+\frac12\ln(x^2+1)+C$'),
@@ -942,22 +988,26 @@ dict(id='25A-2a', exam='25A', num='שאלה 2א', pts=15, topics=['cont'], level
   q=r'(i) הוכיחו שלמשוואה $x^3-2\arctan x=0$ יש פתרון בקטע $[1,2]$. (ii) הוכיחו שיש לה לפחות 3 פתרונות ממשיים. (מותר: $3<\pi<4$, $\arctan1=\frac\pi4$.)',
   steps=[
     (r'(i) ערך הביניים', [
-      r'= | $g(1)=1-\frac\pi2<0$ (כי $\pi>3$)',
-      r'= | $g(2)=8-2\arctan2>8-\pi>0$']),
+      r'נגדיר $f(x)=x^3-2\arctan x$, רציפה ב-$[1,2]$.',
+      r'= | $f(1)=1-\frac\pi2<0$ (כי $\pi>3$)',
+      r'= | $f(2)=8-2\arctan2>8-\pi>0$',
+      r'לכן יש $c\in(1,2)$ עם $f(c)=0$.']),
     (r'(ii)', [
-      r'$g$ אי-זוגית: $g(0)=0$, ואם $g(c)=0$ ל-$c\in(1,2)$ אז גם $g(-c)=0$. שלושה פתרונות: $0,\ c,\ -c$.']),
+      r'$f$ אי-זוגית: $f(0)=0$, וגם $f(-c)=-f(c)=0$. שלושה פתרונות: $0,\ c,\ -c$.']),
   ],
   ans=r'הוכחה בפתרון'),
 
 dict(id='25A-2b', exam='25A', num='שאלה 2ב', pts=15, topics=['definite'], level=2,
   q=r'חשבו $\int_0^9e^{\sqrt{4x}}dx$.',
   steps=[
-    (r'הצבה $t=2\sqrt x$', [
-      r'= | $x=\frac{t^2}4,\ dx=\frac t2dt$, גבולות $0\to6$',
+    (r'הצבה $t=\sqrt{4x}$', [
+      r'= | $x=\frac14t^2$, $\ dx=\frac12t\,dt$, גבולות $0\to6$',
       r'$$\frac12\int_0^6te^tdt$$']),
     (r'בחלקים', [
-      r'↓ $\frac12\left[(t-1)e^t\right]_0^6$',
-      r'↓ $=\frac12(5e^6+1)$']),
+      r'= | $f=t$, $\ g^{\prime}=e^t$',
+      r'= | $f^{\prime}=1$, $\ g=e^t$',
+      r'↓ $\frac12\left(\left[te^t\right]_0^6-\int_0^6e^tdt\right)$',
+      r'↓ $=\frac12(6e^6-e^6+1)=\frac12(5e^6+1)$']),
   ],
   ans=r'$\frac{5e^6+1}2$'),
 
@@ -977,8 +1027,11 @@ dict(id='25A-3a', exam='25A', num='שאלה 3א', pts=15, topics=['deriv', 'limi
 dict(id='25A-3b', exam='25A', num='שאלה 3ב', pts=15, topics=['improper'], level=2,
   q=r'בדקו את התכנסות $\int_1^\infty\frac{x+\cos^2x}{\sqrt{7x^6+x^2+5}}dx$.',
   steps=[
-    (r'אינטגרנד חיובי - השוואה גבולית עם $\frac1{x^2}$', [
-      r'$$\frac{\frac{x+\cos^2x}{\sqrt{7x^6+x^2+5}}}{\frac1{x^2}}=\frac{x^3+x^2\cos^2x}{\sqrt{7x^6+x^2+5}}\to\frac1{\sqrt7}$$',
+    (r'השוואה גבולית', [
+      r'= | $f(x)=\frac{x+\cos^2x}{\sqrt{7x^6+x^2+5}}$',
+      r'= | $g(x)=\frac1{x^2}$',
+      r'שתיהן חיוביות ורציפות ב-$[1,\infty)$.',
+      r'$$\lim_{x\to\infty}\frac{f(x)}{g(x)}=\lim_{x\to\infty}\frac{x^3+x^2\cos^2x}{\sqrt{7x^6+x^2+5}}=\frac1{\sqrt7}$$',
       r'הגבול חיובי וסופי, ו-$\int_1^\infty\frac{dx}{x^2}$ מתכנס - לכן גם האינטגרל מתכנס.']),
   ],
   ans=r'מתכנס'),
@@ -1028,9 +1081,10 @@ dict(id='25A-m4', exam='25A', num='שאלה 4 (אמריקאית)', pts=7, topics
 dict(id='25A-m5', exam='25A', num='שאלה 5 (אמריקאית)', pts=7, topics=['definite'], level=1, mc=True,
   q=r'חשבו $\int_1^4\frac{(1+\sqrt x)^3}{\sqrt x}dx$. ' + opts(r'$\frac{65}2$', r'$\frac{27}2$', r'$\frac{27}4$', r'46', r'$\frac{65}4$'),
   steps=[
-    (r'הצבה $u=1+\sqrt x$', [
-      r'= | $du=\frac{dx}{2\sqrt x}$, גבולות $2\to3$',
-      r'$$2\int_2^3u^3du=\frac{u^4}2\Big|_2^3=\frac{81-16}2=\frac{65}2$$']),
+    (r'הצבה $t=\sqrt x$', [
+      r'= | $x=t^2$, $\ dx=2t\,dt$, גבולות $1\to2$',
+      r'$$\int_1^2\frac{(1+t)^3}t\cdot2t\,dt=2\int_1^2(1+t)^3dt$$',
+      r'$$=\left[\frac{(1+t)^4}2\right]_1^2=\frac{81-16}2=\frac{65}2$$']),
   ],
   ans=r'א'),
 
@@ -1039,8 +1093,10 @@ dict(id='25A-m6', exam='25A', num='שאלה 6 (אמריקאית)', pts=7, topics
     + opts(r'$y=1$ אופקית ב-$\infty$ וב-$-\infty$; אין אנכית', r'$y=1$ אופקית בשני הכיוונים; $x=0$ אנכית', r'$y=\frac\pi2x$ ב-$\infty$, $y=-\frac\pi2x$ ב-$-\infty$; אין אנכית',
            r'כמו ג, ועם אנכית $x=0$', r'$y=\frac\pi2x+1$ משופעת בשני הכיוונים; אין אנכית'),
   steps=[
-    (r'באינסוף', [
-      r'$t=\frac1x\to0$: $\ f=\frac{\arctan t}t\to1$ (משני הכיוונים).']),
+    (r'באינסוף: אסימפטוטה $y=ax+b$', [
+      r'↓ $a=\lim_{x\to\pm\infty}\frac{f(x)}x=\lim\arctan\frac1x=0$',
+      r'↓ $b=\lim_{x\to\pm\infty}(f(x)-0\cdot x)=\lim\frac{\arctan\frac1x}{\frac1x}=1$ | לופיטל',
+      r'↓ $y=1$ בשני הכיוונים']),
     (r'ליד 0', [
       r'$|f(x)|\leq\frac\pi2|x|\to0$ - אין אסימפטוטה אנכית.']),
   ],
@@ -1074,9 +1130,12 @@ dict(id='25A-m7', exam='25A', num='שאלה אמריקאית נוספת (מיל�
 dict(id='25S-m3', exam='25S', num='שאלה 3 (אמריקאית)', pts=7, topics=['definite'], level=1, mc=True,
   q=r'מהו $\int_0^{\pi/2}\sin^4x\cos^3x\,dx$? ' + opts(r'$\frac2{35}$', r'1', r'$\infty$', r'$\pi$', r'$\frac27$'),
   steps=[
-    (r'הצבה $u=\sin x$', [
+    (r'מפרידים $\cos x$ אחד', [
       r'↓ $\cos^3x=(1-\sin^2x)\cos x$',
-      r'↓ $\int_0^1u^4(1-u^2)du=\frac15-\frac17=\frac2{35}$']),
+      r'$$\int_0^{\pi/2}\left(\sin^4x-\sin^6x\right)\cos x\,dx$$']),
+    (r'מחשבים', [
+      r'$\cos x$ הוא הנגזרת של $\sin x$, ולכן:',
+      r'$$\left[\frac{\sin^5x}5-\frac{\sin^7x}7\right]_0^{\pi/2}=\frac15-\frac17=\frac2{35}$$']),
   ],
   ans=r'א'),
 
@@ -1161,7 +1220,7 @@ dict(id='26Q-m7', exam='26Q', num='שאלה 7 (אמריקאית)', pts=13, topic
     + opts(r'$-\frac2\pi$', r'$-\pi$', r'לא קיים, כי $f$ לא גזירה ב-0', r'$\frac2\pi$', r'$\pi$'),
   steps=[
     (r'$f^{\prime}(0)$ - לפי ההגדרה', [
-      r'$$f^{\prime}(0)=\lim_{h\to0}\frac{h^2\cos\frac1h}{h}=\lim_{h\to0}h\cos\tfrac1h=0$$',
+      r'$$f^{\prime}(0)=\lim_{\Delta x\to0}\frac{(\Delta x)^2\cos\frac1{\Delta x}-0}{\Delta x}=\lim_{\Delta x\to0}\Delta x\cos\frac1{\Delta x}=0$$',
       r'(חסומה כפול שואפת ל-0)']),
     (r'$f^{\prime}\left(\frac1\pi\right)$ - לפי כללי הגזירה', [
       r'↓ $f^{\prime}(x)=2x\cos\frac1x+\sin\frac1x$',
@@ -1384,7 +1443,7 @@ dict(id='25B-1', exam='25B', num='שאלה 1', pts=30, topics=['analysis', 'limi
       r'= $x>\frac1e$ | $f^{\prime}>0$ - עולה; מינימום $f(\frac1e)=e^{-1/e}$']),
     (r'ג. משיק', [r'$f(1)=1$, $\ f^{\prime}(1)=1$ ⇒ $y=x$']),
     (r'ד. נגזרת ימנית לפי ההגדרה', [
-      r'$$f^{\prime}_+(0)=\lim_{x\to0^+}\frac{x^x-1}x=\lim_{x\to0^+}x^x(\ln x+1)=1\cdot(-\infty)=-\infty$$ (לופיטל)']),
+      r'$$f^{\prime}_+(0)=\lim_{\Delta x\to0^+}\frac{(\Delta x)^{\Delta x}-1}{\Delta x}=\lim_{\Delta x\to0^+}(\Delta x)^{\Delta x}(\ln\Delta x+1)=-\infty$$ (לופיטל)']),
   ],
   ans=r'גבול 1; יורדת ב-$(0,\frac1e]$, עולה ב-$[\frac1e,\infty)$, מינימום $e^{-1/e}$; משיק $y=x$; $f^{\prime}_+(0)=-\infty$'),
 
@@ -1400,19 +1459,22 @@ dict(id='25B-2b', exam='25B', num='שאלה 2ב', pts=20, topics=['indef'], leve
   q=r'חשבו $\int\frac{5x^2+5x+10}{x(x^2+2x+5)}dx$.',
   steps=[
     (r'שברים חלקיים', [r'$$\frac{5x^2+5x+10}{x(x^2+2x+5)}=\frac Ax+\frac{Bx+C}{x^2+2x+5}$$',
-                       r'= $x=0$ | $10=5A$, $\ A=2$', r'= מקדם $x^2$ | $5=A+B$, $\ B=3$', r'= מקדם $x$ | $5=2A+C$, $\ C=1$']),
-    (r'הגורם הריבועי', [r'$$\frac{3x+1}{x^2+2x+5}=\frac32\cdot\frac{2x+2}{x^2+2x+5}-\frac2{(x+1)^2+4}$$']),
-    (r'אינטגרציה', [r'$$2\ln|x|+\frac32\ln(x^2+2x+5)-\arctan\frac{x+1}2+C$$']),
+                       r'= $x=0$ | $10=5A$, $\ A=2$', r'= מקדם $x$ | $5=2A+C$, $\ C=1$', r'= מקדם $x^2$ | $5=A+B$, $\ B=3$']),
+    (r'הגורם הריבועי', [r'= הצבה | $u=x+1$, $\ x^2+2x+5=u^2+4$',
+                       r'$$\int\frac{3x+1}{(x+1)^2+4}dx=\int\frac{3(u-1)+1}{u^2+4}du$$',
+                       r'$$=3\int\frac{u}{u^2+4}du-2\int\frac{du}{u^2+4}$$']),
+    (r'אינטגרציה', [r'$$2\ln|x|+\frac32\ln(u^2+4)-\arctan\frac u2+C$$', r'ומחזירים $u=x+1$.']),
   ],
   ans=r'$2\ln|x|+\frac32\ln(x^2+2x+5)-\arctan\frac{x+1}2+C$'),
 
 dict(id='25B-3', exam='25B', num='שאלה 3', pts=30, topics=['analysis', 'improper'], level=2,
   q=r'$f(x)=(2+e^{-x})x+3$. א. מצאו תחומי קמירות וקעירות ונקודות פיתול. ב. מצאו את האסימפטוטה ב-$\infty$. ג. לאילו $x$ הפונקציה מעל האסימפטוטה? ד. חשבו את השטח בין הגרף לאסימפטוטה בתחום $x\ge1$.',
   steps=[
-    (r'א. נגזרת שנייה', [r'$f(x)=2x+3+xe^{-x}$', r'$f^{\prime\prime}(x)=(x-2)e^{-x}$: קעורה ב-$(-\infty,2)$, קמורה ב-$(2,\infty)$, פיתול ב-$x=2$']),
-    (r'ב. אסימפטוטה', [r'$xe^{-x}\to0$ ⇒ $y=2x+3$']),
+    (r'א. נגזרת שנייה', [r'= | $f^{\prime}(x)=2+e^{-x}-xe^{-x}$', r'= | $f^{\prime\prime}(x)=(x-2)e^{-x}$', r'קעורה ב-$(-\infty,2)$, קמורה ב-$(2,\infty)$, פיתול ב-$x=2$']),
+    (r'ב. אסימפטוטה $y=ax+b$', [r'↓ $a=\lim_{x\to\infty}\frac{f(x)}x=\lim\left(2+e^{-x}+\frac3x\right)=2$', r'↓ $b=\lim_{x\to\infty}(f(x)-2x)=\lim(xe^{-x}+3)=3$', r'↓ $y=2x+3$']),
     (r'ג. ההפרש', [r'$f(x)-(2x+3)=xe^{-x}>0$ ⇔ $x>0$']),
-    (r'ד. אינטגרל מוכלל', [r'$$\int_1^\infty xe^{-x}dx=\lim_{k\to\infty}\left[-(x+1)e^{-x}\right]_1^k=\frac2e$$']),
+    (r'ד. אינטגרל מוכלל', [r'$$\int_1^\infty xe^{-x}dx$$', r'= בחלקים | $f=x$, $\ g^{\prime}=e^{-x}$', r'= | $f^{\prime}=1$, $\ g=-e^{-x}$',
+                           r'$$\lim_{k\to\infty}\left(\left[-xe^{-x}\right]_1^k+\left[-e^{-x}\right]_1^k\right)=\frac1e+\frac1e=\frac2e$$']),
   ],
   ans=r'פיתול ב-2 (קעורה משמאל, קמורה מימין); $y=2x+3$; מעל כש-$x>0$; שטח $\frac2e$'),
 
@@ -1449,7 +1511,10 @@ dict(id='25B-m4', exam='25B', num='שאלה 4 (אמריקאית)', pts=7, topics
 dict(id='25B-m5', exam='25B', num='שאלה 5 (אמריקאית)', pts=7, topics=['definite'], level=2, mc=True,
   q=r'האינטגרל $\int_1^e\cos(\ln x)dx$ שווה ל: ' + opts(r'$\frac12e(\cos1+\sin1)-\frac12$', r'$e(1-\cos1+\sin1)$', r'$\frac12e(-1+\cos1-\sin1)$', r'$e(-\cos1+\sin1)-1$', r'$e(\cos1+\sin1)-\frac12$'),
   steps=[
-    (r'בחלקים פעמיים', [r'↓ $I=[x\cos\ln x]_1^e+\int_1^e\sin(\ln x)dx$', r'↓ $=e\cos1-1+[x\sin\ln x]_1^e-I$', r'↓ $2I=e(\cos1+\sin1)-1$']),
+    (r'בחלקים - פעם ראשונה', [r'= | $f=\cos(\ln x)$, $\ g^{\prime}=1$', r'= | $f^{\prime}=-\frac{\sin(\ln x)}x$, $\ g=x$',
+                              r'$$\left[x\cos(\ln x)\right]_1^e+\int_1^e\sin(\ln x)dx$$']),
+    (r'בחלקים - פעם שנייה', [r'= | $f=\sin(\ln x)$, $\ g^{\prime}=1$', r'$$e\cos1-1+e\sin1-\int_1^e\cos(\ln x)dx$$']),
+    (r'אותו אינטגרל בשני האגפים', [r'$$2\int_1^e\cos(\ln x)dx=e(\cos1+\sin1)-1$$']),
   ],
   ans=r'א'),
 
@@ -1466,8 +1531,8 @@ dict(id='25B-m6', exam='25B', num='שאלה 6 (אמריקאית)', pts=7, topics
 dict(id='26A-1', exam='26A', num='שאלה 1', pts=30, topics=['deriv', 'analysis', 'definite'], level=2, also=['27S'],
   q=r'$f(x)=\frac{|x|}{1+x^2}$. א. (1) הוכיחו לפי ההגדרה ש-$f$ לא גזירה ב-0. (2) הוכיחו ש-$g(x)=xf(x)$ גזירה ב-0 וחשבו $g^{\prime}(0)$. ב. הסבירו מדוע ל-$f$ יש מקסימום ומינימום גלובליים ב-$[-2,1]$ ומצאו אותם. ג. חשבו את השטח בין הגרף לציר $x$ בקטע $[-2,1]$.',
   steps=[
-    (r'א(1). נגזרות חד-צדדיות', [r'$$\lim_{x\to0^\pm}\frac{|x|}{x(1+x^2)}=\pm1$$ - שונות ⇒ לא גזירה']),
-    (r'א(2).', [r'$$g^{\prime}(0)=\lim_{x\to0}\frac{x|x|}{x(1+x^2)}=\lim\frac{|x|}{1+x^2}=0$$']),
+    (r'א(1). נגזרות חד-צדדיות', [r'$$\lim_{\Delta x\to0^\pm}\frac{|\Delta x|}{\Delta x(1+(\Delta x)^2)}=\pm1$$ - שונות ⇒ לא גזירה']),
+    (r'א(2).', [r'$$g^{\prime}(0)=\lim_{\Delta x\to0}\frac{\Delta x|\Delta x|}{\Delta x(1+(\Delta x)^2)}=\lim_{\Delta x\to0}\frac{|\Delta x|}{1+(\Delta x)^2}=0$$']),
     (r'ב. ויירשטראס', [r'$f$ רציפה בקטע סגור ⇒ יש קיצון גלובלי.',
                         r'= $x>0$ | $f=\frac x{1+x^2}$, $f^{\prime}=\frac{1-x^2}{(1+x^2)^2}$, מקסימום ב-1',
                         r'= $x<0$ | $f=\frac{-x}{1+x^2}$, מקסימום ב-$-1$',
@@ -1479,23 +1544,28 @@ dict(id='26A-1', exam='26A', num='שאלה 1', pts=30, topics=['deriv', 'analysi
 dict(id='26A-2a', exam='26A', num='שאלה 2א', pts=15, topics=['cont', 'analysis'], level=2, also=['27S'],
   q=r'הוכיחו שלמשוואה $x^2e^{x^2}-2=0$ יש בדיוק פתרון ממשי אחד בקטע $[0,\infty)$ (מותר: $2<e<3$).',
   steps=[
-    (r'קיום - ערך הביניים', [r'$g(x)=x^2e^{x^2}-2$ רציפה; $g(0)=-2<0$, $\ g(1)=e-2>0$ ⇒ יש שורש ב-$(0,1)$']),
-    (r'יחידות - מונוטוניות', [r'$g^{\prime}(x)=2xe^{x^2}(1+x^2)>0$ ל-$x>0$ ⇒ עולה ממש ⇒ לכל היותר שורש אחד']),
+    (r'קיום - ערך הביניים', [r'$f(x)=x^2e^{x^2}-2$ רציפה; $f(0)=-2<0$, $\ f(1)=e-2>0$ ⇒ יש $c\in(0,1)$ עם $f(c)=0$']),
+    (r'יחידות - מונוטוניות', [r'$f^{\prime}(x)=2xe^{x^2}(1+x^2)>0$ ל-$x>0$ ⇒ עולה ממש ⇒ לכל היותר שורש אחד']),
   ],
   ans=r'פתרון יחיד, בקטע $(0,1)$'),
 
 dict(id='26A-2b', exam='26A', num='שאלה 2ב', pts=15, topics=['indef'], level=2, also=['27S'],
   q=r'חשבו $\int\frac{e^{2x}}{(e^{2x}+2)(e^{2x}+1)^2}dx$ (הציבו $u=e^{2x}$).',
   steps=[
-    (r'הצבה', [r'$du=2u\,dx$ ⇒ $$\frac12\int\frac{du}{(u+2)(u+1)^2}$$']),
-    (r'שברים חלקיים', [r'$$\frac1{(u+2)(u+1)^2}=\frac1{u+2}-\frac1{u+1}+\frac1{(u+1)^2}$$']),
-    (r'אינטגרציה', [r'$$\frac12\left[\ln(u+2)-\ln(u+1)-\frac1{u+1}\right]+C$$']),
+    (r'הצבה', [r'$du=2e^{2x}dx$ ⇒ $$\frac12\int\frac{du}{(u+2)(u+1)^2}$$']),
+    (r'שברים חלקיים', [r'$$\frac1{(u+1)^2(u+2)}=\frac A{u+1}+\frac B{(u+1)^2}+\frac C{u+2}$$',
+                       r'$$1=A(u+1)(u+2)+B(u+2)+C(u+1)^2$$',
+                       r'= $u=-1$ | $B=1$', r'= $u=-2$ | $C=1$', r'= $u=0$ | $1=2A+2B+C\Rightarrow A=-1$']),
+    (r'אינטגרציה', [r'$$\frac12\left[-\ln|u+1|-\frac1{u+1}+\ln|u+2|\right]+C$$', r'ומחזירים $u=e^{2x}$.']),
   ],
   ans=r'$\frac12\ln\frac{e^{2x}+2}{e^{2x}+1}-\frac1{2(e^{2x}+1)}+C$'),
 
 dict(id='26A-3a', exam='26A', num='שאלה 3א', pts=10, topics=['improper'], level=1, also=['27S'],
   q=r'האם $\int_1^\infty\frac{3x+2}{\sqrt{x^4+2}}dx$ מתכנס?',
-  steps=[(r'השוואה גבולית עם $\frac1x$', [r'$$\lim_{x\to\infty}\frac{(3x+2)x}{\sqrt{x^4+2}}=3$$ - חיובי וסופי, ו-$\int_1^\infty\frac{dx}x$ מתבדר'])],
+  steps=[
+    (r'השוואה גבולית', [r'= | $f(x)=\frac{3x+2}{\sqrt{x^4+2}}$', r'= | $g(x)=\frac1x$',
+      r'$$L=\lim_{x\to\infty}\frac{f(x)}{g(x)}=\lim_{x\to\infty}\frac{(3x+2)x}{\sqrt{x^4+2}}=3$$', r'$0<L<\infty$, ו-$\int_1^\infty\frac{dx}x$ מתבדר - לכן גם $\int_1^\infty f(x)dx$ מתבדר.']),
+  ],
   ans=r'מתבדר'),
 
 dict(id='26A-3b', exam='26A', num='שאלה 3ב', pts=20, topics=['analysis', 'limits'], level=2,
@@ -1508,7 +1578,10 @@ dict(id='26A-3b', exam='26A', num='שאלה 3ב', pts=20, topics=['analysis', 'l
 
 dict(id='26A-m1', exam='26A', num='שאלה 1 (אמריקאית)', pts=7, topics=['definite'], level=1, mc=True, also=['27S'],
   q=r'ערך האינטגרל $\int_0^\pi(1+x)\cos\frac x2dx$ הוא: ' + opts(r'$2\pi-2$', r'$\pi-1$', r'$\pi+1$', r'$\pi$', r'$2\pi+2$'),
-  steps=[(r'בחלקים', [r'$$\left[2(1+x)\sin\frac x2\right]_0^\pi-\int_0^\pi2\sin\frac x2dx=2(1+\pi)-4$$'])],
+  steps=[
+    (r'בחלקים', [r'= | $u=1+x$, $\ v^{\prime}=\cos\frac x2$', r'= | $u^{\prime}=1$, $\ v=2\sin\frac x2$',
+      r'$$\left[2(1+x)\sin\frac x2\right]_0^\pi-\int_0^\pi2\sin\frac x2dx=2(1+\pi)-4$$']),
+  ],
   ans=r'א. $2\pi-2$'),
 
 dict(id='26A-m2', exam='26A', num='שאלה 2 (אמריקאית)', pts=7, topics=['deriv'], level=1, mc=True, also=['27S'],
@@ -1560,10 +1633,10 @@ dict(id='26B-2', exam='26B', num='שאלה 2', pts=30, topics=['analysis', 'deri
   q=r'$f(x)=\frac{(x+1)^2}{2(|x|-1)}$, $x\neq\pm1$. א. מצאו את האסימפטוטות המשופעות (ב-$\pm\infty$). ב. מצאו תחומי עלייה וירידה. ג. בעזרת ההגדרה חשבו $f^{\prime}_-(0)$ ונמקו מדוע $f$ לא גזירה ב-0 (נתון $f^{\prime}_+(0)=-\frac32$).',
   steps=[
     (r'שני ענפים', [r'= $x\ge0$ | $f=\frac{(x+1)^2}{2(x-1)}$', r'= $x<0$ | $f=\frac{(x+1)^2}{-2(x+1)}=-\frac{x+1}2$']),
-    (r'א. אסימפטוטות', [r'= $+\infty$ | $\frac fx\to\frac12$, $\ f-\frac x2\to\frac32$ ⇒ $y=\frac x2+\frac32$', r'= $-\infty$ | $y=-\frac x2-\frac12$ (הענף הוא הישר עצמו)']),
+    (r'א. אסימפטוטות', [r'מחפשים $y=ax+b$. ב-$+\infty$:', r'= | $a=\lim_{x\to\infty}\frac{f(x)}x=\frac12$', r'= | $b=\lim_{x\to\infty}(f(x)-ax)=\frac32$', r'↓ $y=\frac12x+\frac32$', r'= $-\infty$ | $y=-\frac x2-\frac12$ (הענף הוא הישר עצמו)']),
     (r'ב. עלייה וירידה', [r'= $x<0$ | שיפוע $-\frac12$ - יורדת', r'= $x>0$ | $f^{\prime}=\frac{(x-3)(x+1)}{2(x-1)^2}$: יורדת עד 3, עולה אחרי',
                          r'יורדת ב-$(-\infty,-1)$, ב-$(-1,1)$ וב-$(1,3]$; עולה ב-$[3,\infty)$']),
-    (r'ג.', [r'$$f^{\prime}_-(0)=\lim_{x\to0^-}\frac{-\frac{x+1}2+\frac12}{x}=-\frac12\neq-\frac32$$ ⇒ לא גזירה']),
+    (r'ג.', [r'$$f^{\prime}_-(0)=\lim_{\Delta x\to0^-}\frac{-\frac12(\Delta x+1)+\frac12}{\Delta x}=-\frac12\neq-\frac32$$ ⇒ לא גזירה']),
   ],
   ans=r'$y=\frac x2+\frac32$ ב-$\infty$, $y=-\frac x2-\frac12$ ב-$-\infty$; עולה רק ב-$[3,\infty)$; $f^{\prime}_-(0)=-\frac12$'),
 
@@ -1571,9 +1644,9 @@ dict(id='26B-3', exam='26B', num='שאלה 3', pts=30, topics=['limits', 'indef'
   q=r'א. חשבו $\lim_{x\to\infty}\frac{\ln x}x$. ב. חשבו $\int\frac{\ln x}{x^2}dx$. ג. חשבו $\int_1^\infty\frac{\ln x}{x^2}dx$ או קבעו התבדרות. ד. חשבו $\int\frac{5x^2-x+8}{(x-2)(x^2+2x+5)}dx$.',
   steps=[
     (r'א.', [r'לופיטל: $\frac{1/x}1\to0$']),
-    (r'ב. בחלקים', [r'$u=\ln x$, $v^{\prime}=x^{-2}$: $$-\frac{\ln x}x+\int\frac{dx}{x^2}=-\frac{\ln x}x-\frac1x+C$$']),
+    (r'ב. בחלקים', [r'= | $f=\ln x$, $\ g^{\prime}=\frac1{x^2}$', r'= | $f^{\prime}=\frac1x$, $\ g=-\frac1x$', r'$$-\frac{\ln x}x+\int\frac{dx}{x^2}=-\frac{\ln x}x-\frac1x+C$$']),
     (r'ג.', [r'$$\lim_{k\to\infty}\left[-\frac{\ln x+1}x\right]_1^k=0+1=1$$ (לפי א)']),
-    (r'ד. שברים חלקיים', [r'$$\frac2{x-2}+\frac{3x+1}{x^2+2x+5}$$', r'$$2\ln|x-2|+\frac32\ln(x^2+2x+5)-\arctan\frac{x+1}2+C$$']),
+    (r'ד. שברים חלקיים', [r'$$\frac{5x^2-x+8}{(x-2)(x^2+2x+5)}=\frac A{x-2}+\frac{Bx+C}{x^2+2x+5}$$', r'= $x=2$ | $26=13A\Rightarrow A=2$', r'= מקדם $x^2$ | $5=A+B\Rightarrow B=3$', r'= $x=0$ | $8=5A-2C\Rightarrow C=1$', r'= הצבה | $t=x+1$, $\ x^2+2x+5=t^2+4$', r'$$\int\frac{3(t-1)+1}{t^2+4}dt=\frac32\ln(t^2+4)-\arctan\frac t2$$', r'$$2\ln|x-2|+\frac32\ln(x^2+2x+5)-\arctan\frac{x+1}2+C$$']),
   ],
   ans=r'0; $-\frac{\ln x+1}x+C$; 1; $2\ln|x-2|+\frac32\ln(x^2+2x+5)-\arctan\frac{x+1}2+C$'),
 
