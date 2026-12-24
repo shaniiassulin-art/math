@@ -130,10 +130,10 @@
   .today-key{ margin:12px 0 0; padding:10px 12px; border-radius:10px; background:#FCF1F1; color:var(--rust); font-weight:700; font-size:.92rem; }
   .today-key a, .today-late a{ color:inherit; }
 </style>
-  <link rel="stylesheet" href="redesign.css?v=20261224M">
-  <link rel="stylesheet" href="site-fixes.css?v=20261224M">
-  <link rel="stylesheet" href="layout.css?v=20261224M">
-  <script src="sync.js?v=20261224M" defer></script>
+  <link rel="stylesheet" href="redesign.css?v=20261224N">
+  <link rel="stylesheet" href="site-fixes.css?v=20261224N">
+  <link rel="stylesheet" href="layout.css?v=20261224N">
+  <script src="sync.js?v=20261224N" defer></script>
 </head>
 <body class="am am-hub">
 {{TOPBAR}}  <header class="top hub-hero">
@@ -241,16 +241,14 @@
     // מבחן שלא נעשה בזמן עובר ליום הלמידה הבא - כמו בלוח עצמו
     var dates = days.map(function(d){ return d.date; });
     var empty = function(t){ return !res[t.id] && /טעויות/.test(t.t) && !Object.keys(res).some(function(x){ return x[11] === t.id[11] && x.slice(0, 10) <= t.id.slice(0, 10) && Object.keys(res[x].items || {}).some(function(i){ return res[x].items[i].s < 70; }); }); };   // מבחן טעויות בלי טעויות
-    var testDay = function(t){
-      if(empty(t)) return t.id.slice(0, 10);
-      return amTestDay(t.id, res[t.id], dates, cut, done[amMoveKey(t.id)]); };
+    var both = {tests: {}}, testDay = function(t){ return both.tests[t.id] || t.id.slice(0, 10); };
     var taskDay = function(t){ return t.test ? testDay(t) : t.secs ? t.id.slice(0, 10) : amTaskDay(t.id, done[t.id], done[amMoveKey(t.id)], dates, cut); };
     // אותו חישוב כמו בלוח: כל הימים מסתיימים בערך באותה שעה
     var Ls = {}, ts = [];
     ['C', 'A'].forEach(function(k){ days.forEach(function(d){ d[k].tasks.forEach(function(t){
       if(t.secs){ (Ls[k] = Ls[k] || []).push({date: d.date, secs: t.secs}); return; }
       if(t.m) ts.push({id: t.id, m: t.m, test: t.test, need: t.need, r: t.test && res[t.id], empty: t.test && empty(t)}); }); }); });
-    var both = amPlanBoth(Ls, amPlanFix(ts, done, dates, cut), amPlanDue(ts, done, dates, cut), done, today, cut, load('studyPlan_v2:days', {}));
+    both = amPlanAll(Ls, ts, done, dates, today, cut, load('studyPlan_v2:days', {}));
     ['C', 'A'].forEach(function(k){
       var site = P.sites[k], tot = 0, ok = 0;
       days.forEach(function(d){ d[k].tasks.forEach(function(t){

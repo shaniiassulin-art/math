@@ -661,7 +661,7 @@
   function relayout(day){
     var items = [].slice.call(day.querySelectorAll(':scope > ul.pl-day-list > li'));
     var first = null; items.some(function(it){ var r = rng(ownTime(it)); if(r){ first = r[0]; return true; } return false; });
-    if(first === null) return;
+    if(first === null) return; first = 9 * 60;      // כל יום מתחיל ב-9:00
     var t = first, lunch = false, lastBrk = null;
     items.forEach(function(it){
       if(it.classList.contains('pl-gone')) return;
@@ -729,7 +729,7 @@
     return g;
   }
   function needOf(li){ return [].map.call(li.querySelectorAll('.pl-qg a[href*="#hl:"]'), function(a){ return li.dataset.s + '-sec-' + a.getAttribute('href').split('#hl:')[1].split('~')[0]; }); }
-  var TS = null;      // המבחנים והמשימות: כמה זמן כל אחד, ומה המבחן צריך
+  var TDAY = {}, TS = null;      // המבחנים והמשימות: כמה זמן כל אחד, ומה המבחן צריך
   function reflow(){
     var cut = cutDate(), now = [], Ls = {}, learnOf = {C: {}, A: {}}, byId = {};
     TS = TS || tasks.filter(function(li){ return li.dataset.id && !isLearnParent(li) && !li.classList.contains('pl-opt') && rng(ownTime(li)); }).map(function(li){
@@ -742,7 +742,8 @@
         L.push({date: d.dataset.date, secs: ownSecs(lt).map(function(li){ byId[li.dataset.id] = li; return {id: li.dataset.id, nv: !!li.dataset.nv, min: +li.dataset.min0 || +li.dataset.min || 15, q: qIds(li)}; })}); });
       if(L.length) Ls[k] = L;
     });
-    var both = amPlanBoth(Ls, amPlanFix(TS, done, DATES, cut), amPlanDue(TS, done, DATES, cut), done, today, cut, snap);
+    var both = amPlanAll(Ls, TS, done, DATES, today, cut, snap); TDAY = both.tests;
+    TS.forEach(function(t){ if(t.test && !t.empty && (TDAY[t.id] === today || (!t.r && done[amMoveKey(t.id)] === today))) now.push('T-' + t.id); });
     Object.keys(Ls).forEach(function(k){
       var L = Ls[k], split = both[k], pos = {}, np = 0; L.forEach(function(d){ d.secs.forEach(function(x){ pos[x.id] = np++; }); });
       now = now.concat(split[today] || [], split.ghosts[today] || []);
@@ -864,13 +865,16 @@
     [].slice.call(sec.querySelectorAll('.pl-test')).forEach(function(li){
       var key = li.dataset.test, orig = key.slice(0, 10), r = res[key], T = ALLT[key];
       if(!r && T && T.kind === 'mistakes' && !anyTestItems(key).length) return;      // מבחן טעויות ריק - אין מה להעביר
-      var home = amTestDay(key, r, dates, cut, done[amMoveKey(key)]); if(home === orig || !byDate[home]) return;
+      var home = TDAY[key] || orig, mv = done[amMoveKey(key)]; if(home === orig || !byDate[home]) return;
+      if(orig > today && mv !== orig){      // יום שעוד לא הגיע: המבחן פשוט עובר יחד עם הסעיפים שלו, בלי סימן "לא בוצע"
+        var b1 = [li.previousElementSibling, li.nextElementSibling].filter(function(x){ return x && x.classList.contains('pl-brk'); })[0]; if(b1) b1.remove(); li.remove(); if(touched.indexOf(orig) < 0) touched.push(orig);
+        var t1 = document.createElement('span'); t1.className = 'pl-gtag'; t1.textContent = '↪ עבר מ-' + ddmm(orig); li.querySelector('.pl-t').after(t1); li._moved = true; li._key = key; put(home, li); return; }
       var g = li.cloneNode(true), tag = document.createElement('span'), act = g.querySelector('.pl-act');
       g.className = 'pl-task pl-cont pl-gtest'; g.removeAttribute('data-test'); g.removeAttribute('data-id'); if(act) act.remove();
       tag.className = 'pl-gtag'; tag.textContent = '✗ לא בוצע ביום הזה · הועבר ל-' + ddmm(home); tag.classList.add('pl-gno'); g.querySelector('.pl-t').after(tag);
       li.replaceWith(g);
       var t2 = document.createElement('span'); t2.className = 'pl-gtag'; t2.textContent = '↪ עבר מ-' + ddmm(orig); li.querySelector('.pl-t').after(t2); li._moved = true; li._key = key; put(home, li);
-      dates.forEach(function(d){ if(d > orig && d < home){ var m = g.cloneNode(true); m._moved = true; m._key = key; put(d, m); } });      // גם בימים שבדרך נשאר סימן
+      dates.forEach(function(d){ if(d > orig && d < home && (mv === d || (d < today && (snap[d] || []).indexOf('T-' + key) >= 0))){ var m = g.cloneNode(true); m._moved = true; m._key = key; put(d, m); } });      // גם בימים שבדרך, אם הוא הופיע בהם, נשאר סימן
     });
     // שיעורי בית ומשימות שסומנו "לא בוצע, להעביר"
     tasks.slice().forEach(function(li){

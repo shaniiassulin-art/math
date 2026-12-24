@@ -4,11 +4,11 @@
 // 1. מה שסומן "בוצע" מופיע רק ביום שבו סומן, ולעולם לא בתוכנית של היום או של יום עתידי.
 // 2. היום של היום לא משתנה אחרי שהוא הוצג פעם אחת (snap), חוץ ממה שסומן "לא בוצע".
 // 3. כל השאר מתחלק על ימי הלמידה הבאים לפי הסדר, כך שכל הימים מסתיימים בערך באותה שעה - כולל המבחנים והמשימות של אותו יום (fix = {תאריך: דקות}).
-// 4. סעיף שמבחן צריך (due = {סעיף: תאריך המבחן}) נכנס לפני המבחן, אם זה לא מאריך את היום ביותר מ-25 דקות.
+// 4. סעיף שמבחן צריך (due = {סעיף: תאריך המבחן}) נכנס לפני המבחן, אם זה לא מאריך את היום ביותר מ-10 דקות (אחרת המבחן נדחה ליום של הסעיף).
 // nv = רשות: אם לא סומן הוא נשאר ביום שלו ולא עובר הלאה, אלא אם סומן "לא בוצע".
 // snap = {תאריך: [מה שהופיע בלוח באותו יום]}. out.ghosts = {תאריך: [מה שהיה באותו יום ועבר ליום אחר]}.
 function amPlanBoth(Ls, fix, due, done, today, cut, snap){
-  var res = {}, st = {}, keep = {}, BR = 1.125;      // 10 דקות הפסקה על כל 80 דקות למידה
+  var res = {}, st = {}, keep = {}, BR = 1.16;      // כולל ההפסקות: 10 דקות בערך על כל שעה של למידה
   snap = snap || {};
   Object.keys(Ls).forEach(function(k){
     var L = Ls[k], out = res[k] = {}, all = [], order = {}, un = [];
@@ -51,7 +51,7 @@ function amPlanBoth(Ls, fix, due, done, today, cut, snap){
       var tot = sum(w.map(function(x){ return T[x]; })), goal = !other ? T[d] - used : tot ? left(k) * T[d] / tot : left(k) / w.length;
       var ok = S.un.filter(function(s){ return s.mv < d; }), force = -1, acc = 0, take = [];
       ok.forEach(function(s, x){ if(due[s.id] && due[s.id] <= d) force = x; });
-      ok.every(function(s, x){ if(w.length === 1 || acc + s.m / 2 <= goal || (x <= force && acc + s.m <= goal + 25)){ take.push(s); acc += s.m; return true; } return false; });
+      ok.every(function(s, x){ if(w.length === 1 || acc + s.m / 2 <= goal || (x <= force && acc + s.m <= goal + 10)){ take.push(s); acc += s.m; return true; } return false; });
       if(w.length === 1) take = S.un.slice();
       take.forEach(function(s){ res[k][d].push(s.id); }); S.un = S.un.filter(function(s){ return take.indexOf(s) < 0; }); used += acc;
     });
@@ -66,17 +66,44 @@ function amPlanBoth(Ls, fix, due, done, today, cut, snap){
   });
   return res;
 }
-// הדקות של המבחנים והמשימות בכל יום. ts = [{id, m, test, empty, r}]; מבחן ששייך ליום אחר נספר ביום שאליו עבר
-function amPlanFix(ts, done, dates, cut){
-  var f = {};
-  ts.forEach(function(t){ var mv = done[amMoveKey(t.id)], d = t.test ? (t.empty ? t.id.slice(0, 10) : amTestDay(t.id, t.r, dates, cut, mv)) : amTaskDay(t.id, done[t.id], mv, dates, cut); f[d] = (f[d] || 0) + t.m + 10; });
-  return f;
-}
-// לכל סעיף: היום של המבחן הראשון שצריך אותו. ts = [{id, r, need: [סעיפים]}]
-function amPlanDue(ts, done, dates, cut){
-  var u = {};
-  ts.forEach(function(t){ if(t.r || !t.need) return; var d = amTestDay(t.id, null, dates, cut, done[amMoveKey(t.id)]); t.need.forEach(function(x){ if(!u[x] || d < u[x]) u[x] = d; }); });
-  return u;
+// הלוח המלא: סעיפים + מבחנים + משימות. ts = [{id, m: דקות, test, empty, r: תוצאה, need: [סעיפים שהמבחן בודק]}]. מחזיר {C, A: כמו amPlanBoth, tests: {מבחן: היום שלו}}
+// מבחן אף פעם לא לפני הסעיפים שהוא בודק: אם סעיף נדחה, גם המבחן נדחה ליום של הסעיף.
+// מבחנים שעברו מיום אחר מתפזרים על הימים הבאים (עד 100 דקות ביום, ועד 240 דקות מבחנים בסך הכול), ולא נערמים כולם ביום אחד.
+function amPlanAll(Ls, ts, done, dates, today, cut, snap){
+  var base = {}, day = {}, min = {}, open = [], nv = {}, both, n, LIM = 100, ALL = 240, lastL = '';
+  var shownT = cut === today && snap[today] && dates.indexOf(today) >= 0 ? snap[today] : null, hadT = shownT && shownT.some(function(x){ return /^T-/.test(x); });
+  Object.keys(Ls).forEach(function(k){ Ls[k].forEach(function(d){ if(d.date > lastL) lastL = d.date; d.secs.forEach(function(s){ if(s.nv) nv[s.id] = 1; }); }); });
+  ts.forEach(function(t){
+    var mv = done[amMoveKey(t.id)], orig = t.id.slice(0, 10), d;
+    if(t.test && !t.empty && !t.r){
+      min[t.id] = d = amTestDay(t.id, null, dates, cut, mv);
+      open.push({id: t.id, m: t.m, orig: orig, need: t.need || [], keep: d === today && d !== orig && shownT && (!hadT || shownT.indexOf('T-' + t.id) >= 0)}); return; }
+    d = !t.test ? amTaskDay(t.id, done[t.id], mv, dates, cut) : t.empty ? orig : amTestDay(t.id, t.r, dates, cut, mv);
+    if(t.test) day[t.id] = d; base[d] = (base[d] || 0) + t.m + 10;
+  });
+  open.sort(function(a, b){ return a.orig < b.orig ? -1 : a.orig > b.orig ? 1 : 0; });
+  var assign = function(){
+    var own = Object.assign({}, base), ext = {};
+    open.forEach(function(t){ if(min[t.id] === t.orig || (t.keep && min[t.id] === today)){ day[t.id] = min[t.id]; own[day[t.id]] = (own[day[t.id]] || 0) + t.m + 10; } });
+    open.forEach(function(t){ if(min[t.id] === t.orig || (t.keep && min[t.id] === today)) return;
+      var c = dates.filter(function(d){ return d >= min[t.id] && !(shownT && d === today); }), all = function(d){ return (own[d] || 0) + (ext[d] || 0) + t.m + 10; };
+      var d = c.filter(function(x){ return all(x) <= ALL && (!ext[x] || ext[x] + t.m + 10 <= LIM); })[0];
+      if(!d) (c.filter(function(x){ return x <= lastL; }).length ? c.filter(function(x){ return x <= lastL; }) : c).forEach(function(x){ if(!d || all(x) < all(d)) d = x; });
+      day[t.id] = d = d || min[t.id]; ext[d] = (ext[d] || 0) + t.m + 10; });
+    var f = Object.assign({}, own); Object.keys(ext).forEach(function(d){ f[d] = (f[d] || 0) + ext[d]; }); return f;
+  };
+  // היום של הסעיף האחרון שהמבחן צריך ועוד לא נלמד
+  var learnt = function(t){ var r = ''; Object.keys(Ls).forEach(function(k){ dates.forEach(function(d){ (both[k][d] || []).forEach(function(id){
+    if(d > r && !done[id] && !nv[id] && t.need.indexOf(id) >= 0) r = d; }); }); }); return r; };
+  for(n = 0; n < 8; n++){
+    var f = assign(), due = {}, late = false;
+    open.forEach(function(t){ t.need.forEach(function(x){ if(!due[x] || day[t.id] < due[x]) due[x] = day[t.id]; }); });
+    both = amPlanBoth(Ls, f, due, done, today, cut, snap);
+    open.forEach(function(t){ var l = learnt(t); if(l > day[t.id]){ min[t.id] = l; late = true; } });
+    if(!late) break;
+  }
+  open.forEach(function(t){ var l = learnt(t); if(l > day[t.id]) day[t.id] = l; });
+  both.tests = day; return both;
 }
 // המפתח של הסימון "לא בוצע, להעביר": C-move-<סעיף>, ובמבחן / שיעורי בית mv:<מזהה>
 function amMoveKey(id){ return /-sec-/.test(id) ? id.replace('-sec-', '-move-') : 'mv:' + id; }
