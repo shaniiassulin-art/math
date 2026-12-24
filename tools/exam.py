@@ -298,7 +298,7 @@ EXAM_ASSETS = r"""<!-- exam:start -->
       var w = document.createElement('div'); w.className = 'xp-q';
       w.innerHTML = '<h2>שאלה ' + (k + 1) + '</h2>';
       var box = cloneQ(q, 'p' + k);
-      box.querySelectorAll('.box-title, .sample-btn, .sample-hint, .sample-sol, .sample-src, .xm-badges').forEach(function(x){ x.remove(); });
+      box.querySelectorAll('.box-title, .sample-btn, .sample-hint, .sample-sol, .sample-src, .sx, .xm-badges').forEach(function(x){ x.remove(); });
       w.appendChild(box);
       var sp = document.createElement('div'); sp.className = 'xp-space'; w.appendChild(sp);
       pr.appendChild(w);

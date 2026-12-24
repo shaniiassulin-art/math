@@ -28,6 +28,7 @@ import review  # noqa: E402
 from plan_hl import HL as _HL_ALL  # noqa: E402
 import files_section  # noqa: E402
 import exam_focus  # noqa: E402  מה חובה לפי מבחני העבר
+import exam_like  # noqa: E402  לאיזו שאלת מבחן דומה כל שאלה לדוגמה
 import fs_marks  # noqa: E402  הדגשת שורות שמופיעות בדף הנוסחאות
 from ltr import bdi  # noqa: E402  כיוון של ביטויים בתוך עברית
 
@@ -454,7 +455,7 @@ FORMULAS = {
         'ex13-s5': [(2, '16. אינטגרציה בחלקים')],
     },
     'A': {
-        'ex1-s1': [(1, '7-8. המספר הצמוד והמודול')], 'ex1-s3': [(1, '8. מודול: z·z̄ = |z|²')], 'ex1-s6': [(1, '7. המספר המרוכב הצמוד')],
+        'ex1-s1': [(1, '7-8. המספר הצמוד והמודול')], 'ex1-s3': [(1, '8. מודול: z·z̄ = |z|²')],
         'ex1-s7': [(1, '8. מודול של מספר מרוכב')], 'ex1-s8': [(1, '7. הצמוד - טענות 1-2: ממשי / מדומה טהור')],
         'ex1-s9': [(1, '8. מודול של מספר מרוכב')], 'ex1-s10': [(1, '8. מודול של מספר מרוכב')],
         'ex1-s12': [(1, '9. הצגה קוטבית')], 'ex1-s13': [(1, '9. טענה 2 - נוסחת דה-מואבר')], 'ex1-s14': [(1, '9. טענה 2 - נוסחת דה-מואבר')],
@@ -492,7 +493,7 @@ FS_STEP = {
         'ex13-s1': {1: [0]}, 'ex13-s2': {1: [0]}, 'ex13-s3': {1: [0], 2: [0]}, 'ex13-s4': {2: [0]}, 'ex13-s5': {1: [0]},
     },
     'A': {
-        'ex1-s1': {1: [0], 2: [0], 3: [0]}, 'ex1-s3': {2: [0]}, 'ex1-s6': {0: [0]}, 'ex1-s7': {1: [0], 2: [0]}, 'ex1-s8': {0: [0]},
+        'ex1-s1': {1: [0], 2: [0], 3: [0]}, 'ex1-s3': {2: [0]}, 'ex1-s7': {1: [0], 2: [0]}, 'ex1-s8': {0: [0]},
         'ex1-s9': {2: [0]}, 'ex1-s10': {0: [0]}, 'ex1-s12': {1: [0], 4: [0]}, 'ex1-s13': {1: [0]}, 'ex1-s14': {0: [0]},
         'ex2-s1': {3: [0]}, 'ex2-s2': {3: [0]}, 'ex2-s3': {1: [0], 2: [0]}, 'ex2-s4': {1: [0]}, 'ex2-s5': {2: [0]}, 'ex2-s8': {0: [0]},
         'ex4-s6': {0: [0]}, 'ex6-s1': {2: [0]}, 'ex6-s2': {1: [0]}, 'ex6-s3': {0: [0]}, 'ex6-s4': {1: [0], 2: [0]}, 'ex6-s5': {1: [0]},
@@ -600,7 +601,7 @@ def _lin(n):
 _SPOIL = re.compile(r'^(?:\(?([א-ו])\)?\s*[-–:.]\s*)?((?:לא )?נכון\b.*|כן\b.*|לא\b(?! חייב).*|הפרכה.*|.*(?:סותר|לא קיים|אין פתרון|צודק).*)$')
 
 
-def write_space(k, st, q):
+def write_space(k, st, q, xid='', n=0):
     """[כותרת השלב, כמה שורות לכתוב בו, מה ממנו בדף הנוסחאות, האם לשרטט] - לפי מה שבאמת כתוב בפתרון של השלב.
     שורת חישוב = שורה; הסבר במילים בלי חישוב = בלי שורות (קוראים, לא כותבים), חוץ מהוכחות."""
     from bs4 import NavigableString   # noqa: F401
@@ -608,7 +609,7 @@ def write_space(k, st, q):
     t = st.select_one('.sol-title'); body = st.select_one('.sol-body') or st
     proof = bool(re.search('הוכיחו|הראו|הפריכו|נמקו', q))
     w, labels = 0.0, []
-    note = lambda x: [labels.append(i[1]) for i in fs_marks.find(k, x) if i[1] not in labels]
+    note = lambda x: [labels.append([w, p]) for p, w in fs_marks.find(k, x) if [w, p] not in labels]
     if t: note(flat(t))
     for e in body.select('.fl-f, .formula, .kv-v, .sol-line, .sol-bul'):
         if e.find_parent(class_='tip-panel') or e.find_parent(class_='sol-title'): continue
@@ -619,6 +620,7 @@ def write_space(k, st, q):
         else:
             rows = max([len(m.find_all('mtr')) for m in e.find_all('mtable')] or [1])
             w += max(1, rows)
+    labels += [[w, p] for p, w in exam_like.sol_fs(k, xid, n) if [w, p] not in labels]
     title = flat(t) if t else ''
     m = _SPOIL.match(title)
     if m: title = f'סעיף {m.group(1)}: בודקים ומנמקים' if m.group(1) else 'בודקים ומנמקים'
@@ -643,7 +645,7 @@ def steps_of(k, sid):
             m = re.match(r'(ex\d+-s\d+)(?:-q(\d+))?-sample$', smp['id'])
             if m:
                 q = smp.select_one('.sample-q'); qt = q.get_text(' ') if q else ''
-                out_s = [write_space(k, st, qt) for st in smp.select('.sol-step')]
+                out_s = [write_space(k, st, qt, smp['id'][:-7], n) for n, st in enumerate(smp.select('.sol-step'))]
                 sol.setdefault(m[1], {})[m[2] or '1'] = out_s
         _STEPS[k] = out
         _STEPS[k + ':sol'] = sol
@@ -655,6 +657,54 @@ def sol_titles(k, sid):
     """{מספר שאלה לדוגמה: [כותרות שלבי הפתרון של השאלה עצמה]}"""
     steps_of(k, sid)
     return _STEPS[k + ':sol'].get(sid, {})
+
+
+def uses_fs(k, sid):
+    """האם יש שאלת תרגול בסעיף שבאמת משתמשת בדף הנוסחאות (רק אז מסמנים 📄 בלוח)"""
+    t = sol_titles(k, sid)
+    return any(st[2] for x in samples_plan(k, sid) for st in t.get((re.search(r'-q(\d+)-sample$', x) or [0, '1'])[1], []))
+
+
+def like_of(k, x):
+    """(סוג, ...) - האם השאלה x (עם הסיומת -sample) דומה לשאלה ממבחן"""
+    x = x[:-7]; sid = re.match(r'ex\d+-s\d+', x)[0]; p, tot = prio(k)
+    final = {e for kind, xs, _ in FINAL[k] if kind == 'exam' for e in xs}
+    return exam_like.info(k, sid, x, review.data(SUBJ[k]['rv']), status(k, sid), (p.get(sid, (0, 0))[0], tot), final)
+
+
+def like_txt(k, x):
+    """[דומה? 1/0, טקסט] לקובץ היומי"""
+    a = like_of(k, x)
+    if a[0] == 'like':
+        n = [t for _, t in a[1]]
+        return [1, 'דומה מאוד לשאלה ' + ('ממבחן: ' + ' וגם '.join(n) if n else 'ששמורה למבחנים המלאים בסוף הלוח')]
+    if a[0] == 'topic': return [0, f'הנושא נשאל ב-{a[1]} מתוך {a[2]} מבחנים. השאלה הזאת היא תרגול של השיטה, לא שאלה בסגנון המבחן']
+    if a[0] == 'base': return [0, 'לא נשאל ישירות במבחנים, אבל צריך לדעת את זה כדי לפתור שאלות מבחן']
+    return [0, 'הנושא לא הופיע באף מבחן']
+
+
+def inject_like(k, page):
+    """בראש כל שאלה לדוגמה: האם היא דומה לשאלה ממבחן, ובאיזה שלב משתמשים בדף הנוסחאות (לפי הסימונים שכבר בתוך הפתרון)"""
+    parts = re.split(r'(?=<div class="box box-q sample" id=")', page)
+    for n, h in enumerate(parts):
+        m = re.match(r'<div class="box box-q sample" id="(ex\d+-s\d+(?:-q\d+)?-sample)"><div class="box-title">.*?</div>', h, flags=re.S)
+        if not m: continue
+        x, a = m[1], like_of(k, m[1])
+        if a[0] == 'like' and a[1]:
+            r = '<div class="sx-r sx-like">🎓 <b>דומה מאוד לשאלה ממבחן:</b> ' + ' · '.join(f'<a href="#rv-{i}-sample">{esc(t)}</a>' for i, t in a[1]) + '</div>'
+        else:
+            t = like_txt(k, x)
+            r = f'<div class="sx-r{" sx-like" if t[0] else ""}">{"🎓" if t[0] else {"topic": "📝", "base": "🧰"}.get(a[0], "⚪")} {t[1]}.</div>'
+        end = h.find('<div class="sol-ans', m.end())
+        fs = {}
+        for i, st in enumerate(h[m.end():end if end > 0 else len(h)].split('<div class="sol-step">')[1:], 1):
+            for pg, w in re.findall(r'class="fs-tag" data-fs-page="(\d+)" data-fs-what="([^"]*)"', st): fs.setdefault((pg, w), []).append(i)
+        if fs:
+            r += '<div class="sx-r">📄 <b>דף הנוסחאות:</b> ' + ' '.join(
+                f'<button type="button" class="sx-fs" data-fs-page="{pg}" data-fs-what="{w}">{w} · {"שלב" if len(set(v)) == 1 else "שלבים"} {", ".join(map(str, sorted(set(v))))}</button>' for (pg, w), v in fs.items()) + '</div>'
+        else: r += '<div class="sx-r">📄 בשאלה הזאת אין נוסחה לקחת מדף הנוסחאות.</div>'
+        parts[n] = h[:m.end()] + '<!--sx--><div class="sx">' + r + '</div><!--/sx-->' + h[m.end():]
+    return ''.join(parts)
 
 
 # ---------------------------------------------------------------- HTML
@@ -909,12 +959,12 @@ def build(site, data):
             for n, x in enumerate(ids, 1):
                 qn += 1
                 rs = opt_reason(k, sid, x)
-                qs.append(f'<a class="pl-qc{" pl-qc-opt" if rs else ""}" href="{b}#hl:{x}" title="שאלה {qn} בקובץ השאלות = '
+                qs.append(f'<a class="pl-qc{" pl-qc-opt" if rs else ""}{" pl-qc-ex" if like_txt(k, x)[0] else ""}" href="{b}#hl:{x}" title="שאלה {qn} בקובץ השאלות = '
                           + (f'שאלה לדוגמה {n} מתוך {len(ids)} בסעיף' if len(ids) > 1 else 'השאלה לדוגמה בסעיף') + (' (לא חובה)' if rs else '') + f'">{qn}</a>'
                           + (why(rs) if rs else ''))
             out.append(f'<li class="pl-sec" data-sid="{sid}" data-min="{sec_min(k, u, sid)}"{' data-nv="1"' if status(k, sid) == 'skip' else ''}><label class="pl-cb pl-cb-s"><input type="checkbox" aria-label="סיימתי את סעיף {u}.{j}"></label><div class="pl-sec-b"><a href="{b}#{sid}">' + (f'<span class="pl-st-t">{hm(SCH[0][2][(k, sid)])}</span>' if (k, sid) in SCH[0][2] else '')
                        + f'<span class="pl-sn">{u}.{j}</span> {bdi(t)}'
-                       + (' <span class="pl-fs" title="משתמשים בדף הנוסחאות">📄</span>' if sid in FORMULAS[k] else '')
+                       + (' <span class="pl-fs" title="משתמשים בדף הנוסחאות">📄</span>' if uses_fs(k, sid) else '')
                        + ({2: ' <span class="pl-sec-hot" title="חוזר הרבה במבחנים">🔥🔥</span>', 1: ' <span class="pl-sec-hot" title="חוזר במבחנים">🔥</span>'}.get(prio_tier(k, sid), '')) + '</a>'
                        + ('<span class="pl-never">⚪ לא הופיע באף מבחן</span>' if status(k, sid) == 'skip' else '<span class="pl-never pl-need">🧰 לא נשאל ישירות, אבל צריך לדעת למבחן</span>' if status(k, sid) == 'base' else '')
                        + (f'<div class="pl-qrow"><span>{"שאלות" if len(qs) > 1 else "שאלה"}{"" if status(k, sid) == "skip" else " בקובץ"}:</span>{"".join(qs)}'
@@ -950,11 +1000,11 @@ def build(site, data):
             if d['secs']: steps.append(f'<li class="pl-task" data-id="{key}-learn"><label class="pl-cb"><input type="checkbox" aria-label="סיימתי ללמוד"></label><div class="pl-body">{tm(key + "-learn")}'
                          f'<span class="pl-t">📖 ללמוד במדריך · {rng}</span>'
                          f'<div class="pl-how">בכל סעיף: קוראים את ההסבר, פותרים לבד את שאלת הדוגמה, ורק אז פותחים את הפתרון. סיימת סעיף? מסמנים ✓ לידו - סעיף שלא סומן - הלוח מחלק אותו מחדש על ימי הלמידה הבאים (חוץ ממה שלא הופיע באף מבחן). אפשר לסמן גם כל שאלה לחוד. שאלה עם <b>!</b> היא לא חובה - לחיצה על ה-! מסבירה למה. '
-                         f'בסעיף עם 📄 - מוצאים את הנוסחה בדף הנוסחאות (הכפתור בתוך הסעיף).</div>'
+                         f'🎓 ליד מספר של שאלה - היא דומה מאוד לשאלה ממבחן. 📄 - יש בסעיף שאלות שמשתמשות בדף הנוסחאות; ליד כל שאלה (גם בקובץ היומי) כתוב באיזה שלב.</div>'
                          f'<ol class="pl-secs">{lis}</ol>'
                          f'<div class="pl-act"><button type="button" class="pl-file" data-file="learn" data-base="{b}" data-name="{esc(SUBJ[k]["name"])}" '
                          f'data-day="{day.isoformat()}" data-rng="{esc(rng)}" '
-                         f'data-secs="{esc(json.dumps([[sid, f"{u}.{j}", t, steps_of(k, sid), [f"{w} · עמ׳ {p}" for p, w in FORMULAS[k].get(sid, [])], {str(q): v for q, v in _HL_ALL.get((k, sid), {}).items()}, sol_titles(k, sid), None, samples_plan(k, sid), [], {x: src_of(k).get(x, "") for x in samples_of(k, sid)}] for u, j, sid, t in d["secs"]], ensure_ascii=False))}" '
+                         f'data-secs="{esc(json.dumps([[sid, f"{u}.{j}", t, steps_of(k, sid), [f"{w} · עמ׳ {p}" for p, w in FORMULAS[k].get(sid, [])], {str(q): v for q, v in _HL_ALL.get((k, sid), {}).items()}, sol_titles(k, sid), None, samples_plan(k, sid), [], {x: src_of(k).get(x, "") for x in samples_of(k, sid)}, {x: like_txt(k, x) for x in samples_of(k, sid)}] for u, j, sid, t in d["secs"]], ensure_ascii=False))}" '
                          f'data-warm="{esc(json.dumps([[sid, f"{u}.{j}", t, when] for when, (u, j, sid, t) in d.get("warm", [])], ensure_ascii=False))}">'
                          f'📄 קובץ השאלות של היום, עם מקום לפתרון</button></div></div></li>')
             if d['test']:
@@ -1165,7 +1215,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261224D"
+THEME_V = "20261224E"
 
 
 def theme(page):
@@ -1178,6 +1228,7 @@ def theme(page):
 
 def apply(site, page, data):
     page = fs_marks.strip(theme(page))
+    page = re.sub(r'<!--sx-->.*?<!--/sx-->', '', page, flags=re.S)
     page = re.sub(r'\n?\s*<!-- plan:start -->.*?<!-- plan:end -->\n?', '\n', page, flags=re.S)
     a = page.find('<!-- plan-assets:start -->')
     if a != -1:
@@ -1185,6 +1236,7 @@ def apply(site, page, data):
     page = inject_chips([k for k in SUBJ if SUBJ[k]['site'] == site][0], page)
     page = inject_prio([k for k in SUBJ if SUBJ[k]['site'] == site][0], page)
     page = fs_marks.mark([k for k in SUBJ if SUBJ[k]['site'] == site][0], page)
+    page = inject_like([k for k in SUBJ if SUBJ[k]['site'] == site][0], page)
     i = page.index('<!-- review:start -->')
     page = page[:i] + build(site, data).lstrip('\n') + '\n    ' + page[i:]
     i = page.rindex('</body>')

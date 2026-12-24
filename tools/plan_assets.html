@@ -207,6 +207,11 @@
   .pl-gtag{ display:block; width:fit-content; margin:2px 0 6px; padding:1px 10px; border-radius:6px; background:#EAF0F7; color:#1E3A5F; font-size:.82rem; font-weight:700; line-height:1.7; }
   .pl-secs li.pl-sec.done .pl-sec-b > a{ text-decoration:none; color:#1E6B3A; }
   .pl-secs li.pl-sec.done .pl-sec-b > a::after{ content:' ✓ סומן'; font-size:.78rem; font-weight:800; color:#1E6B3A; background:#E3F4E8; padding:1px 8px; border-radius:100px; margin-inline-start:6px; }
+  .sx{ display:grid; gap:4px; margin:4px 0 10px; }
+  .sx-r{ font-size:.88rem; line-height:1.6; color:#4A5A6C; }
+  .sx-like{ width:fit-content; max-width:100%; padding:4px 10px; border-radius:8px; background:#FFE9DE; color:#9A3412; } .sx-like a{ color:#9A3412!important; font-weight:700; }
+  .sx-fs{ display:inline-block; margin:2px 0; padding:2px 10px; min-height:32px; border:1px solid #D9B23C; border-radius:6px; background:#fff; color:#6B4A00; font:inherit; font-weight:700; text-align:start; cursor:pointer; }
+  .pl-qc-ex::after{ content:'🎓'; font-size:.72em; margin-inline-start:3px; }
   .pr-row{ display:inline-block; margin:4px 0 8px; padding:3px 12px; border-radius:100px; font-size:.85rem; font-weight:800; }
   .pr-d{ display:block; width:fit-content; max-width:100%; border-radius:10px; } .pr-d summary{ min-height:32px; line-height:32px; cursor:pointer; } .pr-d ul{ margin:4px 0 8px; padding:0 20px 0 0; font-weight:600; line-height:1.9; }
   .pr-0{ background:#EEF3F8; } .pr-b{ background:#EEF3F8; border-radius:10px; } .pr-s{ background:#F1F2F4; border-radius:10px; }
@@ -1354,16 +1359,20 @@
   // שאלה אחת = עמוד חדש. מתחת לשאלה - השלבים של הפתרון שלה, ובכל שלב מספר שורות לפי מה שבאמת כותבים בו באתר
   function drawQ(D, s, base, id, im, title){
     var src = (s[10] || {})[id], LN = 26;
-    D.block([['סעיף ' + s[1] + ' · ' + s[2], 28, true, '#34445E'], [title, 34, true]].concat(src ? [['המקור: ' + src, 24, false, '#24384F']] : []), im, 120);
-    var fsBase = new URL(base || './', location.href).href.split('#')[0], pageOf = {};
-    (s[4] || []).forEach(function(f){ var m = /^(.*?)\s*·\s*עמ׳\s*(\d+)$/.exec(f); if(m) pageOf[m[1]] = m[2]; });
     var sol = ((s[6] || {})[String(qNo(id))] || []).filter(function(x){ return !/^ה?תשובה/.test(x[0]); });
+    // לפני השאלה: האם היא דומה לשאלה ממבחן, ומה צריך מדף הנוסחאות ובאיזה שלב
+    var lk = (s[11] || {})[id], F = {}, fo = [];
+    sol.forEach(function(x, i){ (x[2] || []).forEach(function(f){ if(!F[f[0]]){ F[f[0]] = []; fo.push(f[0]); } if(F[f[0]].indexOf(i + 1) < 0) F[f[0]].push(i + 1); }); });
+    var tell = (lk ? wrapLines((lk[0] ? '🎓 ' : '') + lk[1], 24, !!lk[0], lk[0] ? '#9A3412' : '#5B6B7C') : [])
+      .concat(wrapLines(fo.length ? '📄 דף הנוסחאות: ' + fo.map(function(w){ return w + ' (' + (F[w].length > 1 ? 'שלבים ' : 'שלב ') + F[w].join(', ') + ')'; }).join(' · ') : '📄 אין נוסחה לקחת מדף הנוסחאות', 24, fo.length > 0, fo.length ? '#7A5200' : '#5B6B7C'));
+    D.block([['סעיף ' + s[1] + ' · ' + s[2], 28, true, '#34445E'], [title, 34, true]].concat(src ? [['המקור: ' + src, 24, false, '#24384F']] : [], tell), im, 120);
+    var fsBase = new URL(base || './', location.href).href.split('#')[0];
     var sum = sol.reduce(function(a, x){ return a + x[1] + (x[3] ? 5 : 0); }, 0);
     sol.forEach(function(x, i){
       var im2 = MathPdf.textImg(wrapLines((i + 1) + '. ' + x[0], 25, true, '#1F2A47')), h = x[3] ? 200 : x[1] * LN, last = i === sol.length - 1;
       if(!D.fits(im2.h * D.k + Math.min(h, last ? h : 3 * LN) + 8 + (last ? 58 : 0))) D.page();   // השלב האחרון נשאר יחד עם התשובה
       D.put(im2, 2);
-      (x[2] || []).forEach(function(f){ D.link(wrapLines('📄 בדף הנוסחאות: ' + f, 22, true, '#7A5200'), fsBase + '#fs:' + (pageOf[f] || 1) + ':' + f, 2); });
+      (x[2] || []).forEach(function(f){ D.link(wrapLines('📄 בשלב הזה - דף הנוסחאות: ' + f[0], 22, true, '#7A5200'), fsBase + '#fs:' + f[1] + ':' + f[0], 2); });
       if(x[3]) D.axes(180); var nl = x[3] ? Math.min(x[1], 2) : x[1]; if(nl) D.lines(nl * LN); else if(!x[3]) D.gap(8);
     });
     if(!sum) D.lines(4 * LN);

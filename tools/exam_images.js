@@ -63,7 +63,7 @@ function serve() {
         const c = document.getElementById(id).cloneNode(true);
         c.removeAttribute('id');
         c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
-        c.querySelectorAll('.box-title, .sample-btn, .sample-hint, .sample-sol, .sample-src, .xm-badges').forEach(x => x.remove());
+        c.querySelectorAll('.box-title, .sample-btn, .sample-hint, .sample-sol, .sample-src, .sx, .xm-badges').forEach(x => x.remove());
         xr.innerHTML = ''; xr.appendChild(c);
         window.scrollTo(0, 0);
       }, id);
@@ -91,7 +91,7 @@ function serve() {
           const src = document.querySelector('.rv-item[data-id="' + id + '"] .box.sample');
           const c = src.cloneNode(true);
           c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
-          c.querySelectorAll('.box-title, .sample-btn, .sample-hint, .sample-sol, .sample-src, .xm-badges').forEach(x => x.remove());
+          c.querySelectorAll('.box-title, .sample-btn, .sample-hint, .sample-sol, .sample-src, .sx, .xm-badges').forEach(x => x.remove());
           const xr = document.getElementById('xr'); xr.innerHTML = ''; xr.appendChild(c); window.scrollTo(0, 0);
           return src.querySelectorAll('.sample-sol > .sol-step, .sample-sol > .sol-ans').length;
         }, id);

@@ -53,10 +53,15 @@ RULES = {
 _C = {k: [(p, w, re.compile(rx)) for p, w, rx in v] for k, v in RULES.items()}
 
 
+# ניסוחים שנראים כמו נוסחה מהדף אבל לא משתמשים בה: "שרשרת" של הרכבה (לא גזירה), הצבת מספר במציאת A,B, ו-sin²+cos²=1 שלא בדף
+_NOT = re.compile(r'^(מבינים את )?השרשרת$|הצבה חכמה|הגבול המיוחד לא רלוונטי|sin²x=1−cos²x')
+
+
 def find(k, t):
     """הסעיפים בדף הנוסחאות שמופיעים בשורה t (עד שניים)"""
     t = re.sub(r'\s+', ' ', t).strip()
     out = []
+    if _NOT.search(t): return out
     for p, w, rx in _C[k]:
         if rx.search(t) and (p, w) not in out: out.append((p, w))
     return out[:2]
@@ -95,7 +100,8 @@ def _region(k, h):
     h = _CHIP.sub(chip, h)
     want = list(want.values())
     # שלב = מ-<li או מ-sol-step ועד הבא
-    out = []
+    out = []; sm = re.match(r'<div class="sample-sol"[^>]*id="(ex[\w-]+)-sol"', h); si = -1
+    import exam_like
     for st in re.split(r'(?=<li[ >])|(?=<div class="sol-step">)', h):
         seen, n = set(), st.count('\x07')
         todo = [(int(p), w.replace('&#x27;', "'").replace('&quot;', '"')) for _ in range(n) for p, w in want.pop(0)]
@@ -113,6 +119,9 @@ def _region(k, h):
         left = [i for i in todo if num(i[1]) not in seen]
         if left:      # שלב שממופה לדף ואין בו שורה שזוהתה - מדגישים את השורה הראשונה שלו
             st = re.sub(r'<span class="tline( in-fs)?">(.*?)</span><!--/t-->', lambda q: '<span class="tline in-fs">' + q.group(2) + _tag(left) + '</span><!--/t-->', st, count=1, flags=re.S)
+        if sm and st.startswith('<div class="sol-step">'):
+            si += 1; more = [i for i in exam_like.sol_fs(k, sm[1], si) if num(i[1]) not in seen]
+            if more: st = re.sub(r'<div class="sol-title">(.*?)</div>', lambda q: '<div class="sol-title in-fs">' + q.group(1) + _tag(more) + '</div>', st, count=1, flags=re.S)
         out.append(st)
     return ''.join(out)
 
