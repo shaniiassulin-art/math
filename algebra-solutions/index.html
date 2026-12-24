@@ -965,16 +965,16 @@ details.legend[open] > summary::after{ content:"לחצי לסגירה"; }
   @media print{ .file-actions, .files-filter{ display:none; } }
 </style>
 <!-- files-css:end -->
-  <link rel="stylesheet" href="../redesign.css?v=20261224C">
-  <link rel="stylesheet" href="../site-fixes.css?v=20261224C">
-  <script src="../site-fixes.js?v=20261224C" defer></script>
+  <link rel="stylesheet" href="../redesign.css?v=20261224D">
+  <link rel="stylesheet" href="../site-fixes.css?v=20261224D">
+  <script src="../site-fixes.js?v=20261224D" defer></script>
   <script id="amBoot">(function(){var u='intro';try{var h=decodeURIComponent(location.hash.slice(1)),m=/^(?:hl:)?(ex\d+)(?:-|~|$)/.exec(h);
 if(m)u=m[1];else if(!h||!/^intro$/.test(h)){var s=JSON.parse(localStorage.getItem('mathPlace_v1:'+location.pathname)||'null');m=s&&/^(ex\d+)(?:-|$)/.exec(s.a||'');if(m)u=m[1];}}catch(e){}
 window.__amUnit=u;var c=document.createElement('style');c.id='amBootCss';c.textContent='.content>.exercise:not(#'+u+')'+(u==='intro'?'':',.content>#intro')+'{display:none}';document.head.appendChild(c);
 window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})();</script>
-  <link rel="stylesheet" href="../layout.css?v=20261224C">
-  <script src="../layout.js?v=20261224C" defer></script>
-  <script src="../sync.js?v=20261224C" defer></script>
+  <link rel="stylesheet" href="../layout.css?v=20261224D">
+  <script src="../layout.js?v=20261224D" defer></script>
+  <script src="../sync.js?v=20261224D" defer></script>
 </head>
 <body class="am">
 <!-- hub:topbar:start -->
@@ -5522,6 +5522,17 @@ try {
   .xa-top{ display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid #E2E7ED; }
   .xa-x{ width:44px; height:44px; border:0; background:transparent; font-size:1.2rem; cursor:pointer; border-radius:50%; }
   .xa-body{ overflow:auto; padding:12px 16px; }
+  .xa-tools{ display:flex; align-items:center; gap:8px; }
+  .xa-tb{ min-height:40px; padding:0 12px; border-radius:8px; border:1px solid #CBD8E6!important; background:#fff!important; color:#365B7D!important; font:inherit; font-size:.88rem; font-weight:600!important; cursor:pointer; white-space:nowrap; }
+  .xa-tb[hidden]{ display:none; } .xa-tb.xa-del{ color:#B54747!important; } .xa-tb[data-sure]{ background:#FCF1F1!important; border-color:#F0D3D3!important; }
+  .xa-from{ margin:0 0 12px; }
+  .xa-hist, .is-list .xa-info, .is-list .xa-quote, .is-list .xa-chat, .is-list .xa-more{ display:none!important; }
+  .is-list .xa-hist{ display:grid!important; gap:10px; }
+  .xa-row{ display:flex; align-items:center; gap:8px; padding:6px 6px 6px 10px; border:1px solid #E2E7ED; border-radius:10px; }
+  .xa-go{ flex:1; min-width:0; min-height:44px; padding:6px 8px; border:0!important; background:none!important; color:#263B55!important; font:inherit; text-align:start; cursor:pointer; }
+  .xa-go b{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-weight:700; line-height:1.5; } .xa-go small{ display:block; color:#667085; font-size:.84rem; line-height:1.5; } .xa-go .xa-m{ white-space:normal; }
+  .xa-all{ justify-self:start; white-space:normal; margin-top:6px; }
+  .xa-info:empty{ display:none; } .xa-info{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; font-size:.9rem; } .xa-info a{ color:#365B7D; font-weight:600; } .xa-info.is-bad{ color:#B54747; }
   .xa-quote{ padding:8px 12px; border-inline-start:4px solid #FCEFC7; background:#FBF6EC; border-radius:8px; font-size:.92rem; color:#344054; white-space:pre-wrap; }
   .xa-chat{ display:grid; grid-template-columns:minmax(0,1fr); gap:10px; margin-top:12px; } .xa-msg{ min-width:0; }
   .xa-msg{ padding:10px 14px; border-radius:8px; line-height:1.7; }
@@ -7093,12 +7104,13 @@ function amTestAfter(need, ids, done, nv){
       return out.join('\n');
     }
     var modal = document.createElement('div'); modal.className = 'xa-modal'; modal.hidden = true;
-    modal.innerHTML = '<div class="xa-card" role="dialog" aria-modal="true" aria-labelledby="xaH"><div class="xa-top"><b id="xaH">✨ הסבר מ-Gemini</b><button type="button" class="xa-x" aria-label="סגירה">✕</button></div>'
-      + '<div class="xa-body"><div class="xa-quote"></div><div class="xa-chat" aria-live="polite"></div></div>'
+    modal.innerHTML = '<div class="xa-card" role="dialog" aria-modal="true" aria-labelledby="xaH"><div class="xa-top"><b id="xaH">✨ הסבר מ-Gemini</b><span class="xa-tools"><button type="button" class="xa-tb xa-old">🕘 שיחות קודמות</button><button type="button" class="xa-x" aria-label="סגירה">✕</button></span></div>'
+      + '<div class="xa-body"><div class="xa-hist"></div><div class="xa-info"></div><div class="xa-quote"></div><div class="xa-chat" aria-live="polite"></div></div>'
       + '<form class="xa-more"><input type="text" placeholder="עוד לא ברור? אפשר לשאול כאן שאלת המשך" aria-label="שאלת המשך"><button type="submit">לשאול</button></form></div>';
     document.body.appendChild(modal);
     var chat = modal.querySelector('.xa-chat'), form = modal.querySelector('.xa-more'), inp = form.querySelector('input'), hist = [], busy = false, ctl = null;
-    function close(){ modal.hidden = true; document.body.classList.remove('xa-open'); if(ctl) ctl.abort(); }
+    // סגירת החלון לא עוצרת תשובה שנכתבת: היא מסתיימת ברקע ונשמרת בהיסטוריה
+    function close(){ modal.hidden = true; document.body.classList.remove('xa-open'); }
     modal.querySelector('.xa-x').addEventListener('click', close);
     modal.addEventListener('click', function(e){ if(e.target === modal) close(); });
     document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !modal.hidden) close(); });
@@ -7168,13 +7180,13 @@ function amTestAfter(need, ids, done, nv){
     }
     function show(el, t, part){ el.innerHTML = fmt(t, part); if(window.amFit) window.amFit(el); }
     function bubble(cls, html){ var d = document.createElement('div'); d.className = 'xa-msg ' + cls; d.innerHTML = html; chat.appendChild(d); d.scrollIntoView({block: 'nearest'}); return d; }
-    var SYS = 'את/ה מורה פרטי/ת סבלני/ת למתמטיקה בקורס ' + (DATA.name || '') + ' באוניברסיטה. הסטודנטית לומדת ממדריך באתר, ומסמנת קטע שהיא לא מבינה (מהסבר, משלב בפתרון או מפתרון של שאלה). '
+    var SYS = function(course){ return 'את/ה מורה פרטי/ת סבלני/ת למתמטיקה בקורס ' + (course || '') + ' באוניברסיטה. הסטודנטית לומדת ממדריך באתר, ומסמנת קטע שהיא לא מבינה (מהסבר, משלב בפתרון או מפתרון של שאלה). '
       + 'הסבירי בעברית פשוטה וברורה את הקטע שסומן: מה בדיוק קורה בו, למה זה נכון ומאיפה זה בא - צעד אחר צעד, עם המספרים מהשאלה עצמה. אם עוזר - דוגמה קטנה. '
       + 'היצמדי לשיטה ולסימונים של המדריך שמופיע בהקשר, ואל תפתרי את השאלה בדרך אחרת. אם הקטע שסומן נכון, אל תתקני אותו. '
       + 'תשובה קצרה וממוקדת (עד כ-200 מילים, אלא אם נשאלה שאלת המשך שמחייבת יותר). '
       + 'כתיבת מתמטיקה: כל ביטוי מתמטי, גם קצר כמו $x$ או $f(x)$, ב-LaTeX בין סימני דולר. בתוך משפט $...$ וקצר בלבד. כל חישוב, משוואה או דוגמה - בשורה נפרדת לגמרי בין $$...$$, ורק צעד אחד בכל שורה כזאת (לא שרשרת ארוכה של שוויונות, אלא כמה שורות $$...$$ זו אחר זו, עם כמה מילים בעברית ביניהן). '
       + 'שברים תמיד עם \\frac, שורשים עם \\sqrt, חזקות עם ^{ }, גבולות עם \\lim_{ }, אינטגרלים עם \\int, מטריצות עם \\begin{bmatrix} ומערכות עם \\begin{cases}. בלי מילים בעברית בתוך הנוסחאות. '
-      + 'מבנה: משפט פתיחה קצר, אחריו השלבים ממוספרים (1. 2. 3.) כשכל שלב מתחיל בשורה חדשה, ואם יש דוגמה - שורה נפרדת **דוגמה** ומתחתיה החישוב. מותר להדגיש מילים בודדות ב-**כך**.';
+      + 'מבנה: משפט פתיחה קצר, אחריו השלבים ממוספרים (1. 2. 3.) כשכל שלב מתחיל בשורה חדשה, ואם יש דוגמה - שורה נפרדת **דוגמה** ומתחתיה החישוב. מותר להדגיש מילים בודדות ב-**כך**.'; };
     function send(){
       var key = ''; try { key = localStorage.getItem('mathGeminiKey_v1') || ''; } catch(e){}
       if(!key){
@@ -7182,9 +7194,10 @@ function amTestAfter(need, ids, done, nv){
           .querySelector('.xa-key').addEventListener('click', function(){ close(); var o = document.querySelector('[data-ai-open]'); if(o) o.click(); });
         hist.pop(); return;
       }
+      var H = hist, C = rec; keep(C);
       busy = true; form.querySelector('button').disabled = true; loadTex();
       var wait = bubble('xa-ai xa-wait', '<p>⏳ Gemini כותב הסבר…</p>');
-      ctl = new AbortController();
+      var my = ctl = new AbortController();
       // מהיר: מודל בלי "חשיבה" ארוכה, והתשובה מוצגת תוך כדי כתיבה (streaming)
       // הסדר: מודל מהיר ומעודכן עם "חשיבה" מינימלית, ורק אם הוא לא זמין - הבא. מה שעבד נזכר לפעם הבאה.
       // (מודלי 2.5 פתוחים רק למי שכבר השתמש בהם; בלי הגבלת חשיבה המודל חושב הרבה לפני המילה הראשונה)
@@ -7215,15 +7228,15 @@ function amTestAfter(need, ids, done, nv){
         if(why !== 'STOP' && why !== 'MAX_TOKENS') skip(false) || (ti = TRY.length - 1);
         return go().then(null, function(e){ if(e && e.name === 'AbortError') throw e; cut = !before; return full; });
       }
-      function msgs(){ return base ? hist.concat([{role: 'model', parts: [{text: base}]}, {role: 'user', parts: [{text: 'התשובה שלך נקטעה באמצע. המשיכי אותה מיד אחרי השורה האחרונה שכתבת: בלי פתיחה, בלי לחזור על מה שכבר נכתב, באותו מספור ובאותם כללי כתיבה, עד הסוף. אם התשובה כבר שלמה ואין מה להוסיף - כתבי רק <END>.'}]}]) : hist; }
+      function msgs(){ var h = H.map(function(m){ return {role: m.role, parts: m.parts}; }); return base ? h.concat([{role: 'model', parts: [{text: base}]}, {role: 'user', parts: [{text: 'התשובה שלך נקטעה באמצע. המשיכי אותה מיד אחרי השורה האחרונה שכתבת: בלי פתיחה, בלי לחזור על מה שכבר נכתב, באותו מספור ובאותם כללי כתיבה, עד הסוף. אם התשובה כבר שלמה ואין מה להוסיף - כתבי רק <END>.'}]}]) : h; }
       function go(){
         var M = TRY[ti], acc = '', why = '', one = new AbortController(), late = false, stopAll = function(){ one.abort(); };
-        ctl.signal.addEventListener('abort', stopAll, {once: true});
+        my.signal.addEventListener('abort', stopAll, {once: true});
         var tm = setTimeout(function(){ late = true; one.abort(); }, ti === TRY.length - 1 ? 60000 : FIRST);   // לא התחיל לענות - עוברים למודל הבא
-        var fin = function(){ clearTimeout(tm); ctl.signal.removeEventListener('abort', stopAll); };
+        var fin = function(){ clearTimeout(tm); my.signal.removeEventListener('abort', stopAll); };
         return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + M.m + ':streamGenerateContent?alt=sse', {method: 'POST', signal: one.signal,
           headers: {'content-type': 'application/json', 'x-goog-api-key': key},
-          body: JSON.stringify({systemInstruction: {parts: [{text: SYS}]}, contents: msgs(), generationConfig: M.g})})
+          body: JSON.stringify({systemInstruction: {parts: [{text: SYS(rec.course)}]}, contents: msgs(), generationConfig: M.g})})
         .then(function(r){
           if(r.ok && r.body && r.body.getReader){
             var rd = r.body.getReader(), dec = new TextDecoder(), buf = '';
@@ -7250,7 +7263,7 @@ function amTestAfter(need, ids, done, nv){
           });
         }).then(function(t){ fin(); return check(t, why); }, function(e){
           fin();
-          if(ctl.signal.aborted) throw {name: 'AbortError'};
+          if(my.signal.aborted) throw {name: 'AbortError'};
           if(e && e.m) throw e;
           if(acc) return check(acc, why);                       // נקטע באמצע - ממשיכים מהמקום שנעצר
           if(!late && !(e && e.next) && navigator.onLine === false) throw {m: 'אין חיבור לאינטרנט. נסי שוב.'};
@@ -7259,23 +7272,96 @@ function amTestAfter(need, ids, done, nv){
         });
       }
       go().then(function(t){
-        hist.push({role: 'model', parts: [{text: t}]}); wait.classList.remove('xa-wait');
-        var paintEnd = function(){ show(wait, t, cut); if(!cut) return;
-          wait.insertAdjacentHTML('beforeend', '<p class="xa-cont">⚠️ Google הפסיק לענות באמצע.</p><p><button type="button" class="xa-key">להמשיך את ההסבר</button></p>');
-          wait.querySelector('.xa-key').addEventListener('click', function(){ if(busy) return; this.parentNode.remove(); hist.push({role: 'user', parts: [{text: 'ההסבר נקטע באמצע. המשיכי אותו מהמקום שבו נעצר, בלי לחזור על מה שכבר נכתב.'}]}); send(); }); };
-        paintEnd(); loadTex().then(paintEnd);
+        var A = {role: 'model', parts: [{text: t}]}; if(cut) A.cut = 1;
+        H.push(A); keep(C); wait.classList.remove('xa-wait'); answer(wait, A, C); loadTex().then(function(){ answer(wait, A, C); });
       }, function(e){
-        hist.pop(); if(e && e.name === 'AbortError'){ wait.remove(); return; }
-        wait.classList.remove('xa-wait'); wait.innerHTML = '<p>⚠️ ' + esc(e && e.m || 'אין חיבור לאינטרנט. נסי שוב.') + '</p>';
-      }).then(function(){ clearInterval(clock); busy = false; form.querySelector('button').disabled = false; });
+        if(e && e.name === 'AbortError'){ wait.remove(); return; }
+        wait.classList.remove('xa-wait'); wait.innerHTML = '<p>⚠️ ' + esc(e && e.m || 'אין חיבור לאינטרנט. נסי שוב.') + '</p>'; retry(wait);
+      }).then(function(){ clearInterval(clock); if(ctl !== my) return; busy = false; form.querySelector('button').disabled = false; });
     }
+    // תשובה של Gemini; אם היא נקטעה והיא האחרונה - כפתור להמשיך אותה
+    function answer(el, A, C){
+      show(el, A.parts[0].text, !!A.cut); if(!A.cut || C.h[C.h.length - 1] !== A) return;
+      el.insertAdjacentHTML('beforeend', '<p class="xa-cont">⚠️ Google הפסיק לענות באמצע.</p><p><button type="button" class="xa-key">להמשיך את ההסבר</button></p>');
+      el.querySelector('.xa-key').addEventListener('click', function(){ if(busy) return; this.parentNode.remove(); hist.push({role: 'user', hid: 1, parts: [{text: 'ההסבר נקטע באמצע. המשיכי אותו מהמקום שבו נעצר, בלי לחזור על מה שכבר נכתב.'}]}); send(); });
+    }
+    function retry(el){
+      el.insertAdjacentHTML('beforeend', '<p><button type="button" class="xa-key">לנסות שוב</button></p>');
+      el.querySelector('.xa-key').addEventListener('click', function(){ if(busy) return; el.remove(); send(); });
+    }
+
+    // ---------- היסטוריית השיחות: נשמרת בדפדפן (IndexedDB, כדי לא לתפוס מהמקום של הסימונים), משותפת לשני הקורסים ----------
+    var rec = null, HERE = location.pathname.split('/').filter(Boolean)[0] || '', DB = null;
+    function db(){ return DB || (DB = new Promise(function(ok, no){ var q = indexedDB.open('amChats_v1', 1);
+      q.onupgradeneeded = function(){ q.result.createObjectStore('c', {keyPath: 'id'}); }; q.onsuccess = function(){ ok(q.result); }; q.onerror = function(){ DB = null; no(q.error); }; })); }
+    function tx(mode, f){ return db().then(function(d){ return new Promise(function(ok, no){ var t = d.transaction('c', mode), r = f(t.objectStore('c')); t.oncomplete = function(){ ok(r && r.result); }; t.onerror = t.onabort = function(){ no(t.error); }; }); }); }
+    function keep(C){ if(!C || C.gone) return; C.t = Date.now();
+      tx('readwrite', function(o){ return o.put(JSON.parse(JSON.stringify(C))); }).catch(function(){ info.classList.add('is-bad'); info.textContent = '⚠️ הדפדפן לא הצליח לשמור את השיחה הזאת (חלון פרטי, או שאין מקום).'; }); }
+    function drop(id){ if(rec && rec.id === id){ rec.gone = 1; if(ctl && busy) ctl.abort(); } return tx('readwrite', function(o){ return o.delete(id); }); }
+    var box = modal.querySelector('.xa-hist'), info = modal.querySelector('.xa-info'), qd = modal.querySelector('.xa-quote'), old = modal.querySelector('.xa-old'), H1 = modal.querySelector('#xaH');
+    // מחיקה בשתי לחיצות, כדי שלא יימחק בטעות
+    function sure(b, ask, f){ var t0 = b.textContent, tm; b.addEventListener('click', function(e){ e.stopPropagation(); if(b.dataset.sure){ clearTimeout(tm); f(); return; }
+      b.dataset.sure = '1'; b.textContent = ask; tm = setTimeout(function(){ delete b.dataset.sure; b.textContent = t0; }, 5000); }); }
+    function mk(tag, cls, txt){ var e = document.createElement(tag); if(tag === 'button') e.type = 'button'; e.className = cls; if(txt) e.textContent = txt; return e; }
+    function when(t){ var d = new Date(t), n = new Date(), p = function(x){ return ('0' + x).slice(-2); }, h = d.getHours() + ':' + p(d.getMinutes()), y = new Date(n); y.setDate(n.getDate() - 1);
+      return (d.toDateString() === n.toDateString() ? 'היום' : d.toDateString() === y.toDateString() ? 'אתמול' : d.getDate() + '.' + (d.getMonth() + 1) + (d.getFullYear() === n.getFullYear() ? '' : '.' + d.getFullYear())) + ' ' + h; }
+    function mode(list){ modal.classList.toggle('is-list', list); H1.textContent = list ? '🕘 השיחות שלי עם Gemini' : '✨ הסבר מ-Gemini'; old.hidden = list; }
+    function open(){ modal.hidden = false; document.body.classList.add('xa-open'); }
+    function list(msg){
+      mode(true); open(); box.textContent = 'טוען…'; modal.querySelector('.xa-body').scrollTop = 0;
+      tx('readonly', function(o){ return o.getAll(); }).then(function(all){
+        all.sort(function(a, b){ return b.t - a.t; }); box.textContent = '';
+        if(msg) box.appendChild(mk('p', 'xa-hint', msg)).setAttribute('role', 'status');
+        if(!all.length){ box.appendChild(mk('p', 'xa-hint', 'אין שיחות שמורות. מסמנים קטע לא ברור במדריך, לוחצים "✨ להסביר לי את מה שסימנתי", והשיחה תישמר כאן לבד.')); return; }
+        box.appendChild(mk('p', 'xa-hint', 'לחיצה על שיחה פותחת אותה, ואפשר להמשיך לשאול. השיחות שמורות רק בדפדפן הזה.'));
+        all.forEach(function(C){
+          var row = mk('div', 'xa-row'), b = mk('button', 'xa-go'), q = C.h[0] && C.h[0].q;
+          b.innerHTML = '<b>' + (q ? esc(q) : 'הסבר: ' + ltr((C.text || '').replace(/\s+/g, ' ').slice(0, 90))) + '</b><small>' + esc((C.course ? C.course + ' · ' : '') + C.title) + '</small><small>' + esc(when(C.t)) + '</small>';
+          b.addEventListener('click', function(){ resume(C); });
+          var x = mk('button', 'xa-tb xa-del', '🗑 מחיקה'); x.setAttribute('aria-label', 'מחיקת השיחה: ' + (q || C.title));
+          sure(x, 'למחוק?', function(){ drop(C.id).then(function(){ list('✓ השיחה נמחקה.'); }); });
+          row.appendChild(b); row.appendChild(x); box.appendChild(row);
+        });
+        var z = mk('button', 'xa-tb xa-del xa-all', '🗑 מחיקת כל השיחות'); box.appendChild(z);
+        sure(z, 'למחוק את כל ' + all.length + ' השיחות? לחיצה נוספת מאשרת', function(){ if(rec) rec.gone = 1; if(ctl && busy) ctl.abort(); tx('readwrite', function(o){ return o.clear(); }).then(function(){ list('✓ כל השיחות נמחקו.'); }); });
+      }).catch(function(){ box.textContent = 'הדפדפן לא מאפשר לשמור שיחות (למשל בחלון פרטי).'; });
+    }
+    function head(C){       // מאיפה השיחה + קישור לסעיף + מחיקה
+      info.textContent = ''; info.classList.remove('is-bad');
+      var a = mk('a', '', (C.site === HERE ? '' : C.course + ' · ') + C.title); a.href = (C.site === HERE ? '' : '../' + C.site + '/') + '#' + C.sec; a.addEventListener('click', close); info.appendChild(a);
+      var x = mk('button', 'xa-tb xa-del', '🗑 מחיקה'); sure(x, 'למחוק את השיחה?', function(){ drop(C.id).then(function(){ list('✓ השיחה נמחקה.'); }); }); info.appendChild(x);
+    }
+    function resume(C){
+      if(rec && rec.id === C.id && !rec.gone){ mode(false); chat.lastElementChild && chat.lastElementChild.scrollIntoView({block: 'start'}); return; }      // כבר פתוחה (אולי עוד נכתבת)
+      if(ctl && busy) ctl.abort(); busy = false; sub.disabled = false;
+      rec = C; hist = C.h; first = ''; mode(false); head(C); modal.classList.remove('xa-ask');
+      if(C.html) qd.innerHTML = C.html; else qd.textContent = C.text;
+      inp.value = ''; inp.placeholder = 'אפשר להמשיך לשאול כאן'; sub.textContent = 'לשאול'; chat.innerHTML = '';
+      loadTex().then(function(){
+        if(rec !== C) return; chat.innerHTML = ''; var last = null;
+        C.h.forEach(function(m){ if(m.role === 'user'){ if(m.q) last = bubble('xa-me', '<p dir="auto">' + esc(m.q) + '</p>'); } else { last = bubble('xa-ai', ''); answer(last, m, C); } });
+        if(C.h.length && C.h[C.h.length - 1].role === 'user'){ last = bubble('xa-ai', '<p>על השאלה הזאת עוד לא התקבלה תשובה.</p>'); retry(last); }
+        if(last) last.scrollIntoView({block: 'start'});
+      });
+    }
+    old.addEventListener('click', function(){ list(); });
+    // כניסה לשיחות גם בלי לסמן קטע: מהתפריט, מסרגל הכלים ומהחלון של החיפוש החכם
+    [].forEach.call(document.querySelectorAll('button.ai-open-btn, .am-rail .rail-btn[data-ai-open], #aiOverlay .ai-sub'), function(n){
+      var b = mk('button', n.classList.contains('ai-sub') ? 'xa-tb xa-from' : n.className, ''), li = n.parentNode.localName === 'li' ? n.parentNode : null;
+      b.innerHTML = '<span aria-hidden="true">🕘</span> השיחות שלי עם Gemini';
+      b.addEventListener('click', function(){ var o = document.getElementById('aiClose'), ov = document.getElementById('aiOverlay'), mt = document.getElementById('menuToggle'); if(ov && !ov.hidden && o) o.click(); if(mt) mt.checked = false; list(); });
+      if(li){ var l2 = document.createElement('li'); l2.appendChild(b); li.insertAdjacentElement('afterend', l2); } else n.insertAdjacentElement('afterend', b);
+    });
     btn.addEventListener('click', function(){
       if(!picked) return;
       var p = picked; btn.hidden = true; loadTex();
-      var qd = modal.querySelector('.xa-quote'); qd.innerHTML = ''; qd.appendChild(p.frag);
-      chat.innerHTML = ''; hist = [];
+      if(ctl && busy) ctl.abort(); busy = false; sub.disabled = false; mode(false);
+      qd.innerHTML = ''; [].forEach.call(p.frag.querySelectorAll('annotation, button, input, script'), function(x){ x.remove(); }); [].forEach.call(p.frag.querySelectorAll('[id]'), function(x){ x.removeAttribute('id'); });
+      qd.appendChild(p.frag); var qh = qd.innerHTML;
+      chat.innerHTML = ''; hist = []; info.textContent = ''; info.classList.remove('is-bad');
+      rec = {id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), site: HERE, course: DATA.name || '', sec: p.w.h3.id, title: p.w.h3.textContent.trim(), text: p.text, html: qh.length < 60000 ? qh : '', h: hist};
       first = 'ההקשר מהמדריך:\n' + context(p.w) + '\n\nהקטע שהסטודנטית סימנה ולא מבינה:\n«' + p.text + '»\n\n';
-      modal.hidden = false; document.body.classList.add('xa-open'); inp.value = '';
+      open(); inp.value = '';
       modal.classList.add('xa-ask'); inp.placeholder = 'מה לא ברור לך כאן?'; sub.textContent = 'לשלוח';
       chat.innerHTML = '<p class="xa-hint">✍️ כתבי למטה מה בדיוק לא ברור לך בקטע הזה, ו-Gemini יענה על השאלה שלך. אפשר גם לשלוח בלי לכתוב - ותקבלי הסבר כללי של הקטע.</p>';
       try { window.getSelection().removeAllRanges(); } catch(e){}
@@ -7287,14 +7373,17 @@ function amTestAfter(need, ids, done, nv){
       if(!hist.length && first){
         chat.innerHTML = '';
         if(q) bubble('xa-me', '<p dir="auto">' + esc(q) + '</p>');
-        hist.push({role: 'user', parts: [{text: first + (q ? 'השאלה שלה על הקטע: ' + q + '\nעני בדיוק על מה שהיא שואלת.' : 'הסבירי לה את הקטע הזה.')}]});
+        hist.push({role: 'user', q: q, parts: [{text: first + (q ? 'השאלה שלה על הקטע: ' + q + '\nעני בדיוק על מה שהיא שואלת.' : 'הסבירי לה את הקטע הזה.')}]});
         inp.value = ''; modal.classList.remove('xa-ask');
         inp.placeholder = 'עוד לא ברור? אפשר לשאול כאן שאלת המשך'; sub.textContent = 'לשאול';
-        send(); return;
+        send(); if(rec.h.length) head(rec); return;
       }
       if(!q) return;
+      if(!hist.length) return;
+      var lm = hist[hist.length - 1];      // השאלה הקודמת נשארה בלי תשובה - שולחים את שתיהן יחד
+      if(lm.role === 'user'){ lm.parts[0].text += '\n\nועוד שאלה: ' + q; lm.q = (lm.q ? lm.q + '\n' : '') + q; bubble('xa-me', '<p dir="auto">' + esc(q) + '</p>'); inp.value = ''; send(); return; }
       bubble('xa-me', '<p dir="auto">' + esc(q) + '</p>'); inp.value = '';
-      hist.push({role: 'user', parts: [{text: q}]}); send();
+      hist.push({role: 'user', q: q, parts: [{text: q}]}); send();
     });
   })();
 
