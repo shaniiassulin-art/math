@@ -178,7 +178,7 @@ math[display=block]{ font-size:1.08em; }
 .ai-setup,.ai-result,.plt-q,.xa-msg{ border:1px solid var(--am-line)!important; border-radius:var(--am-r-surf)!important; background:#FFFFFF!important; }
 .xa-me{ background:var(--am-active)!important; border-color:transparent!important; }
 .xa-quote{ border-inline-start:3px solid var(--am-line-2)!important; background:#F8FAFB!important; color:var(--am-ink-2)!important; }
-.ai-go,.pl-btn,.plt-send,.xa-btn,.xa-ask button{ background:var(--am-action)!important; color:#FFFFFF!important; border:1px solid var(--am-action)!important; font-weight:600!important; }
+.ai-go,.pl-btn,.plt-send,.xa-btn,.xa-ask .xa-more button{ background:var(--am-action)!important; color:#FFFFFF!important; border:1px solid var(--am-action)!important; font-weight:600!important; }
 .ai-go:hover,.pl-btn:hover,.plt-send:hover{ background:var(--am-brand)!important; }
 .ai-stop,.ai-close,.rv-back,.rv-all,.files-back,.plt-x,.xa-x,.fsv-x,.plt-upbtn,.file-open,.file-jump,.pl-file,.pl-test-btn{ background:#FFFFFF!important; color:var(--am-action)!important; border:1px solid var(--am-line-2)!important; }
 .ai-stop:hover,.rv-back:hover,.rv-all:hover,.files-back:hover,.file-open:hover,.file-jump:hover,.pl-file:hover,.pl-test-btn:hover{ background:var(--am-active)!important; }

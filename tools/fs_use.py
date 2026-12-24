@@ -83,7 +83,7 @@ OV = {'S': {
   'ex1-s1#3': 'mod_def', 'ex1-s3-q6#1': 'mod_conj', 'ex1-s3-q6#5': 'conj_quot', 'ex1-s7#2': 'mod_quot mod_prod', 'ex1-s7-q2#1': 'mod_prod', 'ex1-s7-q3#4': 'mod_quot mod_prod', 'ex1-s7-q4#4': 'mod_quot mod_prod', 'ex1-s7-q5#3': 'mod_def',
   'ex1-s8-q2#1': 'mod_prod mod_conj', 'ex1-s8-q3#1': 'conj_re', 'ex1-s8#1': 'conj_im', 'ex1-s8-q5#4': 'conj_quot', 'ex1-s8-q5#5': 'conj_re', 'ex1-s9-q3#2': 'mod_def', 'ex1-s9-q4#1': 'mod_conj', 'ex1-s10#1': 'mod_prod', 'ex1-s10-q2#1': 'mod_prod', 'ex1-s10-q3#1': 'mod_conj',
   'ex1-s12#2': 'pol_r', 'ex1-s12#3': 'pol_t', 'ex1-s12-q4#2': 'pol_r pol_t', 'ex1-s12-q5#2': 'pol_r', 'ex1-s12-q5#3': 'pol_t', 'ex1-s12-q6#1': 'pol_r', 'ex1-s12-q6#2': 'pol_t', 'ex1-s12-q7#2': 'pol_r', 'ex1-s12-q7#3': 'pol_t', 'ex1-s12-q8#2': 'pol_r', 'ex1-s12-q8#3': 'pol_t',
-  'ex4-s1-q2#3': '', 'ex9-s4#1': '', 'ex2-s3#2': 'pol_r pol_t', 'ex2-s3#3': 'mod_quot arg_q', 'ex2-s5#2': 'pol_t pol', 'ex4-s6#2': 't_prod t_sum t_lam', 'ex6-s1-q2#3': 't_prod inv_t',
+  'ex4-s1-q2#4': 't_prod', 'ex7-s4#4': 'det_thm inv_row', 'ex9-s4#1': '', 'ex2-s3#2': 'pol_r pol_t', 'ex2-s3#3': 'mod_quot arg_q', 'ex2-s5#2': 'pol_t pol', 'ex4-s6#2': 't_prod t_sum t_lam', 'ex6-s1-q2#3': 't_prod inv_t',
   'ex7-s2#2': 'det_t', 'ex7-s3#1': 'det_prod det_lam det_inv', 'ex7-s3-q2#2': 'det_prod det_lam', 'ex8-s1#1': 'sub1 sub2', 'ex8-s3#1': 'sub1', 'ex8-s3#2': 'sub2', 'ex10-s3#1': 'rank_def',
   'ex11-s1#2': 'det_thm rank_reg', 'ex11-s1-q4#1': 'det_thm rank_reg', 'ex11-s1-q4#2': 'rank_reg det_thm', 'ex11-s2-q2#3': 'rank_reg det_prod', 'ex11-s2-q2#6': 'det_t det_lam', 'ex11-s3-q3#2': 'vl', 'ex11-s4-q2#1': 'ev dg', 'ex11-s4-q3#1': 'ev dg', 'ex11-s5#2': 'dg', 'ex11-s5-q2#2': 'dg', 'ex11-s5-q3#2': 'dg',
   'ex11-s6#1': 'det_t pa', 'ex11-s6-q2#3': 'det_prod', 'rv-B6a#1': 'sub1 t_sum t_lam', 'rv-A6a#1': 'sub1 sub2', 'rv-Am2#2': 'det_prod det_lam', 'rv-Am4#1': 'det_lam', 'rv-Bm5#1': 'det_prod det_lam det_t', 'rv-S3b#3': 'det_t det_lam', 'rv-Am3#2': 'map_dim', 'rv-Sm1#1': 'mod_prod mod_def',
@@ -110,6 +110,20 @@ rv-21A-m1#1:dp d_a|rv-21A-8#1:chain|rv-21A-8#2:mono|rv-21A-10#3:lhop|rv-21A-11#2
 rv-23A-7a#2:dq|rv-23A-7b#1:asym|rv-23A-7b#2:asym|rv-23A-9b#2:cmp1 pint|rv-23A-10#2:i_ln i_atan|rv-23B-m4#2:i_pow nl|rv-23B-7#3:asym|rv-23B-8b#2:i_ln i_atan|rv-23B-9#1:dq|rv-23B-9#2:lhop|rv-23B-10#1:e0|rv-24A-1#1:sin lhop|rv-24A-2a#1:ivt|rv-24A-2a#2:mono|rv-24A-3a#1:dsin mono|rv-24S-2#1:mono
 rv-25A-1b#3:i_ln i_atan|rv-25A-m2#1:chain|rv-25A-m6#1:asym|rv-25A-x#1:lhop|rv-26Q-m5#3:tang|rv-26Q-m8#1:dp mono|rv-27Q-m3#1:dp mono|rv-27M-m4#2:mono|rv-27M-m6#2:asym|rv-27M-m6#3:asym|rv-25B-1#1:lhop|rv-25B-1#2:chain dp mono|rv-25B-1#3:tang|rv-25B-2b#2:subst|rv-25B-2b#3:i_ln i_atan|rv-25B-3#2:asym
 rv-26A-2a#2:mono|rv-26A-2b#3:i_ln i_pow|rv-26A-3b#1:chain dp mono|rv-26A-m2#1:tang|rv-26A-m3#1:conv|rv-26A-m5#1:sin|rv-26B-1b#2:conv|rv-26B-2#2:asym|rv-26B-2#3:mono|rv-27S-3b#1:mono'''.replace('\n', '|').split('|'))
+assert all(j in CAT['C' if g == 'C' else 'A'] for g, o in OV.items() for v in o.values() for j in v.split())
+# השאלות שהושלמו מהקבצים (samples/full_*.py): הנוסחאות כתובות ליד כל שאלה
+def _full():
+    import importlib, json, os, sys
+    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'samples'); sys.path.insert(0, d)
+    base = json.load(open(os.path.join(d, 'base_n.json')))
+    for g, k, f in (('C', 'C', 'full_c'), ('S', 'A', 'full_a')):
+        for sid, qs in importlib.import_module(f).A.items():
+            for n, q in enumerate(qs, base[k].get(sid, 0) + 1):
+                x = sid if n == 1 else f'{sid}-q{n}'
+                for i in range(1, len(q['steps']) + 1): OV[g][f'{x}#{i}'] = q.get('fs', {}).get(i, '')
+
+
+_full()
 assert all(j in CAT['C' if g == 'C' else 'A'] for g, o in OV.items() for v in o.values() for j in v.split())
 GRP = {'algebra-solutions': 'S', 'algebra-theory': 'T', 'calculus-1': 'C'}
 _cache = {}

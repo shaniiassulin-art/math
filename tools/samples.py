@@ -240,6 +240,7 @@ def tips_block(items):
 _os = importlib.util.spec_from_file_location('official_graphs', os.path.join(HERE, 'samples', 'official_graphs.py'))
 OG = importlib.util.module_from_spec(_os); _os.loader.exec_module(OG)     # הגרפים מקובצי הפתרון הרשמיים
 import sample_src   # noqa: E402  איזה תרגיל, שאלה וסעיף + קישור לקובץ
+FULL = {'calculus-1': 'full_c', 'algebra-solutions': 'full_a'}
 SITE = ['']          # האתר שנבנה עכשיו
 
 
@@ -260,7 +261,7 @@ def norm_src(src):
         rest = 'תזכורת טריגונומטריה'
     elif rest.startswith('התרגיל בסוף'):
         rest = 'סוף המצגת'
-    rest = re.sub(r'(שאלה \d+)\s*\(([א-ת]),\s*([א-ת])\)', r'\1\2-\3', rest)
+    rest = re.sub(r'(שאלה \d+)\s*\(([א-ת]),\s*([א-ת])\)', lambda m: f'{m[1]}{m[2]}-{m[3]}' if 'אבגדהוזחטי'.find(m[3]) - 'אבגדהוזחטי'.find(m[2]) == 1 else m[0], rest)
     if sl:
         ch = re.search(r'פרק \d+', t)
         rest = (ch.group(0) + ' · ' if ch else '') + sl.group(1).strip()
@@ -1040,6 +1041,12 @@ def apply(site, page):
     spec = importlib.util.spec_from_file_location(SITES[site], os.path.join(HERE, 'samples', SITES[site] + '.py'))
     mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
     data = mod.SAMPLES
+    if site in FULL:          # כל שאר השאלות שבקובצי התרגילים (full_*.py) - בסוף הנושא, כדי שהמספור הקיים לא ישתנה
+        fm = importlib.util.spec_from_file_location(FULL[site], os.path.join(HERE, 'samples', FULL[site] + '.py'))
+        import sys; sys.path.insert(0, os.path.join(HERE, 'samples'))
+        full = importlib.util.module_from_spec(fm); fm.loader.exec_module(full)
+        for sid, qs in full.A.items():
+            data[sid] = (data[sid] if isinstance(data[sid], list) else [data[sid]]) + qs
     tips = {}
     sp = os.path.join(HERE, 'samples', 'steps_' + SITES[site] + '.py')
     spec = importlib.util.spec_from_file_location('steps_' + SITES[site], sp)

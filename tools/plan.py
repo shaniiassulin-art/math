@@ -733,8 +733,12 @@ def why(text, label='למה לא חובה?'):
             f'<span class="pl-why-t"><b>לא חובה.</b> {bdi(t)}</span></details>')
 
 
+# שאלות החובה בלוח: אלה שהיו לפני שהושלמו כל שאלות הקבצים. השאר מופיעות באתר כתרגול נוסף, ולא מאריכות את הימים
+_BASE_N = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'samples', 'base_n.json')))
+
+
 def samples_plan(k, sid):
-    return samples_of(k, sid)[:2 if status(k, sid) == 'skip' else QCAP[prio_tier(k, sid)]]
+    return samples_of(k, sid)[:_BASE_N[k].get(sid, 0)][:2 if status(k, sid) == 'skip' else QCAP[prio_tier(k, sid)]]
 
 
 def r5(m): return -(-m // 5) * 5
@@ -1210,7 +1214,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261224G"
+THEME_V = "20261224I"
 
 
 def theme(page):

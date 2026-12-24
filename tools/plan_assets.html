@@ -1517,6 +1517,7 @@
     var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'xa-btn'; btn.hidden = true;
     btn.textContent = '✨ להסביר לי את מה שסימנתי'; document.body.appendChild(btn);
     var picked = null, tmr = 0;
+    function mathOf(n){ var e = n && (n.nodeType === 1 ? n : n.parentElement); return e && e.closest ? e.closest('math') : null; }
     function where(node){
       var el = node && (node.nodeType === 1 ? node : node.parentElement);
       if(!el || el.closest('.plan-section, .xa-modal, #aiOverlay, header, nav, .plt-modal, input, textarea')) return null;
@@ -1529,6 +1530,8 @@
       tmr = setTimeout(function(){
         var sel = window.getSelection(); if(!sel || sel.isCollapsed || !sel.rangeCount){ btn.hidden = true; return; }
         var r = sel.getRangeAt(0), w = where(r.commonAncestorContainer);
+        // סימון שמתחיל או נגמר באמצע נוסחה: לוקחים את הנוסחה השלמה, אחרת השבר נקרע והחלקים מוצגים לא במקום
+        r = r.cloneRange(); var m0 = mathOf(r.startContainer), m1 = mathOf(r.endContainer); if(m0) r.setStartBefore(m0); if(m1) r.setEndAfter(m1);
         var box = document.createElement('div'); box.appendChild(r.cloneContents()); [].forEach.call(box.querySelectorAll('.fs-tag, .fx-btn, .fx, .fs-use-a'), function(x){ x.remove(); });
         var t = text(box);
         if(!w || t.length < 2){ btn.hidden = true; return; }
@@ -1788,7 +1791,7 @@
       if(rec && rec.id === C.id && !rec.gone){ mode(false); chat.lastElementChild && chat.lastElementChild.scrollIntoView({block: 'start'}); return; }      // כבר פתוחה (אולי עוד נכתבת)
       if(ctl && busy) ctl.abort(); busy = false; sub.disabled = false;
       rec = C; hist = C.h; first = ''; mode(false); head(C); modal.classList.remove('xa-ask');
-      if(C.html) qd.innerHTML = C.html; else qd.textContent = C.text;
+      qd.innerHTML = C.html || ''; if(!C.html || [].some.call(qd.querySelectorAll('mrow, mfrac, mi, mo, mn, msup, msub, mover, msqrt'), function(x){ return !x.closest('math'); })) qd.textContent = C.text;
       inp.value = ''; inp.placeholder = 'אפשר להמשיך לשאול כאן'; sub.textContent = 'לשאול'; chat.innerHTML = '';
       loadTex().then(function(){
         if(rec !== C) return; chat.innerHTML = ''; var last = null;
