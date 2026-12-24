@@ -80,14 +80,15 @@ RULE = {'A': [
 
 # בחירה ידנית: {אתר: {'שאלה#שלב (מ-1)': 'מזהים'}}. S = אלגברה תרגול, T = אלגברה חומר, C = חדו״א. ריק = לא משתמשים בדף
 OV = {'S': {
-  'ex1-s1#3': 'mod_def', 'ex1-s3-q6#3': 'conj_quot', 'ex1-s7#2': 'mod_quot mod_prod', 'ex1-s7-q2#1': 'mod_prod', 'ex1-s7-q3#3': 'mod_quot mod_prod', 'ex1-s7-q4#2': 'mod_quot mod_prod', 'ex1-s7-q5#2': 'mod_def',
-  'ex1-s8-q2#1': 'mod_prod mod_conj', 'ex1-s8-q3#1': 'conj_re', 'ex1-s8#1': 'conj_im', 'ex1-s8-q5#2': 'conj_quot', 'ex1-s8-q5#3': 'conj_re', 'ex1-s9-q3#2': 'mod_def', 'ex1-s9-q4#1': 'mod_conj', 'ex1-s10#1': 'mod_prod', 'ex1-s10-q2#1': 'mod_prod', 'ex1-s10-q3#1': 'mod_conj',
+  'ex1-s1#3': 'mod_def', 'ex1-s3-q6#1': 'mod_conj', 'ex1-s3-q6#5': 'conj_quot', 'ex1-s7#2': 'mod_quot mod_prod', 'ex1-s7-q2#1': 'mod_prod', 'ex1-s7-q3#4': 'mod_quot mod_prod', 'ex1-s7-q4#4': 'mod_quot mod_prod', 'ex1-s7-q5#3': 'mod_def',
+  'ex1-s8-q2#1': 'mod_prod mod_conj', 'ex1-s8-q3#1': 'conj_re', 'ex1-s8#1': 'conj_im', 'ex1-s8-q5#4': 'conj_quot', 'ex1-s8-q5#5': 'conj_re', 'ex1-s9-q3#2': 'mod_def', 'ex1-s9-q4#1': 'mod_conj', 'ex1-s10#1': 'mod_prod', 'ex1-s10-q2#1': 'mod_prod', 'ex1-s10-q3#1': 'mod_conj',
   'ex1-s12#2': 'pol_r', 'ex1-s12#3': 'pol_t', 'ex1-s12-q4#2': 'pol_r pol_t', 'ex1-s12-q5#2': 'pol_r', 'ex1-s12-q5#3': 'pol_t', 'ex1-s12-q6#1': 'pol_r', 'ex1-s12-q6#2': 'pol_t', 'ex1-s12-q7#2': 'pol_r', 'ex1-s12-q7#3': 'pol_t', 'ex1-s12-q8#2': 'pol_r', 'ex1-s12-q8#3': 'pol_t',
   'ex4-s1-q2#3': '', 'ex9-s4#1': '', 'ex2-s3#2': 'pol_r pol_t', 'ex2-s3#3': 'mod_quot arg_q', 'ex2-s5#2': 'pol_t pol', 'ex4-s6#2': 't_prod t_sum t_lam', 'ex6-s1-q2#3': 't_prod inv_t',
   'ex7-s2#2': 'det_t', 'ex7-s3#1': 'det_prod det_lam det_inv', 'ex7-s3-q2#2': 'det_prod det_lam', 'ex8-s1#1': 'sub1 sub2', 'ex8-s3#1': 'sub1', 'ex8-s3#2': 'sub2', 'ex10-s3#1': 'rank_def',
   'ex11-s1#2': 'det_thm rank_reg', 'ex11-s1-q4#1': 'det_thm rank_reg', 'ex11-s1-q4#2': 'rank_reg det_thm', 'ex11-s2-q2#3': 'rank_reg det_prod', 'ex11-s2-q2#6': 'det_t det_lam', 'ex11-s3-q3#2': 'vl', 'ex11-s4-q2#1': 'ev dg', 'ex11-s4-q3#1': 'ev dg', 'ex11-s5#2': 'dg', 'ex11-s5-q2#2': 'dg', 'ex11-s5-q3#2': 'dg',
   'ex11-s6#1': 'det_t pa', 'ex11-s6-q2#3': 'det_prod', 'rv-B6a#1': 'sub1 t_sum t_lam', 'rv-A6a#1': 'sub1 sub2', 'rv-Am2#2': 'det_prod det_lam', 'rv-Am4#1': 'det_lam', 'rv-Bm5#1': 'det_prod det_lam det_t', 'rv-S3b#3': 'det_t det_lam', 'rv-Am3#2': 'map_dim', 'rv-Sm1#1': 'mod_prod mod_def',
  }, 'T': {
+  'ex4-s5#2': 'inv_row', 'ex5-s6-q2#1': 'det_thm', 'ex5-s6-q2#2': 'adj', 'ex9-s2#4': 'det_thm', 'ex11-s7#2': 'pa', 'ex11-s7#3': 'vl', 'ex11-s7#4': 'dg', 'ex11-s7#7': 'dg',
   'ex1-s10-q2#2': 'conj_sum conj_prod', 'ex1-s3-q3#1': 'conj_re', 'ex1-s3-q3#2': 'conj_re', 'ex1-s4#1': 'mod_def', 'ex1-s4-q2#3': 'mod_def', 'ex2-s7-q2#1': 'tr_sum', 'ex2-s7-q4#2': 'tr_t', 'ex2-s7-q5#2': 'tr_ab',
   'ex4-s2-q2#2': 'inv_prod', 'ex4-s2-q2#3': 'inv_lam', 'ex5-s4#1': 'det_lam det_t det_inv', 'ex6-s6#1': 'sub1 sub2', 'ex11-s1#1': 'pa ev',
  }, 'C': {
@@ -98,7 +99,7 @@ OV = {'S': {
   'rv-26Q-m7#2': '', 'rv-27M-m5#1': 'e0', 'rv-26B-m5#1': 'e0', 'rv-21A-m3#1': 'dp chain leib', 'rv-22A-m1#1': 'lhop leib', 'rv-23A-m2#1': 'leib', 'rv-25A-m4#1': 'lhop leib', 'rv-25B-m6#1': 'leib', 'rv-26A-m6#1': 'leib mono', 'rv-26B-1b#1': 'leib',
  }}
 # השלבים שעברתי עליהם ידנית: היישום עצמו של הנוסחה, ולא רק השלב שמזכיר אותה
-OV['S'].update(x.split(':') for x in '''ex1-s2-q2#3:mod_prod mod_def|ex1-s5-q4#4:mod_def|ex1-s7#3:mod_def|ex1-s7-q2#2:mod_def|ex1-s7-q4#3:mod_def|ex1-s8#2:conj_quot conj_sum|ex1-s8-q3#2:conj_quot|ex1-s8-q5#4:mod_conj|ex1-s9-q4#2:mod_conj|ex1-s10#3:pol|ex1-s10-q2#3:pol|ex1-s10-q3#2:conj_quot
+OV['S'].update(x.split(':') for x in '''ex1-s2-q2#3:mod_prod mod_def|ex1-s5-q4#4:mod_def|ex1-s7#3:mod_def|ex1-s7-q2#2:mod_def|ex1-s7-q4#5:mod_def|ex1-s8#2:conj_quot conj_sum|ex1-s8-q3#2:conj_quot|ex1-s8-q5#1:mod_conj|ex1-s8-q5#2:mod_conj|ex1-s8-q5#6:|ex1-s9-q4#2:mod_conj|ex1-s10#3:pol|ex1-s10-q2#3:pol|ex1-s10-q3#2:conj_quot
 ex1-s12#5:pol|ex1-s12-q2#1:pol_r|ex1-s12-q3#1:pol_r|ex1-s12-q2#2:pol|ex1-s12-q3#2:pol|ex1-s12-q4#3:pol|ex1-s12-q5#4:pol|ex1-s12-q6#3:pol|ex1-s12-q7#4:pol|ex1-s12-q8#4:pol|ex1-s13#3:pol|ex1-s13-q2#1:pol_r pol_t|ex1-s13-q3#1:pol_r pol_t
 ex2-s1#2:arg_p|ex2-s1-q3#1:pol|ex2-s1-q4#1:pol_r pol_t|ex2-s1-q5#1:pol_r pol_t|ex2-s2#3:pol_r pol_t|ex2-s2-q2#2:pol|ex2-s3-q2#1:pol|ex2-s3-q4#1:arg_q|ex2-s5-q2#1:pol_r pol_t|ex2-s5-q2#4:arg_p|ex2-s8#2:mod_conj|ex2-s8#3:conj_im conj_quot
 ex8-s1#2:sub1|ex8-s1#4:sub2|ex8-s2#2:sub1|ex8-s2#3:sub1|ex8-s2#4:sub1|ex11-s1#3:det_thm rank_reg|ex11-s3#2:dg|ex11-s3#3:vl|ex11-s3#4:vl|ex11-s3-q2#1:ev|ex11-s3-q2#2:vl dg|ex11-s3-q2#4:vl|ex11-s3-q2#5:dg|ex11-s3-q3#3:vl dg|ex11-s3-q3#4:vl dg|ex11-s3-q4#3:dg
