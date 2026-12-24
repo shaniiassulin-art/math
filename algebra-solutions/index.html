@@ -5501,6 +5501,10 @@ try {
   .pl-dd{ color:var(--ink-soft, #344054); font-variant-numeric:tabular-nums; }
   .pl-badge{ margin-inline-start:auto; font-size:.8rem; font-weight:800; padding:2px 10px; border-radius:6px; }
   .pl-badge:empty{ display:none; }
+  .pl-cnt{ display:flex; flex-wrap:wrap; gap:8px 24px; padding:12px 14px 0; font-size:.95rem; line-height:1.5; }
+  .pl-cnt[hidden]{ display:none; }
+  .pl-cnt b{ font-weight:800; }
+  .pl-cnt .all{ color:#24533F; }
   .pl-day.is-today{ border-color:var(--pl); box-shadow:0 0 0 3px var(--pl-soft); }
   .pl-day.is-today .pl-badge{ background:var(--pl); color:#fff; }
   .pl-day.is-done .pl-badge{ background:#EFF6F1; color:#24533F; }
@@ -6251,6 +6255,26 @@ function amTestAfter(need, ids, done, nv){
   }
   // מה נספר: כל סעיף בנפרד, ושאר המשימות (חימום, מבחן); משימת "ללמוד" עצמה לא נספרת פעמיים
   function countables(root){ return [].slice.call(root.querySelectorAll('.pl-task:not(.pl-opt):not(.pl-gone):not(.pl-cont), li.pl-sec')).filter(function(li){ return !isLearnParent(li) && !li.dataset.nv; }); }   // סעיף שלא הופיע באף מבחן הוא רשות ולא נספר
+  // בראש כל יום: כמה משימות יש בכל קורס וכמה מהן הושלמו באותו יום. מה שהיה ביום ועבר הלאה נספר כמשימה שלא הושלמה בו
+  var DATES = days.map(function(d){ return d.dataset.date; });
+  function onDay(li, date){
+    if(!isDone(li)) return false;
+    var v = done[li.dataset.id]; if(li.dataset.test || typeof v !== 'string' || v <= date) return true;
+    return DATES.filter(function(x){ return x <= v; }).pop() === date;      // סומן ביום בלי לוח (שישי, שבת) - שייך ליום הלמידה שלפניו
+  }
+  function counts(d){
+    var c = {C: [0, 0], A: [0, 0]}, of = function(li){ return li._k || li.closest('[data-s]').dataset.s; };
+    countables(d).forEach(function(li){ var x = c[of(li)]; x[1]++; if(onDay(li, d.dataset.date)) x[0]++; });
+    [].forEach.call(d.querySelectorAll('li.pl-gsec, .pl-gtest'), function(li){ if(!li.dataset.nv) c[of(li)][1]++; });
+    return c;
+  }
+  function paintCount(d){
+    var el = d.querySelector('.pl-cnt'), c = counts(d);
+    if(!el){ el = document.createElement('div'); el.className = 'pl-cnt'; d.querySelector('.pl-dh').insertAdjacentElement('afterend', el); }
+    el.innerHTML = ['C', 'A'].filter(function(k){ return c[k][1]; }).map(function(k){ var n = c[k][0], t = c[k][1];
+      return '<span' + (n === t ? ' class="all"' : '') + '>' + (k === 'C' ? '📈 ' : '🧮 ') + NAMES[k] + ': <b>' + (n === t ? '✓ ' : '') + 'הושלמו ' + n + ' מתוך ' + t + '</b> ' + (t === 1 ? 'משימה' : 'משימות') + '</span>'; }).join('');
+    el.hidden = !el.innerHTML;
+  }
   var empty = document.createElement('p'); empty.className = 'pl-empty'; empty.hidden = true;
   sec.querySelector('.pl-tools').insertAdjacentElement('afterend', empty);
   function fmtDate(ts){ var d = new Date(ts); return d.getDate() + '.' + (d.getMonth() + 1); }
@@ -6270,6 +6294,7 @@ function amTestAfter(need, ids, done, nv){
     secItems.forEach(function(li){ var on = !!done[li.dataset.id]; li.classList.toggle('done', on); li.querySelector('.pl-cb-s input').checked = on; });
     countables(sec).forEach(function(li){ var s = li.classList.contains('pl-sec') ? li._k : li.closest('[data-s]').dataset.s; tot[s]++; if(isDone(li)) ok[s]++; });
     days.forEach(function(d){
+      paintCount(d);
       var all = countables(d), n = all.filter(isDone).length;
       var gh = d.querySelectorAll('li.pl-gsec, .pl-gtest').length;
       var full = n === all.length && !gh, past = d.dataset.date < today, now = d.dataset.date === today;
