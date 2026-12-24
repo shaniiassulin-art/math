@@ -1041,11 +1041,15 @@ def apply(site, page):
     spec = importlib.util.spec_from_file_location(SITES[site], os.path.join(HERE, 'samples', SITES[site] + '.py'))
     mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
     data = mod.SAMPLES
+    def sp(o):            # "\\ " לפני חץ או אחריו נשבר כשהשורה מתפצלת בטלפון - רווח רגיל של MathML במקומו
+        if isinstance(o, str): return o.replace(r'\ \Rightarrow', r'\;\Rightarrow').replace(r'\Rightarrow\ ', r'\Rightarrow\;')
+        return type(o)(map(sp, o)) if isinstance(o, (list, tuple)) else {k: sp(v) for k, v in o.items()} if isinstance(o, dict) else o
+    data = sp(dict(data))
     if site in FULL:          # כל שאר השאלות שבקובצי התרגילים (full_*.py) - בסוף הנושא, כדי שהמספור הקיים לא ישתנה
         fm = importlib.util.spec_from_file_location(FULL[site], os.path.join(HERE, 'samples', FULL[site] + '.py'))
         import sys; sys.path.insert(0, os.path.join(HERE, 'samples'))
         full = importlib.util.module_from_spec(fm); fm.loader.exec_module(full)
-        for sid, qs in full.A.items():
+        for sid, qs in sp(full.A).items():
             data[sid] = (data[sid] if isinstance(data[sid], list) else [data[sid]]) + qs
     tips = {}
     sp = os.path.join(HERE, 'samples', 'steps_' + SITES[site] + '.py')

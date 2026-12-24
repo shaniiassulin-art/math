@@ -95,9 +95,9 @@ def card(g):
     st, fs = [], {}
     for i, n in enumerate(g, 1):
         f, d, t, ls, r, ids = Q[n]; s = sol(n)
-        st.append((f'שאלה {n} - {t}', [rf'$$\int{f}\,d{d}$$'] + ls + [rf'$$={r}+C$$'] + ([f'בקובץ הפתרון זו שאלה {s}.'] if s != n else [])))
+        st.append((f'שאלה {n} - {t}', [rf'$$\int {f}\,d{d}$$'] + ls + [rf'$$={r}+C$$'] + ([f'בקובץ הפתרון זו שאלה {s}.'] if s != n else [])))
         fs[i] = ids
-    return dict(src='תרגול נוסף לתרגיל 10, שאלות ' + ', '.join(map(str, g)), q='חשבו: ' + ' '.join(rf'שאלה {n}: $\int{Q[n][0]}\,d{Q[n][1]}$.' for n in g), steps=st,
+    return dict(src='תרגול נוסף לתרגיל 10, שאלות ' + ', '.join(map(str, g)), q='חשבו: ' + ' '.join(rf'שאלה {n}: $\int {Q[n][0]}\,d{Q[n][1]}$.' for n in g), steps=st,
                 ans=' '.join(rf'שאלה {n}: ${Q[n][4]}+C$.' for n in g), fs=fs)
 
 
