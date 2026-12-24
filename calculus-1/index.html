@@ -6742,6 +6742,7 @@ try {
   .xa-ask .xa-more{ border-top:2px solid #263B55; background:#F6F7F9; }
   .xa-hint{ margin:0; color:#344054; font-size:.95rem; line-height:1.6; }
   .xa-wait{ color:#344054; }
+  .xa-msg p.xa-cont{ color:#667085; font-size:.92rem; margin-top:8px; }
   .xa-key{ min-height:40px; padding:0 14px; border-radius:6px; border:1px solid #263B55; background:#fff; color:#263B55; font:inherit; font-weight:800; cursor:pointer; }
   .xa-more{ display:flex; gap:8px; padding:10px 16px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid #E2E7ED; }
   .xa-more input{ flex:1; min-width:0; min-height:44px; padding:0 12px; border:1px solid #CBD3DD; border-radius:8px; font:inherit; font-size:16px; }
@@ -8370,7 +8371,7 @@ function amTestAfter(need, ids, done, nv){
       // מהיר: מודל בלי "חשיבה" ארוכה, והתשובה מוצגת תוך כדי כתיבה (streaming)
       // הסדר: מודל מהיר ומעודכן עם "חשיבה" מינימלית, ורק אם הוא לא זמין - הבא. מה שעבד נזכר לפעם הבאה.
       // (מודלי 2.5 פתוחים רק למי שכבר השתמש בהם; בלי הגבלת חשיבה המודל חושב הרבה לפני המילה הראשונה)
-      var G = {temperature: 0.3, maxOutputTokens: 4000}, T = function(x){ return Object.assign({}, G, {thinkingConfig: x}); };
+      var G = {temperature: 0.3, maxOutputTokens: 8192}, T = function(x){ return Object.assign({}, G, {thinkingConfig: x}); };
       var TRY = [], add = function(m, cs){ cs.forEach(function(c, i){ TRY.push({id: m + '/' + i, m: m, g: c}); }); };
       add('gemini-3.8-flash', [T({thinkingLevel: 'minimal'}), T({thinkingLevel: 'low'})]);
       add('gemini-flash-lite-latest', [T({thinkingLevel: 'minimal'}), G]);
@@ -8382,28 +8383,46 @@ function amTestAfter(need, ids, done, nv){
         if(!wait.classList.contains('xa-wait')) return; var s = Math.round((Date.now() - t0) / 1000);
         wait.innerHTML = '<p>⏳ Gemini כותב הסבר… (' + s + ' שנ׳' + (ti ? ', עברתי למודל אחר' : '') + ')</p>'; }, 1000);
       function skip(sameModel){ var m = TRY[ti].m; ti++; if(!sameModel) while(ti < TRY.length && TRY[ti].m === m) ti++; return ti < TRY.length; }
+      // תשובה שנקטעה (Google הפסיק באמצע, החיבור נתקע או נגמר המקום): ממשיכים אותה לבד מהשורה השלמה האחרונה
+      var IDLE = 15000, base = '', before = '', conts = 0, cut = false;
+      function odd(t){ return (t.replace(/\$\$/g, '').match(/\$/g) || []).length % 2 || (t.match(/\$\$/g) || []).length % 2; }
+      function openEnd(t){ return odd(t) || /[A-Za-z\u05D0-\u05EA,:\-(=+]$/.test(t.replace(/[*\s]+$/, '')); }
+      function wholeLines(t){ for(var i = t.lastIndexOf('\n'); i > 0; i = t.lastIndexOf('\n', i - 1)){ var x = t.slice(0, i); if(!odd(x) && x.trim()) return x.replace(/\s+$/, '') + '\n'; } return ''; }
+      function draft(t){ show(wait, t, true); wait.insertAdjacentHTML('beforeend', '<p class="xa-cont">⏳ ממשיך לכתוב…</p>'); }
+      function check(acc, why){      // why = הסיבה ש-Google נתן לסיום; ריק = נקטע בלי סיום
+        if(before && /^\s*\**<?END>?/.test(acc)) return before;      // לא היה מה להוסיף
+        var full = base + acc.replace(/\n?\s*<END>\s*$/, ''), kept = wholeLines(full), ended = why === 'STOP' || (!why && !openEnd(full));
+        if(ended && (!openEnd(full) || (!kept && !odd(full)))) return full;
+        if(conts >= 3){ cut = why !== 'STOP' || !!odd(full); return full; }
+        conts++; before = why === 'STOP' && !odd(full) ? full : ''; base = kept; draft(full);
+        if(why !== 'STOP' && why !== 'MAX_TOKENS') skip(false) || (ti = TRY.length - 1);
+        return go().then(null, function(e){ if(e && e.name === 'AbortError') throw e; cut = !before; return full; });
+      }
+      function msgs(){ return base ? hist.concat([{role: 'model', parts: [{text: base}]}, {role: 'user', parts: [{text: 'התשובה שלך נקטעה באמצע. המשיכי אותה מיד אחרי השורה האחרונה שכתבת: בלי פתיחה, בלי לחזור על מה שכבר נכתב, באותו מספור ובאותם כללי כתיבה, עד הסוף. אם התשובה כבר שלמה ואין מה להוסיף - כתבי רק <END>.'}]}]) : hist; }
       function go(){
-        var M = TRY[ti], acc = '', one = new AbortController(), late = false, stopAll = function(){ one.abort(); };
+        var M = TRY[ti], acc = '', why = '', one = new AbortController(), late = false, stopAll = function(){ one.abort(); };
         ctl.signal.addEventListener('abort', stopAll, {once: true});
         var tm = setTimeout(function(){ late = true; one.abort(); }, ti === TRY.length - 1 ? 60000 : FIRST);   // לא התחיל לענות - עוברים למודל הבא
         var fin = function(){ clearTimeout(tm); ctl.signal.removeEventListener('abort', stopAll); };
         return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + M.m + ':streamGenerateContent?alt=sse', {method: 'POST', signal: one.signal,
           headers: {'content-type': 'application/json', 'x-goog-api-key': key},
-          body: JSON.stringify({systemInstruction: {parts: [{text: SYS}]}, contents: hist, generationConfig: M.g})})
+          body: JSON.stringify({systemInstruction: {parts: [{text: SYS}]}, contents: msgs(), generationConfig: M.g})})
         .then(function(r){
           if(r.ok && r.body && r.body.getReader){
             var rd = r.body.getReader(), dec = new TextDecoder(), buf = '';
             var pump = function(){ return rd.read().then(function(x){
-              if(x.done){ if(!acc) throw {next: 1}; try { localStorage.setItem('mathExplainModel_v1', M.id); } catch(e){} return acc; }
-              buf += dec.decode(x.value, {stream: true});
-              var lines = buf.split('\n'); buf = lines.pop();
+              buf += x.done ? dec.decode() + '\n' : dec.decode(x.value, {stream: true});
+              var lines = buf.split('\n'), had = acc.length; buf = lines.pop();
               lines.forEach(function(l){
                 if(l.indexOf('data:') !== 0) return;
                 try { var d = JSON.parse(l.slice(5)), c = (d.candidates || [])[0];
                   if(c && c.content) acc += (c.content.parts || []).filter(function(p){ return !p.thought; }).map(function(p){ return p.text || ''; }).join('');
+                  if(c && c.finishReason) why = c.finishReason;
                 } catch(e){}
               });
-              if(acc){ clearTimeout(tm); wait.classList.remove('xa-wait'); show(wait, acc, true); }
+              if(x.done){ if(!acc) throw {next: 1}; if(why === 'STOP') try { localStorage.setItem('mathExplainModel_v1', M.id); } catch(e){} return acc; }
+              if(acc){ clearTimeout(tm); tm = setTimeout(function(){ late = true; one.abort(); }, IDLE);      // התחיל לענות ונתקע
+                wait.classList.remove('xa-wait'); if(acc.length > had && !(before && /^\s*\**<?(E|EN|END)?>?$/.test(acc.slice(0, 5)))) base ? draft(base + acc) : show(wait, acc, true); }
               return pump(); }); };
             return pump();
           }
@@ -8412,18 +8431,22 @@ function amTestAfter(need, ids, done, nv){
             if(r.status === 429) limited = true;
             throw {next: 1, same: r.status === 400, st: r.status};
           });
-        }).then(function(t){ fin(); return t; }, function(e){
+        }).then(function(t){ fin(); return check(t, why); }, function(e){
           fin();
           if(ctl.signal.aborted) throw {name: 'AbortError'};
           if(e && e.m) throw e;
-          if(acc) return acc;                                   // נקטע באמצע - מציגים מה שהגיע
+          if(acc) return check(acc, why);                       // נקטע באמצע - ממשיכים מהמקום שנעצר
           if(!late && !(e && e.next) && navigator.onLine === false) throw {m: 'אין חיבור לאינטרנט. נסי שוב.'};
           if(skip(!late && e && e.same)) return go();
           throw {m: limited ? 'הגעת למגבלת השימוש של Google לרגע. נסי שוב בעוד דקה.' : 'Google לא ענה' + (e && e.st ? ' (' + e.st + ')' : '') + '. נסי שוב.'};
         });
       }
       go().then(function(t){
-        hist.push({role: 'model', parts: [{text: t}]}); wait.classList.remove('xa-wait'); show(wait, t); loadTex().then(function(){ show(wait, t); });
+        hist.push({role: 'model', parts: [{text: t}]}); wait.classList.remove('xa-wait');
+        var paintEnd = function(){ show(wait, t, cut); if(!cut) return;
+          wait.insertAdjacentHTML('beforeend', '<p class="xa-cont">⚠️ Google הפסיק לענות באמצע.</p><p><button type="button" class="xa-key">להמשיך את ההסבר</button></p>');
+          wait.querySelector('.xa-key').addEventListener('click', function(){ if(busy) return; this.parentNode.remove(); hist.push({role: 'user', parts: [{text: 'ההסבר נקטע באמצע. המשיכי אותו מהמקום שבו נעצר, בלי לחזור על מה שכבר נכתב.'}]}); send(); }); };
+        paintEnd(); loadTex().then(paintEnd);
       }, function(e){
         hist.pop(); if(e && e.name === 'AbortError'){ wait.remove(); return; }
         wait.classList.remove('xa-wait'); wait.innerHTML = '<p>⚠️ ' + esc(e && e.m || 'אין חיבור לאינטרנט. נסי שוב.') + '</p>';
