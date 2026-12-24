@@ -738,7 +738,9 @@ _BASE_N = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__))
 
 
 def samples_plan(k, sid):
-    return samples_of(k, sid)[:_BASE_N[k].get(sid, 0)][:2 if status(k, sid) == 'skip' else QCAP[prio_tier(k, sid)]]
+    ids = samples_of(k, sid); num = lambda x: int((re.search(r'-q(\d+)-sample$', x) or [0, 1])[1])
+    must = set(sorted((x for x in ids if num(x) <= _BASE_N[k].get(sid, 0)), key=num)[:2 if status(k, sid) == 'skip' else QCAP[prio_tier(k, sid)]])
+    return [x for x in ids if x in must]
 
 
 def r5(m): return -(-m // 5) * 5
@@ -765,7 +767,7 @@ def samples_of(k, sid):
         _SAMP[k] = list(json.load(open(p, encoding='utf-8'))['q']) if os.path.exists(p) else []
     rx = re.compile('^' + re.escape(sid) + r'(-q(\d+))?-sample$')
     ids = [x for x in _SAMP[k] if rx.match(x)]
-    return sorted(ids, key=lambda x: int(rx.match(x).group(2) or 1))
+    return ids          # הסדר בעמוד: סעיף א לפני סעיף ב (samples.order)
 
 
 _SRC = {}
@@ -1214,7 +1216,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261224I"
+THEME_V = "20261224J"
 
 
 def theme(page):

@@ -168,11 +168,11 @@ def topic_src(site, src):
     return ' · '.join(out)
 
 
-def html(site, sid, t, num):
+def html(site, sid, t, num, sib=''):
     m = re.match(r'ex(\d+)-s(\d+)', sid)
     chips = pretty(site, sid, t)
     n = (f'<span class="sample-num">{num[0]} מתוך {num[1]}</span>' if num and num[1] > 1 else '')
     top = (f'<span class="sample-top"><span class="sample-num">נושא {m.group(1)}.{m.group(2)}</span>{n}</span>' if m else n)
     data = ' · '.join(chips)
     return (f'<span class="sample-src" data-src="{data.replace(chr(34), "&quot;")}">{top}'
-            f'<span class="sample-from"><b>📍 המקור:</b> {" · ".join(f"<span>{x}</span>" for x in chips)}</span>{_link(site, t, sid)}</span>')
+            f'<span class="sample-from"><b>📍 המקור:</b> {" · ".join(f"<span>{x}</span>" for x in chips)}</span>{_link(site, t, sid)}{sib}</span>')

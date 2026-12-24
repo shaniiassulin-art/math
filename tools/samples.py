@@ -239,6 +239,7 @@ def tips_block(items):
 
 _os = importlib.util.spec_from_file_location('official_graphs', os.path.join(HERE, 'samples', 'official_graphs.py'))
 OG = importlib.util.module_from_spec(_os); _os.loader.exec_module(OG)     # הגרפים מקובצי הפתרון הרשמיים
+import qgloss, qindex   # noqa: E402  📖 מה הכוונה: הסבר קצר לכל סימון ומושג שמופיע בשאלה
 import sample_src   # noqa: E402  איזה תרגיל, שאלה וסעיף + קישור לקובץ
 FULL = {'calculus-1': 'full_c', 'algebra-solutions': 'full_a'}
 SITE = ['']          # האתר שנבנה עכשיו
@@ -268,13 +269,39 @@ def norm_src(src):
     return head.strip() + (' · ' + rest if rest else '')
 
 
+def order(d):
+    """סדר השאלות בעמוד: סעיפים של אותה שאלה מאותו קובץ צמודים זה לזה ולפי הסדר א, ב, ג (ה-id נשאר לפי המקום ברשימה, כדי שהסימונים השמורים לא ישתנו)"""
+    first, key = {}, []
+    for k, q in enumerate(d):
+        m = re.match(r'(.*?שאלה \d+)\s*(?:\(|·)?\s*(?:סעיפי?ם?\s*)?([א-ת])(?![א-ת])', q['src'])
+        g = m[1] if m else k
+        key.append((first.setdefault(g, k), 'אבגדהוזחטי'.find(m[2]) if m else 0, k))
+    return [k for _, _, k in sorted(key)]
+
+
 def render(sid, d, tips=()):
     """one sample question, or a list of them (all the questions on the topic from the course files)"""
     if isinstance(d, list):
         n = len(d)
-        return ''.join(render_one(sid if k == 0 else f'{sid}-q{k + 1}', q, tips if k == 0 else (), (k + 1, n))
-                       for k, q in enumerate(d))
+        return ''.join(render_one(sid if k == 0 else f'{sid}-q{k + 1}', d[k], tips if k == 0 else (), (pos, n))
+                       for pos, k in enumerate(order(d), 1))
     return render_one(sid, d, tips)
+
+
+def rows(q):
+    """כל סעיף בנוסח השאלה מתחיל בשורה חדשה: א. ב. ג. / 1. 2. 3. / שאלה 3: שאלה 4:"""
+    ps, n = re.split(r'(\$\$.+?\$\$|\$[^$]*\$)', q), {'l': 0, 'd': 0}
+    AB = 'אבגדהוזחטי'
+    letters = re.findall(r'(?:^|\s)([א-י])\.(?=\s|$)', ' '.join(x for x in ps if not x.startswith('$')))
+    digits = re.findall(r'(?:^|\s)(\d)\.(?=\s|$)', ' '.join(x for x in ps if not x.startswith('$')))
+    ok_l, ok_d = len(letters) > 1 and [AB.index(x) for x in letters] == sorted(AB.index(x) for x in letters), digits[:2] == ['1', '2']
+    if '§§OPTS§§' in q: return q
+    def br(m):
+        t = m[2]
+        if t.startswith('שאלה') or (t[0] in AB and ok_l) or (t[0].isdigit() and ok_d): return '<br>' + t
+        return m[0]
+    out = ''.join(x if x.startswith('$') else re.sub(r'(^|\s)(שאלה \d+:|[א-י]\.|\d\.)(?=\s|$)', br, x) for x in ps)
+    return re.sub(r'^\s*<br>', '', out)
 
 
 def render_one(sid, d, tips=(), num=None):
@@ -299,8 +326,8 @@ def render_one(sid, d, tips=(), num=None):
         raise ValueError(f'{sid}: tips point to missing lines {sorted(lost)}')
     steps = steps.replace('</div><!--/flow--><div class="flow">', '<div class="fl-arr">↓</div>')   # consecutive calculation steps: one chain with arrows
     return (f'\n      <!-- sample:start --><div class="box box-q sample" id="{sid}-sample">'
-            f'<div class="box-title">{sample_src.html(SITE[0], sid, norm_src(d["src"]), num)}</div>'
-            f'<p class="sample-q">{mathify(d["q"])}</p>'
+            f'<div class="box-title">{sample_src.html(SITE[0], sid, norm_src(d["src"]), num, qindex.siblings(SITE[0], sid, d["src"], IX.get(SITE[0], {})))}</div>'
+            f'{qgloss.html(SITE[0], d.get("gq", d["q"]), mathify)}<p class="sample-q">{mathify(rows(d["q"]))}</p>'
             f'<button type="button" class="sample-btn" aria-expanded="false" aria-controls="{sid}-sol">'
             f'<span class="sb-show">הצגת הפתרון</span><span class="sb-hide">הסתרת הפתרון</span></button>'
             f'<span class="sample-hint">כדאי לנסות לבד קודם</span>'
@@ -1037,20 +1064,30 @@ def separate_regions(page):
 SAMPLE_RE = re.compile(r'\n?\s*<!-- sample:start -->.*?<!-- sample:end -->', re.S)
 
 
-def apply(site, page):
+IX = {}     # {אתר: qindex.index} - לשורה "כל הסעיפים של השאלה"
+
+
+def load(site):
+    """כל השאלות לדוגמה של האתר: {סעיף: שאלה או רשימת שאלות}. המקום ברשימה קובע את ה-id (לא משתנה), הסדר בעמוד נקבע ב-order"""
     spec = importlib.util.spec_from_file_location(SITES[site], os.path.join(HERE, 'samples', SITES[site] + '.py'))
     mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
     data = mod.SAMPLES
     def sp(o):            # "\\ " לפני חץ או אחריו נשבר כשהשורה מתפצלת בטלפון - רווח רגיל של MathML במקומו
-        if isinstance(o, str): return o.replace(r'\ \Rightarrow', r'\;\Rightarrow').replace(r'\Rightarrow\ ', r'\Rightarrow\;')
+        if isinstance(o, str): return re.sub(r'\\mathbb ([A-Z])', r'\\mathbb{\1}', o).replace(r'\ \Rightarrow', r'\;\Rightarrow').replace(r'\Rightarrow\ ', r'\Rightarrow\;')
         return type(o)(map(sp, o)) if isinstance(o, (list, tuple)) else {k: sp(v) for k, v in o.items()} if isinstance(o, dict) else o
-    data = sp(dict(data))
+    import sys; sys.path.insert(0, os.path.join(HERE, 'samples')); import fix_letters
+    data = sp(fix_letters.fix(site, dict(data)))
     if site in FULL:          # כל שאר השאלות שבקובצי התרגילים (full_*.py) - בסוף הנושא, כדי שהמספור הקיים לא ישתנה
         fm = importlib.util.spec_from_file_location(FULL[site], os.path.join(HERE, 'samples', FULL[site] + '.py'))
-        import sys; sys.path.insert(0, os.path.join(HERE, 'samples'))
         full = importlib.util.module_from_spec(fm); fm.loader.exec_module(full)
         for sid, qs in sp(full.A).items():
             data[sid] = (data[sid] if isinstance(data[sid], list) else [data[sid]]) + qs
+    return data
+
+
+def apply(site, page):
+    data = load(site)
+    if site in sample_src.PART: IX[site] = qindex.index(site, data)
     tips = {}
     sp = os.path.join(HERE, 'samples', 'steps_' + SITES[site] + '.py')
     spec = importlib.util.spec_from_file_location('steps_' + SITES[site], sp)
@@ -1102,6 +1139,9 @@ def apply(site, page):
         page = page[:a] + page[page.index('<!-- samples-assets:end -->') + len('<!-- samples-assets:end -->\n'):]
     i = page.rindex('</body>')
     page = page[:i] + ASSETS + page[i:]
+    page = re.sub(r'\n\s*<details class="fq">.*?</details>', '', page, flags=re.S)      # מתחת לכל קובץ תרגילים: איפה באתר כל שאלה וסעיף
+    for fid in IX.get(site, {}):
+        page = re.sub(rf'(<div class="file-doc"[^>]*id="file-{fid}".*?<div class="file-actions">.*?</div>)', lambda m: m[1] + qindex.filelist(site, fid, IX[site]), page, count=1, flags=re.S)
     return page, missing, len(secs) - len(missing)
 
 

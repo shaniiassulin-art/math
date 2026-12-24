@@ -687,3 +687,26 @@ body.am .fs-use-a{ display:inline-flex; align-items:center; min-height:44px; mar
 @media (min-width:701px){ body.am .fx-sheet{ align-items:center; justify-content:center; } body.am .fx-sheet-in{ max-width:760px; border-radius:10px; } }
 @media (max-width:430px){ body.am .am-logo-mark{ display:none; } body.am .am-top .am-icon,body.am .am-top .am-ai{ flex:0 0 auto; } }
 @media (max-width:350px){ body.am .am-logo-word{ font-size:1rem; } body.am .am-top{ gap:0; padding:0 2px!important; } body.am .am-top :is(.am-icon,.am-ai){ width:40px; } body.am .am-actions{ gap:2px!important; } }
+/* 📖 מה הכוונה: הסבר קצר לכל סימון ומושג, בראש השאלה */
+.qg{ margin:4px 0 14px; padding:10px 14px; background:#F4F7FB; border-radius:8px; color:#24384F; font-size:.95rem; line-height:1.65; font-weight:400; direction:rtl; text-align:right; }
+.qg-h{ font-weight:700; margin-bottom:4px; color:#1E3A5F; }
+.qg-r{ padding:3px 0; overflow-wrap:break-word; }
+.qg-r + .qg-r{ border-top:1px solid #E1E8F0; }
+.qg-t{ font-weight:700; margin-inline-end:6px; }
+.qg-t::after{ content:" -"; font-weight:400; }
+/* שאר הסעיפים של אותה שאלה */
+body.am .sample-sib{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:.88rem; line-height:1.5; font-weight:600; color:#24384F; }
+body.am .sample-sib a, body.am .fq-row a{ display:inline-flex; align-items:center; gap:5px; min-height:36px; padding:0 10px; border:1px solid #C9D6E4; border-radius:8px; background:#fff; color:#24577F!important; text-decoration:none; font-weight:600; }
+body.am .sample-sib small, body.am .fq-row small{ font-weight:400; color:#5B6B7C; font-size:.8rem; }
+/* קבצי הקורס: כל השאלות והסעיפים של הקובץ, עם קישור לפתרון באתר */
+body.am .fq{ margin:12px 0 16px; border:1px solid #C9D6E4; border-radius:8px; background:#F4F7FB; }
+body.am .fq summary{ min-height:48px; padding:12px 14px; font-weight:700; color:#1E3A5F; cursor:pointer; line-height:1.5; }
+body.am .fq-list{ padding:0 14px 12px; }
+body.am .fq-part{ font-weight:700; color:#1E3A5F; margin:12px 0 4px; }
+body.am .fq-row{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 12px; align-items:start; padding:8px 0; border-top:1px solid #E1E8F0; }
+body.am .fq-row > b{ line-height:36px; white-space:nowrap; }
+body.am .fq-row > span{ display:flex; flex-wrap:wrap; gap:6px; }
+body.am .fq-row em{ font-style:normal; line-height:36px; font-size:.86rem; color:#5B6B7C; }
+/* כל סעיף בנוסח השאלה בשורה חדשה, עם רווח קטן */
+.sample-q .tline + br{ display:none; }
+.sample-q .tline + br + .tline{ margin-top:8px; }

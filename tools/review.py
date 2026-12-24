@@ -105,7 +105,7 @@ def section(render_one, mathify, mod='review_algebra'):
         names = ', '.join(exams[c] for c in codes)
         src = f'{names} - {q["num"]} ({q["pts"]} נק׳)'
         qt, _, op = q['q'].partition('§§OPTS§§')
-        box = render_one('rv-' + q['id'], dict(src=src, q=qt.strip(), steps=q['steps'], ans=q['ans']))
+        box = render_one('rv-' + q['id'], dict(src=src, q=qt.strip(), gq=q['q'], steps=q['steps'], ans=q['ans']))
         if op:      # the options go in after separate_regions, so the long formulas stay whole, one option per line
             ph = f'<!--rvopts:{q["id"]}-->'
             repl[ph] = '<div class="rv-opts">' + ''.join(

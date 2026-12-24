@@ -33,6 +33,13 @@
       window.amShow(idOf(a.getAttribute('href')));
     }, true);
     window.addEventListener('popstate', window.amHash);
+    // קישור לסעיף אחר של אותה שאלה, או מרשימת השאלות שמתחת לקובץ: עוברים בדיוק לכרטיס של השאלה (גם אחרי שהעמוד מסתדר)
+    document.addEventListener('click', function(e){
+      var a = e.target.closest && e.target.closest('.fq a, .sample-sib a'); if(!a || e.ctrlKey || e.metaKey) return;
+      var el = document.getElementById(a.getAttribute('href').slice(1)), stop = false; if(!el) return;
+      setTimeout(function(){ ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function(ev){ window.addEventListener(ev, function(){ stop = true; }, {passive: true, once: true}); }); }, 0);
+      [30, 350, 900].forEach(function(ms){ setTimeout(function(){ if(!stop) el.scrollIntoView({behavior: 'instant'}); }, ms); });
+    });
     // כניסה בקישור ישיר לנושא: קופצים אליו אחרי שהעמוד מוכן (ברענון של אותו עמוד - נשארים במקום השמור)
     (function(){
       var id = idOf(location.hash), el = /^#ex\d+-/.test(location.hash) && document.getElementById(id); if(!el) return;

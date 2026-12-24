@@ -800,6 +800,15 @@ dict(id='24A-m1', exam='24A', num='שאלה 1 (אמריקאית)', pts=8, topics
   ],
   ans=r'א'),
 
+dict(id='24A-m2', exam='24A', num='שאלה 2 (אמריקאית)', pts=8, topics=['limits'], level=2, mc=True,
+  q=r'$f(x)=\frac{x+2^x}{2^x+3\cdot2^x}$. נסמן $a=\lim_{x\to\infty}f(x)$, $\ b=\lim_{x\to-\infty}f(x)$. אז $a+b=$ (בקובץ הסריקה הסימונים ותשובה א כתובים ביד, ולכן זה הנוסח שאפשר לקרוא ממנו.) ' + opts(r'$b$ אינסופי: $\lim_{x\to-\infty}f(x)=-\infty$', r'$\frac16$', r'$\frac56$', r'$\frac12$', r'אף אחת'),
+  steps=[
+    (r'מפשטים את המכנה', [r'$$2^x+3\cdot2^x=4\cdot2^x$$', r'$$f(x)=\frac{x}{4\cdot2^x}+\frac14$$']),
+    (r'הגבול ב-$\infty$', [r'$2^x$ גדל מהר יותר מ-$x$, ולכן $\frac x{2^x}\to0$:', r'$$a=\frac14$$']),
+    (r'הגבול ב-$-\infty$', [r'המונה $x\to-\infty$, והמכנה $4\cdot2^x\to0^+$:', r'$$b=-\infty$$', r'לכן גם הסכום $a+b$ לא סופי, ואף אחד מהמספרים לא מתאים.']),
+  ],
+  ans=r'א. הגבול ב-$-\infty$ הוא $-\infty$'),
+
 dict(id='24A-m3', exam='24A', num='שאלה 3 (אמריקאית)', pts=8, topics=['deriv'], level=2, mc=True,
   q=r'$g(x)=e^{\sqrt{x^2+b}}$, $f(x)=\sqrt{x+a}$, $h(x)=g(f(x))$. נתון $h^{\prime}(a)=e^{\sqrt{2a+b}}$. אז $2a+b=$ ' + opts(r'$\frac12$', r'$\frac14$', r'1', r'חסרים נתונים', r'אף אחת'),
   steps=[
