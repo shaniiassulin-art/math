@@ -57,3 +57,10 @@ function amTestDay(key, r, dates, cut){
   dates.forEach(function(x){ if(x <= iso) home = x; });
   return home && home > orig ? home : orig;
 }
+// איפה בתוך היום מופיע מבחן שעבר ליום אחר: מיד אחרי הסעיף האחרון שהמבחן צריך ונלמד באותו יום.
+// need = הסעיפים שהמבחן בודק, ids = הסעיפים של אותו יום לפי הסדר, nv = סעיפי רשות. מחזיר מזהה סעיף, '' = הכול כבר נלמד קודם (לפני הלמידה), null = חסר סעיף שעוד לא נלמד (בסוף היום).
+function amTestAfter(need, ids, done, nv){
+  var at = ids.filter(function(id){ return need.indexOf(id) >= 0; }).pop();
+  if(need.some(function(id){ return ids.indexOf(id) < 0 && !done[id] && !nv[id]; })) return null;
+  return at || '';
+}

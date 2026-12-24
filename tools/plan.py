@@ -1165,7 +1165,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261223C"
+THEME_V = "20261224A"
 
 
 def theme(page):
@@ -1232,6 +1232,10 @@ def write_hub_data(section):
                         sid, mn = re.search(r'data-sid="([^"]+)" data-min="(\d+)"', x).groups()
                         one['secs'].append(dict(**({'nv': 1} if ' data-nv="1"' in x[:200] else {}), id=f'{k}-sec-{sid}', min=int(mn), n=re.search(r'class="pl-sn">([^<]+)<', x).group(1),
                                                 q=[f'{k}-q-{h}' for h in re.findall(r'<a class="pl-qc" href="[^"]*#hl:([^"]+)"', x)]))
+                if one['test']:      # הסעיפים שהמבחן בודק - כדי לדעת אחרי מה הוא בא כשהוא עובר ליום אחר
+                    row = art[li.start():]; row = row[:row.index('<div class="pl-res">')]
+                    need = sorted({f'{k}-sec-{x}' for x in re.findall(r'#hl:([^"~]+)', row)})
+                    if need: one['need'] = need
                 tasks.append(one)
             none = re.search(r'<li class="pl-none" data-s="%s">.*?<span class="pl-t">(.*?)</span>' % k, art, flags=re.S)
             day[k] = dict(tasks=tasks, note=html.unescape(none.group(1)) if none else '')

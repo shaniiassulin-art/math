@@ -130,10 +130,10 @@
   .today-key{ margin:12px 0 0; padding:10px 12px; border-radius:10px; background:#FCF1F1; color:var(--rust); font-weight:700; font-size:.92rem; }
   .today-key a, .today-late a{ color:inherit; }
 </style>
-  <link rel="stylesheet" href="redesign.css?v=20261223C">
-  <link rel="stylesheet" href="site-fixes.css?v=20261223C">
-  <link rel="stylesheet" href="layout.css?v=20261223C">
-  <script src="sync.js?v=20261223C" defer></script>
+  <link rel="stylesheet" href="redesign.css?v=20261224A">
+  <link rel="stylesheet" href="site-fixes.css?v=20261224A">
+  <link rel="stylesheet" href="layout.css?v=20261224A">
+  <script src="sync.js?v=20261224A" defer></script>
 </head>
 <body class="am am-hub">
 {{TOPBAR}}  <header class="top hub-hero">
@@ -255,7 +255,13 @@
       var mine = (amPlanSplit(L, done, today, cut, load('studyPlan_v2:days', {}))[day.date] || []).map(function(id){ return info[id]; }), todo = mine.filter(function(x){ return !done[x.id]; });
       var late1 = []; days.forEach(function(d){ if(d.date < day.date) d[k].tasks.forEach(function(t){ if(t.test && testDay(t) === day.date) late1.push(Object.assign({}, t, {time: '', sub: 'עבר מ-' + dm(d.date) + (t.sub ? ' · ' + t.sub : '')})); }); });
       var own = day[k].tasks.filter(function(t){ return !t.test || testDay(t) === day.date; }), at = own.findIndex(function(t){ return t.test; }); if(at < 0) at = own.length;
-      var li = own.slice(0, at).concat(late1, own.slice(at)).filter(function(t){ return !t.secs || mine.length; }).map(function(t){
+      // מבחן שעבר להיום: לפני הלמידה אם כל הנושאים שלו כבר נלמדו, אחרת אחרי הסעיף האחרון שהוא צריך
+      var nvs = {}, pre = [], prevPre = true; Object.keys(info).forEach(function(id){ if(info[id].nv) nvs[id] = 1; });
+      late1 = late1.filter(function(t){
+        var ids = mine.map(function(x){ return x.id; }), at2 = t.need ? amTestAfter(t.need.filter(function(id){ return info[id]; }), ids, done, nvs) : prevPre ? '' : null;
+        if(at2) t.sub = 'אחרי סעיף ' + info[at2].n + ' · ' + t.sub;
+        prevPre = at2 === ''; if(prevPre) pre.push(t); return !prevPre; });
+      var li = pre.concat(own.slice(0, at), late1, own.slice(at)).filter(function(t){ return !t.secs || mine.length; }).map(function(t){
         if(t.secs){ var nn = todo.map(function(x){ return x.n; });
           t = {id: t.id, sum: 1, fin: !todo.length, time: todo.length ? t.time : '', t: todo.length ? '📖 ללמוד · ' + (nn.length === 1 ? 'סעיף ' + nn[0] : 'סעיפים ' + nn[0] + ' עד ' + nn[nn.length - 1]) : '📖 סיימת את הסעיפים של היום',
             sub: (todo.length ? 'נשארו ' + todo.length + ' סעיפים' : '') + (todo.length && mine.length > todo.length ? ' · ' : '') + (mine.length > todo.length ? 'כבר סימנת היום ' + (mine.length - todo.length) : '')}; }
@@ -265,7 +271,7 @@
       }).join('');
       cols += '<div class="today-col"><div class="today-ch">' + esc(P.icons[k] + ' ' + P.names[k]) + '<span class="today-pc">' + 'הושלמו ' + ok + ' מתוך ' + tot + ' משימות</span></div>'
         + '<div class="today-bar"><i style="width:' + pc + '%"></i></div><ul class="today-list">' + li + '</ul>'
-        + (day[k].note && !late1.length ? '<p class="today-note">' + esc(day[k].note.replace(/^\d+\.\s*/, '')) + ' - אין במבחנים שאלות על הסעיפים של היום.</p>' : '') + '</div>';
+        + (day[k].note && !late1.length && !pre.length ? '<p class="today-note">' + esc(day[k].note.replace(/^\d+\.\s*/, '')) + ' - אין במבחנים שאלות על הסעיפים של היום.</p>' : '') + '</div>';
     });
     document.getElementById('todayCols').innerHTML = cols;
     document.getElementById('todayAll').href = P.sites.C + '#plan-' + day.date;

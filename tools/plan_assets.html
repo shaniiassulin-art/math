@@ -623,6 +623,21 @@
     if(cur.length) out.push(cur);
     return out;
   }
+  // חלק המשך של "ללמוד במדריך", והכותרת של כל חלק
+  function contOf(lt){
+    var it = document.createElement('li'); it.className = 'pl-task pl-cont'; it.dataset.s = lt.dataset.s;
+    it.innerHTML = '<label class="pl-cb"><input type="checkbox" aria-label="סיימתי את החלק הזה"></label><div class="pl-body"></div>';
+    var bd = it.querySelector('.pl-body');
+    bd.appendChild(lt.querySelector('.pl-subj').cloneNode(true));
+    bd.insertAdjacentHTML('beforeend', '<span class="pl-time">⏰ 9:00-9:01</span><span class="pl-t"></span><ol class="pl-secs"></ol>');
+    tasks.push(it); bindCb(it);
+    return it;
+  }
+  function secNo(li){ return li.querySelector('.pl-sn').textContent; }
+  function partTitle(it, ss, n, of){
+    var a = secNo(ss[0]), z = secNo(ss[ss.length - 1]);
+    it.querySelector('.pl-t').textContent = '📖 ' + (n ? 'ממשיכים במדריך' : 'ללמוד במדריך') + ' · ' + (a === z ? 'סעיף ' + a : 'סעיפים ' + a + ' עד ' + z) + (of > 1 ? ' · חלק ' + (n + 1) + ' מתוך ' + of : '');
+  }
   function interleave(day){
     if(day.dataset.date < today && !snap[day.dataset.date]) return;
     var list = day.querySelector(':scope > ul.pl-day-list');
@@ -642,16 +657,10 @@
     seq.forEach(function(b){
       var it = b.lt;
       if(b.n){
-        it = document.createElement('li'); it.className = 'pl-task pl-cont'; it.dataset.s = b.lt.dataset.s;
-        it.innerHTML = '<label class="pl-cb"><input type="checkbox" aria-label="סיימתי את החלק הזה"></label><div class="pl-body"></div>';
-        var bd = it.querySelector('.pl-body');
-        bd.appendChild(b.lt.querySelector('.pl-subj').cloneNode(true));
-        bd.insertAdjacentHTML('beforeend', '<span class="pl-time">⏰ 9:00-9:01</span><span class="pl-t"></span><ol class="pl-secs"></ol>');
-        tasks.push(it); bindCb(it);
+        it = contOf(b.lt);
       }
       var ol = it.querySelector('ol.pl-secs'); b.ss.forEach(function(li){ ol.appendChild(li); });
-      var num = function(li){ return li.querySelector('.pl-sn').textContent; }, a = num(b.ss[0]), z = num(b.ss[b.ss.length - 1]);
-      it.querySelector('.pl-t').textContent = '📖 ' + (b.n ? 'ממשיכים במדריך' : 'ללמוד במדריך') + ' · ' + (a === z ? 'סעיף ' + a : 'סעיפים ' + a + ' עד ' + z) + (b.of > 1 ? ' · חלק ' + (b.n + 1) + ' מתוך ' + b.of : '');
+      partTitle(it, b.ss, b.n, b.of);
       if(!prev) list.insertBefore(it, list.children[from] || null);
       else {
         var br = document.createElement('li'); br.className = 'pl-brk';
@@ -668,11 +677,37 @@
   function moveTests(){
     var cut = cutDate(), dates = days.map(function(d){ return d.dataset.date; }), byDate = {}, touched = [], ord = {};
     days.forEach(function(d){ byDate[d.dataset.date] = d; });
+    var nv = {}, known = {}; secItems.forEach(function(x){ known[x.dataset.id] = 1; if(x.dataset.nv) nv[x.dataset.id] = 1; });
+    // הסעיפים שהמבחן בודק - מהקישורים "איפה לומדים אותן במדריך" שבשורת המבחן
+    function needOf(li){ return [].map.call(li.querySelectorAll('.pl-qg a[href*="#hl:"]'), function(a){ return li.dataset.s + '-sec-' + a.getAttribute('href').split('#hl:')[1].split('~')[0]; }).filter(function(id){ return known[id]; }); }
+    function newBrk(){ var br = document.createElement('li'); br.className = 'pl-brk'; br.innerHTML = '<span class="pl-time">⏰ 9:00-9:' + BRK + '</span> ☕ הפסקה'; return br; }
+    // חותכים את חלק הלמידה אחרי הסעיף, כדי שהמבחן יבוא בדיוק שם
+    function splitAfter(day, x){
+      var it = x.closest('.pl-task'), ol = x.parentNode, all = ownSecs(ol), rest = all.slice(all.indexOf(x) + 1); if(!rest.length) return it;
+      var lt = x._learn, c = contOf(lt), co = c.querySelector('ol.pl-secs'); rest.forEach(function(y){ co.appendChild(y); });
+      it.after(newBrk()); it.nextElementSibling.after(c);
+      var parts = [].filter.call(it.parentNode.children, function(p){ var o = ownSecs(p); return o.length && o[0]._learn === lt; });
+      parts.forEach(function(p, n){ partTitle(p, ownSecs(p), n, parts.length); });
+      return it;
+    }
+    // המבחן נכנס מיד אחרי הסעיף האחרון שהוא צריך; אם הכול כבר נלמד - לפני הלמידה; אם חסר סעיף שנלמד רק בהמשך - בסוף היום
     function put(date, li){
-      var list = byDate[date].querySelector(':scope > ul.pl-day-list'), first = [].filter.call(list.children, function(x){ return x.matches('.pl-test, .pl-gtest') && !x._moved; })[0], br = document.createElement('li');
-      br.className = 'pl-brk'; br.innerHTML = '<span class="pl-time">⏰ 9:00-9:' + BRK + '</span> ☕ הפסקה';
-      if(first){ list.insertBefore(li, first); list.insertBefore(br, first); } else { list.appendChild(br); list.appendChild(li); }
-      [].forEach.call(list.querySelectorAll(':scope > .pl-none[data-s="' + li.dataset.s + '"]'), function(x){ x.remove(); });
+      var day = byDate[date], list = day.querySelector(':scope > ul.pl-day-list'), kids = [].slice.call(list.children), T = ALLT[li._key], k = li.dataset.s;
+      var first = kids.filter(function(x){ return x.matches('.pl-test, .pl-gtest') && !x._moved; })[0];
+      var mine = ownSecs(list).filter(function(x){ return x._k === k; }), at = amTestAfter(needOf(li), mine.map(function(x){ return x.dataset.id; }), done, nv), prev = null;
+      if(T && T.kind === 'mistakes') prev = kids.filter(function(x){ return x._moved && x.dataset.s === k; }).pop() || null;      // מבחן טעויות - אחרי המבחן שהטעויות ממנו
+      else if(at) prev = splitAfter(day, mine.filter(function(x){ return x.dataset.id === at; })[0]);
+      var learn = kids.filter(function(x){ return ownSecs(x).length && !x.classList.contains('pl-gone'); })[0];
+      if(prev){
+        while(prev.nextElementSibling && prev.nextElementSibling.classList.contains('pl-brk') && prev.nextElementSibling.nextElementSibling && prev.nextElementSibling.nextElementSibling._moved) prev = prev.nextElementSibling.nextElementSibling;
+        var b0 = newBrk(); prev.after(b0); b0.after(li);
+        var tg = li.querySelector('.pl-gtag'); if(at && tg && li.dataset.test) tg.textContent += ' · אחרי סעיף ' + secNo(mine.filter(function(x){ return x.dataset.id === at; })[0]);
+      } else if(at === '' && learn){
+        var r0 = null, r1 = rng(ownTime(li)); kids.some(function(x){ r0 = x.classList.contains('pl-gone') ? null : rng(ownTime(x)); return !!r0; });
+        list.insertBefore(li, learn); list.insertBefore(newBrk(), learn);
+        if(r0 && r1) setRng(ownTime(li), r0[0], r0[0] + r1[1] - r1[0]);
+      } else if(first){ list.insertBefore(li, first); list.insertBefore(newBrk(), first); } else { list.appendChild(newBrk()); list.appendChild(li); }
+      [].forEach.call(list.querySelectorAll(':scope > .pl-none[data-s="' + k + '"]'), function(x){ x.remove(); });
       if(touched.indexOf(date) < 0) touched.push(date);
     }
     [].slice.call(sec.querySelectorAll('.pl-test')).forEach(function(li){
@@ -683,8 +718,8 @@
       g.className = 'pl-task pl-cont pl-gtest'; g.removeAttribute('data-test'); g.removeAttribute('data-id'); if(act) act.remove();
       tag.className = 'pl-gtag'; tag.textContent = r ? '✓ נעשה ב-' + ddmm(home) : '↪ לא נעשה, עבר ל-' + ddmm(home); g.querySelector('.pl-t').after(tag);
       li.replaceWith(g);
-      var t2 = document.createElement('span'); t2.className = 'pl-gtag'; t2.textContent = '↪ עבר מ-' + ddmm(orig); li.querySelector('.pl-t').after(t2); li._moved = true; put(home, li);
-      dates.forEach(function(d){ if(d > orig && d < home){ var m = g.cloneNode(true); m._moved = true; put(d, m); } });      // גם בימים שבדרך נשאר סימן
+      var t2 = document.createElement('span'); t2.className = 'pl-gtag'; t2.textContent = '↪ עבר מ-' + ddmm(orig); li.querySelector('.pl-t').after(t2); li._moved = true; li._key = key; put(home, li);
+      dates.forEach(function(d){ if(d > orig && d < home){ var m = g.cloneNode(true); m._moved = true; m._key = key; put(d, m); } });      // גם בימים שבדרך נשאר סימן
     });
     touched.forEach(function(d){ relayout(byDate[d]); });
   }

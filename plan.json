@@ -560,7 +560,13 @@
 "test": true,
 "t": "📝 מבחן יומי",
 "sub": "2 שאלות ממבחנים קודמים (2 אמריקאיות) על מה שכבר למדת",
-"time": ""
+"time": "",
+"need": [
+"C-sec-ex1-s18",
+"C-sec-ex1-s4",
+"C-sec-ex1-s5",
+"C-sec-ex2-s12"
+]
 }
 ],
 "note": ""
@@ -650,7 +656,19 @@
 "test": true,
 "t": "📝 מבחן יומי",
 "sub": "4 שאלות ממבחנים קודמים (2 אמריקאיות) על מה שכבר למדת",
-"time": ""
+"time": "",
+"need": [
+"A-sec-ex1-s1",
+"A-sec-ex1-s11",
+"A-sec-ex1-s12",
+"A-sec-ex1-s13",
+"A-sec-ex1-s6",
+"A-sec-ex1-s7",
+"A-sec-ex1-s8",
+"A-sec-ex1-s9",
+"A-sec-ex2-s1",
+"A-sec-ex2-s2"
+]
 }
 ],
 "note": ""
@@ -1101,7 +1119,22 @@
 "test": true,
 "t": "📝 מבחן יומי",
 "sub": "11 שאלות ממבחנים קודמים (11 אמריקאיות) על מה שכבר למדת",
-"time": ""
+"time": "",
+"need": [
+"C-sec-ex3-s12",
+"C-sec-ex3-s3",
+"C-sec-ex3-s4",
+"C-sec-ex3-s5",
+"C-sec-ex3-s7",
+"C-sec-ex4-s1",
+"C-sec-ex4-s10",
+"C-sec-ex4-s11",
+"C-sec-ex4-s4",
+"C-sec-ex4-s5",
+"C-sec-ex4-s7",
+"C-sec-ex4-s8",
+"C-sec-ex4-s9"
+]
 }
 ],
 "note": ""
@@ -1245,7 +1278,16 @@
 "test": true,
 "t": "📝 מבחן יומי",
 "sub": "6 שאלות ממבחנים קודמים על מה שכבר למדת",
-"time": ""
+"time": "",
+"need": [
+"C-sec-ex3-s5",
+"C-sec-ex4-s10",
+"C-sec-ex4-s11",
+"C-sec-ex4-s12",
+"C-sec-ex4-s2",
+"C-sec-ex4-s8",
+"C-sec-ex5-s1"
+]
 }
 ],
 "note": ""
@@ -1307,7 +1349,13 @@
 "test": true,
 "t": "📝 מבחן יומי",
 "sub": "2 שאלות ממבחנים קודמים על מה שכבר למדת",
-"time": ""
+"time": "",
+"need": [
+"A-sec-ex4-s5",
+"A-sec-ex4-s6",
+"A-sec-ex6-s1",
+"A-sec-ex6-s3"
+]
 }
 ],
 "note": ""
@@ -1394,7 +1442,17 @@
 "test": true,
 "t": "📝 מבחן יומי",
 "sub": "11 שאלות ממבחנים קודמים (11 אמריקאיות) על מה שכבר למדת",
-"time": ""
+"time": "",
+"need": [
+"C-sec-ex1-s10",
+"C-sec-ex4-s8",
+"C-sec-ex5-s4",
+"C-sec-ex5-s5",
+"C-sec-ex6-s1",
+"C-sec-ex6-s2",
+"C-sec-ex6-s3",
+"C-sec-ex6-s7"
+]
 }
 ],
 "note": ""
@@ -1457,7 +1515,16 @@
 "test": true,
 "t": "📝 מבחן יומי",
 "sub": "6 שאלות ממבחנים קודמים (4 אמריקאיות) על מה שכבר למדת",
-"time": ""
+"time": "",
+"need": [
+"A-sec-ex6-s3",
+"A-sec-ex6-s4",
+"A-sec-ex7-s1",
+"A-sec-ex7-s2",
+"A-sec-ex7-s3",
+"A-sec-ex7-s4",
+"A-sec-ex7-s5"
+]
 }
 ],
 "note": ""
@@ -1546,7 +1613,20 @@
 "test": true,
 "t": "📝 מבחן יומי",
 "sub": "11 שאלות ממבחנים קודמים (9 אמריקאיות) על מה שכבר למדת",
-"time": ""
+"time": "",
+"need": [
+"C-sec-ex3-s12",
+"C-sec-ex4-s8",
+"C-sec-ex5-s4",
+"C-sec-ex5-s5",
+"C-sec-ex6-s1",
+"C-sec-ex6-s2",
+"C-sec-ex6-s4",
+"C-sec-ex6-s7",
+"C-sec-ex7-s5",
+"C-sec-ex8-s2",
+"C-sec-ex8-s6"
+]
 },
 {
 "id": "2026-12-31-C-w",
@@ -1699,7 +1779,18 @@
 "test": true,
 "t": "📝 מבחן יומי",
 "sub": "11 שאלות ממבחנים קודמים (11 אמריקאיות) על מה שכבר למדת",
-"time": ""
+"time": "",
+"need": [
+"C-sec-ex4-s10",
+"C-sec-ex4-s11",
+"C-sec-ex5-s1",
+"C-sec-ex7-s2",
+"C-sec-ex7-s5",
+"C-sec-ex7-s6",
+"C-sec-ex8-s2",
+"C-sec-ex8-s4",
+"C-sec-ex8-s6"
+]
 }
 ],
 "note": ""
@@ -1761,7 +1852,12 @@
 "test": true,
 "t": "📝 מבחן יומי",
 "sub": "שאלה אחת ממבחנים קודמים (אמריקאית) על מה שכבר למדת",
-"time": ""
+"time": "",
+"need": [
+"A-sec-ex9-s1",
+"A-sec-ex9-s6",
+"A-sec-ex9-s7"
+]
 }
 ],
 "note": ""
@@ -1843,7 +1939,22 @@
 "test": true,
 "t": "📝 מבחן יומי",
 "sub": "11 שאלות ממבחנים קודמים (4 אמריקאיות) על מה שכבר למדת",
-"time": ""
+"time": "",
+"need": [
+"C-sec-ex1-s7",
+"C-sec-ex1-s9",
+"C-sec-ex4-s11",
+"C-sec-ex4-s9",
+"C-sec-ex5-s1",
+"C-sec-ex5-s3",
+"C-sec-ex7-s1",
+"C-sec-ex7-s2",
+"C-sec-ex7-s3",
+"C-sec-ex7-s5",
+"C-sec-ex7-s6",
+"C-sec-ex8-s2",
+"C-sec-ex8-s6"
+]
 }
 ],
 "note": ""
@@ -1970,7 +2081,26 @@
 "test": true,
 "t": "📝 מבחן יומי",
 "sub": "11 שאלות ממבחנים קודמים (3 אמריקאיות) על מה שכבר למדת",
-"time": ""
+"time": "",
+"need": [
+"C-sec-ex3-s5",
+"C-sec-ex3-s9",
+"C-sec-ex4-s1",
+"C-sec-ex4-s11",
+"C-sec-ex4-s12",
+"C-sec-ex4-s3",
+"C-sec-ex5-s1",
+"C-sec-ex7-s3",
+"C-sec-ex7-s5",
+"C-sec-ex7-s6",
+"C-sec-ex7-s7",
+"C-sec-ex8-s3",
+"C-sec-ex8-s4",
+"C-sec-ex8-s5",
+"C-sec-ex8-s6",
+"C-sec-ex9-s2",
+"C-sec-ex9-s4"
+]
 }
 ],
 "note": ""
@@ -2019,7 +2149,20 @@
 "test": true,
 "t": "📝 מבחן יומי",
 "sub": "5 שאלות ממבחנים קודמים (1 אמריקאיות) על מה שכבר למדת",
-"time": ""
+"time": "",
+"need": [
+"A-sec-ex10-s2",
+"A-sec-ex10-s3",
+"A-sec-ex10-s5",
+"A-sec-ex4-s2",
+"A-sec-ex8-s1",
+"A-sec-ex8-s3",
+"A-sec-ex9-s2",
+"A-sec-ex9-s4",
+"A-sec-ex9-s5",
+"A-sec-ex9-s6",
+"A-sec-ex9-s7"
+]
 }
 ],
 "note": ""
@@ -2106,7 +2249,20 @@
 "test": true,
 "t": "📝 מבחן יומי",
 "sub": "11 שאלות ממבחנים קודמים על מה שכבר למדת",
-"time": ""
+"time": "",
+"need": [
+"C-sec-ex10-s4",
+"C-sec-ex11-s1",
+"C-sec-ex11-s3",
+"C-sec-ex11-s4",
+"C-sec-ex11-s7",
+"C-sec-ex5-s4",
+"C-sec-ex6-s1",
+"C-sec-ex6-s7",
+"C-sec-ex7-s5",
+"C-sec-ex8-s2",
+"C-sec-ex8-s4"
+]
 }
 ],
 "note": ""
@@ -2190,7 +2346,19 @@
 "test": true,
 "t": "📝 מבחן יומי",
 "sub": "14 שאלות ממבחנים קודמים (13 אמריקאיות) על מה שכבר למדת",
-"time": ""
+"time": "",
+"need": [
+"C-sec-ex11-s3",
+"C-sec-ex11-s6",
+"C-sec-ex12-s1",
+"C-sec-ex12-s2",
+"C-sec-ex12-s6",
+"C-sec-ex12-s7",
+"C-sec-ex12-s8",
+"C-sec-ex4-s11",
+"C-sec-ex6-s2",
+"C-sec-ex7-s5"
+]
 },
 {
 "id": "2027-01-07-C-w",
@@ -2237,7 +2405,15 @@
 "test": true,
 "t": "📝 מבחן יומי",
 "sub": "4 שאלות ממבחנים קודמים על מה שכבר למדת",
-"time": ""
+"time": "",
+"need": [
+"A-sec-ex11-s1",
+"A-sec-ex11-s3",
+"A-sec-ex11-s6",
+"A-sec-ex5-s5",
+"A-sec-ex7-s1",
+"A-sec-ex7-s4"
+]
 },
 {
 "id": "2027-01-07-A-w",
@@ -2299,7 +2475,20 @@
 "test": true,
 "t": "📝 מבחן יומי",
 "sub": "10 שאלות ממבחנים קודמים (3 אמריקאיות) על מה שכבר למדת",
-"time": "14:10-16:15"
+"time": "14:10-16:15",
+"need": [
+"C-sec-ex11-s4",
+"C-sec-ex12-s1",
+"C-sec-ex12-s2",
+"C-sec-ex12-s5",
+"C-sec-ex13-s1",
+"C-sec-ex13-s4",
+"C-sec-ex13-s5",
+"C-sec-ex5-s4",
+"C-sec-ex6-s2",
+"C-sec-ex8-s4",
+"C-sec-ex8-s6"
+]
 }
 ],
 "note": ""
@@ -2311,7 +2500,37 @@
 "test": true,
 "t": "📝 מבחן הדוגמה",
 "sub": "13 שאלות (5 אמריקאיות) · בתנאי מבחן, עם דף הנוסחאות בלבד",
-"time": "9:00-11:50"
+"time": "9:00-11:50",
+"need": [
+"A-sec-ex1-s3",
+"A-sec-ex1-s7",
+"A-sec-ex1-s8",
+"A-sec-ex1-s9",
+"A-sec-ex10-s2",
+"A-sec-ex10-s3",
+"A-sec-ex10-s4",
+"A-sec-ex10-s5",
+"A-sec-ex10-s6",
+"A-sec-ex11-s3",
+"A-sec-ex11-s6",
+"A-sec-ex4-s3",
+"A-sec-ex4-s5",
+"A-sec-ex4-s6",
+"A-sec-ex5-s1",
+"A-sec-ex5-s4",
+"A-sec-ex6-s1",
+"A-sec-ex6-s4",
+"A-sec-ex7-s1",
+"A-sec-ex7-s3",
+"A-sec-ex7-s4",
+"A-sec-ex7-s5",
+"A-sec-ex7-s6",
+"A-sec-ex8-s3",
+"A-sec-ex9-s1",
+"A-sec-ex9-s4",
+"A-sec-ex9-s6",
+"A-sec-ex9-s7"
+]
 },
 {
 "id": "2027-01-10-A-hw-linmap2",
@@ -2341,7 +2560,31 @@
 "test": true,
 "t": "📝 מועד א תשפ״ה",
 "sub": "14 שאלות (7 אמריקאיות) · בתנאי מבחן, עם דף הנוסחאות בלבד",
-"time": "9:00-11:45"
+"time": "9:00-11:45",
+"need": [
+"C-sec-ex11-s4",
+"C-sec-ex11-s5",
+"C-sec-ex12-s1",
+"C-sec-ex12-s2",
+"C-sec-ex12-s7",
+"C-sec-ex12-s8",
+"C-sec-ex13-s3",
+"C-sec-ex13-s4",
+"C-sec-ex3-s10",
+"C-sec-ex3-s4",
+"C-sec-ex4-s11",
+"C-sec-ex4-s12",
+"C-sec-ex5-s1",
+"C-sec-ex5-s4",
+"C-sec-ex6-s3",
+"C-sec-ex6-s7",
+"C-sec-ex7-s1",
+"C-sec-ex7-s5",
+"C-sec-ex8-s2",
+"C-sec-ex8-s4",
+"C-sec-ex8-s6",
+"C-sec-ex9-s1"
+]
 },
 {
 "id": "2027-01-11-C-hw-focus",
@@ -2411,7 +2654,34 @@
 "test": true,
 "t": "📝 מועד א תשפ״ו + בחינה לדוגמה תשפ״ז",
 "sub": "13 שאלות (7 אמריקאיות) · בתנאי מבחן, עם דף הנוסחאות בלבד",
-"time": "9:00-11:25"
+"time": "9:00-11:25",
+"need": [
+"C-sec-ex10-s3",
+"C-sec-ex11-s2",
+"C-sec-ex12-s2",
+"C-sec-ex12-s3",
+"C-sec-ex12-s6",
+"C-sec-ex13-s4",
+"C-sec-ex3-s14",
+"C-sec-ex3-s3",
+"C-sec-ex4-s11",
+"C-sec-ex4-s4",
+"C-sec-ex5-s2",
+"C-sec-ex5-s3",
+"C-sec-ex5-s4",
+"C-sec-ex5-s5",
+"C-sec-ex6-s1",
+"C-sec-ex6-s2",
+"C-sec-ex6-s7",
+"C-sec-ex7-s1",
+"C-sec-ex7-s5",
+"C-sec-ex7-s6",
+"C-sec-ex8-s2",
+"C-sec-ex8-s3",
+"C-sec-ex8-s4",
+"C-sec-ex8-s5",
+"C-sec-ex9-s4"
+]
 },
 {
 "id": "2027-01-12-C-hw-focus",
@@ -2467,7 +2737,30 @@
 "test": true,
 "t": "📝 מועד ב תשפ״ו",
 "sub": "10 שאלות (6 אמריקאיות) · בתנאי מבחן, עם דף הנוסחאות בלבד",
-"time": "9:00-10:45"
+"time": "9:00-10:45",
+"need": [
+"C-sec-ex1-s9",
+"C-sec-ex10-s4",
+"C-sec-ex11-s4",
+"C-sec-ex12-s1",
+"C-sec-ex12-s4",
+"C-sec-ex12-s6",
+"C-sec-ex13-s1",
+"C-sec-ex2-s2",
+"C-sec-ex4-s10",
+"C-sec-ex4-s11",
+"C-sec-ex5-s5",
+"C-sec-ex6-s1",
+"C-sec-ex6-s3",
+"C-sec-ex6-s7",
+"C-sec-ex7-s1",
+"C-sec-ex7-s3",
+"C-sec-ex7-s5",
+"C-sec-ex8-s2",
+"C-sec-ex8-s4",
+"C-sec-ex8-s6",
+"C-sec-ex9-s1"
+]
 },
 {
 "id": "2027-01-13-C-hw-focus",
