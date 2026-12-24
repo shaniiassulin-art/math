@@ -13,7 +13,7 @@ samples.py - "🎯 שאלה לדוגמה" בסוף כל סעיף בכל האתר
   * מחליף את המקרא באותו מקרא בכל האתרים.
 שימוש: python3 tools/samples.py      (דורש latex2mathml)
 """
-import html, importlib.util, os, re, sys
+import html, importlib.util, os, re, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -169,6 +169,15 @@ def special_line(x):
     x = x.strip()
     if x.startswith('svg:'):
         return DIA.diagram(x[4:].strip())
+    if x.startswith('cap:'):
+        return f'<div class="dia-src">{mathify(x[4:])}</div>'
+    if x.startswith('img:'):                  # גרף מקובץ הפתרון הרשמי: שם קובץ¦כותרת¦הערה
+        f, cap, note = x[4:].split('¦', 2)
+        with open(os.path.join(ROOT, SITE[0], 'files', 'graphs', f + '.png'), 'rb') as fh:
+            w, h = struct.unpack('>II', fh.read(24)[16:24])
+        return (f'<div class="dia dia-img"><img src="files/graphs/{f}.png" width="{w}" height="{h}" loading="lazy" alt="{note if "$" not in note else "גרף הפונקציה"}">'
+                + (f'<div class="dia-cap">{mathify(cap)}</div>' if cap else '') + '</div><!--/dia-->'
+                + f'<div class="dia-src">{mathify(note)}</div>')
     if x.startswith('• '):
         return f'<div class="sol-bul">{mathify(x[2:].strip())}</div>'
     if x.startswith('§'):
@@ -228,6 +237,8 @@ def tips_block(items):
     return '<div class="tip-row">' + ''.join(btns) + '</div>' + ''.join(panels)
 
 
+_os = importlib.util.spec_from_file_location('official_graphs', os.path.join(HERE, 'samples', 'official_graphs.py'))
+OG = importlib.util.module_from_spec(_os); _os.loader.exec_module(OG)     # הגרפים מקובצי הפתרון הרשמיים
 import sample_src   # noqa: E402  איזה תרגיל, שאלה וסעיף + קישור לקובץ
 SITE = ['']          # האתר שנבנה עכשיו
 
@@ -272,8 +283,8 @@ def render_one(sid, d, tips=(), num=None):
     used = set()
     steps = ''
     allsteps = [(t, list(ls)) for t, ls in d['steps']]
-    for si, dname in d.get('dia', []):          # drawings with axes, added at the end of a step
-        allsteps[si][1].append('svg:' + dname)
+    for si, dname in OG.dia(SITE[0], sid, d.get('dia', [])):          # drawings with axes, added at the end of a step
+        allsteps[si][1].append(dname)
     for n, (title, lines) in enumerate(allsteps, 1):
         title = re.sub(r'^שלב \d+( במצגת)?\s*[:\-]\s*', '', title)   # the step number is already on the green chip
         body = f'<div class="sol-title">{mathify(title)}</div>' + tips_block(where.get((n - 1, -1)))
@@ -573,6 +584,8 @@ ASSETS = '''<!-- samples-assets:start -->
   .dia{ margin:12px auto; max-width:330px; background:#fff; border:1px solid #DCE2EF; border-radius:12px; padding:8px 8px 6px; }
   .dia svg{ display:block; width:100%; height:auto; }
   .dia-cap{ font-size:.86rem; color:#5B5F6B; text-align:center; margin-top:4px; line-height:1.5; }
+  .dia-img img{ display:block; width:100%; height:auto; }
+  .dia-src{ font-size:.82rem; color:#5B5F6B; text-align:center; margin:-4px auto 12px; line-height:1.55; }
   .dia-legend{ display:flex; flex-wrap:wrap; justify-content:center; gap:3px 12px; font-size:.84rem; color:#3B3F4A; margin-top:4px; }
   .dia-legend i{ display:inline-block; width:14px; height:4px; border-radius:2px; margin-inline-end:5px; vertical-align:middle; }
   .dia bdi, .kv-k bdi{ unicode-bidi:isolate; white-space:nowrap; }

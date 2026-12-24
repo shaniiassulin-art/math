@@ -672,3 +672,7 @@ body.am .fx-f > div{ min-width:0; }
 .am-br > span{ display:block; margin:0 0 6px; } .am-br > span:last-child{ margin-bottom:0; }
 body.am .fsv-pages > .fx{ position:sticky; inset-inline-start:0; width:100%; max-height:none; overflow:visible; margin:0 0 12px; border-width:1px; border-radius:8px; }
 body.am .xa-quote :is(.sample-btn, button){ display:none; }
+body.am .content .dia-src{ text-align:center!important; font-size:.84rem; line-height:1.55; color:#5B6B7C; margin:-4px auto 14px!important; max-width:560px; }
+body.am .content .dia-img img{ display:block; width:100%; height:auto; }
+body.am .content .dia.dia-img{ padding:8px 6px!important; }
+@media (max-width:640px){ body.am .am-zoom:has(.dia-img){ padding:56px 6px 24px; } body.am .am-zoom-fig:has(.dia-img){ padding:6px; } }
