@@ -27,11 +27,17 @@
   .pl-qprog{ font-size:.78rem; font-weight:700; color:#34745B; margin-inline-start:4px; }
   li.pl-sec.pl-partial .pl-sec-b > a::after{ content:' · בתהליך'; font-size:.78rem; font-weight:700; color:#A66A18; margin-inline-start:6px; }
   .pl-qd.opt{ border-style:dashed; }
-  .pl-no{ white-space:nowrap; min-height:36px; padding:0 12px; border:1px solid #CBD3DD; border-radius:8px; background:#fff; color:#4A5462; font:600 .86rem/1.3 inherit; font-family:inherit; cursor:pointer; }
-  .pl-no-s{ display:block; margin:6px 0 10px; }
-  .pl-no-q{ min-height:32px; margin:0; border-width:0 1px 0 0; border-radius:0; border-right:1px dashed #CBD3DD; background:transparent; }
-  .pl-no[aria-pressed="true"]{ color:#1E3A5F; background:#EAF0F7; }
-  .pl-no[hidden], .pl-qd[hidden]{ display:none !important; }
+  .pl-ctl{ display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+  .pl-ctl[hidden], .pl-no-q[hidden]{ display:none !important; }
+  .pl-x, .pl-no-q{ display:inline-flex; align-items:center; gap:8px; min-height:36px; padding:0 10px; border:1px solid #CBD3DD; border-radius:8px; background:#fff; color:#33404F; font-size:.88rem; font-weight:600; line-height:1.3; white-space:nowrap; cursor:pointer; }
+  .pl-x input, .pl-qd .pl-no-q input{ width:18px; height:18px; margin:0; accent-color:#1E3A5F; cursor:pointer; }
+  .pl-x input[data-x="mv"]{ accent-color:#8E2F28; }
+  .pl-x.on{ background:#EAF0F7; border-color:#9DB2CA; } .pl-x.on:has([data-x="mv"]){ background:#FBEDEC; border-color:#E3BDB9; color:#8E2F28; }
+  .pl-qd .pl-no-q{ min-height:32px; border-width:0 1px 0 0; border-radius:0; border-right:1px dashed #CBD3DD; background:transparent; }
+  .pl-qd.opt{ flex-wrap:wrap; max-width:100%; }
+  @media (max-width:389px){ .pl-qd .pl-no-q{ border-right:0; padding:0 4px; } .pl-qd .pl-no-q input{ margin:0 4px 0 0; } }
+  .pl-qd .pl-no-q.on{ background:#EAF0F7; }
+  .pl-qd[hidden]{ display:none !important; }
   .pl-qd.no > a.pl-qc{ text-decoration:line-through; }
   li.pl-skipped .pl-sec-b > a{ opacity:.65; }
   .pl-gtag.pl-gno{ background:#FBEDEC; color:#8E2F28; }
@@ -475,7 +481,7 @@
   // ---------- סימון חלקי: כל שאלה בסעיף מסומנת בנפרד ----------
   // נשמר באותו מקום כמו הסעיפים (studyPlan_v2, מזהה C-q-<שאלה>) - כך זה נכלל בשמירה, בגיבוי ובשחזור.
   // סעיף שחלק מהשאלות בו נעשו: הזמן שלו בלוח קטן בהתאם, ואם כל השאלות סומנו - הסעיף כולו מסומן.
-  function qIds(li, all){ return [].slice.call(li.querySelectorAll('.pl-qd input')).filter(function(x){ return all || !x.dataset.opt; }).map(function(x){ return x.dataset.q; }); }
+  function qIds(li, all){ return [].slice.call(li.querySelectorAll('.pl-qd input')).filter(function(x){ return x.dataset.q && (all || !x.dataset.opt); }).map(function(x){ return x.dataset.q; }); }
   function qPaint(li){
     var ids = qIds(li), allIds = qIds(li, true); if(!allIds.length) return;
     var n = ids.filter(function(id){ return done[id]; }).length, sd = !!done[li.dataset.id];
@@ -498,7 +504,7 @@
       cb.setAttribute('aria-label', 'פתרתי את השאלה הזאת'); cb.title = 'סימון: פתרתי את השאלה הזאת';
       var why = a.nextElementSibling && a.nextElementSibling.classList.contains('pl-why') ? a.nextElementSibling : null;
       a.parentNode.insertBefore(w, a); w.appendChild(cb); w.appendChild(a); if(why) w.appendChild(why);
-      if(cb.dataset.opt){ var no = document.createElement('button'); no.type = 'button'; no.className = 'pl-no pl-no-q'; no.dataset.skip = cb.dataset.q; w.appendChild(no); }
+      if(cb.dataset.opt){ var no = document.createElement('label'); no.className = 'pl-no-q'; no.innerHTML = '<input type="checkbox"><span>לא מעוניינת</span>'; no.firstChild.dataset.skip = cb.dataset.q; w.appendChild(no); }
       cb.addEventListener('change', function(){
         mark(cb.dataset.q, cb.checked);
         var ids = qIds(li), all = ids.length ? ids.every(function(id){ return done[id]; }) : false;
@@ -517,31 +523,69 @@
   });
   paint = (function(p){ return function(){ p.apply(this, arguments); secItems.forEach(qPaint); }; })(paint);
   // ---------- "לא רוצה לעשות" לסעיף או לשאלה שהם רשות: נשארים ביום הזה, ולא עוברים הלאה ----------
-  secItems.forEach(function(li){ if(!li.dataset.nv) return;
-    var no = document.createElement('button'); no.type = 'button'; no.className = 'pl-no pl-no-s'; no.dataset.skip = li.dataset.id;
-    var nv = li.querySelector('.pl-never'); if(nv) nv.after(no); else li.querySelector('.pl-sec-b').appendChild(no);
+  // שורת הסימון בכל סעיף, מבחן ושיעורי בית: "לא בוצע, להעביר" (עובר ליום הלמידה הבא), וברשות גם "לא מעוניינת" (נשאר כאן)
+  function ctl(id, nv){
+    var c = document.createElement('div'); c.className = 'pl-ctl'; c.dataset.id = id;
+    c.innerHTML = '<label class="pl-x"><input type="checkbox" data-x="mv"><span></span></label>' + (nv ? '<label class="pl-x"><input type="checkbox" data-x="no"><span>לא מעוניינת</span></label>' : '');
+    return c;
+  }
+  secItems.forEach(function(li){
+    var c = ctl(li.dataset.id, li.dataset.nv), q = li.querySelector('.pl-qrow'); if(q) q.before(c); else li.querySelector('.pl-sec-b').appendChild(c);
+  });
+  tasks.forEach(function(li){
+    if(li.classList.contains('pl-opt') || isLearnParent(li) || !li.dataset.id) return;
+    var b = li.querySelector('.pl-body'), c = ctl(li.dataset.id), a = b.querySelector(':scope > .pl-act'); if(a) a.before(c); else b.appendChild(c);
   });
   function dayOf(el){ var d = el.closest('.pl-day'); return d ? d.dataset.date : today; }
+  // ghost = השורה ביום המקורי, אחרי שהדבר עבר. אם עבר לבד (היום נגמר) - הסימון קבוע; אם סומן ביד - אפשר לבטל
+  function ctlPaint(host, fin, ghost){
+    var c = host.querySelector('.pl-ctl'); if(!c) return;
+    var id = c.dataset.id, here = dayOf(host), mv = c.querySelector('[data-x="mv"]'), no = c.querySelector('[data-x="no"]'), by = done[amMoveKey(id)] === here;
+    if(ghost && host._auto === undefined) host._auto = !by;
+    var sk = !fin && !!done[skId(id)]; if(no) no.checked = sk;
+    mv.checked = !fin && !sk && (by || !!(ghost && host._auto)); mv.disabled = !!(ghost && host._auto && !by);
+    mv.nextElementSibling.textContent = ghost ? 'לא בוצע' : DATES.some(function(d){ return d > here; }) ? 'לא בוצע, להעביר' : 'לא בוצע';
+    c.hidden = !!fin;
+    [].forEach.call(c.querySelectorAll('.pl-x'), function(l){ l.classList.toggle('on', l.firstChild.checked); });
+  }
   function skipPaint(li){
-    var here = dayOf(li), s = !!done[skId(li.dataset.id)] && !done[li.dataset.id], ns = li.querySelector('.pl-no-s'), gone = 0;
-    li.classList.toggle('pl-skipped', s);
-    if(ns){ ns.setAttribute('aria-pressed', s); ns.textContent = s ? '✓ לא עושה · נשאר כאן (ביטול)' : 'לא רוצה לעשות'; ns.hidden = !!done[li.dataset.id]; }
-    [].forEach.call(li.querySelectorAll('.pl-no-q'), function(b){
-      var id = b.dataset.skip, at = !done[id] && done[skId(id)], w = b.parentNode;
-      w.classList.toggle('no', !!at); b.setAttribute('aria-pressed', !!at); b.textContent = at ? '✓ לא עושה' : 'לא רוצה'; b.hidden = !!done[id] || s;
+    var here = dayOf(li), g = li.classList.contains('pl-gsec'), fin = g ? done[li.dataset.id] === here : !!done[li.dataset.id], s = !!done[skId(li.dataset.id)] && !fin;
+    li.classList.toggle('pl-skipped', s); ctlPaint(li, fin, g);
+    [].forEach.call(li.querySelectorAll('.pl-no-q input'), function(b){
+      var id = b.dataset.skip, at = !done[id] && done[skId(id)], w = b.closest('.pl-qd');
+      w.classList.toggle('no', !!at); b.checked = !!at; b.parentNode.classList.toggle('on', !!at); b.parentNode.hidden = !!done[id] || s;
       // הסעיף עבר ליום אחר: השאלה נשארת ביום שבו סומנה, ולא מופיעה שוב
-      var away = !!at && at !== here && [].some.call(sec.querySelectorAll('.pl-day[data-date="' + at + '"] li.pl-gsec'), function(g){ return g.dataset.id === li.dataset.id; });
-      w.hidden = away; if(away) gone++;
+      w.hidden = !!at && at !== here && [].some.call(sec.querySelectorAll('.pl-day[data-date="' + at + '"] li.pl-gsec'), function(x){ return x.dataset.id === li.dataset.id; });
     });
   }
-  sec.addEventListener('click', function(e){
-    var b = e.target.closest && e.target.closest('.pl-no'); if(!b) return;
-    e.preventDefault(); var id = b.dataset.skip, on = b.getAttribute('aria-pressed') !== 'true';
-    put(skId(id), on ? dayOf(b) : 0); syncLearn(); saveDone(); paint();
-  });
-  sec.addEventListener('change', function(e){      // סימנת שעשית - "לא רוצה" מתבטל
-    var x = e.target; if(!x.checked) return; var li = x.closest('li.pl-sec, li.pl-gsec'); if(!li) return;
-    var id = x.dataset.q || (x.closest('.pl-cb-s') ? li.dataset.id : ''); if(id && done[skId(id)]){ put(skId(id), 0); saveDone(); paint(); }
+  // אחרי "לא בוצע" הלוח נטען מחדש לבד באותו מקום, כדי שהדבר יופיע ביום הבא. מחכים רגע, למקרה שמסמנים כמה ברצף
+  var reT = 0, BACK = 'plBack_v1';
+  function reSoon(x){ clearTimeout(reT); reT = setTimeout(function(){
+    var c = x.closest('.pl-ctl') || x, id = x.closest('.pl-ctl') ? c.dataset.id : x.closest('.pl-gsec').dataset.id;
+    try { sessionStorage.setItem(BACK, JSON.stringify({i: id, d: dayOf(x), t: Math.round(c.getBoundingClientRect().top)})); } catch(e){} location.reload(); }, 1600); }
+  function backTo(){
+    var b = null; try { b = JSON.parse(sessionStorage.getItem(BACK) || 'null'); sessionStorage.removeItem(BACK); } catch(e){} if(!b) return;
+    var c = [].filter.call(sec.querySelectorAll('.pl-day[data-date="' + b.d + '"] .pl-ctl'), function(x){ return x.dataset.id === b.i; })[0], stop = false; if(!c) return;
+    window.__mathUserScrolled = true; ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach(function(ev){ window.addEventListener(ev, function(){ stop = true; }, {passive: true, once: true}); });
+    var el = c.hidden ? c.closest('li') : c;
+    [0, 60, 200, 500, 1000, 1700, 2600].forEach(function(ms){ setTimeout(function(){ var n = Math.round(el.getBoundingClientRect().top) - b.t; if(!stop && el.offsetHeight && Math.abs(n) > 1) window.scrollBy({top: n, behavior: 'instant'}); }, ms); });
+  }
+  setTimeout(backTo, 0);
+  sec.addEventListener('change', function(e){
+    var x = e.target, k = x.dataset.x;
+    if(k){
+      var id = x.closest('.pl-ctl').dataset.id, here = dayOf(x), host = x.closest('li.pl-gsec, .pl-gtest'), was = !!host || done[amMoveKey(id)] === here;
+      if(k === 'mv'){ put(amMoveKey(id), x.checked ? here : 0); if(x.checked && done[skId(id)]) put(skId(id), 0); reSoon(x); }
+      else { put(skId(id), x.checked ? here : 0); if(x.checked && done[amMoveKey(id)]) put(amMoveKey(id), 0); if(was) reSoon(x); }
+      syncLearn(); saveDone(); paint(); return;
+    }
+    if(x.dataset.skip){ put(skId(x.dataset.skip), x.checked ? dayOf(x) : 0); saveDone(); paint(); return; }
+    // סימנת שבוצע - הסימונים האחרים של אותו יום מתבטלים
+    if(!x.checked) return; var li = x.closest('li.pl-sec, li.pl-gsec, .pl-task'); if(!li) return;
+    var id2 = x.dataset.q || (x.closest('.pl-cb') ? li.dataset.id : ''), ch = false; if(!id2) return;
+    if(id2 !== skId(id2) && done[skId(id2)]){ put(skId(id2), 0); ch = true; }
+    if(done[amMoveKey(id2)] === dayOf(x)){ put(amMoveKey(id2), 0); ch = true; }
+    if(ch){ saveDone(); paint(); }
   });
   // pl-gsec = סעיף שהיה ביום שעבר ועבר הלאה: נשאר מוצג ביום שלו, ולא נספר פעמיים
   function ownSecs(li){ return [].slice.call(li.querySelectorAll('li.pl-sec, li.pl-gsec')); }
@@ -641,7 +685,7 @@
       skipPaint(g); };
     a.after(t); cb.title = 'שכחת לסמן? סימון כאן אומר שזה כן נעשה ביום הזה';
     // סימון ביום שעבר = זה כן נעשה אז. הלוח נטען מחדש כדי שהסעיף יחזור ליום הזה
-    cb.addEventListener('change', function(){ put(g.dataset.id, cb.checked ? date : 0); qIds(g).forEach(function(id){ if(cb.checked){ if(!done[id]) put(id, date); } }); syncLearn(); saveDone(); paint(); setTimeout(function(){ location.reload(); }, 300); });
+    cb.addEventListener('change', function(){ put(g.dataset.id, cb.checked ? date : 0); qIds(g).forEach(function(id){ if(cb.checked){ if(!done[id]) put(id, date); } }); syncLearn(); saveDone(); paint(); reSoon(cb); });
     return g;
   }
   function reflow(){
@@ -652,7 +696,7 @@
         learnOf[d.dataset.date] = lt;
         L.push({date: d.dataset.date, secs: ownSecs(lt).map(function(li){ byId[li.dataset.id] = li; return {id: li.dataset.id, nv: !!li.dataset.nv, min: +li.dataset.min0 || +li.dataset.min || 15, q: qIds(li)}; })}); });
       var split = amPlanSplit(L, done, today, cut, snap), pos = {}, np = 0; L.forEach(function(d){ d.secs.forEach(function(x){ pos[x.id] = np++; }); });
-      now = now.concat(split[today] || []);
+      now = now.concat(split[today] || [], split.ghosts[today] || []);
       L.forEach(function(d){
         var lt = learnOf[d.date], ol = lt.querySelector('ol.pl-secs'), day = lt.closest('.pl-day');
         var gh = split.ghosts[d.date] || [], ids = split[d.date].concat(gh).sort(function(a, b){ return pos[a] - pos[b]; });
@@ -766,13 +810,22 @@
     [].slice.call(sec.querySelectorAll('.pl-test')).forEach(function(li){
       var key = li.dataset.test, orig = key.slice(0, 10), r = res[key], T = ALLT[key];
       if(!r && T && T.kind === 'mistakes' && !anyTestItems(key).length) return;      // מבחן טעויות ריק - אין מה להעביר
-      var home = amTestDay(key, r, dates, cut); if(home === orig || !byDate[home]) return;
+      var home = amTestDay(key, r, dates, cut, done[amMoveKey(key)]); if(home === orig || !byDate[home]) return;
       var g = li.cloneNode(true), tag = document.createElement('span'), act = g.querySelector('.pl-act');
       g.className = 'pl-task pl-cont pl-gtest'; g.removeAttribute('data-test'); g.removeAttribute('data-id'); if(act) act.remove();
       tag.className = 'pl-gtag'; tag.textContent = '✗ לא בוצע ביום הזה · הועבר ל-' + ddmm(home); tag.classList.add('pl-gno'); g.querySelector('.pl-t').after(tag);
       li.replaceWith(g);
       var t2 = document.createElement('span'); t2.className = 'pl-gtag'; t2.textContent = '↪ עבר מ-' + ddmm(orig); li.querySelector('.pl-t').after(t2); li._moved = true; li._key = key; put(home, li);
       dates.forEach(function(d){ if(d > orig && d < home){ var m = g.cloneNode(true); m._moved = true; m._key = key; put(d, m); } });      // גם בימים שבדרך נשאר סימן
+    });
+    // שיעורי בית ומשימות שסומנו "לא בוצע, להעביר"
+    tasks.slice().forEach(function(li){
+      var id = li.dataset.id; if(!id || li.dataset.test || isLearnParent(li) || !done[amMoveKey(id)]) return;
+      var orig = id.slice(0, 10), home = amTaskDay(id, done[id], done[amMoveKey(id)], dates, cut); if(home === orig || !byDate[home]) return;
+      var g = li.cloneNode(true), tag = document.createElement('span'), cb = g.querySelector('.pl-cb'); g.className = 'pl-task pl-cont pl-gtest'; g.removeAttribute('data-id');
+      if(cb){ var st = document.createElement('span'); st.className = 'pl-st'; cb.replaceWith(st); }
+      tag.className = 'pl-gtag pl-gno'; tag.textContent = '✗ לא בוצע ביום הזה · הועבר ל-' + ddmm(home); g.querySelector('.pl-t').after(tag); li.replaceWith(g);
+      var t2 = document.createElement('span'); t2.className = 'pl-gtag'; t2.textContent = '↪ עבר מ-' + ddmm(orig); li.querySelector('.pl-t').after(t2); li._moved = true; li._key = id; put(home, li);
     });
     touched.forEach(function(d){ relayout(byDate[d]); });
   }
@@ -826,6 +879,8 @@
       }
     });
     [].forEach.call(sec.querySelectorAll('li.pl-gsec'), function(g){ g._paint(); });
+    [].forEach.call(sec.querySelectorAll('.pl-task[data-id]:not(.pl-gtest)'), function(li){ if(li.querySelector(':scope > .pl-body > .pl-ctl')) ctlPaint(li, isDone(li)); });
+    [].forEach.call(sec.querySelectorAll('.pl-gtest'), function(g){ ctlPaint(g, false, true); });
     secItems.forEach(function(li){ var on = !!done[li.dataset.id]; li.classList.toggle('done', on); li.querySelector('.pl-cb-s input').checked = on; skipPaint(li); });
     countables(sec).forEach(function(li){ var s = li.classList.contains('pl-sec') ? li._k : li.closest('[data-s]').dataset.s; tot[s]++; if(isDone(li)) ok[s]++; });
     days.forEach(function(d){

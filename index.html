@@ -130,10 +130,10 @@
   .today-key{ margin:12px 0 0; padding:10px 12px; border-radius:10px; background:#FCF1F1; color:var(--rust); font-weight:700; font-size:.92rem; }
   .today-key a, .today-late a{ color:inherit; }
 </style>
-  <link rel="stylesheet" href="redesign.css?v=20261224K">
-  <link rel="stylesheet" href="site-fixes.css?v=20261224K">
-  <link rel="stylesheet" href="layout.css?v=20261224K">
-  <script src="sync.js?v=20261224K" defer></script>
+  <link rel="stylesheet" href="redesign.css?v=20261224L">
+  <link rel="stylesheet" href="site-fixes.css?v=20261224L">
+  <link rel="stylesheet" href="layout.css?v=20261224L">
+  <script src="sync.js?v=20261224L" defer></script>
 </head>
 <body class="am am-hub">
 <!-- hub:topbar:start -->
@@ -304,24 +304,39 @@ function amPlanSplit(L, done, today, cut, snap){
       while(i < undone.length && (n === fut.length - 1 || acc + undone[i].m / 2 <= target)){ out[d.date].push(undone[i].id); acc += undone[i].m; i++; }
     });
   }
+  // סימון "לא בוצע, להעביר" ביום מסוים: עובר מיד ליום הלמידה הבא (גם רשות), ובמקור נשאר סימן. למחרת הלוח מחלק מחדש כרגיל
+  all.forEach(function(s){
+    var mv = done[amMoveKey(s.id)]; if(!mv || done[s.id] || done[s.id.replace('-sec-', '-skip-')]) return;
+    var h = null; dates.forEach(function(d){ if(out[d].indexOf(s.id) >= 0) h = d; });
+    var to = h && h <= mv ? dates.filter(function(d){ return d > mv && d >= cut; })[0] : null; if(!to) return;
+    out[h].splice(out[h].indexOf(s.id), 1); out[to].push(s.id); if(mv >= cut) (out.ghosts[mv] = out.ghosts[mv] || []).push(s.id); });
   dates.forEach(function(d){ if(d >= cut) return;
     var was = snap[d] || all.filter(function(s){ var v = done[s.id]; return s.day === d && !done[s.id.replace('-sec-', '-skip-')] && (!v || (typeof v === 'string' && v > d)); }).map(function(s){ return s.id; });
     var g = was.filter(function(id){ return id in order && out[d].indexOf(id) < 0; }); if(g.length) out.ghosts[d] = g; });
   dates.forEach(function(d){ out[d].sort(function(a, b){ return order[a] - order[b]; }); });
   return out;
 }
+// המפתח של הסימון "לא בוצע, להעביר": C-move-<סעיף>, ובמבחן / שיעורי בית mv:<מזהה>
+function amMoveKey(id){ return /-sec-/.test(id) ? id.replace('-sec-', '-move-') : 'mv:' + id; }
 // הזמן של סעיף שחלק משאלות החובה בו כבר נפתרו
 function amPlanMin(s, done){
   var q = s.q || [], n = q.filter(function(x){ return done[x]; }).length;
   return done[s.id] || !q.length ? s.min : Math.max(10, Math.round(s.min * (1 - 0.5 * n / q.length) / 5) * 5);
 }
 // באיזה יום מופיע מבחן: מה שלא נעשה בזמן עובר ליום הלמידה הבא; מה שנעשה באיחור נשאר ביום שבו נעשה. r = תוצאת המבחן, dates = ימי הלוח.
-function amTestDay(key, r, dates, cut){
+function amTestDay(key, r, dates, cut, mv){
   var orig = key.slice(0, 10), d, iso, home = null;
-  if(!r) return orig >= cut ? orig : dates.filter(function(x){ return x >= cut; })[0] || orig;
+  if(!r){ home = orig >= cut ? orig : dates.filter(function(x){ return x >= cut; })[0] || orig;
+    return mv && mv >= home ? dates.filter(function(x){ return x > mv; })[0] || home : home; }
   d = new Date(r.first || r.at); iso = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   dates.forEach(function(x){ if(x <= iso) home = x; });
   return home && home > orig ? home : orig;
+}
+// שיעורי בית ושאר המשימות שקבועות ליום: עוברות רק אם סומן "לא בוצע, להעביר". v = הסימון שבוצעו (תאריך)
+function amTaskDay(id, v, mv, dates, cut){
+  var orig = id.slice(0, 10), home = orig; if(!mv || mv < orig) return orig;
+  if(typeof v === 'string'){ dates.forEach(function(x){ if(x <= v) home = x; }); return home > orig ? home : orig; }
+  return v ? orig : dates.filter(function(x){ return x > mv && x >= cut; })[0] || orig;
 }
 // איפה בתוך היום מופיע מבחן שעבר ליום אחר: מיד אחרי הסעיף האחרון שהמבחן צריך ונלמד באותו יום.
 // need = הסעיפים שהמבחן בודק, ids = הסעיפים של אותו יום לפי הסדר, nv = סעיפי רשות. מחזיר מזהה סעיף, '' = הכול כבר נלמד קודם (לפני הלמידה), null = חסר סעיף שעוד לא נלמד (בסוף היום).
@@ -359,18 +374,19 @@ function amTestAfter(need, ids, done, nv){
     var empty = function(t){ return !res[t.id] && /טעויות/.test(t.t) && !Object.keys(res).some(function(x){ return x[11] === t.id[11] && x.slice(0, 10) <= t.id.slice(0, 10) && Object.keys(res[x].items || {}).some(function(i){ return res[x].items[i].s < 70; }); }); };   // מבחן טעויות בלי טעויות
     var testDay = function(t){
       if(empty(t)) return t.id.slice(0, 10);
-      return amTestDay(t.id, res[t.id], dates, cut); };
+      return amTestDay(t.id, res[t.id], dates, cut, done[amMoveKey(t.id)]); };
+    var taskDay = function(t){ return t.test ? testDay(t) : t.secs ? t.id.slice(0, 10) : amTaskDay(t.id, done[t.id], done[amMoveKey(t.id)], dates, cut); };
     ['C', 'A'].forEach(function(k){
       var site = P.sites[k], tot = 0, ok = 0;
       days.forEach(function(d){ d[k].tasks.forEach(function(t){
         if(t.secs){ t.secs.forEach(function(x){ if(x.nv) return; tot++; if(done[x.id]) ok++; }); return; }   // סעיפים שלא הספקת מתחלקים מחדש בלוח, ולכן הם לא באיחור
-        tot++; var y = isDone(t); if(y) ok++; else if(t.test ? !empty(t) && testDay(t) < today : d.date < today) late++; }); });
+        tot++; var y = isDone(t); if(y) ok++; else if(t.test ? !empty(t) && testDay(t) < today : taskDay(t) < today) late++; }); });
       var pc = tot ? Math.round(100 * ok / tot) : 0;
       var L = [], info = {};
       days.forEach(function(d){ d[k].tasks.forEach(function(t){ if(t.secs){ L.push({date: d.date, secs: t.secs}); t.secs.forEach(function(x){ info[x.id] = x; }); } }); });
       var mine = (amPlanSplit(L, done, today, cut, load('studyPlan_v2:days', {}))[day.date] || []).map(function(id){ return info[id]; }), todo = mine.filter(function(x){ return !done[x.id] && !(x.nv && done[x.id.replace('-sec-', '-skip-')]); });
-      var late1 = []; days.forEach(function(d){ if(d.date < day.date) d[k].tasks.forEach(function(t){ if(t.test && testDay(t) === day.date) late1.push(Object.assign({}, t, {time: '', sub: 'עבר מ-' + dm(d.date) + (t.sub ? ' · ' + t.sub : '')})); }); });
-      var own = day[k].tasks.filter(function(t){ return !t.test || testDay(t) === day.date; }), at = own.findIndex(function(t){ return t.test; }); if(at < 0) at = own.length;
+      var late1 = []; days.forEach(function(d){ if(d.date < day.date) d[k].tasks.forEach(function(t){ if(!t.secs && taskDay(t) === day.date) late1.push(Object.assign({}, t, {time: '', sub: 'עבר מ-' + dm(d.date) + (t.sub ? ' · ' + t.sub : '')})); }); });
+      var own = day[k].tasks.filter(function(t){ return taskDay(t) === day.date; }), at = own.findIndex(function(t){ return t.test; }); if(at < 0) at = own.length;
       // מבחן שעבר להיום: לפני הלמידה אם כל הנושאים שלו כבר נלמדו, אחרת אחרי הסעיף האחרון שהוא צריך
       var nvs = {}, pre = [], prevPre = true; Object.keys(info).forEach(function(id){ if(info[id].nv) nvs[id] = 1; });
       late1 = late1.filter(function(t){

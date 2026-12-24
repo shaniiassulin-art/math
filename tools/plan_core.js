@@ -41,24 +41,39 @@ function amPlanSplit(L, done, today, cut, snap){
       while(i < undone.length && (n === fut.length - 1 || acc + undone[i].m / 2 <= target)){ out[d.date].push(undone[i].id); acc += undone[i].m; i++; }
     });
   }
+  // סימון "לא בוצע, להעביר" ביום מסוים: עובר מיד ליום הלמידה הבא (גם רשות), ובמקור נשאר סימן. למחרת הלוח מחלק מחדש כרגיל
+  all.forEach(function(s){
+    var mv = done[amMoveKey(s.id)]; if(!mv || done[s.id] || done[s.id.replace('-sec-', '-skip-')]) return;
+    var h = null; dates.forEach(function(d){ if(out[d].indexOf(s.id) >= 0) h = d; });
+    var to = h && h <= mv ? dates.filter(function(d){ return d > mv && d >= cut; })[0] : null; if(!to) return;
+    out[h].splice(out[h].indexOf(s.id), 1); out[to].push(s.id); if(mv >= cut) (out.ghosts[mv] = out.ghosts[mv] || []).push(s.id); });
   dates.forEach(function(d){ if(d >= cut) return;
     var was = snap[d] || all.filter(function(s){ var v = done[s.id]; return s.day === d && !done[s.id.replace('-sec-', '-skip-')] && (!v || (typeof v === 'string' && v > d)); }).map(function(s){ return s.id; });
     var g = was.filter(function(id){ return id in order && out[d].indexOf(id) < 0; }); if(g.length) out.ghosts[d] = g; });
   dates.forEach(function(d){ out[d].sort(function(a, b){ return order[a] - order[b]; }); });
   return out;
 }
+// המפתח של הסימון "לא בוצע, להעביר": C-move-<סעיף>, ובמבחן / שיעורי בית mv:<מזהה>
+function amMoveKey(id){ return /-sec-/.test(id) ? id.replace('-sec-', '-move-') : 'mv:' + id; }
 // הזמן של סעיף שחלק משאלות החובה בו כבר נפתרו
 function amPlanMin(s, done){
   var q = s.q || [], n = q.filter(function(x){ return done[x]; }).length;
   return done[s.id] || !q.length ? s.min : Math.max(10, Math.round(s.min * (1 - 0.5 * n / q.length) / 5) * 5);
 }
 // באיזה יום מופיע מבחן: מה שלא נעשה בזמן עובר ליום הלמידה הבא; מה שנעשה באיחור נשאר ביום שבו נעשה. r = תוצאת המבחן, dates = ימי הלוח.
-function amTestDay(key, r, dates, cut){
+function amTestDay(key, r, dates, cut, mv){
   var orig = key.slice(0, 10), d, iso, home = null;
-  if(!r) return orig >= cut ? orig : dates.filter(function(x){ return x >= cut; })[0] || orig;
+  if(!r){ home = orig >= cut ? orig : dates.filter(function(x){ return x >= cut; })[0] || orig;
+    return mv && mv >= home ? dates.filter(function(x){ return x > mv; })[0] || home : home; }
   d = new Date(r.first || r.at); iso = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   dates.forEach(function(x){ if(x <= iso) home = x; });
   return home && home > orig ? home : orig;
+}
+// שיעורי בית ושאר המשימות שקבועות ליום: עוברות רק אם סומן "לא בוצע, להעביר". v = הסימון שבוצעו (תאריך)
+function amTaskDay(id, v, mv, dates, cut){
+  var orig = id.slice(0, 10), home = orig; if(!mv || mv < orig) return orig;
+  if(typeof v === 'string'){ dates.forEach(function(x){ if(x <= v) home = x; }); return home > orig ? home : orig; }
+  return v ? orig : dates.filter(function(x){ return x > mv && x >= cut; })[0] || orig;
 }
 // איפה בתוך היום מופיע מבחן שעבר ליום אחר: מיד אחרי הסעיף האחרון שהמבחן צריך ונלמד באותו יום.
 // need = הסעיפים שהמבחן בודק, ids = הסעיפים של אותו יום לפי הסדר, nv = סעיפי רשות. מחזיר מזהה סעיף, '' = הכול כבר נלמד קודם (לפני הלמידה), null = חסר סעיף שעוד לא נלמד (בסוף היום).

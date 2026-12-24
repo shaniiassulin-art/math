@@ -130,10 +130,10 @@
   .today-key{ margin:12px 0 0; padding:10px 12px; border-radius:10px; background:#FCF1F1; color:var(--rust); font-weight:700; font-size:.92rem; }
   .today-key a, .today-late a{ color:inherit; }
 </style>
-  <link rel="stylesheet" href="redesign.css?v=20261224K">
-  <link rel="stylesheet" href="site-fixes.css?v=20261224K">
-  <link rel="stylesheet" href="layout.css?v=20261224K">
-  <script src="sync.js?v=20261224K" defer></script>
+  <link rel="stylesheet" href="redesign.css?v=20261224L">
+  <link rel="stylesheet" href="site-fixes.css?v=20261224L">
+  <link rel="stylesheet" href="layout.css?v=20261224L">
+  <script src="sync.js?v=20261224L" defer></script>
 </head>
 <body class="am am-hub">
 {{TOPBAR}}  <header class="top hub-hero">
@@ -243,18 +243,19 @@
     var empty = function(t){ return !res[t.id] && /טעויות/.test(t.t) && !Object.keys(res).some(function(x){ return x[11] === t.id[11] && x.slice(0, 10) <= t.id.slice(0, 10) && Object.keys(res[x].items || {}).some(function(i){ return res[x].items[i].s < 70; }); }); };   // מבחן טעויות בלי טעויות
     var testDay = function(t){
       if(empty(t)) return t.id.slice(0, 10);
-      return amTestDay(t.id, res[t.id], dates, cut); };
+      return amTestDay(t.id, res[t.id], dates, cut, done[amMoveKey(t.id)]); };
+    var taskDay = function(t){ return t.test ? testDay(t) : t.secs ? t.id.slice(0, 10) : amTaskDay(t.id, done[t.id], done[amMoveKey(t.id)], dates, cut); };
     ['C', 'A'].forEach(function(k){
       var site = P.sites[k], tot = 0, ok = 0;
       days.forEach(function(d){ d[k].tasks.forEach(function(t){
         if(t.secs){ t.secs.forEach(function(x){ if(x.nv) return; tot++; if(done[x.id]) ok++; }); return; }   // סעיפים שלא הספקת מתחלקים מחדש בלוח, ולכן הם לא באיחור
-        tot++; var y = isDone(t); if(y) ok++; else if(t.test ? !empty(t) && testDay(t) < today : d.date < today) late++; }); });
+        tot++; var y = isDone(t); if(y) ok++; else if(t.test ? !empty(t) && testDay(t) < today : taskDay(t) < today) late++; }); });
       var pc = tot ? Math.round(100 * ok / tot) : 0;
       var L = [], info = {};
       days.forEach(function(d){ d[k].tasks.forEach(function(t){ if(t.secs){ L.push({date: d.date, secs: t.secs}); t.secs.forEach(function(x){ info[x.id] = x; }); } }); });
       var mine = (amPlanSplit(L, done, today, cut, load('studyPlan_v2:days', {}))[day.date] || []).map(function(id){ return info[id]; }), todo = mine.filter(function(x){ return !done[x.id] && !(x.nv && done[x.id.replace('-sec-', '-skip-')]); });
-      var late1 = []; days.forEach(function(d){ if(d.date < day.date) d[k].tasks.forEach(function(t){ if(t.test && testDay(t) === day.date) late1.push(Object.assign({}, t, {time: '', sub: 'עבר מ-' + dm(d.date) + (t.sub ? ' · ' + t.sub : '')})); }); });
-      var own = day[k].tasks.filter(function(t){ return !t.test || testDay(t) === day.date; }), at = own.findIndex(function(t){ return t.test; }); if(at < 0) at = own.length;
+      var late1 = []; days.forEach(function(d){ if(d.date < day.date) d[k].tasks.forEach(function(t){ if(!t.secs && taskDay(t) === day.date) late1.push(Object.assign({}, t, {time: '', sub: 'עבר מ-' + dm(d.date) + (t.sub ? ' · ' + t.sub : '')})); }); });
+      var own = day[k].tasks.filter(function(t){ return taskDay(t) === day.date; }), at = own.findIndex(function(t){ return t.test; }); if(at < 0) at = own.length;
       // מבחן שעבר להיום: לפני הלמידה אם כל הנושאים שלו כבר נלמדו, אחרת אחרי הסעיף האחרון שהוא צריך
       var nvs = {}, pre = [], prevPre = true; Object.keys(info).forEach(function(id){ if(info[id].nv) nvs[id] = 1; });
       late1 = late1.filter(function(t){
