@@ -1630,10 +1630,13 @@
     }
     function show(el, t, part){ el.innerHTML = fmt(t, part); if(window.amFit) window.amFit(el); }
     function bubble(cls, html){ var d = document.createElement('div'); d.className = 'xa-msg ' + cls; d.innerHTML = html; chat.appendChild(d); d.scrollIntoView({block: 'nearest'}); return d; }
-    var SYS = function(course){ return 'את/ה מורה פרטי/ת סבלני/ת למתמטיקה בקורס ' + (course || '') + ' באוניברסיטה. הסטודנטית לומדת ממדריך באתר, ומסמנת קטע שהיא לא מבינה (מהסבר, משלב בפתרון או מפתרון של שאלה). '
+    var SYS = function(C){ var course = C.course; return (C.free ? 'את/ה מורה פרטי/ת סבלני/ת למתמטיקה בקורס ' + (course || '') + ' באוניברסיטה. הסטודנטית שואלת שאלה כללית על חומר הלימוד, שלא קשורה לתרגיל מסוים באתר. '
+      + 'עני בעברית פשוטה וברורה, בדיוק על מה שהיא שואלת, צעד אחר צעד, עם דוגמה קטנה כשזה עוזר. אם חסר פרט כדי לענות נכון - שאלי אותה שאלה אחת קצרה. '
+      + 'לשאלה הראשונה מצורפת רשימת הסעיפים במדריך: אם יש סעיף שמסביר בדיוק את זה, צייני בסוף את המספר והשם שלו כמו שהם ברשימה. אל תמציאי סעיפים. מותר לענות גם על שאלה מהקורס השני (חדו"א 1 / אלגברה לינארית). '
+      + 'תשובה קצרה וממוקדת (עד כ-250 מילים, אלא אם השאלה מחייבת יותר). ' : 'את/ה מורה פרטי/ת סבלני/ת למתמטיקה בקורס ' + (course || '') + ' באוניברסיטה. הסטודנטית לומדת ממדריך באתר, ומסמנת קטע שהיא לא מבינה (מהסבר, משלב בפתרון או מפתרון של שאלה). '
       + 'הסבירי בעברית פשוטה וברורה את הקטע שסומן: מה בדיוק קורה בו, למה זה נכון ומאיפה זה בא - צעד אחר צעד, עם המספרים מהשאלה עצמה. אם עוזר - דוגמה קטנה. '
       + 'היצמדי לשיטה ולסימונים של המדריך שמופיע בהקשר, ואל תפתרי את השאלה בדרך אחרת. אם הקטע שסומן נכון, אל תתקני אותו. '
-      + 'תשובה קצרה וממוקדת (עד כ-200 מילים, אלא אם נשאלה שאלת המשך שמחייבת יותר). '
+      + 'תשובה קצרה וממוקדת (עד כ-200 מילים, אלא אם נשאלה שאלת המשך שמחייבת יותר). ')
       + 'כתיבת מתמטיקה: כל ביטוי מתמטי, גם קצר כמו $x$ או $f(x)$, ב-LaTeX בין סימני דולר. בתוך משפט $...$ וקצר בלבד. כל חישוב, משוואה או דוגמה - בשורה נפרדת לגמרי בין $$...$$, ורק צעד אחד בכל שורה כזאת (לא שרשרת ארוכה של שוויונות, אלא כמה שורות $$...$$ זו אחר זו, עם כמה מילים בעברית ביניהן). '
       + 'שברים תמיד עם \\frac, שורשים עם \\sqrt, חזקות עם ^{ }, גבולות עם \\lim_{ }, אינטגרלים עם \\int, מטריצות עם \\begin{bmatrix} ומערכות עם \\begin{cases}. בלי מילים בעברית בתוך הנוסחאות. '
       + 'מבנה: משפט פתיחה קצר, אחריו השלבים ממוספרים (1. 2. 3.) כשכל שלב מתחיל בשורה חדשה, ואם יש דוגמה - שורה נפרדת **דוגמה** ומתחתיה החישוב. מותר להדגיש מילים בודדות ב-**כך**.'; };
@@ -1686,7 +1689,7 @@
         var fin = function(){ clearTimeout(tm); my.signal.removeEventListener('abort', stopAll); };
         return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + M.m + ':streamGenerateContent?alt=sse', {method: 'POST', signal: one.signal,
           headers: {'content-type': 'application/json', 'x-goog-api-key': key},
-          body: JSON.stringify({systemInstruction: {parts: [{text: SYS(rec.course)}]}, contents: msgs(), generationConfig: M.g})})
+          body: JSON.stringify({systemInstruction: {parts: [{text: SYS(C)}]}, contents: msgs(), generationConfig: M.g})})
         .then(function(r){
           if(r.ok && r.body && r.body.getReader){
             var rd = r.body.getReader(), dec = new TextDecoder(), buf = '';
@@ -1755,14 +1758,14 @@
     function mk(tag, cls, txt){ var e = document.createElement(tag); if(tag === 'button') e.type = 'button'; e.className = cls; if(txt) e.textContent = txt; return e; }
     function when(t){ var d = new Date(t), n = new Date(), p = function(x){ return ('0' + x).slice(-2); }, h = d.getHours() + ':' + p(d.getMinutes()), y = new Date(n); y.setDate(n.getDate() - 1);
       return (d.toDateString() === n.toDateString() ? 'היום' : d.toDateString() === y.toDateString() ? 'אתמול' : d.getDate() + '.' + (d.getMonth() + 1) + (d.getFullYear() === n.getFullYear() ? '' : '.' + d.getFullYear())) + ' ' + h; }
-    function mode(list){ modal.classList.toggle('is-list', list); H1.textContent = list ? '🕘 השיחות שלי עם Gemini' : '✨ הסבר מ-Gemini'; old.hidden = list; }
+    function mode(list){ modal.classList.toggle('is-list', list); H1.textContent = list ? '🕘 השיחות שלי עם Gemini' : rec && rec.free ? '💬 שאלה ל-Gemini' : '✨ הסבר מ-Gemini'; qd.hidden = !list && !!(rec && rec.free); old.hidden = list; }
     function open(){ modal.hidden = false; document.body.classList.add('xa-open'); }
     function list(msg){
       mode(true); open(); box.textContent = 'טוען…'; modal.querySelector('.xa-body').scrollTop = 0;
       tx('readonly', function(o){ return o.getAll(); }).then(function(all){
         all.sort(function(a, b){ return b.t - a.t; }); box.textContent = '';
         if(msg) box.appendChild(mk('p', 'xa-hint', msg)).setAttribute('role', 'status');
-        if(!all.length){ box.appendChild(mk('p', 'xa-hint', 'אין שיחות שמורות. מסמנים קטע לא ברור במדריך, לוחצים "✨ להסביר לי את מה שסימנתי", והשיחה תישמר כאן לבד.')); return; }
+        if(!all.length){ box.appendChild(mk('p', 'xa-hint', 'אין שיחות שמורות. לוחצים למעלה על 💬 ושואלים שאלה, או מסמנים קטע לא ברור במדריך, לוחצים "✨ להסביר לי את מה שסימנתי", והשיחה תישמר כאן לבד.')); return; }
         box.appendChild(mk('p', 'xa-hint', 'לחיצה על שיחה פותחת אותה, ואפשר להמשיך לשאול. השיחות שמורות רק בדפדפן הזה.'));
         all.forEach(function(C){
           var row = mk('div', 'xa-row'), b = mk('button', 'xa-go'), q = C.h[0] && C.h[0].q;
@@ -1778,7 +1781,7 @@
     }
     function head(C){       // מאיפה השיחה + קישור לסעיף + מחיקה
       info.textContent = ''; info.classList.remove('is-bad');
-      var a = mk('a', '', (C.site === HERE ? '' : C.course + ' · ') + C.title); a.href = (C.site === HERE ? '' : '../' + C.site + '/') + '#' + C.sec; a.addEventListener('click', close); info.appendChild(a);
+      var a = C.free ? mk('b', '', 'שאלה חופשית · ' + C.course) : mk('a', '', (C.site === HERE ? '' : C.course + ' · ') + C.title); if(!C.free){ a.href = (C.site === HERE ? '' : '../' + C.site + '/') + '#' + C.sec; a.addEventListener('click', close); } info.appendChild(a);
       var x = mk('button', 'xa-tb xa-del', '🗑 מחיקה'); sure(x, 'למחוק את השיחה?', function(){ drop(C.id).then(function(){ list('✓ השיחה נמחקה.'); }); }); info.appendChild(x);
     }
     function resume(C){
@@ -1805,7 +1808,7 @@
     btn.addEventListener('click', function(){
       if(!picked) return;
       var p = picked; btn.hidden = true; loadTex();
-      if(ctl && busy) ctl.abort(); busy = false; sub.disabled = false; mode(false);
+      if(ctl && busy) ctl.abort(); busy = false; sub.disabled = false; rec = null; mode(false);
       qd.innerHTML = ''; [].forEach.call(p.frag.querySelectorAll('annotation, button, input, script'), function(x){ x.remove(); }); [].forEach.call(p.frag.querySelectorAll('[id]'), function(x){ x.removeAttribute('id'); });
       qd.appendChild(p.frag); var qh = qd.innerHTML;
       chat.innerHTML = ''; hist = []; info.textContent = ''; info.classList.remove('is-bad');
@@ -1817,13 +1820,27 @@
       try { window.getSelection().removeAllRanges(); } catch(e){}
       setTimeout(function(){ try { inp.focus(); } catch(e){} }, 50);
     });
+    // 💬 למעלה, ליד החיפוש החכם: שאלה חופשית על החומר, בלי קשר לשאלה מסוימת באתר
+    function free(){
+      if(busy && rec && rec.free && !rec.gone){ mode(false); open(); return; }      // התשובה עוד נכתבת - חוזרים אליה
+      if(ctl && busy) ctl.abort(); busy = false; sub.disabled = false; loadTex();
+      hist = []; rec = {id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), free: 1, site: HERE, course: DATA.name || '', sec: '', title: 'שאלה חופשית', text: '', html: '', h: hist};
+      first = 'הסעיפים במדריך:\n' + [].map.call(document.querySelectorAll('h3.q[id^="ex"]'), function(h){ return h.id.replace(/^ex(\d+)-s(\d+)$/, '$1.$2') + ' ' + h.textContent.replace(/\s+/g, ' ').trim().replace(/^\d+\.\s*/, ''); }).join('\n').slice(0, 9000) + '\n\n';
+      mode(false); qd.innerHTML = ''; info.textContent = ''; info.classList.remove('is-bad'); open();
+      modal.classList.add('xa-ask'); inp.value = ''; inp.placeholder = 'השאלה שלך'; sub.textContent = 'לשלוח';
+      chat.innerHTML = '<p class="xa-hint">✍️ אפשר לשאול כל שאלה על החומר, גם אם היא לא קשורה לשאלה מסוימת באתר. למשל: מה ההבדל בין רציפות לגזירות? השיחה נשמרת ב"שיחות קודמות".</p>';
+      setTimeout(function(){ try { inp.focus(); } catch(e){} }, 50);
+    }
+    [].forEach.call(document.querySelectorAll('[data-ask]'), function(b){ b.addEventListener('click', free); });
+    function askHash(){ if(location.hash === '#ask'){ try { history.replaceState(null, '', location.pathname + location.search); } catch(e){} free(); } }
+    window.addEventListener('hashchange', askHash); setTimeout(askHash, 400);
     var first = '', sub = form.querySelector('button');
     form.addEventListener('submit', function(e){
-      e.preventDefault(); if(busy) return; var q = inp.value.trim();
+      e.preventDefault(); if(busy) return; var q = inp.value.trim(); if(!q && rec && rec.free) return;
       if(!hist.length && first){
         chat.innerHTML = '';
         if(q) bubble('xa-me', '<p dir="auto">' + esc(q) + '</p>');
-        hist.push({role: 'user', q: q, parts: [{text: first + (q ? 'השאלה שלה על הקטע: ' + q + '\nעני בדיוק על מה שהיא שואלת.' : 'הסבירי לה את הקטע הזה.')}]});
+        hist.push({role: 'user', q: q, parts: [{text: first + (rec.free ? 'השאלה של הסטודנטית: ' + q : q ? 'השאלה שלה על הקטע: ' + q + '\nעני בדיוק על מה שהיא שואלת.' : 'הסבירי לה את הקטע הזה.')}]});
         inp.value = ''; modal.classList.remove('xa-ask');
         inp.placeholder = 'עוד לא ברור? אפשר לשאול כאן שאלת המשך'; sub.textContent = 'לשאול';
         send(); if(rec.h.length) head(rec); return;

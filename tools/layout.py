@@ -41,6 +41,15 @@ LOGO = ('<a class="hub-home am-logo" href="../" aria-label="AllMath - דף הב�
 SVG_GEAR = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
             '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>')
 SVG_GRID = SVG_TOOLS
+SVG_ASK = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+           '<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.6-2.6A7.5 7.5 0 1 1 20 11.5z"/><path d="M10.2 9.6a2.2 2.2 0 1 1 3.2 2c-.7.4-1 .8-1 1.4"/><path d="M12.4 15.4v.01"/></svg>')
+
+
+def ask_btn(site):
+    """שאלה חופשית ל-Gemini. באתר החומר אין חלון שיחה, ולכן שם זה קישור לחלון שבאתר התרגול"""
+    a = 'class="am-icon am-ask" aria-label="שאלה חופשית ל-Gemini" title="שאלה חופשית ל-Gemini"'
+    return f'<a {a} href="../algebra-solutions/#ask">{SVG_ASK}</a>' if site == 'algebra-theory' else f'<button type="button" {a} data-ask>{SVG_ASK}</button>'
+
 HOME_SVG = ('<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" '
             'stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>')
 EXAM_SIDEBAR = '<button type="button" class="exam-open-btn" data-exam-open>📝 מחולל מבחנים</button>'
@@ -75,6 +84,7 @@ def header(site):
             '<span class="hub-actions am-actions">'
             f'<button type="button" class="am-icon am-search-btn" id="amSearchBtn" aria-label="חיפוש בקורס">{SVG_SEARCH}</button>'
             '<button type="button" class="am-ai" data-ai-open aria-label="חיפוש חכם - העלאת תרגיל"><span aria-hidden="true">✨</span><span class="am-lbl">חיפוש חכם</span></button>'
+            + ask_btn(site) +
             f'<details class="am-tools" id="amTools"><summary aria-label="כלי הקורס">{SVG_TOOLS}<span class="am-lbl">כלים</span></summary>'
             '<div class="am-tools-menu" role="menu"><p class="am-tools-h">כלי הקורס</p>'
             '<a href="#intro" data-tool="guide" role="menuitem">📘 המדריך</a>' + tools +

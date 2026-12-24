@@ -685,3 +685,5 @@ body.am .fs-use .fx-btn{ margin:0; min-height:44px; } body.am .fs-use .fx{ margi
 body.am .fs-use-a{ display:inline-flex; align-items:center; min-height:44px; margin-top:4px; color:#6B4A00; font-weight:700; }
 @media (max-width:640px){ body.am .fs-use{ padding:10px; } body.am .fs-use .fx{ padding:12px 10px; } }
 @media (min-width:701px){ body.am .fx-sheet{ align-items:center; justify-content:center; } body.am .fx-sheet-in{ max-width:760px; border-radius:10px; } }
+@media (max-width:430px){ body.am .am-logo-mark{ display:none; } body.am .am-top .am-icon,body.am .am-top .am-ai{ flex:0 0 auto; } }
+@media (max-width:350px){ body.am .am-logo-word{ font-size:1rem; } body.am .am-top{ gap:0; padding:0 2px!important; } body.am .am-top :is(.am-icon,.am-ai){ width:40px; } body.am .am-actions{ gap:2px!important; } }
