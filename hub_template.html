@@ -130,10 +130,10 @@
   .today-key{ margin:12px 0 0; padding:10px 12px; border-radius:10px; background:#FCF1F1; color:var(--rust); font-weight:700; font-size:.92rem; }
   .today-key a, .today-late a{ color:inherit; }
 </style>
-  <link rel="stylesheet" href="redesign.css?v=20261224J">
-  <link rel="stylesheet" href="site-fixes.css?v=20261224J">
-  <link rel="stylesheet" href="layout.css?v=20261224J">
-  <script src="sync.js?v=20261224J" defer></script>
+  <link rel="stylesheet" href="redesign.css?v=20261224K">
+  <link rel="stylesheet" href="site-fixes.css?v=20261224K">
+  <link rel="stylesheet" href="layout.css?v=20261224K">
+  <script src="sync.js?v=20261224K" defer></script>
 </head>
 <body class="am am-hub">
 {{TOPBAR}}  <header class="top hub-hero">
@@ -252,7 +252,7 @@
       var pc = tot ? Math.round(100 * ok / tot) : 0;
       var L = [], info = {};
       days.forEach(function(d){ d[k].tasks.forEach(function(t){ if(t.secs){ L.push({date: d.date, secs: t.secs}); t.secs.forEach(function(x){ info[x.id] = x; }); } }); });
-      var mine = (amPlanSplit(L, done, today, cut, load('studyPlan_v2:days', {}))[day.date] || []).map(function(id){ return info[id]; }), todo = mine.filter(function(x){ return !done[x.id]; });
+      var mine = (amPlanSplit(L, done, today, cut, load('studyPlan_v2:days', {}))[day.date] || []).map(function(id){ return info[id]; }), todo = mine.filter(function(x){ return !done[x.id] && !(x.nv && done[x.id.replace('-sec-', '-skip-')]); });
       var late1 = []; days.forEach(function(d){ if(d.date < day.date) d[k].tasks.forEach(function(t){ if(t.test && testDay(t) === day.date) late1.push(Object.assign({}, t, {time: '', sub: 'עבר מ-' + dm(d.date) + (t.sub ? ' · ' + t.sub : '')})); }); });
       var own = day[k].tasks.filter(function(t){ return !t.test || testDay(t) === day.date; }), at = own.findIndex(function(t){ return t.test; }); if(at < 0) at = own.length;
       // מבחן שעבר להיום: לפני הלמידה אם כל הנושאים שלו כבר נלמדו, אחרת אחרי הסעיף האחרון שהוא צריך

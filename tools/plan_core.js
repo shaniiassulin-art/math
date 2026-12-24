@@ -15,6 +15,9 @@ function amPlanSplit(L, done, today, cut, snap){
   var moved = false, undone = [], doneFut = {};
   all.forEach(function(s){
     var v = done[s.id];
+    // סעיף רשות שסומן "לא רוצה לעשות": נשאר ביום שבו סומן, ולא עובר לשום יום אחר
+    var sk = !v && done[s.id.replace('-sec-', '-skip-')];
+    if(sk){ var at = out[sk] ? sk : s.day; out[at].push(s.id); if(at >= cut) doneFut[at] = (doneFut[at] || 0) + s.m0; if(s.day >= cut && at !== s.day) moved = true; return; }
     if(!v && s.nv){ var home = shown(s.id) || (s.day < cut && !snap[s.day] ? s.day : null); if(home){ out[home].push(s.id); return; } }
     if(!v){ undone.push(s); if(s.day < cut) moved = true; return; }
     var to = typeof v === 'string' ? (v === today ? (out[today] ? today : last(today)) : last(v < today ? v : today, v >= today))
@@ -39,7 +42,7 @@ function amPlanSplit(L, done, today, cut, snap){
     });
   }
   dates.forEach(function(d){ if(d >= cut) return;
-    var was = snap[d] || all.filter(function(s){ return s.day === d && !done[s.id]; }).map(function(s){ return s.id; });
+    var was = snap[d] || all.filter(function(s){ var v = done[s.id]; return s.day === d && !done[s.id.replace('-sec-', '-skip-')] && (!v || (typeof v === 'string' && v > d)); }).map(function(s){ return s.id; });
     var g = was.filter(function(id){ return id in order && out[d].indexOf(id) < 0; }); if(g.length) out.ghosts[d] = g; });
   dates.forEach(function(d){ out[d].sort(function(a, b){ return order[a] - order[b]; }); });
   return out;

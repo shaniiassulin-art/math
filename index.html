@@ -130,10 +130,10 @@
   .today-key{ margin:12px 0 0; padding:10px 12px; border-radius:10px; background:#FCF1F1; color:var(--rust); font-weight:700; font-size:.92rem; }
   .today-key a, .today-late a{ color:inherit; }
 </style>
-  <link rel="stylesheet" href="redesign.css?v=20261224J">
-  <link rel="stylesheet" href="site-fixes.css?v=20261224J">
-  <link rel="stylesheet" href="layout.css?v=20261224J">
-  <script src="sync.js?v=20261224J" defer></script>
+  <link rel="stylesheet" href="redesign.css?v=20261224K">
+  <link rel="stylesheet" href="site-fixes.css?v=20261224K">
+  <link rel="stylesheet" href="layout.css?v=20261224K">
+  <script src="sync.js?v=20261224K" defer></script>
 </head>
 <body class="am am-hub">
 <!-- hub:topbar:start -->
@@ -278,6 +278,9 @@ function amPlanSplit(L, done, today, cut, snap){
   var moved = false, undone = [], doneFut = {};
   all.forEach(function(s){
     var v = done[s.id];
+    // סעיף רשות שסומן "לא רוצה לעשות": נשאר ביום שבו סומן, ולא עובר לשום יום אחר
+    var sk = !v && done[s.id.replace('-sec-', '-skip-')];
+    if(sk){ var at = out[sk] ? sk : s.day; out[at].push(s.id); if(at >= cut) doneFut[at] = (doneFut[at] || 0) + s.m0; if(s.day >= cut && at !== s.day) moved = true; return; }
     if(!v && s.nv){ var home = shown(s.id) || (s.day < cut && !snap[s.day] ? s.day : null); if(home){ out[home].push(s.id); return; } }
     if(!v){ undone.push(s); if(s.day < cut) moved = true; return; }
     var to = typeof v === 'string' ? (v === today ? (out[today] ? today : last(today)) : last(v < today ? v : today, v >= today))
@@ -302,7 +305,7 @@ function amPlanSplit(L, done, today, cut, snap){
     });
   }
   dates.forEach(function(d){ if(d >= cut) return;
-    var was = snap[d] || all.filter(function(s){ return s.day === d && !done[s.id]; }).map(function(s){ return s.id; });
+    var was = snap[d] || all.filter(function(s){ var v = done[s.id]; return s.day === d && !done[s.id.replace('-sec-', '-skip-')] && (!v || (typeof v === 'string' && v > d)); }).map(function(s){ return s.id; });
     var g = was.filter(function(id){ return id in order && out[d].indexOf(id) < 0; }); if(g.length) out.ghosts[d] = g; });
   dates.forEach(function(d){ out[d].sort(function(a, b){ return order[a] - order[b]; }); });
   return out;
@@ -365,7 +368,7 @@ function amTestAfter(need, ids, done, nv){
       var pc = tot ? Math.round(100 * ok / tot) : 0;
       var L = [], info = {};
       days.forEach(function(d){ d[k].tasks.forEach(function(t){ if(t.secs){ L.push({date: d.date, secs: t.secs}); t.secs.forEach(function(x){ info[x.id] = x; }); } }); });
-      var mine = (amPlanSplit(L, done, today, cut, load('studyPlan_v2:days', {}))[day.date] || []).map(function(id){ return info[id]; }), todo = mine.filter(function(x){ return !done[x.id]; });
+      var mine = (amPlanSplit(L, done, today, cut, load('studyPlan_v2:days', {}))[day.date] || []).map(function(id){ return info[id]; }), todo = mine.filter(function(x){ return !done[x.id] && !(x.nv && done[x.id.replace('-sec-', '-skip-')]); });
       var late1 = []; days.forEach(function(d){ if(d.date < day.date) d[k].tasks.forEach(function(t){ if(t.test && testDay(t) === day.date) late1.push(Object.assign({}, t, {time: '', sub: 'עבר מ-' + dm(d.date) + (t.sub ? ' · ' + t.sub : '')})); }); });
       var own = day[k].tasks.filter(function(t){ return !t.test || testDay(t) === day.date; }), at = own.findIndex(function(t){ return t.test; }); if(at < 0) at = own.length;
       // מבחן שעבר להיום: לפני הלמידה אם כל הנושאים שלו כבר נלמדו, אחרת אחרי הסעיף האחרון שהוא צריך
