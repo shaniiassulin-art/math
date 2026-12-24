@@ -76,7 +76,7 @@ _cache = {}
 
 
 def strip(page):
-    return _TAG.sub('', page).replace(' in-fs"', '"')
+    return re.sub(r'<!--fu-->.*?<!--/fu-->', '', _TAG.sub('', page), flags=re.S).replace(' in-fs"', '"')
 
 
 def _flat(h):
@@ -92,7 +92,26 @@ def _tag(items):
     return ''.join(f'<button type="button" class="fs-tag" data-fs-page="{p}" data-fs-what="{H.escape(w, quote=True)}">📄 בדף הנוסחאות: {H.escape(w)}</button>' for p, w in items)
 
 
-def _region(k, h):
+def _solution(site, x, h):
+    """פתרון של שאלה: הנוסחה עצמה בראש השלב שמשתמש בה (fs_use), והשורה שמשתמשת בה מודגשת"""
+    import fs_use
+    from bs4 import BeautifulSoup
+    k, out, i = 'C' if site == 'calculus-1' else 'A', [], -1
+    for st in re.split(r'(?=<div class="sol-step">)', h):
+        if st.startswith('<div class="sol-step">'):
+            i += 1
+            ids = fs_use.step_ids(site, x, i, BeautifulSoup(st, 'html.parser').select_one('.sol-step'))
+            if ids:
+                st = _EL.sub(lambda m: re.sub(r'class="([^"]*)"', r'class="\1 in-fs"', m.group(0), count=1) if find(k, _flat(m.group(0))) and not m.group(0).startswith('<span class="tline') else m.group(0), st)
+                st, n = re.subn(r'(<div class="sol-title">.*?</div>)', lambda q: q.group(1) + fs_use.block(site, x, i, ids), st, count=1, flags=re.S)
+                assert n, (site, x, i)
+        out.append(st)
+    return ''.join(out)
+
+
+def _region(k, h, site=None):
+    sm = re.match(r'<div class="sample-sol"[^>]*id="([\w.-]+)-sol"', h)
+    if sm: return _solution(site, sm[1], h)
     # כפתורי "בשלב הזה - דף הנוסחאות" הופכים להדגשה של השורה שלפניהם
     want = {}
     def chip(m):
@@ -100,8 +119,7 @@ def _region(k, h):
     h = _CHIP.sub(chip, h)
     want = list(want.values())
     # שלב = מ-<li או מ-sol-step ועד הבא
-    out = []; sm = re.match(r'<div class="sample-sol"[^>]*id="(ex[\w-]+)-sol"', h); si = -1
-    import exam_like
+    out = []
     for st in re.split(r'(?=<li[ >])|(?=<div class="sol-step">)', h):
         seen, n = set(), st.count('\x07')
         todo = [(int(p), w.replace('&#x27;', "'").replace('&quot;', '"')) for _ in range(n) for p, w in want.pop(0)]
@@ -119,12 +137,9 @@ def _region(k, h):
         left = [i for i in todo if num(i[1]) not in seen]
         if left:      # שלב שממופה לדף ואין בו שורה שזוהתה - מדגישים את השורה הראשונה שלו
             st = re.sub(r'<span class="tline( in-fs)?">(.*?)</span><!--/t-->', lambda q: '<span class="tline in-fs">' + q.group(2) + _tag(left) + '</span><!--/t-->', st, count=1, flags=re.S)
-        if sm and st.startswith('<div class="sol-step">'):
-            si += 1; more = [i for i in exam_like.sol_fs(k, sm[1], si) if num(i[1]) not in seen]
-            if more: st = re.sub(r'<div class="sol-title">(.*?)</div>', lambda q: '<div class="sol-title in-fs">' + q.group(1) + _tag(more) + '</div>', st, count=1, flags=re.S)
         out.append(st)
     return ''.join(out)
 
 
-def mark(k, page):
-    return _REG.sub(lambda m: _region(k, m.group(0)), strip(page))
+def mark(k, page, site):
+    return _REG.sub(lambda m: _region(k, m.group(0), site), strip(page))

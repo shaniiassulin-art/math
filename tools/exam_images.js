@@ -50,6 +50,7 @@ function serve() {
         #xr .box,#xr .box.sample{border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;background:none!important;max-width:none!important;}
         #xr .box::before,#xr .box::after{display:none!important;}
         #xr .sample-q{margin:0;}
+        body.xr-on > :not(#xr){visibility:hidden!important;}
         body.xr-on .hub-topbar,body.xr-on .menu-fab,body.xr-on .top-btn,body.xr-on .refresh-btn{display:none!important;}`;
       document.head.appendChild(st);
       document.body.classList.add('xr-on');
@@ -103,7 +104,7 @@ function serve() {
             const sol = src.cloneNode(false); sol.removeAttribute('id'); sol.hidden = false; sol.style.display = 'flex';
             const part = src.querySelectorAll(':scope > .sol-step, :scope > .sol-ans')[k].cloneNode(true);
             part.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
-            part.querySelectorAll('.tip-row, .tip-panel').forEach(x => x.remove());
+            part.querySelectorAll('.tip-row, .tip-panel, .fx-btn, .fs-use-a').forEach(x => x.remove());
             sol.appendChild(part);
             const xr = document.getElementById('xr'); xr.innerHTML = ''; xr.appendChild(sol); window.scrollTo(0, 0);
           }, [id, k]);

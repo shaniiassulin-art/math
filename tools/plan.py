@@ -29,6 +29,7 @@ from plan_hl import HL as _HL_ALL  # noqa: E402
 import files_section  # noqa: E402
 import exam_focus  # noqa: E402  מה חובה לפי מבחני העבר
 import exam_like  # noqa: E402  לאיזו שאלת מבחן דומה כל שאלה לדוגמה
+import fs_use  # noqa: E402  הנוסחה עצמה בתוך השלב
 import fs_marks  # noqa: E402  הדגשת שורות שמופיעות בדף הנוסחאות
 from ltr import bdi  # noqa: E402  כיוון של ביטויים בתוך עברית
 
@@ -609,18 +610,16 @@ def write_space(k, st, q, xid='', n=0):
     t = st.select_one('.sol-title'); body = st.select_one('.sol-body') or st
     proof = bool(re.search('הוכיחו|הראו|הפריכו|נמקו', q))
     w, labels = 0.0, []
-    note = lambda x: [labels.append([w, p]) for p, w in fs_marks.find(k, x) if [w, p] not in labels]
-    if t: note(flat(t))
     for e in body.select('.fl-f, .formula, .kv-v, .sol-line, .sol-bul'):
         if e.find_parent(class_='tip-panel') or e.find_parent(class_='sol-title'): continue
-        x = flat(e); note(x)
+        x = flat(e)
         if 'sol-line' in e['class'] or 'sol-bul' in e['class']:
             ml = e.select('.mline')
             w += len(ml) if ml else (0.7 if proof or (e.find('math') and re.search('[=<>≤≥≠→⇒]', x)) else 0)
         else:
             rows = max([len(m.find_all('mtr')) for m in e.find_all('mtable')] or [1])
             w += max(1, rows)
-    labels += [[w, p] for p, w in exam_like.sol_fs(k, xid, n) if [w, p] not in labels]
+    labels = fs_use.step_ids(SUBJ[k]['site'], xid, n, st)
     title = flat(t) if t else ''
     m = _SPOIL.match(title)
     if m: title = f'סעיף {m.group(1)}: בודקים ומנמקים' if m.group(1) else 'בודקים ומנמקים'
@@ -696,13 +695,9 @@ def inject_like(k, page):
             t = like_txt(k, x)
             r = f'<div class="sx-r{" sx-like" if t[0] else ""}">{"🎓" if t[0] else {"topic": "📝", "base": "🧰"}.get(a[0], "⚪")} {t[1]}.</div>'
         end = h.find('<div class="sol-ans', m.end())
-        fs = {}
-        for i, st in enumerate(h[m.end():end if end > 0 else len(h)].split('<div class="sol-step">')[1:], 1):
-            for pg, w in re.findall(r'class="fs-tag" data-fs-page="(\d+)" data-fs-what="([^"]*)"', st): fs.setdefault((pg, w), []).append(i)
-        if fs:
-            r += '<div class="sx-r">📄 <b>דף הנוסחאות:</b> ' + ' '.join(
-                f'<button type="button" class="sx-fs" data-fs-page="{pg}" data-fs-what="{w}">{w} · {"שלב" if len(set(v)) == 1 else "שלבים"} {", ".join(map(str, sorted(set(v))))}</button>' for (pg, w), v in fs.items()) + '</div>'
-        else: r += '<div class="sx-r">📄 בשאלה הזאת אין נוסחה לקחת מדף הנוסחאות.</div>'
+        fs = [i for i, st in enumerate(h[m.end():end if end > 0 else len(h)].split('<div class="sol-step">')[1:], 1) if '<!--fu-->' in st]
+        r += ('<div class="sx-r">📄 <b>בשאלה הזאת משתמשים בדף הנוסחאות</b> (' + ('שלב ' if len(fs) == 1 else 'שלבים ') + ', '.join(map(str, fs)) + ').</div>' if fs
+              else '<div class="sx-r">📄 בשאלה הזאת אין נוסחה לקחת מדף הנוסחאות.</div>')
         parts[n] = h[:m.end()] + '<!--sx--><div class="sx">' + r + '</div><!--/sx-->' + h[m.end():]
     return ''.join(parts)
 
@@ -1215,7 +1210,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261224E"
+THEME_V = "20261224F"
 
 
 def theme(page):
@@ -1235,7 +1230,7 @@ def apply(site, page, data):
         page = page[:a] + page[page.index('<!-- plan-assets:end -->') + len('<!-- plan-assets:end -->\n'):]
     page = inject_chips([k for k in SUBJ if SUBJ[k]['site'] == site][0], page)
     page = inject_prio([k for k in SUBJ if SUBJ[k]['site'] == site][0], page)
-    page = fs_marks.mark([k for k in SUBJ if SUBJ[k]['site'] == site][0], page)
+    page = fs_marks.mark([k for k in SUBJ if SUBJ[k]['site'] == site][0], page, site)
     page = inject_like([k for k in SUBJ if SUBJ[k]['site'] == site][0], page)
     i = page.index('<!-- review:start -->')
     page = page[:i] + build(site, data).lstrip('\n') + '\n    ' + page[i:]
@@ -1304,7 +1299,7 @@ if __name__ == '__main__':
     main()
     # האתר התיאורטי באלגברה: אותה שכבת עיצוב
     _p = os.path.join(ROOT, 'algebra-theory', 'index.html')
-    _t = open(_p, encoding='utf-8').read(); _n = fs_marks.mark('A', theme(_t))
+    _t = open(_p, encoding='utf-8').read(); _n = fs_marks.mark('A', theme(_t), 'algebra-theory')
     if _n != _t: open(_p, 'w', encoding='utf-8').write(_n)
     # פלטת הצבעים והגופן של מפרט העיצוב - תמיד אחרון, על כל הדפים
     import theme_colors

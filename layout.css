@@ -651,9 +651,7 @@ body.am .fx p{ margin:0 0 8px; } body.am .fx :is(ul,ol){ margin:0; padding:0 22p
 body.am .fx li{ display:list-item; margin:0 0 6px; padding:0; border:0; background:none; } body.am .fx li::before{ content:none; }
 body.am .fx-f{ margin:8px 0; padding:10px 8px; border-radius:6px; background:#F4F7FA; overflow-x:auto; overflow-y:hidden; direction:ltr; text-align:center; font-size:1.05rem; }
 body.am .fx-f > div{ padding:4px 0; min-width:max-content; } body.am .fx-f math{ display:inline-block; } body.am .fx-n{ white-space:nowrap; }
-body.am .fsv-head .fsv-zoom{ background:#fff; color:#1E3A5F; border-color:#C9D3DD; }
 
-body.am .fsv-what .fx-vbtn{ margin:6px 0 0; }
 @media (max-width:640px){ body.am .fx-f{ font-size:1rem; padding-inline:4px; } }
 .fx-lock{ overflow:hidden; }
 body.am .fx-sheet{ position:fixed; inset:0; z-index:1200; display:flex; align-items:flex-end; background:rgba(16,24,40,.5); direction:rtl; }
@@ -676,3 +674,14 @@ body.am .content .dia-src{ text-align:center!important; font-size:.84rem; line-h
 body.am .content .dia-img img{ display:block; width:100%; height:auto; }
 body.am .content .dia.dia-img{ padding:8px 6px!important; }
 @media (max-width:640px){ body.am .am-zoom:has(.dia-img){ padding:56px 6px 24px; } body.am .am-zoom-fig:has(.dia-img){ padding:6px; } }
+
+/* ---------- הנוסחה מדף הנוסחאות, בתוך שלב הפתרון שמשתמש בה (tools/fs_use.py) ---------- */
+body.am .fs-use{ grid-column:1 / -1; display:block; margin:4px 0 14px; padding:12px 14px; box-sizing:border-box; max-width:100%; border:1px solid #D9B23C; border-radius:8px; background:#FFF9E6; color:#1F2A3A; font:400 1rem/1.7 Assistant, Arial, sans-serif; direction:rtl; text-align:right; white-space:normal; }
+body.am .fs-use-h{ color:#6B4A00; }
+body.am .fs-use-i{ margin:8px 0 0; } body.am .fs-use-i + .fs-use-i{ padding-top:10px; border-top:1px solid #EBD9A0; }
+body.am .fs-use-n{ font-size:.92rem; color:#5B4A1E; }
+body.am .fs-use-f{ margin:2px 0 8px; font-size:1.08rem; line-height:2; } body.am .fs-use-f math{ margin-inline:.12em; } body.am .fs-use-m{ padding:4px 0; direction:ltr; text-align:center; }
+body.am .fs-use .fx-btn{ margin:0; min-height:44px; } body.am .fs-use .fx{ margin:10px 0 4px; }
+body.am .fs-use-a{ display:inline-flex; align-items:center; min-height:44px; margin-top:4px; color:#6B4A00; font-weight:700; }
+@media (max-width:640px){ body.am .fs-use{ padding:10px; } body.am .fs-use .fx{ padding:12px 10px; } }
+@media (min-width:701px){ body.am .fx-sheet{ align-items:center; justify-content:center; } body.am .fx-sheet-in{ max-width:760px; border-radius:10px; } }

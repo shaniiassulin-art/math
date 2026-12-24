@@ -246,9 +246,10 @@
   } catch(e){}
 })();
 
-// תגית "בדף הנוסחאות" באתר החומר (אין שם את החלון של הלוח) - פותחת את הקובץ בעמוד הנכון
+// כל הפניה לדף הנוסחאות נפתחת בכרטיסייה נפרדת, בעמוד הנכון
 document.addEventListener('click', function(e){
-  var t = e.target.closest && e.target.closest('.fs-tag'); if(!t || document.querySelector('.fsv')) return;
+  var t = e.target.closest && e.target.closest('[data-fs-page]'); if(!t) return;
+  e.preventDefault();
   window.open('files/formulas.pdf#page=' + t.getAttribute('data-fs-page'), '_blank', 'noopener');
 });
 
@@ -272,7 +273,7 @@ try { amBars(document); } catch(e){}
   function fill(box, what, line){
     box.textContent = 'טוענת את ההסבר...';
     return load().then(function(d){
-      var ks = d.map[what] || [], hit = ks.filter(function(k){ return d.e[k].x && new RegExp(d.e[k].x).test(line || ''); });
+      var ks = /^k:/.test(what) ? (d.e[what.slice(2)] ? [what.slice(2)] : []) : d.map[what] || [], hit = ks.filter(function(k){ return d.e[k].x && new RegExp(d.e[k].x).test(line || ''); });
       if(!ks.length){ box.textContent = 'אין הסבר לנוסחה הזאת.'; return; }
       if(hit.length && ks.length > 1) ks = hit.concat(ks.filter(function(k){ return hit.indexOf(k) < 0; }));
       var open = hit.length ? hit.slice(0, 2) : ks.slice(0, 1);
@@ -284,21 +285,22 @@ try { amBars(document); } catch(e){}
   window.amFx = {fill: fill};
   function flat(el){ var c = el.cloneNode(true); c.querySelectorAll('button,.fx').forEach(function(x){ x.remove(); }); return c.textContent.replace(/\s+/g, ' '); }
   // בטלפון: חלון ברוחב מלא מתחתית המסך (בתוך שלבי הפתרון אין מספיק רוחב לנוסחאות)
-  function sheet(b){
-    var w = document.createElement('div'), line = b.closest('.in-fs'); w.className = 'fx-sheet'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'הסבר הנוסחה');
+  function sheet(b, what){
+    var w = document.createElement('div'), line = b && b.closest('.in-fs'); w.className = 'fx-sheet'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'הסבר הנוסחה');
     w.innerHTML = '<div class="fx-sheet-in"><div class="fx-sheet-h"><b>💡 הסבר הנוסחה</b><button type="button" aria-label="סגירה">✕</button></div><div class="fx"></div></div>';
     function key(e){ if(e.key === 'Escape'){ e.stopImmediatePropagation(); shut(); } }
-    function shut(){ document.removeEventListener('keydown', key, true); w.remove(); document.documentElement.classList.remove('fx-lock'); b.focus({preventScroll: true}); }
+    function shut(){ document.removeEventListener('keydown', key, true); w.remove(); document.documentElement.classList.remove('fx-lock'); if(b) b.focus({preventScroll: true}); }
     w.addEventListener('click', function(e){ if(e.target === w || e.target.closest('.fx-sheet-h button')) shut(); });
     document.addEventListener('keydown', key, true); document.body.appendChild(w); document.documentElement.classList.add('fx-lock'); w.querySelector('button').focus();
-    fill(w.querySelector('.fx'), b.getAttribute('data-fx'), line ? flat(line) : '');
+    fill(w.querySelector('.fx'), what || b.getAttribute('data-fx'), line ? flat(line) : '');
   }
   function toggle(b){
     var id = b.getAttribute('aria-controls'), box = id && document.getElementById(id);
     if(box && box.dataset.err){ box.remove(); box = null; }
     if(box){ box.hidden = !box.hidden; b.setAttribute('aria-expanded', String(!box.hidden)); return; }
-    if(window.innerWidth <= 700){ sheet(b); return; }
-    var line = b.closest('.in-fs'), at = line || b.closest('.fs-step, .fs-row') || b, wrap = at.closest('.kv, .flow'); if(wrap) at = wrap;
+    var use = b.closest('.fs-use-i');      // נוסחה שכתובה בתוך שלב הפתרון: ההסבר נפתח ונסגר מתחת לכפתור
+    if(!use && window.innerWidth <= 700){ sheet(b); return; }
+    var line = use ? null : b.closest('.in-fs'), at = use ? b : line || b.closest('.fs-step, .fs-row') || b, wrap = at.closest('.kv, .flow'); if(wrap) at = wrap;
     box = document.createElement('div'); box.className = 'fx'; box.id = 'fx' + (++uid); box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'הסבר הנוסחה');
     at.insertAdjacentElement('afterend', box); b.setAttribute('aria-controls', box.id); b.setAttribute('aria-expanded', 'true');
     fill(box, b.getAttribute('data-fx'), line ? flat(line) : '');
@@ -308,6 +310,9 @@ try { amBars(document); } catch(e){}
     t.insertAdjacentElement('afterend', b);
   });
   document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('.fx-btn'); if(b){ e.preventDefault(); toggle(b); } });
+  // קישור מהקובץ היומי: #fx:<מפתח> פותח את ההסבר של הנוסחה
+  function fxHash(){ var m = /^#fx:(\w+)$/.exec(location.hash); if(m){ var o = document.querySelector('.fx-sheet'); if(o) o.remove(); sheet(null, 'k:' + m[1]); } }
+  window.addEventListener('hashchange', fxHash); setTimeout(fxHash, 300);
 })();
 
 /* ---------- נוסחה שרחבה מהמקום שלה ----------
@@ -317,7 +322,7 @@ try { amBars(document); } catch(e){}
   var IMP = /^(⇒|⟹|⇔|⟺|⟸)$/, REL = /^(=|≤|≥|<|>|≠|≈|→|⇒|⟹|⇔|⟺|⟸|∈|⊆|∣)$/, OPEN = /^[(\[{⟨]$/, CLOSE = /^[)\]}⟩]$/;
   function blockOf(m){ var b = m.parentElement; while(b.parentElement && /^(inline|contents|ruby|math)/.test(getComputedStyle(b).display) && getComputedStyle(b).display !== 'inline-block' && getComputedStyle(b).display !== 'inline-flex') b = b.parentElement; return b; }
   function room(b){ var c = getComputedStyle(b); return b.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); }
-  function undo(b){ [].forEach.call(b.querySelectorAll('.am-br'), function(x){ if(x._math) x.replaceWith(x._math); }); [].forEach.call(b.querySelectorAll('math[data-am-fs]'), function(m){ m.style.fontSize = ''; m.removeAttribute('data-am-fs'); }); }
+  function undo(b){ [].forEach.call(b.querySelectorAll('.am-br'), function(x){ if(x._math && blockOf(x) === b) x.replaceWith(x._math); }); [].forEach.call(b.querySelectorAll('math[data-am-fs]'), function(m){ if(blockOf(m) !== b) return; m.style.fontSize = ''; m.removeAttribute('data-am-fs'); }); }
   function shrink(m, w){ var r = m.getBoundingClientRect().width; if(r > w + 1){ m.style.fontSize = Math.max(0.5, Math.floor(98 * w / r) / 100) + 'em'; m.setAttribute('data-am-fs', '1'); } }
   function split(m, w){
     var row = m; while(row.children.length === 1 && /^(mrow|mstyle|semantics)$/.test(row.children[0].localName)) row = row.children[0];
