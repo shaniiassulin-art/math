@@ -1000,7 +1000,7 @@ def build(site, data):
                              f'אחר כך לפתוח ולהשוות ל"איך מזהים" ול"שלבי הפתרון".</div><ul class="pl-secs">{wl}</ul></div></li>')
             if d['secs']: steps.append(f'<li class="pl-task" data-id="{key}-learn"><label class="pl-cb"><input type="checkbox" aria-label="סיימתי ללמוד"></label><div class="pl-body">{tm(key + "-learn")}'
                          f'<span class="pl-t">📖 ללמוד במדריך · {rng}</span>'
-                         f'<div class="pl-how">בכל סעיף: קוראים את ההסבר, פותרים לבד את שאלת הדוגמה, ורק אז פותחים את הפתרון. סיימת סעיף? מסמנים ✓ לידו - סעיף שלא סומן - הלוח מחלק אותו מחדש על ימי הלמידה הבאים (חוץ ממה שלא הופיע באף מבחן). אפשר לסמן גם כל שאלה לחוד. שאלה עם <b>!</b> היא לא חובה - לחיצה על ה-! מסבירה למה. לא הספקת? "לא בוצע, להעביר" מעביר ליום הלמידה הבא. במשהו שהוא רשות אפשר לסמן "לא מעוניינת", והוא נשאר ביום הזה ולא עובר. '
+                         f'<div class="pl-how">בכל סעיף: קוראים את ההסבר, פותרים לבד את שאלת הדוגמה, ורק אז פותחים את הפתרון. סיימת סעיף? מסמנים ✓ לידו - סעיף שלא סומן - הלוח מחלק אותו מחדש על ימי הלמידה הבאים (חוץ ממה שלא הופיע באף מבחן). אפשר לסמן גם כל שאלה לחוד. שאלה עם <b>!</b> היא לא חובה - לחיצה על ה-! מסבירה למה. לא הספקת? "לא בוצע" מעביר ליום הלמידה הבא. במשהו שהוא רשות אפשר לסמן "לא מעוניינת", והוא נשאר ביום הזה ולא עובר. '
                          f'🎓 ליד מספר של שאלה - היא דומה מאוד לשאלה ממבחן. 📄 - יש בסעיף שאלות שמשתמשות בדף הנוסחאות; ליד כל שאלה (גם בקובץ היומי) כתוב באיזה שלב.</div>'
                          f'<ol class="pl-secs">{lis}</ol>'
                          f'<div class="pl-act"><button type="button" class="pl-file" data-file="learn" data-base="{b}" data-name="{esc(SUBJ[k]["name"])}" '
@@ -1216,7 +1216,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261224L"
+THEME_V = "20261224M"
 
 
 def theme(page):
@@ -1273,18 +1273,19 @@ def write_hub_data(section):
                 sub = html.unescape(re.sub(r'<[^>]+>', '', li.group(4) or '')).strip(' ·')
                 tmm = re.search(r'<span class="pl-time">⏰ (.*?)</span>', li.group(0))
                 tm_ = tmm.group(1) if tmm else ''
+                hm = re.search(r'(\d+):(\d\d)[^0-9-]*-(\d+):(\d\d)', tm_); dur = (int(hm[3]) - int(hm[1])) * 60 + int(hm[4]) - int(hm[2]) if hm else 0      # הדקות, לאיזון הימים
                 # למידה של שני הקורסים באותו יום היא לסירוגין - כאן רק מי מתחיל, והשעות המדויקות בלוח
                 both = all(f'{m.group(1)}-{x}-learn' in art for x in SUBJ)
                 if both and not li.group(1).endswith('-learn'): tm_ = ''      # השעה המדויקת נקבעת בלוח
                 elif both:
                     tm_ = 'פותחים איתו את היום · לסירוגין' if art.index('-learn"') + 1 > art.index(li.group(1)) else 'לסירוגין עם הקורס השני'
-                one = dict(id=li.group(1), test=bool(li.group(2)), t=html.unescape(t), sub=sub, time=tm_)
+                one = dict(id=li.group(1), test=bool(li.group(2)), t=html.unescape(t), sub=sub, time=tm_, m=dur)
                 if li.group(1).endswith('-learn'):      # הסעיפים - כדי לספור משימות כמו בלוח
                     rest = art[li.start():]; one['secs'] = []
                     for x in rest[:rest.index('</ol>')].split('<li class="pl-sec"')[1:]:
                         sid, mn = re.search(r'data-sid="([^"]+)" data-min="(\d+)"', x).groups()
                         one['secs'].append(dict(**({'nv': 1} if ' data-nv="1"' in x[:200] else {}), id=f'{k}-sec-{sid}', min=int(mn), n=re.search(r'class="pl-sn">([^<]+)<', x).group(1),
-                                                q=[f'{k}-q-{h}' for h in re.findall(r'<a class="pl-qc" href="[^"]*#hl:([^"]+)"', x)]))
+                                                q=[f'{k}-q-{h}' for h in re.findall(r'<a class="pl-qc(?![^"]*pl-qc-opt)[^"]*" href="[^"]*#hl:([^"]+)"', x)]))
                 if one['test']:      # הסעיפים שהמבחן בודק - כדי לדעת אחרי מה הוא בא כשהוא עובר ליום אחר
                     row = art[li.start():]; row = row[:row.index('<div class="pl-res">')]
                     need = sorted({f'{k}-sec-{x}' for x in re.findall(r'#hl:([^"~]+)', row)})

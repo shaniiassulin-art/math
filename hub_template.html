@@ -130,10 +130,10 @@
   .today-key{ margin:12px 0 0; padding:10px 12px; border-radius:10px; background:#FCF1F1; color:var(--rust); font-weight:700; font-size:.92rem; }
   .today-key a, .today-late a{ color:inherit; }
 </style>
-  <link rel="stylesheet" href="redesign.css?v=20261224L">
-  <link rel="stylesheet" href="site-fixes.css?v=20261224L">
-  <link rel="stylesheet" href="layout.css?v=20261224L">
-  <script src="sync.js?v=20261224L" defer></script>
+  <link rel="stylesheet" href="redesign.css?v=20261224M">
+  <link rel="stylesheet" href="site-fixes.css?v=20261224M">
+  <link rel="stylesheet" href="layout.css?v=20261224M">
+  <script src="sync.js?v=20261224M" defer></script>
 </head>
 <body class="am am-hub">
 {{TOPBAR}}  <header class="top hub-hero">
@@ -245,6 +245,12 @@
       if(empty(t)) return t.id.slice(0, 10);
       return amTestDay(t.id, res[t.id], dates, cut, done[amMoveKey(t.id)]); };
     var taskDay = function(t){ return t.test ? testDay(t) : t.secs ? t.id.slice(0, 10) : amTaskDay(t.id, done[t.id], done[amMoveKey(t.id)], dates, cut); };
+    // אותו חישוב כמו בלוח: כל הימים מסתיימים בערך באותה שעה
+    var Ls = {}, ts = [];
+    ['C', 'A'].forEach(function(k){ days.forEach(function(d){ d[k].tasks.forEach(function(t){
+      if(t.secs){ (Ls[k] = Ls[k] || []).push({date: d.date, secs: t.secs}); return; }
+      if(t.m) ts.push({id: t.id, m: t.m, test: t.test, need: t.need, r: t.test && res[t.id], empty: t.test && empty(t)}); }); }); });
+    var both = amPlanBoth(Ls, amPlanFix(ts, done, dates, cut), amPlanDue(ts, done, dates, cut), done, today, cut, load('studyPlan_v2:days', {}));
     ['C', 'A'].forEach(function(k){
       var site = P.sites[k], tot = 0, ok = 0;
       days.forEach(function(d){ d[k].tasks.forEach(function(t){
@@ -253,7 +259,7 @@
       var pc = tot ? Math.round(100 * ok / tot) : 0;
       var L = [], info = {};
       days.forEach(function(d){ d[k].tasks.forEach(function(t){ if(t.secs){ L.push({date: d.date, secs: t.secs}); t.secs.forEach(function(x){ info[x.id] = x; }); } }); });
-      var mine = (amPlanSplit(L, done, today, cut, load('studyPlan_v2:days', {}))[day.date] || []).map(function(id){ return info[id]; }), todo = mine.filter(function(x){ return !done[x.id] && !(x.nv && done[x.id.replace('-sec-', '-skip-')]); });
+      var mine = ((both[k] || {})[day.date] || []).map(function(id){ return info[id]; }), todo = mine.filter(function(x){ return !done[x.id] && !(x.nv && done[x.id.replace('-sec-', '-skip-')]); });
       var late1 = []; days.forEach(function(d){ if(d.date < day.date) d[k].tasks.forEach(function(t){ if(!t.secs && taskDay(t) === day.date) late1.push(Object.assign({}, t, {time: '', sub: 'עבר מ-' + dm(d.date) + (t.sub ? ' · ' + t.sub : '')})); }); });
       var own = day[k].tasks.filter(function(t){ return taskDay(t) === day.date; }), at = own.findIndex(function(t){ return t.test; }); if(at < 0) at = own.length;
       // מבחן שעבר להיום: לפני הלמידה אם כל הנושאים שלו כבר נלמדו, אחרת אחרי הסעיף האחרון שהוא צריך
