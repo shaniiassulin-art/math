@@ -968,8 +968,8 @@ def build(site, data):
                        + (' <span class="pl-fs" title="משתמשים בדף הנוסחאות">📄</span>' if uses_fs(k, sid) else '')
                        + ({2: ' <span class="pl-sec-hot" title="חוזר הרבה במבחנים">🔥🔥</span>', 1: ' <span class="pl-sec-hot" title="חוזר במבחנים">🔥</span>'}.get(prio_tier(k, sid), '')) + '</a>'
                        + ('<span class="pl-never">⚪ לא הופיע באף מבחן</span>' if status(k, sid) == 'skip' else '<span class="pl-never pl-need">🧰 לא נשאל ישירות, אבל צריך לדעת למבחן</span>' if status(k, sid) == 'base' else '')
-                       + (f'<div class="pl-qrow"><span>{"שאלות" if len(qs) > 1 else "שאלה"}{"" if status(k, sid) == "skip" else " בקובץ"}:</span>{"".join(qs)}'
-                          + (f'<span class="pl-qx">{"עוד שאלה אחת, לא חובה - במדריך" if extra == 1 else f"עוד {extra} שאלות, לא חובה - במדריך"}{why(("הנושא לא הופיע באף מבחן, אז אף שאלה בו לא חובה. " if status(k, sid) == "skip" else "הנושא כמעט לא מופיע במבחנים, אז חובה לפתור רק את השאלות הממוספרות כאן. " if prio_tier(k, sid) == 0 else "השאלות הנוספות הן באותה שיטה כמו אלה שבקובץ. ") + "הן נמצאות במדריך, בסוף הסעיף, ואפשר לפתור אותן אם יש זמן.")}</span>' if extra > 0 else '') + '</div>' if qs else '<div class="pl-q0">אין בסעיף שאלה לדוגמה - רק לקרוא</div>') + '</div></li>')
+                       + (f'<div class="pl-qrow"><span>{"שאלות" if len(qs) > 1 else "שאלה"}</span>{"".join(qs)}'
+                          + (f'<span class="pl-qx">{"ועוד שאלת רשות אחת במדריך" if extra == 1 else f"ועוד {extra} שאלות רשות במדריך"}{why(("הנושא לא הופיע באף מבחן, אז אף שאלה בו לא חובה. " if status(k, sid) == "skip" else "הנושא כמעט לא מופיע במבחנים, אז חובה לפתור רק את השאלות הממוספרות כאן. " if prio_tier(k, sid) == 0 else "השאלות הנוספות הן באותה שיטה כמו אלה שבקובץ. ") + "הן נמצאות במדריך, בסוף הסעיף, ואפשר לפתור אותן אם יש זמן.")}</span>' if extra > 0 else '') + '</div>' if qs else '<div class="pl-q0">אין בסעיף שאלה לדוגמה - רק לקרוא</div>') + '</div></li>')
         return ''.join(out)
 
     def test_qs(k, key):
@@ -1000,8 +1000,6 @@ def build(site, data):
                              f'אחר כך לפתוח ולהשוות ל"איך מזהים" ול"שלבי הפתרון".</div><ul class="pl-secs">{wl}</ul></div></li>')
             if d['secs']: steps.append(f'<li class="pl-task" data-id="{key}-learn"><label class="pl-cb"><input type="checkbox" aria-label="סיימתי ללמוד"></label><div class="pl-body">{tm(key + "-learn")}'
                          f'<span class="pl-t">📖 ללמוד במדריך · {rng}</span>'
-                         f'<div class="pl-how">בכל סעיף: קוראים את ההסבר, פותרים לבד את שאלת הדוגמה, ורק אז פותחים את הפתרון. סיימת סעיף? מסמנים ✓ לידו - סעיף שלא סומן - הלוח מחלק אותו מחדש על ימי הלמידה הבאים (חוץ ממה שלא הופיע באף מבחן). אפשר לסמן גם כל שאלה לחוד. שאלה עם <b>!</b> היא לא חובה - לחיצה על ה-! מסבירה למה. לא הספקת? "לא בוצע" מעביר ליום הלמידה הבא. במשהו שהוא רשות אפשר לסמן "לא מעוניינת", והוא נשאר ביום הזה ולא עובר. '
-                         f'🎓 ליד מספר של שאלה - היא דומה מאוד לשאלה ממבחן. 📄 - יש בסעיף שאלות שמשתמשות בדף הנוסחאות; ליד כל שאלה (גם בקובץ היומי) כתוב באיזה שלב.</div>'
                          f'<ol class="pl-secs">{lis}</ol>'
                          f'<div class="pl-act"><button type="button" class="pl-file" data-file="learn" data-base="{b}" data-name="{esc(SUBJ[k]["name"])}" '
                          f'data-day="{day.isoformat()}" data-rng="{esc(rng)}" '
@@ -1026,7 +1024,7 @@ def build(site, data):
         elif d['t'] == 'catchup':
             steps.append(f'<li class="pl-task" data-id="{key}-catch"><label class="pl-cb"><input type="checkbox" aria-label="בוצע"></label><div class="pl-body">{tm(key + "-catch")}'
                          f'<span class="pl-t">🧩 יום השלמות</span>'
-                         f'<div class="pl-how">כל משימה בלוח שעוד לא הושלמה. הכפתור "רק מה שעוד לא עשיתי" למעלה מראה אותן.</div></div></li>')
+                         f'<div class="pl-how">כל משימה בלוח שעוד לא הושלמה. הכפתור "רק מה שנשאר" למעלה מראה אותן.</div></div></li>')
             steps.append(sheet_task(k, key))
         else:
             steps.append(sheet_task(k, key))
@@ -1099,6 +1097,8 @@ def build(site, data):
          '<li><b>📝 מבחן יומי</b> משאלות ממבחנים קודמים שמתאימות למה שכבר למדת - לא השאלות שבמדריך. '
          'כל שאלה מופיעה ביום שבו מסיימים את הסעיפים שהיא צריכה, ובימים שאין שאלות כאלה כתוב שאין מבחן. '
          'פותרים על דף, מצלמים ומגישים (באמריקאיות בוחרים תשובה בדף). הבדיקה היא מול הפתרון של המבחן, ומקבלים ציון ומשוב לכל שאלה.</li></ol>'
+         '<p class="pl-intro"><b>הסימונים:</b></p><ul class="pl-rules"><li><b>וי ירוק</b> - בוצע. אפשר לסמן סעיף שלם, או כל שאלה לחוד.</li><li><b>איקס אדום, "לא בוצע"</b> - עובר ליום הלמידה הבא, ונשאר רשום ביום המקורי.</li><li><b>וי צהוב, "לא מעוניינת"</b> - רק ברשות. נשאר ביום הזה ולא עובר.</li><li><b>רשות</b> - שאלה לא חובה. לחיצה על ה-! מסבירה למה.</li><li><b>🎓 ליד מספר שאלה</b> - דומה מאוד לשאלה ממבחן.</li><li><b>"דף נוסחאות"</b> - יש בסעיף שאלות שמשתמשות בו. ליד כל שאלה כתוב באיזה שלב.</li></ul>'
+         '<p class="pl-intro">בכל סעיף: קוראים את ההסבר, פותרים לבד את שאלת הדוגמה, ורק אז פותחים את הפתרון.</p>'
          '<p class="pl-intro">⏰ כל יום מתחיל ב-9:00 - ליד כל משימה, סעיף והפסקה כתובה השעה. לוחצים על תאריך בלוח השנה ורואים את הלוז של אותו יום.</p>'
          '<p class="pl-intro">בסוף הלוח: מבחנים מלאים שלא הופיעו במבחנים היומיים, ומבחן טעויות - כל שאלה שקיבלה פחות מ-70. בדיקת הפתרונות הכתובים משתמשת במפתח של "✨ חיפוש חכם".</p>'
          '<p class="pl-intro">סעיף שלא סימנת ✓ עד חצות עובר לימי הלמידה הבאים, והיום עצמו נשאר כמו שהיה. גם מבחן שלא נעשה עובר ליום הלמידה הבא. סעיף עם התגית \"לא הופיע באף מבחן\" לא עובר הלאה.</p>'
@@ -1111,7 +1111,7 @@ def build(site, data):
          '<button type="button" class="pl-btn" id="plSave" title="שומר את הסימונים בדפדפן הזה">💾 שמירה</button>'
          '<button type="button" class="pl-btn" id="plPush" title="מחלק מחדש עכשיו את מה שלא סימנת היום על ימי הלמידה הבאים">🔄 עדכון: לשקלל מחדש את מה שלא הספקתי</button>'
          '<span class="pl-saved" id="plSaved" aria-live="polite"></span>'
-         '<label class="pl-chip"><input type="checkbox" id="plOpen"><span>רק מה שעוד לא עשיתי</span></label></div>'
+         '<label class="pl-chip"><input type="checkbox" id="plOpen"><span>רק מה שנשאר</span></label></div>'
          '<div class="pl-row pl-extra"><button type="button" class="pl-chip pl-more" id="plCal">📅 להוסיף ליומן</button>'
          '<button type="button" class="pl-chip pl-more" id="plBackup">💾 גיבוי / העברה למכשיר אחר</button></div>'
          '<div class="pl-panel" id="plSavePanel" hidden><b>💾 גיבוי ההתקדמות והעברה למכשיר אחר</b>'
@@ -1216,7 +1216,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261225A"
+THEME_V = "20261225B"
 
 
 def theme(page):

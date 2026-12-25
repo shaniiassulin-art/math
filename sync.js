@@ -159,18 +159,19 @@
   var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pl-btn'; btn.id = 'plSync'; btn.setAttribute('aria-expanded', 'false');
   var after = document.getElementById('plLearned'); if(after) after.insertAdjacentElement('afterend', btn); else tools.insertBefore(btn, tools.firstChild);
   function label(){
-    if(!code()){ btn.textContent = '🔄 סנכרון בין המכשירים'; return; }
+    if(!code()){ btn.textContent = 'סנכרון בין המכשירים'; return; }
     var l = +raw(LAST), d = new Date(l), h = l ? d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2) : '';
     btn.textContent = status === 'error' ? '⚠️ הסנכרון לא הצליח · ננסה שוב' : status === 'offline' ? '☁️ אין אינטרנט · יסתנכרן אחר כך' : '☁️ מסונכרן' + (h ? ' · ' + h : '');
+    var sm = document.querySelector('.pl-kit > summary small'); if(sm) sm.textContent = status === 'error' ? 'הסנכרון לא הצליח' : status === 'offline' ? 'אין אינטרנט' : 'מסונכרן' + (h ? ' ' + h : '');      // המצב נראה גם כשהכלים סגורים
   }
-  onStatus.push(function(){ label(); }); label();
+  onStatus.push(function(){ label(); }); label(); setTimeout(label, 50);
   var bx = null;
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function draw(msg){
     if(!bx) return;
     var c = code();
-    bx.innerHTML = '<b>🔄 סנכרון בין המכשירים</b>' + (c
-      ? '<p class="pl-how">המכשיר הזה מחובר. כדי לחבר מכשיר נוסף: פותחים בו את לוח הלמידה, לוחצים "🔄 סנכרון בין המכשירים" ואז "📷 סריקת הברקוד". עושים את זה פעם אחת בכל מכשיר.</p>'
+    bx.innerHTML = '<b>סנכרון בין המכשירים</b>' + (c
+      ? '<p class="pl-how">המכשיר הזה מחובר. כדי לחבר מכשיר נוסף: פותחים בו את לוח הלמידה, פותחים "כלים והסברים", לוחצים "סנכרון בין המכשירים" ואז "📷 סריקת הברקוד". עושים את זה פעם אחת בכל מכשיר.</p>'
         + '<div class="am-qr" role="img" aria-label="קוד לסריקה שמחבר מכשיר נוסף"></div>'
         + '<div class="pl-row"><button type="button" class="pl-btn" data-a="copy">🔗 העתקת הקישור</button></div>'
         + '<p class="pl-how">או להקליד במכשיר השני את הקוד: <b dir="ltr" class="am-code">' + c.replace(/(.{4})(?=.)/g, '$1-') + '</b></p>'

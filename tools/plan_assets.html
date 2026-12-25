@@ -415,6 +415,48 @@
   .am-code{ font-family:ui-monospace, Menlo, Consolas, monospace; } .am-syncmsg{ min-height:1.6em; margin:10px 0 0; font-weight:700; color:#1E6B3A; overflow-wrap:anywhere; }
   .pl-dayfile[hidden]{ display:none !important; }
   .pl-dayfile-s{ font-size:.88rem; color:#5B6675; }
+
+  /* ===== לוח למידה - מראה מינימלי ===== */
+  body.am #plan{ --t1:#1F2A3A; --t2:#56616F; --ln:#E3E8EE; }
+  #plan .pl-cal{ border:0 !important; padding:0; background:none; margin:8px 0 20px; } #plan .pl-cd-dots{ display:none; } #plan .pl-cd{ min-height:52px; }
+  #plan .pl-top{ display:grid; gap:12px; margin:0 0 16px; } #plan .pl-prog{ margin:0; padding:0; border:0 !important; background:none !important; box-shadow:none !important; } #plan .pl-prog-h{ margin:0 0 6px; } #plan .pl-prog-h .pl-pc{ font-weight:500; color:var(--t2); } #plan .pl-pn{ display:none; }
+  #plan .pl-kit{ margin:0 0 4px; border-block:1px solid var(--ln); } #plan .pl-kit > summary{ min-height:48px; display:flex; align-items:center; gap:8px; font-weight:600; color:var(--t1); cursor:pointer; list-style:none; } #plan .pl-kit > summary::-webkit-details-marker{ display:none; }
+  #plan .pl-kit > summary small{ font-size:.85rem; font-weight:400; color:var(--t2); }
+  #plan .pl-kit > summary::after{ content:""; width:8px; height:8px; margin-inline-start:auto; margin-inline-end:6px; border:solid var(--t2); border-width:0 2px 2px 0; transform:rotate(45deg); } #plan .pl-kit[open] > summary::after{ transform:rotate(-135deg); }
+  #plan .pl-kit-b{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap:8px; padding:4px 0 12px; }
+  #plan .pl-kit-b button{ width:100%; min-height:44px; margin:0; padding:8px 14px; justify-content:flex-start; text-align:start; border:1px solid var(--ln) !important; border-radius:8px !important; background:#fff !important; color:var(--t1) !important; font-size:.95rem; font-weight:500 !important; line-height:1.4; }
+  #plan .pl-kit .pl-intro-d{ margin:0; border-top:1px solid var(--ln); } #plan .pl-kit .pl-intro-d > summary{ font-weight:500; color:var(--t1); }
+  #plan .pl-tools{ flex-wrap:nowrap; gap:8px; padding:8px 0; } #plan .pl-tools > .pl-btn, #plan .pl-tools > .pl-chip{ min-height:44px; padding:0 14px; border:1px solid var(--ln) !important; border-radius:8px !important; background:#fff !important; color:var(--t1) !important; font-weight:600 !important; font-size:.95rem; white-space:nowrap; }
+  #plan .pl-tools .pl-saved{ order:9; margin-inline-start:auto; font-size:.82rem; font-weight:500; white-space:nowrap; }
+  #plan .pl-dh{ flex-wrap:wrap; gap:2px 10px; padding:16px 16px 4px; border:0 !important; } #plan .pl-dn, #plan .pl-dd{ font-size:1.25rem; font-weight:700; color:var(--t1); } #plan .pl-dt{ margin-right:auto; font-size:.95rem; font-weight:500 !important; color:var(--t2) !important; }
+  #plan .pl-badge{ flex-basis:100%; margin:0; padding:0; background:none !important; color:var(--t2) !important; font-size:.9rem; font-weight:500; } #plan .pl-day.is-today .pl-badge{ display:none; }
+  #plan .pl-cnt{ display:grid; gap:2px; padding:4px 16px 0; font-size:.95rem; color:var(--t2); } #plan .pl-cnt b{ font-weight:600; color:var(--t1); }
+  #plan .pl-dayfile{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; margin:12px 16px 4px; padding:0; border:0; background:none; } #plan .pl-dayfile[hidden]{ display:none; } #plan .pl-dayfile-s{ margin:0; font-size:.88rem; color:var(--t2); }
+  #plan .pl-tasks.pl-day-list{ gap:0; padding:8px 16px 16px; }
+  #plan .pl-task, #plan .pl-none{ padding:12px 0; border:0; } #plan .pl-task:has(ol.pl-secs) > .pl-cb{ display:none; }
+  #plan .pl-subj{ margin:0; padding:0 !important; background:none !important; font-size:1.08rem; font-weight:700; color:var(--t1) !important; }
+  #plan .pl-body > .pl-time{ margin:0 10px 0 0; padding:0; background:none; color:var(--t2) !important; font-size:.92rem; font-weight:500; }
+  #plan .pl-body > .pl-t{ font-size:.98rem; font-weight:500; color:var(--t2); } #plan .pl-test > .pl-body > .pl-t, #plan .pl-gtest > .pl-body > .pl-t{ font-weight:700; color:var(--t1); } #plan .pl-sub{ font-weight:400; color:var(--t2); }
+  #plan .pl-brk, #plan .pl-brk-in{ display:flex; flex-wrap:nowrap; align-items:center; gap:8px; margin:0; padding:8px 0; border:0; font-size:.86rem; font-weight:500; color:var(--t2) !important; }
+  #plan .pl-brk::before, #plan .pl-brk::after, #plan .pl-brk-in::before, #plan .pl-brk-in::after{ content:""; flex:1; height:1px; background:var(--ln); } #plan .pl-brk .pl-time, #plan .pl-brk-in .pl-st-t{ min-width:0; margin:0; padding:0; font-size:.86rem; font-weight:500; color:var(--t2) !important; background:none; }
+  #plan .pl-secs{ gap:0; margin:8px 0 0; font-size:1rem; } #plan .pl-secs > :is(.pl-sec, .pl-gsec){ gap:12px; padding:14px 0; } #plan .pl-secs > :is(.pl-sec, .pl-gsec) + :is(.pl-sec, .pl-gsec){ border-top:1px solid var(--ln); }
+  #plan .pl-secs .pl-cb-s{ width:28px; height:28px; padding:0 !important; } #plan .pl-secs .pl-cb-s input{ width:24px; height:24px; }
+  #plan .pl-sec-b > a{ padding:2px 0; font-size:1.02rem; font-weight:600; line-height:1.5; color:var(--t1); } #plan .pl-sec-b > a .pl-sn{ min-width:0; margin-inline-end:6px; font-weight:700; color:inherit; } #plan .pl-secs li.pl-sec.done .pl-sec-b > a::after{ content:none; }
+  #plan .pl-meta{ font-size:.88rem; line-height:1.6; color:var(--t2); } #plan .pl-meta > *{ display:inline; margin:0; padding:0; background:none; color:inherit; font-size:inherit; font-weight:400; } #plan .pl-meta > *:not(:last-child)::after{ content:" ·"; } #plan .pl-meta > *{ margin-left:4px; } #plan .st-bad .pl-meta > .pl-gno{ display:none; }
+  #plan .pl-qrow{ gap:8px; margin:10px 0 0; padding:0; font-size:.92rem; color:var(--t2); } #plan .pl-qrow > *{ order:1; }
+  #plan .pl-qd{ min-height:40px; border:1px solid #D3DAE2; border-radius:8px; background:#fff; } #plan .pl-qd > input{ width:18px; height:18px; margin:0; margin-inline-start:10px; } #plan .pl-qd a.pl-qc{ min-width:34px; min-height:38px; padding:0 8px; background:transparent !important; border:0 !important; color:var(--t1) !important; font-size:.98rem; font-weight:600; }
+  #plan .pl-qd.opt{ order:2; border-color:transparent !important; } #plan .pl-qd.opt > input{ margin-inline-start:0; } #plan .pl-qd.opt a.pl-qc{ font-weight:400; font-size:.92rem; color:var(--t2) !important; }
+  #plan .pl-qd .pl-no-q{ min-height:40px; border:0; padding:0; margin-inline-start:8px; background:none; font-size:.92rem; } #plan .pl-qd .pl-no-q > input{ width:18px; height:18px; margin:0; margin-inline-end:8px; }
+  #plan .pl-why > summary{ width:24px; height:24px; border:1px solid #C5CDD7; background:#fff; color:var(--t2); font-size:.82rem; } #plan .pl-qx{ order:3; margin:0; font-size:.88rem; color:var(--t2); }
+  #plan .pl-ctl{ gap:4px 20px; margin:4px 0 0; } #plan .pl-x{ min-height:36px; padding:0; gap:8px; border:0; background:none; font-size:.92rem; font-weight:400; color:var(--t2); } #plan .pl-x > input{ width:18px; height:18px; } #plan .pl-x.on{ background:none; font-weight:600; color:var(--bad-t); } #plan .pl-x.on:has([data-x="no"]){ background:none; color:var(--no-t); }
+  #plan .pl-body > .pl-gtag{ margin:2px 0; padding:0; background:none; font-size:.9rem; font-weight:500; color:var(--t2); }
+  #plan .pl-act{ gap:8px; margin-top:10px; } #plan .pl-act .pl-file, #plan .pl-act .pl-test-btn{ min-height:44px; border-radius:8px !important; font-weight:600; }
+  #plan .st-bad .pl-meta > :has(+ .pl-gno:last-child)::after{ content:none; }
+  #plan .pl-meta > .pl-st-t{ direction:rtl; unicode-bidi:normal; }
+  #plan .pl-secs li.st-bad .pl-sec-b > a{ color:var(--bad-t); } #plan .pl-secs li.st-no .pl-sec-b > a{ color:var(--no-t); } #plan .pl-secs li.st-ok .pl-sec-b > a{ color:var(--ok-t); }
+  #plan .pl-qd.opt{ background:none; flex-basis:auto; margin-inline-end:auto; } #plan .pl-qrow:has(.opt)::after{ content:""; order:1; flex-basis:100%; height:0; margin-top:-8px; }
+  #plan .pl-qd.opt:is(.on, .no), #plan :is(.st-bad, .st-no) .pl-qd.opt{ padding-inline:10px 2px; } #plan .pl-qd.opt.on{ background:var(--ok-bg) !important; } #plan .pl-qd.opt.no, #plan .st-no .pl-qd.opt:not(.on){ background:var(--no-bg) !important; } #plan .st-bad .pl-qd.opt:not(.on):not(.no){ background:var(--bad-bg) !important; }
+  @media (max-width:389px){ #plan .pl-tools{ gap:8px; } #plan .pl-tools > .pl-btn, #plan .pl-tools > .pl-chip{ padding:0 10px; font-size:.9rem; } }
 </style>
 <script>
 {{PLAN_CORE}}
@@ -552,6 +594,19 @@
   paint = (function(p){ return function(){ p.apply(this, arguments); secItems.forEach(qPaint); }; })(paint);
   // ---------- "לא רוצה לעשות" לסעיף או לשאלה שהם רשות: נשארים ביום הזה, ולא עוברים הלאה ----------
   var DATES = days.map(function(d){ return d.dataset.date; });
+  // מראה נקי: שם הסעיף לבד, ומתחתיו שורה אחת קטנה עם השעה והפרטים. הסמלים הוחלפו במילים
+  (function tidy(){
+    var EM = /^[\s\u2139\u2600-\u27BF\u23F0\u26AA\uFE0F\u{1F300}-\u{1FAFF}]+/u;
+    [].forEach.call(sec.querySelectorAll('.pl-day .pl-subj, .pl-day .pl-time, .pl-day .pl-t, .pl-day .pl-never, .pl-prog-h, .pl-day .pl-sub'), function(x){ var t = x.firstChild; if(t && t.nodeType === 3) t.textContent = t.textContent.replace(EM, '').replace(/^· /, ''); });
+    [].forEach.call(sec.querySelectorAll('.pl-day .pl-brk, .pl-day .pl-brk-in'), function(x){ var t = x.lastChild; if(t && t.nodeType === 3) t.textContent = ' ' + t.textContent.replace(EM, ''); });
+    [].forEach.call(sec.querySelectorAll('.pl-task[data-id$="-learn"] > .pl-body > .pl-t'), function(t){ t.textContent = t.textContent.replace(/^ללמוד במדריך · /, ''); });
+    [].forEach.call(sec.querySelectorAll('#planTitle, #plToday, .pl-day .pl-file, .pl-intro-d > summary'), function(x){ x.textContent = x.textContent.replace(EM, ''); }); var only = sec.querySelector('.pl-tools .pl-chip span'); if(only) only.textContent = 'רק מה שנשאר';
+    secItems.forEach(function(li){
+      var a = li.querySelector('.pl-sec-b > a'), m = document.createElement('div'), add = function(txt){ var s = document.createElement('span'); s.textContent = txt; m.appendChild(s); }; m.className = 'pl-meta';
+      var st = a.querySelector('.pl-st-t'), hot = a.querySelector('.pl-sec-hot'), fs = a.querySelector('.pl-fs'), nv = li.querySelector('.pl-never');
+      if(st) m.appendChild(st); if(hot){ add(hot.title); hot.remove(); } if(nv) m.appendChild(nv); if(fs){ add('דף נוסחאות'); fs.remove(); } a.after(m);
+    });
+  })();
   // שורת הסימון בכל סעיף, מבחן ושיעורי בית: "לא בוצע, להעביר" (עובר ליום הלמידה הבא), וברשות גם "לא מעוניינת" (נשאר כאן)
   function ctl(id, nv){
     var c = document.createElement('div'); c.className = 'pl-ctl'; c.dataset.id = id;
@@ -559,7 +614,7 @@
     return c;
   }
   secItems.forEach(function(li){
-    var c = ctl(li.dataset.id, li.dataset.nv), q = li.querySelector('.pl-qrow'); if(q) q.before(c); else li.querySelector('.pl-sec-b').appendChild(c);
+    var c = ctl(li.dataset.id, li.dataset.nv), q = li.querySelector('.pl-qrow'); if(q) q.after(c); else li.querySelector('.pl-sec-b').appendChild(c);
   });
   tasks.forEach(function(li){
     if(li.classList.contains('pl-opt') || isLearnParent(li) || !li.dataset.id) return;
@@ -666,7 +721,7 @@
   function setRng(el, a, z){ if(!el) return; var t = fmtM(a) + '-' + fmtM(z);
     if(/\d{1,2}:\d\d/.test(el.textContent)) el.textContent = el.textContent.replace(/\d{1,2}:\d\d(?: \(אחרי חצות\))?-\d{1,2}:\d\d(?: \(אחרי חצות\))?/, t); else el.textContent = t; }
   function ownTime(li){ var b = li.querySelector(':scope > .pl-body > .pl-time'); return b || li.querySelector(':scope > .pl-time'); }
-  function brkLi(a, z, lunch){ var x = document.createElement('li'); x.className = 'pl-brk-in'; x.innerHTML = '<span class="pl-st-t">' + fmtM(a) + '-' + fmtM(z) + '</span> ' + (lunch ? '🍽️ הפסקת צהריים' : '☕ הפסקה'); return x; }
+  function brkLi(a, z, lunch){ var x = document.createElement('li'); x.className = 'pl-brk-in'; x.innerHTML = '<span class="pl-st-t">' + fmtM(a) + '-' + fmtM(z) + '</span> ' + (lunch ? 'הפסקת צהריים' : 'הפסקה'); return x; }
   function relayout(day){
     var items = [].slice.call(day.querySelectorAll(':scope > ul.pl-day-list > li'));
     var first = null; items.some(function(it){ var r = rng(ownTime(it)); if(r){ first = r[0]; return true; } return false; });
@@ -682,12 +737,12 @@
           var m = +li.dataset.min || 15;
           if(!lunch && t >= LUNCH_AT){
             lunch = true;
-            if(!n && lastBrk){ var r = rng(ownTime(lastBrk)); lastBrk.lastChild.textContent = ' 🍽️ הפסקת צהריים'; setRng(ownTime(lastBrk), r[0], r[0] + LUNCH); t = a0 = r[0] + LUNCH; }
+            if(!n && lastBrk){ var r = rng(ownTime(lastBrk)); lastBrk.lastChild.textContent = ' הפסקת צהריים'; setRng(ownTime(lastBrk), r[0], r[0] + LUNCH); t = a0 = r[0] + LUNCH; }
             else { ol.insertBefore(brkLi(t, t + LUNCH, true), li); t += LUNCH; }
             run = 0;
           } else if(run && run + m > CHUNK){ ol.insertBefore(brkLi(t, t + BRK), li); t += BRK; run = 0; }
           var st = li.querySelector('.pl-st-t');
-          if(!st){ st = document.createElement('span'); st.className = 'pl-st-t'; var aa = li.querySelector('.pl-sec-b > a'); aa.insertBefore(st, aa.firstChild); }
+          if(!st){ st = document.createElement('span'); st.className = 'pl-st-t'; var aa = li.querySelector('.pl-meta'); aa.insertBefore(st, aa.firstChild); }
           st.textContent = fmtM(t); t += m; run += m;
         });
         setRng(ownTime(it), a0, t); lastBrk = null;
@@ -696,8 +751,8 @@
       var el = ownTime(it), r2 = rng(el); if(!r2) return;
       var dur = r2[1] - r2[0], isBrk = it.classList.contains('pl-brk');
       if(isBrk && /צהריים/.test(it.textContent)){
-        if(lunch){ dur = BRK; it.lastChild.textContent = ' ☕ הפסקה'; } else lunch = true;
-      } else if(isBrk && !lunch && t >= LUNCH_AT - 30){ lunch = true; dur = LUNCH; it.lastChild.textContent = ' 🍽️ הפסקת צהריים'; }
+        if(lunch){ dur = BRK; it.lastChild.textContent = ' הפסקה'; } else lunch = true;
+      } else if(isBrk && !lunch && t >= LUNCH_AT - 30){ lunch = true; dur = LUNCH; it.lastChild.textContent = ' הפסקת צהריים'; }
       setRng(el, t, t + dur); t += dur;
       lastBrk = isBrk ? it : null;
     });
@@ -714,7 +769,7 @@
   days.forEach(function(d){
     if(!d.querySelector('li.pl-sec, .pl-test, ol.pl-focus')) return;
     var x = document.createElement('div'); x.className = 'pl-dayfile';
-    x.innerHTML = '<button type="button" class="pl-file" data-file="day">📄 קובץ השאלות של היום</button><span class="pl-dayfile-s">חדו״א, אלגברה והמבחן היומי יחד · רק שאלות חובה · כל שאלה בעמוד חדש</span>';
+    x.innerHTML = '<button type="button" class="pl-file" data-file="day">קובץ השאלות של היום</button><span class="pl-dayfile-s">רק שאלות חובה, עם המבחן היומי</span>';
     d.querySelector('.pl-dh').insertAdjacentElement('afterend', x);
   });
   // מספור השאלות על המסך = המספור בקובץ היומי (רצף אחד לשני הקורסים)
@@ -732,7 +787,7 @@
       [].forEach.call(g.querySelectorAll('.pl-qd'), function(w){ var x = w.querySelector('input'), v = done[x.dataset.q]; x.disabled = true; x.checked = typeof v === 'string' && v <= date; w.classList.toggle('on', x.checked); });
       var pr = g.querySelector('.pl-qprog'); if(pr){ var q = qIds(g), n = q.filter(function(id){ return typeof done[id] === 'string' && done[id] <= date; }).length; pr.textContent = n ? 'נעשו ביום הזה ' + n + ' מתוך ' + q.length : ''; }
       skipPaint(g); };
-    a.after(t); cb.title = 'שכחת לסמן? סימון כאן אומר שזה כן נעשה ביום הזה';
+    g.querySelector('.pl-meta').appendChild(t); cb.title = 'שכחת לסמן? סימון כאן אומר שזה כן נעשה ביום הזה';
     // סימון ביום שעבר = זה כן נעשה אז. הסעיף חוזר ליום הזה
     cb.addEventListener('change', function(){ put(g.dataset.id, cb.checked ? date : 0); qIds(g).forEach(function(id){ if(cb.checked){ if(!done[id]) put(id, date); } }); saveDone(); rebuildAt(cb); });
     return g;
@@ -764,7 +819,7 @@
       // סעיף שעבר מיום אחר: כתוב לידו מאיזה יום
       L.forEach(function(d){ split[d.date].forEach(function(id){
         var fr = L.filter(function(x){ return x.date < d.date && (split.ghosts[x.date] || []).indexOf(id) >= 0; }).pop(); if(!fr) return;
-        var t = document.createElement('span'); t.className = 'pl-gtag pl-from'; t.textContent = '↪ עבר מ-' + ddmm(fr.date); byId[id].querySelector('.pl-sec-b > a').after(t); }); });
+        var t = document.createElement('span'); t.className = 'pl-gtag pl-from'; t.textContent = 'עבר מ-' + ddmm(fr.date); var mt = byId[id].querySelector('.pl-meta'), s0 = mt.querySelector('.pl-st-t'); if(s0) s0.after(t); else mt.prepend(t); }); });
       L.forEach(function(d){ var lt = learnOf[k][d.date], none = !split[d.date].length && !(split.ghosts[d.date] || []).length; lt.classList.toggle('pl-gone', none); lt.hidden = none; });
     });
     if(cut === today && days.some(function(d){ return d.dataset.date === today; }) && JSON.stringify(snap[today]) !== JSON.stringify(now)){ snap[today] = now; store(SNAP, snap); }
@@ -789,14 +844,14 @@
     it.innerHTML = '<label class="pl-cb"><input type="checkbox" aria-label="סיימתי את החלק הזה"></label><div class="pl-body"></div>';
     var bd = it.querySelector('.pl-body');
     bd.appendChild(lt.querySelector('.pl-subj').cloneNode(true));
-    bd.insertAdjacentHTML('beforeend', '<span class="pl-time">⏰ 9:00-9:01</span><span class="pl-t"></span><ol class="pl-secs"></ol>');
+    bd.insertAdjacentHTML('beforeend', '<span class="pl-time">9:00-9:01</span><span class="pl-t"></span><ol class="pl-secs"></ol>');
     tasks.push(it); bindCb(it);
     return it;
   }
   function secNo(li){ return li.querySelector('.pl-sn').textContent; }
   function partTitle(it, ss, n, of){
     var a = secNo(ss[0]), z = secNo(ss[ss.length - 1]);
-    it.querySelector('.pl-t').textContent = '📖 ' + (n ? 'ממשיכים במדריך' : 'ללמוד במדריך') + ' · ' + (a === z ? 'סעיף ' + a : 'סעיפים ' + a + ' עד ' + z) + (of > 1 ? ' · חלק ' + (n + 1) + ' מתוך ' + of : '');
+    it.querySelector('.pl-t').textContent = (a === z ? 'סעיף ' + a : 'סעיפים ' + a + ' עד ' + z) + (of > 1 ? ' · חלק ' + (n + 1) + ' מתוך ' + of : '');
   }
   function interleave(day){
     if(day.dataset.date < today && !snap[day.dataset.date]) return;
@@ -825,7 +880,7 @@
       if(!prev) list.insertBefore(it, list.children[from] || null);
       else {
         var br = document.createElement('li'); br.className = 'pl-brk';
-        br.innerHTML = '<span class="pl-time">⏰ 9:00-9:' + BRK + '</span> ☕ הפסקה';
+        br.innerHTML = '<span class="pl-time">9:00-9:' + BRK + '</span> הפסקה';
         prev.after(br); br.after(it);
       }
       prev = it;
@@ -841,7 +896,7 @@
     var nv = {}, known = {}; secItems.forEach(function(x){ known[x.dataset.id] = 1; if(x.dataset.nv) nv[x.dataset.id] = 1; });
     // הסעיפים שהמבחן בודק - מהקישורים "איפה לומדים אותן במדריך" שבשורת המבחן
     function need(li){ return needOf(li).filter(function(id){ return known[id]; }); }
-    function newBrk(){ var br = document.createElement('li'); br.className = 'pl-brk'; br.innerHTML = '<span class="pl-time">⏰ 9:00-9:' + BRK + '</span> ☕ הפסקה'; return br; }
+    function newBrk(){ var br = document.createElement('li'); br.className = 'pl-brk'; br.innerHTML = '<span class="pl-time">9:00-9:' + BRK + '</span> הפסקה'; return br; }
     // חותכים את חלק הלמידה אחרי הסעיף, כדי שהמבחן יבוא בדיוק שם
     function splitAfter(day, x){
       var it = x.closest('.pl-task'), ol = x.parentNode, all = ownSecs(ol), rest = all.slice(all.indexOf(x) + 1); if(!rest.length) return it;
@@ -877,12 +932,12 @@
       var home = TDAY[key] || orig, mv = done[amMoveKey(key)]; if(home === orig || !byDate[home]) return;
       if(orig > today && mv !== orig){      // יום שעוד לא הגיע: המבחן פשוט עובר יחד עם הסעיפים שלו, בלי סימן "לא בוצע"
         var b1 = [li.previousElementSibling, li.nextElementSibling].filter(function(x){ return x && x.classList.contains('pl-brk'); })[0]; if(b1) b1.remove(); li.remove(); if(touched.indexOf(orig) < 0) touched.push(orig);
-        var t1 = document.createElement('span'); t1.className = 'pl-gtag'; t1.textContent = '↪ עבר מ-' + ddmm(orig); li.querySelector('.pl-t').after(t1); li._moved = true; li._key = key; put(home, li); return; }
+        var t1 = document.createElement('span'); t1.className = 'pl-gtag'; t1.textContent = 'עבר מ-' + ddmm(orig); li.querySelector('.pl-t').after(t1); li._moved = true; li._key = key; put(home, li); return; }
       var g = li.cloneNode(true), tag = document.createElement('span'), act = g.querySelector('.pl-act');
       g.className = 'pl-task pl-cont pl-gtest'; g.removeAttribute('data-test'); g.removeAttribute('data-id'); if(act) act.remove();
       tag.className = 'pl-gtag'; tag.textContent = '✗ לא בוצע ביום הזה · הועבר ל-' + ddmm(home); tag.classList.add('pl-gno'); g.querySelector('.pl-t').after(tag);
       li.replaceWith(g);
-      var t2 = document.createElement('span'); t2.className = 'pl-gtag'; t2.textContent = '↪ עבר מ-' + ddmm(orig); li.querySelector('.pl-t').after(t2); li._moved = true; li._key = key; put(home, li);
+      var t2 = document.createElement('span'); t2.className = 'pl-gtag'; t2.textContent = 'עבר מ-' + ddmm(orig); li.querySelector('.pl-t').after(t2); li._moved = true; li._key = key; put(home, li);
       dates.forEach(function(d){ if(d > orig && d < home && (mv === d || (d < today && (snap[d] || []).indexOf('T-' + key) >= 0))){ var m = g.cloneNode(true); m._moved = true; m._key = key; put(d, m); } });      // גם בימים שבדרך, אם הוא הופיע בהם, נשאר סימן
     });
     // שיעורי בית ומשימות שסומנו "לא בוצע, להעביר"
@@ -892,12 +947,21 @@
       var g = li.cloneNode(true), tag = document.createElement('span'), cb = g.querySelector('.pl-cb'); g.className = 'pl-task pl-cont pl-gtest'; g.removeAttribute('data-id');
       if(cb){ var st = document.createElement('span'); st.className = 'pl-st'; cb.replaceWith(st); }
       tag.className = 'pl-gtag pl-gno'; tag.textContent = '✗ לא בוצע ביום הזה · הועבר ל-' + ddmm(home); g.querySelector('.pl-t').after(tag); li.replaceWith(g);
-      var t2 = document.createElement('span'); t2.className = 'pl-gtag'; t2.textContent = '↪ עבר מ-' + ddmm(orig); li.querySelector('.pl-t').after(t2); li._moved = true; li._key = id; put(home, li);
+      var t2 = document.createElement('span'); t2.className = 'pl-gtag'; t2.textContent = 'עבר מ-' + ddmm(orig); li.querySelector('.pl-t').after(t2); li._moved = true; li._key = id; put(home, li);
     });
     touched.forEach(function(d){ relayout(byDate[d]); });
   }
   var carry = function(){ reflow(); days.forEach(interleave); moveTests(); days.forEach(numberDay);
     days.forEach(function(d){ var x = d.querySelector('.pl-dayfile'); if(x) x.hidden = !d.querySelector('li.pl-sec .pl-qc:not(.pl-qc-opt), li.pl-gsec .pl-qc:not(.pl-qc-opt), ol.pl-focus') && ![].some.call(d.querySelectorAll('.pl-test'), function(t){ return anyTestItems(t.dataset.test).length; }); }); };
+  // כל הכלים וההסברים בשורה אחת שנפתחת. למעלה נשארים רק "היום" והסינון
+  setTimeout(function(){
+    var bar = sec.querySelector('.pl-tools'), d = document.createElement('details'), box = document.createElement('div'); if(!bar) return;
+    d.className = 'pl-kit'; d.innerHTML = '<summary>כלים והסברים <small></small></summary>'; box.className = 'pl-kit-b'; d.appendChild(box);
+    [].slice.call(bar.querySelectorAll('button')).concat([].slice.call(sec.querySelectorAll('.pl-extra button'))).forEach(function(b){ if(b.id !== 'plToday'){ b.textContent = b.textContent.replace(/^[^א-ת]+/, ''); box.appendChild(b); } });
+    [].forEach.call(sec.querySelectorAll(':scope > .pl-intro-d'), function(x){ d.appendChild(x); });
+    bar.before(d); var ex = sec.querySelector('.pl-extra'); if(ex) ex.hidden = true;
+    var pn = document.getElementById('plSavePanel'); if(pn) d.after(pn);
+  }, 0);
   // בחצות: טוענים מחדש - והלוח משקלל את עצמו לפי היום החדש
   (function atMidnight(){
     var n = new Date(), next = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 5);
@@ -926,7 +990,7 @@
     var el = d.querySelector('.pl-cnt'), c = counts(d);
     if(!el){ el = document.createElement('div'); el.className = 'pl-cnt'; d.querySelector('.pl-dh').insertAdjacentElement('afterend', el); }
     el.innerHTML = ['C', 'A'].filter(function(k){ return c[k][1]; }).map(function(k){ var n = c[k][0], t = c[k][1];
-      return '<span' + (n === t ? ' class="all"' : '') + '>' + (k === 'C' ? '📈 ' : '🧮 ') + NAMES[k] + ': <b>' + (n === t ? '✓ ' : '') + 'הושלמו ' + n + ' מתוך ' + t + '</b> ' + (t === 1 ? 'משימה' : 'משימות') + '</span>'; }).join('');
+      return '<span' + (n === t ? ' class="all"' : '') + '>' + NAMES[k] + ': <b>' + (n === t ? '✓ ' : '') + 'הושלמו ' + n + ' מתוך ' + t + '</b> ' + (t === 1 ? 'משימה' : 'משימות') + '</span>'; }).join('');
     el.hidden = !el.innerHTML;
   }
   var empty = document.createElement('p'); empty.className = 'pl-empty'; empty.hidden = true;
