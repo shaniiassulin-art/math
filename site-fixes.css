@@ -10,3 +10,6 @@ mi.fn-sp{ padding-inline:.14em; }
 .sol-bul::before{ content:''; position:absolute; inset-inline-start:4px; top:.75em; width:6px; height:6px; border-radius:50%; background:#34445E; }
 html, body{ overflow-x:hidden; }
 @supports (overflow:clip){ html, body{ overflow-x:clip; } }
+/* שורה שסומנה בלחיצה כפולה */
+.mk-row{ background:rgb(255,240,150) !important; border-radius:4px; box-shadow:0 0 0 4px rgb(255,240,150); }
+section.exercise :is(p, li, .formula, .kv, .flow, .tline, .sol-step, .ls){ touch-action:manipulation; }

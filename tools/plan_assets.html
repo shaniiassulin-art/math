@@ -449,6 +449,22 @@
   #plan .st-bad .pl-meta > :has(+ .pl-gno:last-child)::after{ content:none; }
   #plan .pl-meta > .pl-st-t{ direction:rtl; unicode-bidi:normal; }
   #plan .pl-secs li.st-bad .pl-sec-b > a{ color:var(--bad-t); } #plan .pl-secs li.st-no .pl-sec-b > a{ color:var(--t1); } #plan .pl-secs li.st-ok .pl-sec-b > a{ color:var(--ok-t); }
+  /* ההסבר שלפני השאלה: דוגמה פתורה, שלב אחר שלב */
+  .ls{ margin:16px 0 20px; padding:18px 18px 16px; border:1px solid #D5DCE5; border-radius:12px; background:#fff; color:#1F2A47; line-height:1.8; }
+  .ls-p{ margin:0 0 20px; } .ls-p:last-child{ margin-bottom:0; } .ls p{ margin:6px 0; max-width:none; } .ls .formula{ margin:8px 0; padding:4px 0; background:none; border:0; text-align:center; } .ls .formula math{ white-space:nowrap; }
+  .ls-h{ margin:0 0 8px; font-size:1.14rem; font-weight:700; color:#1E3A5F; } .ls-bh{ margin:0 0 4px; font-weight:700; color:#1E3A5F; }
+  .ls-q{ padding:14px 16px; border-radius:10px; background:#F1F5FA; }
+  .ls-st{ display:flex; align-items:center; gap:10px; margin:0 0 6px; font-size:1.06rem; line-height:1.5; color:#1E3A5F; } .ls-n{ flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; background:#1E3A5F; color:#fff; font-size:.92rem; font-weight:700; }
+  .ls math, .ls-d math{ max-width:none !important; }
+  body.am .content .sample-sol .ls-d .kv{ display:grid; grid-template-columns:auto 1fr; gap:2px 16px; align-items:center; margin:10px 0 !important; padding:9px 14px !important; background:#F1F5F9 !important; } body.am .content .sample-sol .ls-d .kv > .kv-k:not(.wide){ grid-column:1; } body.am .content .sample-sol .ls-d .kv > .kv-v:not(.wide){ grid-column:2; text-align:left !important; }
+  .ls-d p{ margin:6px 0; max-width:none; line-height:1.8; } .ls-d .formula{ margin:8px 0; padding:4px 0; background:none; border:0; text-align:center; }
+  .ls-sub{ margin:14px 0 2px !important; font-weight:700; color:#34445E; } .ls-sn{ display:inline-block; direction:ltr; margin-inline-end:4px; font-weight:600; color:#5B6B7C; }
+  .ls-box{ margin:14px 0 0; padding:12px 14px; border-radius:10px; border-inline-start:3px solid #5B7FA8; background:#F7F9FB; } .ls-box ul{ margin:4px 0 0; padding-inline-start:20px; } .ls-box li{ margin:4px 0; }
+  .ls-p > .ls-box:first-child{ margin-top:0; } .ls-w{ border-color:#C0504D; background:#FDF6F5; } .ls-w .ls-bh{ color:#A63D3A; } .ls-c{ border-color:#34745B; background:#F4FAF7; } .ls-c .ls-bh{ color:#2A6049; } .ls-k{ border-color:#C79A2B; background:#FDFAF1; } .ls-k .ls-bh{ color:#7A5A10; }
+  .ls-g .qg-r{ padding:6px 0; } .ls-g .qg-r + .qg-r{ border-top:1px solid #E1E8F0; } .qg[hidden]{ display:none; }
+  .ls-fs{ font-size:.9rem; color:#5B6B7C; } .ls-go{ padding-top:16px; border-top:1px solid #E3E8EE; } .ls-a{ display:inline-flex; align-items:center; min-height:44px; margin-top:8px; padding:0 18px; border-radius:8px; background:#1E3A5F; color:#fff !important; font-weight:600; text-decoration:none; }
+  .ls-more{ display:block; width:100%; min-height:44px; margin:0 0 16px; border:1px solid #D5DCE5; border-radius:10px; background:#fff; color:#2B4C78; font:inherit; font-weight:600; cursor:pointer; } .ls-more::after{ content:" ▾"; } .ls-more[aria-expanded="true"]::after{ content:" ▴"; } .ls-hide{ display:none !important; }
+  @media (max-width:560px){ .ls{ padding:14px 12px; } }
   /* חזרה ממוקדת ושאלות ממבחנים: אותו עיצוב כמו סעיף */
   #plan .pl-task:has(ol.pl-rows) > .pl-cb{ display:none; } #plan ol.pl-rows{ margin:8px 0 0; padding:0; list-style:none; }
   #plan .pl-row{ display:flex; align-items:flex-start; gap:12px; padding:14px 0; } #plan .pl-row + .pl-row{ border-top:1px solid var(--ln); } #plan .pl-row .pl-sec-b{ flex:1; min-width:0; } #plan .pl-row .pl-sec-b > a{ display:block; text-decoration:none; }
@@ -967,7 +983,8 @@
     [].slice.call(sec.querySelectorAll('.pl-test')).forEach(function(li){
       var key = li.dataset.test, orig = key.slice(0, 10), r = res[key];
       var home = TDAY[key] || orig, mv = done[amMoveKey(key)]; if(home === orig || !byDate[home]) return;
-      if(orig > today && mv !== orig){      // יום שעוד לא הגיע: המבחן פשוט עובר יחד עם הסעיפים שלו, בלי סימן "לא בוצע"
+      // גם מבחן שהיום שלו הוא היום (או כבר עבר, והוא מעולם לא הוצג בו) אבל הסעיפים שלו נלמדים רק אחר כך: הוא נדחה איתם, ולא "לא בוצע"
+      if(mv !== orig && (orig >= today || (orig >= '2026-12-27' && snap[orig] && snap[orig].indexOf('T-' + key) < 0))){      // יום שעוד לא הגיע: המבחן פשוט עובר יחד עם הסעיפים שלו, בלי סימן "לא בוצע"
         var b1 = [li.previousElementSibling, li.nextElementSibling].filter(function(x){ return x && x.classList.contains('pl-brk'); })[0]; if(b1) b1.remove(); li.remove(); if(touched.indexOf(orig) < 0) touched.push(orig);
         var t1 = document.createElement('span'); t1.className = 'pl-gtag'; t1.textContent = 'עבר מ-' + ddmm(orig); li.querySelector('.pl-t').after(t1); li._moved = true; li._key = key; put(home, li); return; }
       var g = li.cloneNode(true), tag = document.createElement('span'), act = g.querySelector('.pl-act');
@@ -1595,6 +1612,11 @@
     // הנוסחאות של השלבים, כתמונות מוכנות (tools/formula_images.js)
     var FM = {C: {}, A: {}}, need = [];
     Q.forEach(function(q){ if(q.s) ((q.s[6] || {})[String(qNo(q.id))] || []).forEach(function(x){ (x[2] || []).forEach(function(f){ if(!FM[q.k][f]){ FM[q.k][f] = {}; need.push([q.k, f]); } }); }); });
+    // ההסבר שלפני השאלה (tools/lesson_images.js): בעמוד נפרד, לפני השאלה הראשונה בנושא ולפני שאלה שיש בה משהו חדש
+    var LS = {}, seenS = {}, lsn = [];
+    Q.forEach(function(q){ if(q.t !== 'learn') return; var x = q.id.replace(/-sample$/, ''), sid = x.replace(/-q\d+$/, ''); q.ls = seenS[q.k + sid] || x === sid ? [] : [sid]; if(!seenS[q.k + sid] && x === sid) q.ls = [sid]; else if(x !== sid) q.ls.push(x); seenS[q.k + sid] = 1; });
+    function lessonImgs(k){ var u = BASE[k] + 'lesson-img/'; return idx(u + 'index.json').then(function(inf){ return Promise.all(Q.filter(function(q){ return q.k === k && q.ls; }).map(function(q){ return Promise.all(q.ls.map(function(x){ return !inf.q[x] ? null
+      : Promise.all(inf.q[x].map(function(sz, i){ return jpg(u + x + '-' + (i + 1) + '.jpg?' + inf.v, sz); })).then(function(a){ LS[k + x] = a; }); })); })); }, function(){}); }
     function formula(a){ var u = BASE[a[0]] + '../fs-img/' + a[0] + '/'; return idx(u + 'index.json').then(function(inf){ var z = inf.q[a[1]]; if(!z) throw new Error('formula ' + a[1]); return jpg(u + a[1] + '.jpg?' + inf.v, z).then(function(im){ FM[a[0]][a[1]] = {im: im, ex: z[2]}; }); }); }
     // ביום שיש בו מעבר על דף הנוסחאות - הדף עצמו נכנס לסוף הקובץ
     var SI = {}, shp = []; SH.forEach(function(k){ SI[k] = []; for(var i = 1; i <= (DATA.fsPages[k] || 0); i++) shp.push([k, i]); });
@@ -1602,13 +1624,15 @@
       im.onload = function(){ var c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1360; c.height = Math.round(1360 * im.naturalHeight / im.naturalWidth); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
         var b = atob(c.toDataURL('image/jpeg', .88).split(',')[1]), u = new Uint8Array(b.length); for(var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); SI[a[0]][a[1] - 1] = {bytes: u, w: c.width, h: c.height}; ok(); };
       im.src = BASE[a[0]] + 'files/formulas-p' + a[1] + '.webp'; }); }
-    return Promise.all([worker(), worker(), worker(), worker(), worker(), worker()].concat(need.map(formula), shp.map(sheet))).then(function(){
+    return Promise.all([worker(), worker(), worker(), worker(), worker(), worker(), lessonImgs('C'), lessonImgs('A')].concat(need.map(formula), shp.map(sheet))).then(function(){
       var D = Doc(), cnt = function(t){ return Q.filter(function(x){ return x.t === t; }).length; };
       var has = [cnt('learn') ? cnt('learn') + ' שאלות ללמידה' : '', cnt('focus') ? cnt('focus') + ' שאלות לחזרה ממוקדת' : '', cnt('exam') ? cnt('exam') + ' שאלות ממבחנים' : '', cnt('test') ? cnt('test') + ' שאלות מבחן' : '', SH.length ? 'דף הנוסחאות' : ''].filter(Boolean).join(' · ');
       D.text([['השאלות של ' + day, 40, true], [has + (Q.length ? ' · רק שאלות חובה, לפי סדר היום' : ''), 26, false, '#555']], 4);
       D.rule();
       Q.forEach(function(q, i){
         if(i) D.page();
+        (q.ls || []).forEach(function(x){ var a = LS[q.k + x]; if(!a) return;
+          D.text([['הסבר לפני שאלה ' + q.n + ' · סעיף ' + q.s[1] + ' · ' + NAMES[q.k], 24, true, '#5B6B7C']], 4); a.forEach(function(im){ D.put(im, 8); }); D.page(); });
         var nm = NAMES[q.k], im = IM[q.k + q.id];
         if(q.s){ drawQ(D, q.s, BASE[q.k], q.id, im, 'שאלה ' + q.n + (q.t === 'focus' ? ' · חזרה ממוקדת' : '') + ' · ' + nm, FM[q.k]); return; }
         var t = ALLT[q.key], it = ALLI[q.id], gl = (it.guide || []).map(function(g){ return g[0] + ' ' + g[2]; });
@@ -1683,6 +1707,15 @@
   });
 
 
+  // ---------- ההסבר שלפני השאלה: סיכום השיטה הקודם נפתח בלחיצה ----------
+  var LSB = [].slice.call(document.querySelectorAll('.ls-more')); LSB.forEach(function(b){
+    b._els = []; for(var e = b.nextElementSibling; e && !e.matches('.sample, .ls, h3.q'); e = e.nextElementSibling) b._els.push(e);
+    b._set = function(on){ b.setAttribute('aria-expanded', on ? 'true' : 'false'); b._els.forEach(function(x){ x.classList.toggle('ls-hide', !on); }); };
+    b._set(false); b.addEventListener('click', function(){ b._set(b.getAttribute('aria-expanded') !== 'true'); });
+  });
+  function lsReveal(){ var t = null, h = decodeURIComponent(location.hash.slice(1)); if(!h || h.indexOf('hl:') === 0) return; t = document.getElementById(h); var c = t && t.closest('.ls-hide'); if(!c) return;
+    LSB.forEach(function(b){ if(b._els.indexOf(c) >= 0) b._set(true); }); t.scrollIntoView(); }
+  window.addEventListener('hashchange', lsReveal); setTimeout(lsReveal, 0);
   // ---------- לחיצה על שאלה (#hl:...): מסמנים ב"שלבי הפתרון" של הסעיף את השלבים שהשאלה צריכה ----------
   function hlGo(noScroll){
     var h = decodeURIComponent(location.hash.slice(1));
@@ -1708,7 +1741,8 @@
     var sampleId = qn ? parts[0] : '';
     var qbox = sampleId ? document.getElementById(sampleId) : null;
     if(qbox) qbox.classList.add('hl-q');
-    var dest = qbox || box;
+    var ls = sampleId ? document.querySelector('.ls[data-q="' + sampleId + '"]') : box.classList.contains('ls-hide') ? document.getElementById('ls-' + sid) : null;
+    var dest = ls || qbox || box;      // קודם ההסבר, ומתחתיו השאלה
     var go = function(){ if(window.__mathUserScrolled) return; var y = dest.getBoundingClientRect().top + window.scrollY - 90; window.scrollTo(0, y); };
     if(!noScroll) [30, 250, 700].forEach(function(ms){ setTimeout(go, ms); });
   }

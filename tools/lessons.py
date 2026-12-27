@@ -1,0 +1,101 @@
+# -*- coding: utf-8 -*-
+"""ההסברים שלפני השאלות: דוגמה מומצאת שפותרים יחד שלב אחר שלב, ובתוכה הריבועים (נוסחה, מה צריך לדעת, שימי לב, בדיקה).
+נקרא מ-plan.py (apply). התוכן: tools/lessons/calculus.py, tools/lessons/algebra.py. אחרי שינוי: node tools/lesson_images.js (התמונות לקובץ היומי).
+
+מפתח 'ex4-s1' = ההסבר המלא של הנושא, בראש הסעיף, לפני השאלה הראשונה. מפתח 'ex4-s1-q2' = הסבר קצר לפני שאלה מסוימת שיש בה משהו חדש (new).
+idea: הרעיון. f: (כותרת, שורות, שם בדף הנוסחאות או None). know0: (כותרת, שורות). q: שאלת הדוגמה. steps: [(כותרת, שורות, ריבועים)]. go: מה דומה ומה שונה בשאלה שלה.
+ריבועים: ('f', כותרת, שורות, דף), ('know', כותרת, שורות), ('warn', [טעויות]), ('check', שורות).
+שורות: טקסט עם $נוסחה$, '$$נוסחה$$' בשורה לבד, '= תווית | ערך', '↓ נוסחה | הערה', 'svg:שם'."""
+import html, importlib.util, os, re
+HERE = os.path.dirname(os.path.abspath(__file__))
+_s = importlib.util.spec_from_file_location('samples_l', os.path.join(HERE, 'samples.py')); S = importlib.util.module_from_spec(_s); _s.loader.exec_module(S)
+import reminders as R
+RE = re.compile(r'<!--ls-->.*?<!--/ls-->\n?', re.S)
+
+
+QG = {}
+
+
+def load(k):
+    p = os.path.join(HERE, 'lessons', {'C': 'calculus', 'A': 'algebra'}[k] + '.py')
+    sp = importlib.util.spec_from_file_location('lessons_' + k, p); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+    return m.L
+
+
+mt = S.mathify
+
+
+def lines(ls, no=''):
+    """no = מספר השלב: פריט שהוא (כותרת, שורות) הוא תת-שלב ממוספר - 2.1, 2.2"""
+    out, i, k = '', 0, 0
+    while i < len(ls):
+        x = ls[i]
+        if isinstance(x, tuple):
+            k += 1; out += f'<div class="ls-sub"><span class="ls-sn">{no}.{k}</span> {mt(x[0])}</div>' + lines(x[1]); i += 1; continue
+        if x.startswith(('= ', '↓ ')):
+            j = i
+            while j < len(ls) and isinstance(ls[j], str) and ls[j][:2] == x[:2]: j += 1
+            out += S.render_lines(ls[i:j]); i = j; continue
+        if x.startswith('svg:'): out += S.special_line(x)
+        elif x.startswith('$$'): out += '<div class="formula">' + R.mwrap(x[2:-2], True) + '</div>'
+        else: out += f'<p>{mt(x)}</p>'
+        i += 1
+    return out
+
+
+def box(b):
+    if b[0] == 'f':
+        fs = f'<p class="ls-fs">📄 בדף הנוסחאות: {b[3]}</p>' if b[3] else ''
+        return f'<div class="ls-box ls-f"><div class="ls-bh">📐 {mt(b[1])}</div>{lines(b[2])}{fs}</div>'
+    if b[0] == 'know': return f'<div class="ls-box ls-k"><div class="ls-bh">💡 {mt(b[1])}</div>{lines(b[2])}</div>'
+    if b[0] == 'warn': return '<div class="ls-box ls-w"><div class="ls-bh">⚠️ טעויות נפוצות</div><ul>' + ''.join(f'<li>{mt(x)}</li>' for x in b[1]) + '</ul></div>'
+    return f'<div class="ls-box ls-c"><div class="ls-bh">✅ בדיקה</div>{lines(b[1])}</div>'
+
+
+def terms(seg, qids, seen):
+    """המושגים מתוך "מה הכוונה?" של השאלות qids, בלי מה שכבר הוסבר בסעיף. בשאלה עצמה הריבוע מוסתר (בקשה מ-27.12: ההסבר למושג בא לפני השאלה)"""
+    out = []
+    for q in qids:
+        a = seg.index(f'<div class="box box-q sample" id="{q}"'); b = seg.find('<div class="qg"', a); z = seg.find('<div class="box box-q sample" id="', a + 10)
+        if b < 0 or (z > 0 and b > z): continue
+        for r in re.findall(r'<div class="qg-r">.*?</div>', seg[b:S.div_end(seg, b)], flags=re.S):
+            t = re.sub(r'<[^>]+>', '', r)
+            if t not in seen: seen.add(t); out.append(r)
+    return out
+
+
+def lesson(key, d, qid, qg=()):
+    h = f'<!--ls--><div class="ls" id="ls-{key}" data-q="{qid}"><div class="ls-p"><div class="ls-h">' + (f'חדש בשאלה הבאה: {mt(d["new"])}' if d.get('new') else 'לפני השאלה הראשונה') + '</div>' + lines(d['idea']) + '</div>'
+    if qg: h += '<div class="ls-p"><div class="ls-box ls-g"><div class="ls-bh">📖 מושגים שיופיעו בשאלה' + ('' if d.get('new') else ' ובהמשך הסעיף') + '</div>' + ''.join(qg) + '</div></div>'
+    if d.get('know0'): h += '<div class="ls-p">' + box(('know', *d['know0'])) + '</div>'
+    if d.get('f'): h += '<div class="ls-p">' + box(('f', *d['f'])) + '</div>'
+    h += '<div class="ls-p ls-q"><div class="ls-bh">שאלת דוגמה, נפתור אותה יחד</div>' + lines(d['q']) + '</div>'
+    for n, (t, ls, bx) in enumerate(d['steps'], 1):
+        h += f'<div class="ls-p ls-s"><div class="ls-st"><span class="ls-n">{n}</span><b>{mt(t)}</b></div>{lines(ls, n)}{"".join(box(b) for b in bx)}</div>'
+    h += '<div class="ls-p ls-go"><div class="ls-bh">עכשיו השאלה שלך</div>' + lines(d['go']) + f'<a class="ls-a" href="#{qid}">לשאלה ↓</a></div></div>'
+    if not d.get('new'): h += '<button type="button" class="ls-more" aria-expanded="false">סיכום השיטה, בלי דוגמה</button>'
+    return R.fix_cols(R.fix_bars(h)) + '<!--/ls-->\n'
+
+
+def strip(page): return RE.sub('', page).replace('<div class="qg" hidden>', '<div class="qg">')
+
+
+def inject(k, page):
+    D = load(k)
+    for key, d in D.items():
+        sid = re.match(r'ex\d+-s\d+', key)[0]
+        a = page.index(f'<h3 class="q" id="{sid}"'); z = re.compile(r'<h3 class="q" id="|</section>').search(page, a + 10).start()
+        seg = page[a:z]
+        ids = re.findall(r'<div class="box box-q sample" id="([^"]+)"', seg)
+        if key == sid: qid, at = ids[0], seg.index('<div class="callout callout-id">')
+        else:
+            qid = key + '-sample'; assert qid in ids, key
+            at = seg.index(f'<div class="box box-q sample" id="{qid}"')
+        if key == sid:      # כל המושגים של הסעיף: ההסבר הראשון, ומה שחדש בשאלה עם הסבר משלה - בהסבר שלה
+            seen, own = set(), [x + '-sample' for x in D if x.startswith(sid + '-q')]
+            QG[sid] = terms(seg, [x for x in ids if x not in own], seen)
+            for x in own: QG[x[:-7]] = terms(seg, [x], seen)
+            seg = seg.replace('<div class="qg">', '<div class="qg" hidden>'); page = page[:a] + seg + page[z:]
+            at = seg.index('<div class="callout callout-id">')
+        page = page[:a + at] + lesson(key, d, qid, QG[key]) + page[a + at:]
+    return page

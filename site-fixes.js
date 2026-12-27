@@ -8,3 +8,42 @@
     [].forEach.call(document.getElementsByTagName('mi'), function(m){ var t = m.textContent; if(t.length > 1 && F.test(t) && m.previousElementSibling) m.classList.add('fn-sp'); }); }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sp); else sp();
 })();
+// לחיצה כפולה על שורה בהסבר או בפתרון מסמנת אותה (כמו מרקר); עוד לחיצה כפולה מבטלת.
+// נשמר יחד עם הסימונים של לוח הלמידה (studyPlan_v2, מפתחות mk:...), ולכן מסתנכרן בין המכשירים
+(function(){
+  var KEY = 'studyPlan_v2', SITE = (location.pathname.match(/(calculus-1|algebra-solutions|algebra-theory)/) || [])[1]; if(!SITE) return;
+  var ROW = '.formula, .kv-v, .kv-k, .fl-step, .sol-bul, .sol-title, .sol-sub, .sol-ans, .ls-st, .ls-sub, .ls-h, .ls-bh, .qg-r, .tip-h, .box-title, .callout-title, .tline, .sol-line, p, li, td, h3.q';
+  function load(){ try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e){ return {}; } }
+  function row(t){
+    if(!t || !t.closest || t.closest('a, button, input, select, textarea, summary, label, .plan-section, .plt, #aiOverlay, .xa-modal, nav')) return null;
+    var e = t.closest(ROW); if(!e || !e.closest('section.exercise, .review-section')) return null;
+    var h = e.closest('.sol-title, .sol-sub, .sol-bul, .fl-step, .kv-v, .kv-k, .formula, .qg-r'); return h || e;
+  }
+  // תווית וערך באותה שורה מסומנים יחד
+  function pair(e){ var o = e.classList.contains('kv-v') ? e.previousElementSibling : e.classList.contains('kv-k') ? e.nextElementSibling : null; return o && o.matches(e.classList.contains('kv-v') ? '.kv-k' : '.kv-v') ? [e, o] : [e]; }
+  // מזהה קבוע: האלמנט הקרוב שיש לו id, והמספר של השורה בתוכו
+  function idOf(e){ var a = e.parentElement.closest('[id]'); if(!a) return ''; return 'mk:' + SITE + ':' + a.id + ':' + [].indexOf.call(a.querySelectorAll(ROW), e); }
+  function lead(e){ var p = pair(e); return p.length > 1 && e.classList.contains('kv-v') ? p[1] : e; }
+  function paint(){
+    var L = load(), pre = 'mk:' + SITE + ':'; [].forEach.call(document.querySelectorAll('.mk-row'), function(x){ x.classList.remove('mk-row'); });
+    Object.keys(L).forEach(function(k){ if(k.indexOf(pre) !== 0 || !L[k]) return; var m = /^(.+):(\d+)$/.exec(k.slice(pre.length)), a = m && document.getElementById(m[1]), e = a && a.querySelectorAll(ROW)[+m[2]]; if(e) pair(e).forEach(function(x){ x.classList.add('mk-row'); }); });
+  }
+  function toggle(t){
+    var e = row(t); if(!e) return false; e = lead(e); var id = idOf(e); if(!id) return false;
+    var L = load(); if(L[id]) delete L[id]; else L[id] = 1;
+    try { localStorage.setItem(KEY, JSON.stringify(L)); } catch(x){ return false; }
+    try { window.getSelection().removeAllRanges(); } catch(x){}
+    var ev; try { ev = new StorageEvent('storage', {key: KEY}); } catch(x){ ev = new Event('storage'); } window.dispatchEvent(ev);
+    paint(); return true;
+  }
+  var tch = 0, last = null;
+  document.addEventListener('dblclick', function(e){ if(Date.now() - tch < 800) return; toggle(e.target); });
+  document.addEventListener('touchend', function(e){
+    var t = e.changedTouches && e.changedTouches[0]; if(!t || e.touches.length){ last = null; return; }
+    var now = Date.now(), r = row(e.target);
+    if(last && r && r === last.r && now - last.t < 380 && Math.abs(t.clientX - last.x) < 24 && Math.abs(t.clientY - last.y) < 24){ last = null; tch = now; if(toggle(e.target) && e.cancelable) e.preventDefault(); return; }
+    last = r ? {r: r, t: now, x: t.clientX, y: t.clientY} : null; if(r) tch = now;
+  }, {passive: false});
+  window.addEventListener('storage', function(e){ if(!e.key || e.key === KEY) paint(); });
+  function go(){ setTimeout(paint, 0); } if(document.readyState === 'complete') go(); else window.addEventListener('load', go);
+})();

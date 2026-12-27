@@ -27,6 +27,7 @@ sys.path.insert(0, HERE)
 import review  # noqa: E402
 from plan_hl import HL as _HL_ALL  # noqa: E402
 import files_section  # noqa: E402
+import lessons  # noqa: E402
 import exam_focus  # noqa: E402  מה חובה לפי מבחני העבר
 import exam_like  # noqa: E402  לאיזו שאלת מבחן דומה כל שאלה לדוגמה
 import fs_use  # noqa: E402  הנוסחה עצמה בתוך השלב
@@ -629,7 +630,8 @@ def write_space(k, st, q, xid='', n=0):
     t = st.select_one('.sol-title'); body = st.select_one('.sol-body') or st
     proof = bool(re.search('הוכיחו|הראו|הפריכו|נמקו', q))
     w, labels = 0.0, []
-    for e in body.select('.fl-f, .formula, .kv-v, .sol-line, .sol-bul'):
+    det = bool(body.select_one('.ls-d'))      # פתרון מפורק: מקום לפי החישובים עצמם, לא לפי ההסברים
+    for e in body.select('.formula' if det else '.fl-f, .formula, .kv-v, .sol-line, .sol-bul'):
         if e.find_parent(class_='tip-panel') or e.find_parent(class_='sol-title'): continue
         x = flat(e)
         if 'sol-line' in e['class'] or 'sol-bul' in e['class']:
@@ -642,7 +644,7 @@ def write_space(k, st, q, xid='', n=0):
     title = flat(t) if t else ''
     m = _SPOIL.match(title)
     if m: title = f'סעיף {m.group(1)}: בודקים ומנמקים' if m.group(1) else 'בודקים ומנמקים'
-    return [title, min(9, int(-(-w // 1))), labels, int(bool(body.select_one('svg')) and bool(re.search('שרטט|סקיצ|ציירו', q)))]
+    return [title, min(5 if det else 9, int(-(-w // 1)) or int(det)), labels, int(bool(body.select_one('svg')) and bool(re.search('שרטט|סקיצ|ציירו', q)))]
 
 
 def steps_of(k, sid):
@@ -1237,7 +1239,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261227C"
+THEME_V = "20261227F"
 
 
 def theme(page):
@@ -1249,7 +1251,7 @@ def theme(page):
 
 
 def apply(site, page, data):
-    page = fs_marks.strip(theme(page))
+    page = lessons.strip(fs_marks.strip(theme(page)))
     page = re.sub(r'<!--sx-->.*?<!--/sx-->', '', page, flags=re.S)
     page = re.sub(r'\n?\s*<!-- plan:start -->.*?<!-- plan:end -->\n?', '\n', page, flags=re.S)
     a = page.find('<!-- plan-assets:start -->')
@@ -1259,6 +1261,7 @@ def apply(site, page, data):
     page = inject_prio([k for k in SUBJ if SUBJ[k]['site'] == site][0], page)
     page = fs_marks.mark([k for k in SUBJ if SUBJ[k]['site'] == site][0], page, site)
     page = inject_like([k for k in SUBJ if SUBJ[k]['site'] == site][0], page)
+    page = lessons.inject([k for k in SUBJ if SUBJ[k]['site'] == site][0], page)      # ההסברים שלפני השאלות
     i = page.index('<!-- review:start -->')
     page = page[:i] + build(site, data).lstrip('\n') + '\n    ' + page[i:]
     i = page.rindex('</body>')

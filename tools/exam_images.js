@@ -9,6 +9,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const SITES = ['calculus-1', 'algebra-solutions', 'algebra-theory'];
+const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;      // רק חלק מהשאלות, למשל:  node tools/exam_images.js '^ex3-s[2-5]-' (בלי מבחני החזרה)
 const WIDTH = 680;          // רוחב השאלה בפיקסלים של CSS (בקובץ: 515 נקודות - רוחב עמוד A4 פחות שוליים)
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2',
@@ -37,14 +38,14 @@ function serve() {
   const browser = await chromium.launch();
   for (const site of SITES) {
     const out = path.join(ROOT, site, 'exam-img');
-    fs.rmSync(out, { recursive: true, force: true });
+    if (!ONLY) fs.rmSync(out, { recursive: true, force: true });
     fs.mkdirSync(out, { recursive: true });
     const page = await browser.newPage({ viewport: { width: WIDTH + 80, height: 1200 }, deviceScaleFactor: 2 });
     await page.route(/fonts\.googleapis\.com/, r => r.fulfill({ contentType: 'text/css', body: FONT_CSS }));
     await page.route(/fonts\.gstatic\.com/, r => r.abort());
     await page.goto(`http://127.0.0.1:${port}/${site}/`, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
-    const ids = await page.evaluate((W) => {
+    let ids = await page.evaluate((W) => {
       const st = document.createElement('style');
       st.textContent = `#xr{position:absolute;top:0;left:0;width:${W}px;background:#fff;direction:rtl;padding:2px 0;z-index:99999;color:#1F2A47;}
         #xr .box,#xr .box.sample{border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;background:none!important;max-width:none!important;}
@@ -57,14 +58,15 @@ function serve() {
       const box = document.createElement('div'); box.id = 'xr'; document.body.appendChild(box);
       return [...document.querySelectorAll('section.exercise .box.sample')].filter(e => e.querySelector('.sample-sol')).map(e => e.id);
     }, WIDTH);
-    const sizes = {};
+    const sizes = ONLY ? JSON.parse(fs.readFileSync(path.join(out, 'index.json'), 'utf8')).q : {};
+    if (ONLY) ids = ids.filter(x => ONLY.test(site + '/' + x));
     for (const id of ids) {
       await page.evaluate((id) => {
         const xr = document.getElementById('xr');
         const c = document.getElementById(id).cloneNode(true);
         c.removeAttribute('id');
         c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
-        c.querySelectorAll('.box-title, .sample-btn, .sample-hint, .sample-sol, .sample-src, .sx, .xm-badges').forEach(x => x.remove());
+        c.querySelectorAll('.box-title, .sample-btn, .sample-hint, .sample-sol, .sample-src, .sx, .xm-badges, .qg[hidden]').forEach(x => x.remove());
         xr.innerHTML = ''; xr.appendChild(c);
         window.scrollTo(0, 0);
       }, id);
@@ -77,7 +79,7 @@ function serve() {
     console.log(`${site}: ${ids.length} question images`);
     // מבחני חזרה: תמונה לשאלה, ותמונה לכל שלב בפתרון (כדי שהפתרון יתחלק יפה בין עמודים)
     const rv = await page.evaluate(() => [...document.querySelectorAll('.review-section .rv-item')].map(e => e.dataset.id));
-    if (rv.length) {
+    if (rv.length && !ONLY) {
       const rout = path.join(ROOT, site, 'review-img');
       fs.rmSync(rout, { recursive: true, force: true });
       fs.mkdirSync(rout, { recursive: true });

@@ -180,6 +180,8 @@ def special_line(x):
                 + f'<div class="dia-src">{mathify(note)}</div>')
     if x.startswith('• '):
         return f'<div class="sol-bul">{mathify(x[2:].strip())}</div>'
+    if x.startswith('§§'):
+        return f'<!--dt:{x[2:]}-->'
     if x.startswith('§'):
         return f'<div class="sol-sub">{mathify(x[1:].strip())}</div>'
     if x.startswith('@'):
@@ -1082,6 +1084,30 @@ def load(site):
         full = importlib.util.module_from_spec(fm); fm.loader.exec_module(full)
         for sid, qs in sp(full.A).items():
             data[sid] = (data[sid] if isinstance(data[sid], list) else [data[sid]]) + qs
+    return detail(site, data)
+
+
+DET = {}
+
+
+def put_detail(site, page):
+    """התוכן המפורק נכנס רק בסוף, באותו עיצוב של ההסברים שלפני השאלות (lessons.lines), בלי הפיצול האוטומטי של שורות"""
+    if not any(s == site for s, _ in DET): return page
+    import lessons
+    return re.sub(r'<!--dt:([\w-]+)#(\d+)-->', lambda m: '<div class="ls-d">' + lessons.lines(DET[site, m[1]][int(m[2])], m[2]) + '</div>', page)
+
+
+def detail(site, data):
+    """שלבים מפורקים לתתי שלבים (tools/lessons/solve_*.py): מחליף את תוכן השלב, בלי לשנות את מספר השלבים, הכותרות והתשובה"""
+    p = os.path.join(HERE, 'lessons', {'calculus-1': 'solve_c', 'algebra-solutions': 'solve_a'}.get(site, '-') + '.py')
+    if not os.path.exists(p): return data
+    sp = importlib.util.spec_from_file_location('solve_' + site, p); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+    for x, steps in m.D.items():
+        a = re.fullmatch(r'(ex\d+-s\d+)(?:-q(\d+))?', x); L = data[a[1]] if isinstance(data[a[1]], list) else [data[a[1]]]; n = int(a[2] or 1) - 1
+        assert sorted(steps) == list(range(1, len(L[n]['steps']) + 1)), (x, 'מספר השלבים')
+        L[n] = dict(L[n], steps=[(t, [f'§§{x}#{i}']) for i, (t, _) in enumerate(L[n]['steps'], 1)])
+        DET[site, x] = steps
+        data[a[1]] = L if isinstance(data[a[1]], list) else L[0]
     return data
 
 
@@ -1150,7 +1176,7 @@ def main():
         p = os.path.join(ROOT, site, 'index.html')
         SITE[0] = site
         page, missing, n = apply(site, open(p, encoding='utf-8').read())
-        page = R.fix_cols(R.fix_bars(page))
+        page = R.fix_cols(R.fix_bars(put_detail(site, page)))
         open(p, 'w', encoding='utf-8').write(page)
         print(f'{site}: {n} sample questions' + (f'; missing: {missing}' if missing else ''))
 
