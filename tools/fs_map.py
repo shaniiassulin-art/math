@@ -5,7 +5,7 @@
 
 A = r'''
 ex1-s1 #3 mod_def #4 mod_conj
-ex1-s2-q3 #1 mod_conj ~ במקום $z$ שמים את המכנה, $1+i$
+ex1-s2-q3 #1 mod_conj @2 ~ במקום $z$ שמים את המכנה, $1+i$
 ex1-s2
 ex1-s3 #2 mod_conj ~ במקום $z$ שמים את המכנה, $7-3i$
 ex1-s3-q3 #2 mod_conj ~ במקום $z$ שמים את המכנה, $8-6i$
@@ -18,12 +18,12 @@ ex1-s7-q2 #1 mod_prod #2 mod_def
 ex1-s7-q3 #4 mod_quot ; mod_prod ; mod_def
 ex1-s7-q4 #4 mod_quot ; mod_prod #5 mod_def
 ex1-s7-q5 #3 mod_def
-ex1-s8 #1 conj_im ~ במקום $z$ שמים $\omega$ #2 conj_quot ; conj_sum
-ex1-s8-q2 #1 mod_prod ~ כופלים את $z$ בעצמו 5785 פעמים ; mod_conj #3 conj_im ~ במקום $z$ שמים את כל השבר ; conj_quot ; conj_sum
-ex1-s8-q3 #1 conj_re ~ במקום $z$ שמים $\omega$ #2 conj_quot ; conj_sum ; conj_prod ~ עבור $iz$ #5 mod_conj
+ex1-s8 #1 conj_im @1 ~ במקום $z$ שמים $\omega$ #2 conj_quot @1 ; conj_sum @1
+ex1-s8-q2 #1 mod_prod @1 ~ כופלים את $z$ בעצמו 5785 פעמים ; mod_conj @2 #3 conj_im @1 ~ במקום $z$ שמים את כל השבר ; conj_quot @2 ; conj_sum @2
+ex1-s8-q3 #1 conj_re @1 ~ במקום $z$ שמים $\omega$ #2 conj_quot @1 ; conj_sum @1 ; conj_prod @1 ~ עבור $iz$ #5 mod_conj @1
 ex1-s8-q4
-ex1-s8-q5 #1 mod_conj ~ במקום $z$ שמים $z-i$ ; conj_sum ~ הצמוד של $z-i$, איבר איבר #2 mod_conj ~ עכשיו עם $z$ עצמו: $z\overline z$ הופך ל-$|z|^2$ #4 conj_quot ; conj_sum ; conj_prod ~ עבור $iz$ #5 conj_re ~ במקום $z$ שמים את כל השבר #6 mod_conj ~ $z\overline z$ הופך ל-$|z|^2$
-ex1-s8-q6 #1 conj_im ~ במקום $z$ שמים $\omega$ ; conj_quot ; conj_sum
+ex1-s8-q5 #1 conj_sum @1 ~ הצמוד של $z-i$, איבר איבר ; mod_conj @2 ~ במקום $z$ שמים $z-i$ #2 mod_conj @2 ~ עכשיו עם $z$ עצמו: $z\overline z$ הופך ל-$|z|^2$ #4 conj_quot @1 ; conj_sum @1 ; conj_prod @1 ~ עבור $iz$ #5 conj_re @1 ~ במקום $z$ שמים את כל השבר #6 mod_conj @1 ~ $z\overline z$ הופך ל-$|z|^2$
+ex1-s8-q6 #1 conj_im @1 ~ במקום $z$ שמים $\omega$ ; conj_quot @2 ; conj_sum @2
 ex1-s9 #1 mod_conj ~ פעמיים: עם $z+1$ ועם $z-1$ ; conj_sum #3 conj_im
 ex1-s9-q2 #1 mod_conj ~ פעמיים: עם $1+iz$ ועם $1-iz$ ; conj_sum ; conj_prod ~ עבור $iz$ #4 conj_re
 ex1-s9-q3 #2 mod_def
@@ -33,7 +33,7 @@ ex1-s11
 ex1-s11-q3
 ex1-s12-q3 #1 pol_r #2 pol
 ex1-s12 #2 pol_r #3 pol_t #5 pol
-ex1-s13 #1 pol_r ; pol_t #2 moivre ~ $n=7$ #3 pol
+ex1-s13 #1 pol_r @1 ; pol_t @2 #2 moivre @1 ~ $n=7$ #3 pol @2
 ex1-s13-q3 #1 pol_r ; pol_t #2 moivre ~ $n=-6$ #3 pol
 ex2-s1 #1 pol @2 #2 pol @1 ; arg_p @2 #3 roots @1 ~ $n=4$, $\rho=16$, $\alpha=4\pi/7$
 ex2-s1-q3 #1 pol @1 #2 roots @1 ~ $n=3$, $\rho=27$, $\alpha=\pi$ #3 pol @2
@@ -80,36 +80,36 @@ ex9-s2
 ex9-s2-q2
 ex9-s4
 ex9-s5 #3 det_thm
-ex9-s6 #3 det_thm
-ex9-s6-q2 #2 det_thm
-ex9-s7 #2 det_thm ~ כאן הדטרמיננטה 0, ולכן לא הפיכה
+ex9-s6 #1 det_thm @2
+ex9-s6-q2 #2 det_thm @1
+ex9-s7 #2 det_thm @2 ~ כאן הדטרמיננטה 0, ולכן לא הפיכה
 ex9-s7-q2
-ex10-s1 #3 det_thm
+ex10-s1 #1 det_thm @2
 ex10-s2
 ex10-s2-q2
 ex10-s3 #3 rank_def ~ $V$ הוא מרחב העמודות, ולכן הממד שלו הוא הדרגה
 ex10-s4
-ex10-s5 #1 rank_def #3 det_thm ~ כאן מחפשים דטרמיננטה 0
+ex10-s5 #1 rank_def @3 #2 det_thm @1 ~ כאן מחפשים דטרמיננטה 0
 ex10-s5-q2
 ex10-s6
-ex11-s1 #2 det_thm ; rank_reg ~ $n=3$ #3 det_thm ; rank_reg ~ כאן $A$ לא הפיכה, ולכן הדרגה קטנה מ-3
-ex11-s1-q2 #2 det_thm ; rank_reg ~ $n=3$ ; null ~ $n=3$ #3 null ~ $n=3$
-ex11-s1-q3 #1 rank_row #2 null ~ $n=4$ #3 null ~ $n=4$
+ex11-s1 #2 det_thm ; rank_reg ~ $n=3$ #3 det_thm @1 ; rank_reg @1 ~ כאן $A$ לא הפיכה, ולכן הדרגה קטנה מ-3
+ex11-s1-q2 #2 det_thm @1 ; rank_reg @1 ~ $n=3$ ; null @2 ~ $n=3$ #3 null @2 ~ $n=3$
+ex11-s1-q3 #1 rank_row @1 #2 null @2 ~ $n=4$ #3 null @2 ~ $n=4$
 ex11-s2
-ex11-s2-q2 #1 rank_prod ~ במקום $B$ שמים $A$ #3 rank_reg ~ $n=3$ ; det_thm ; det_prod ~ במקום $B$ שמים $A$ #6 det_t ; det_lam ~ $\lambda=-1$, $n=3$
+ex11-s2-q2 #1 rank_prod @1 ~ במקום $B$ שמים $A$ #3 rank_reg @1 ~ $n=3$ ; det_thm @1 ; det_prod @2 ~ במקום $B$ שמים $A$ #6 det_t @1 ; det_lam @1 ~ $\lambda=-1$, $n=3$
 ex11-s2-q3 #2 rank_def #3 null ~ $n$ הוא מספר העמודות, 3
-ex11-s3 #1 pa #2 dg ~ $n=3$ #3 vl #4 vl ~ $\lambda=4$
-ex11-s3-q2 #1 ev #2 vl ~ $\lambda=1$ ; dg ~ $n=3$ #3 pa #4 vl ~ $\lambda=-1$ #5 vl ~ $\lambda=2$ ; dg ~ $n=3$
-ex11-s3-q3 #1 pa #2 vl ~ $\lambda=1$ #3 vl ~ $\lambda=-1$ ; dg ~ $n=3$ #4 ev ; vl ~ $\lambda=2$ ; dg ~ $n=2$
-ex11-s3-q4 #1 pa #3 dg ~ $n=3$
-ex11-s4 #1 pa #2 dg ~ $n=3$ #3 vl ~ $\lambda=3$ ; dg ~ $n=3$ #4 vl ~ $\lambda=-1$ ; dg ~ $n=3$
-ex11-s4-q2 #1 ev ; dg ~ $n=2$ #2 vl ~ $\lambda=1$ ; dg ~ $n=2$
-ex11-s4-q3 #1 ev ; dg ~ $n=3$ #2 vl ~ $\lambda=1$ ; dg ~ $n=3$ #3 vl ~ $\lambda=-1$ ; dg ~ $n=3$
-ex11-s5 #2 dg ~ $n=3$ #3 dg ~ $n=3$ #4 dg ~ $n=3$ #5 ev ~ $\lambda=0$ ; det_thm
-ex11-s5-q2 #2 dg ~ $n=3$
-ex11-s5-q3 #2 dg ~ $n=3$
-ex11-s6 #1 t_sum ; det_t ~ במקום $A$ שמים $xI-A$ ; pa
-ex11-s6-q2 #3 det_prod ; ev ~ $\lambda=0$, עם המטריצה $BA$
+ex11-s3 #1 pa @1 #2 dg ~ $n=3$ #3 vl @1 ~ $\lambda=3$ #4 vl @1 ~ $\lambda=4$
+ex11-s3-q2 #1 ev #2 vl @1 ~ $\lambda=1$ ; dg @2 ~ $n=3$ #3 pa @1 #4 vl @1 ~ $\lambda=-1$ #5 vl @1 ~ $\lambda=2$ ; dg @2 ~ $n=3$
+ex11-s3-q3 #1 pa @1 #2 vl @1 ~ $\lambda=1$ #3 vl @1 ~ $\lambda=-1$ ; dg @2 ~ $n=3$ #4 ev @1 ; vl @2 ~ $\lambda=2$ ; dg @2 ~ $n=2$
+ex11-s3-q4 #1 pa @4 #3 dg @2 ~ $n=3$
+ex11-s4 #1 pa @1 #2 dg ~ $n=3$ #3 vl @1 ~ $\lambda=3$ ; dg @2 ~ $n=3$ #4 vl @1 ~ $\lambda=-1$ ; dg @2 ~ $n=3$
+ex11-s4-q2 #1 ev @1 ; dg @2 ~ $n=2$ #2 vl @1 ~ $\lambda=1$ ; dg @2 ~ $n=2$
+ex11-s4-q3 #1 ev @1 ; dg @2 ~ $n=3$ #2 vl ~ $\lambda=1$ ; dg ~ $n=3$ #3 vl ~ $\lambda=-1$ ; dg ~ $n=3$
+ex11-s5 #2 dg @2 ~ $n=3$ #3 dg @2 ~ $n=3$ #4 dg @1 ~ $n=3$ #5 ev @1 ~ $\lambda=0$ ; det_thm @1
+ex11-s5-q2 #2 dg @2 ~ $n=3$
+ex11-s5-q3 #2 dg @2 ~ $n=3$
+ex11-s6 #1 t_sum @1 ; det_t @2 ~ במקום $A$ שמים $xI-A$ ; pa @2
+ex11-s6-q2 #3 det_prod @2 ; ev @2 ~ $\lambda=0$, עם המטריצה $BA$
 '''
 
 C = r'''
