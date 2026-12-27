@@ -1087,13 +1087,18 @@ def load(site):
     return detail(site, data)
 
 
-DET = {}
+DET, ANS = {}, {}
 
 
 def put_detail(site, page):
     """התוכן המפורק נכנס רק בסוף, באותו עיצוב של ההסברים שלפני השאלות (lessons.lines), בלי הפיצול האוטומטי של שורות"""
     if not any(s == site for s, _ in DET): return page
     import lessons
+    for s, x in DET:      # התשובה הסופית של שאלה מפורקת: משפט רגיל, בלי לפצל נוסחאות לשורות (הפיצול ערבב את הסדר)
+        if s != site: continue
+        a = page.index(f'<div class="sample-sol" id="{x}-sol"'); a = page.index('<div class="sol-ans', a); z = div_end(page, a)
+        if not page[a:].startswith('<div class="sol-ans ans-f'):
+            page = page[:a] + f'<div class="sol-ans"><span class="sol-ans-lbl">✅ התשובה</span> <div class="ls-ans">{mathify(ANS[site, x])}</div></div>' + page[z:]
     return re.sub(r'<!--dt:([\w-]+)#(\d+)-->', lambda m: '<div class="ls-d">' + lessons.lines(DET[site, m[1]][int(m[2])], m[2]) + '</div>', page)
 
 
@@ -1106,7 +1111,7 @@ def detail(site, data):
         a = re.fullmatch(r'(ex\d+-s\d+)(?:-q(\d+))?', x); L = data[a[1]] if isinstance(data[a[1]], list) else [data[a[1]]]; n = int(a[2] or 1) - 1
         assert sorted(steps) == list(range(1, len(L[n]['steps']) + 1)), (x, 'מספר השלבים')
         L[n] = dict(L[n], steps=[(t, [f'§§{x}#{i}']) for i, (t, _) in enumerate(L[n]['steps'], 1)])
-        DET[site, x] = steps
+        DET[site, x] = steps; ANS[site, x] = L[n]['ans']
         data[a[1]] = L if isinstance(data[a[1]], list) else L[0]
     return data
 

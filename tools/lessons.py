@@ -30,7 +30,9 @@ def kv(rows):
     out = ''
     for x in rows:
         k, v = (y.strip() for y in x[2:].split(' | ', 1)) if ' | ' in x else ('', x[2:].strip())
-        out += f'<div class="kv-k">{mt(k)}</div><div class="kv-v heb">{mt(v)}</div>' if k and S._has_heb(v) else S._kv(x)
+        if not (k and S._has_heb(v)): out += S._kv(x); continue
+        w = ' wide' if sum(R._visible(m) for m in re.findall(r'\$([^$]+)\$', k)) + len(re.sub(r'\$[^$]*\$', '', k)) * .7 > 15 else ''      # תווית ארוכה: הטקסט מתחתיה
+        out += f'<div class="kv-k{w}">{mt(k)}</div><div class="kv-v heb{w}">{mt(v)}</div>'
     return f'<div class="kv">{out}</div><!--/kv-->'
 
 
@@ -58,7 +60,7 @@ def box(b):
         return (f'<details class="ls-alt"><summary><span>יש עוד דרך: {mt(b[1])}</span></summary><div class="ls-ab"><p><b>למה בחרנו בדרך שלמעלה?</b> {mt(b[2])}</p>'
                 f'<p class="ls-ah">כך נראית הדרך השנייה:</p>{lines(b[3])}</div></details>')
     if b[0] == 'f':
-        fs = f'<p class="ls-fs">📄 בדף הנוסחאות: {b[3]}</p>' if b[3] else ''
+        fs = f'<p class="ls-fs">📄 בדף הנוסחאות: {mt(b[3])}</p>' if b[3] else ''
         return f'<div class="ls-box ls-f"><div class="ls-bh">📐 {mt(b[1])}</div>{lines(b[2])}{fs}</div>'
     if b[0] == 'know': return f'<div class="ls-box ls-k"><div class="ls-bh">💡 {mt(b[1])}</div>{lines(b[2])}</div>'
     if b[0] == 'warn': return '<div class="ls-box ls-w"><div class="ls-bh">⚠️ טעויות נפוצות</div><ul>' + ''.join(f'<li>{mt(x)}</li>' for x in b[1]) + '</ul></div>'
