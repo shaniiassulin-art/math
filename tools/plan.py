@@ -960,7 +960,7 @@ def build(site, data):
             for n, x in enumerate(ids, 1):
                 qn += 1
                 rs = opt_reason(k, sid, x)
-                qs.append(f'<a class="pl-qc{" pl-qc-opt" if rs else ""}{" pl-qc-ex" if like_txt(k, x)[0] else ""}" href="{b}#hl:{x}" title="שאלה {qn} בקובץ השאלות = '
+                qs.append(f'<a class="pl-qc{" pl-qc-opt" if rs else ""}{" pl-qc-ex" if like_txt(k, x)[0] else ""}" href="{b}#hl:{x}" data-n="{samples_of(k, sid).index(x) + 1}" title="שאלה {qn} בקובץ השאלות = '
                           + (f'שאלה לדוגמה {n} מתוך {len(ids)} בסעיף' if len(ids) > 1 else 'השאלה לדוגמה בסעיף') + (' (לא חובה)' if rs else '') + f'">{qn}</a>'
                           + (why(rs) if rs else ''))
             out.append(f'<li class="pl-sec" data-sid="{sid}" data-min="{sec_min(k, u, sid)}"{' data-nv="1"' if status(k, sid) == 'skip' else ''}><label class="pl-cb pl-cb-s"><input type="checkbox" aria-label="סיימתי את סעיף {u}.{j}"></label><div class="pl-sec-b"><a href="{b}#{sid}">' + (f'<span class="pl-st-t">{hm(SCH[0][2][(k, sid)])}</span>' if (k, sid) in SCH[0][2] else '')
@@ -969,7 +969,7 @@ def build(site, data):
                        + ({2: ' <span class="pl-sec-hot" title="חוזר הרבה במבחנים">🔥🔥</span>', 1: ' <span class="pl-sec-hot" title="חוזר במבחנים">🔥</span>'}.get(prio_tier(k, sid), '')) + '</a>'
                        + ('<span class="pl-never">⚪ לא הופיע באף מבחן</span>' if status(k, sid) == 'skip' else '<span class="pl-never pl-need">🧰 לא נשאל ישירות, אבל צריך לדעת למבחן</span>' if status(k, sid) == 'base' else '')
                        + (f'<div class="pl-qrow"><span>{"שאלות" if len(qs) > 1 else "שאלה"}</span>{"".join(qs)}'
-                          + (f'<span class="pl-qx">{"ועוד שאלת רשות אחת במדריך" if extra == 1 else f"ועוד {extra} שאלות רשות במדריך"}{why(("הנושא לא הופיע באף מבחן, אז אף שאלה בו לא חובה. " if status(k, sid) == "skip" else "הנושא כמעט לא מופיע במבחנים, אז חובה לפתור רק את השאלות הממוספרות כאן. " if prio_tier(k, sid) == 0 else "השאלות הנוספות הן באותה שיטה כמו אלה שבקובץ. ") + "הן נמצאות במדריך, בסוף הסעיף, ואפשר לפתור אותן אם יש זמן.")}</span>' if extra > 0 else '') + '</div>' if qs else '<div class="pl-q0">אין בסעיף שאלה לדוגמה - רק לקרוא</div>') + '</div></li>')
+                          + (f'<span class="pl-qx">{"יש במדריך עוד שאלה אחת, לא חובה" if extra == 1 else f"יש במדריך עוד {extra} שאלות, לא חובה"}{why(("הנושא לא הופיע באף מבחן, אז אף שאלה בו לא חובה. " if status(k, sid) == "skip" else "הנושא כמעט לא מופיע במבחנים, אז חובה לפתור רק את השאלות הממוספרות כאן. " if prio_tier(k, sid) == 0 else "השאלות הנוספות הן באותה שיטה כמו אלה שבקובץ. ") + "הן נמצאות במדריך, בסוף הסעיף, ואפשר לפתור אותן אם יש זמן.")}</span>' if extra > 0 else '') + '</div>' if qs else '<div class="pl-q0">אין בסעיף שאלה לדוגמה - רק לקרוא</div>') + '</div></li>')
         return ''.join(out)
 
     def test_qs(k, key):
@@ -1097,7 +1097,7 @@ def build(site, data):
          '<li><b>📝 מבחן יומי</b> משאלות ממבחנים קודמים שמתאימות למה שכבר למדת - לא השאלות שבמדריך. '
          'כל שאלה מופיעה ביום שבו מסיימים את הסעיפים שהיא צריכה, ובימים שאין שאלות כאלה כתוב שאין מבחן. '
          'פותרים על דף, מצלמים ומגישים (באמריקאיות בוחרים תשובה בדף). הבדיקה היא מול הפתרון של המבחן, ומקבלים ציון ומשוב לכל שאלה.</li></ol>'
-         '<p class="pl-intro"><b>הסימונים:</b></p><ul class="pl-rules"><li><b>וי ירוק</b> - בוצע. אפשר לסמן סעיף שלם, או כל שאלה לחוד.</li><li><b>איקס אדום, "לא בוצע"</b> - עובר ליום הלמידה הבא, ונשאר רשום ביום המקורי.</li><li><b>וי צהוב, "לא מעוניינת"</b> - רק ברשות. נשאר ביום הזה ולא עובר.</li><li><b>רשות</b> - שאלה לא חובה. לחיצה על ה-! מסבירה למה.</li><li><b>🎓 ליד מספר שאלה</b> - דומה מאוד לשאלה ממבחן.</li><li><b>"דף נוסחאות"</b> - יש בסעיף שאלות שמשתמשות בו. ליד כל שאלה כתוב באיזה שלב.</li></ul>'
+         '<p class="pl-intro"><b>הסימונים:</b></p><ul class="pl-rules"><li><b>וי ירוק</b> - בוצע. אפשר לסמן סעיף שלם, או כל שאלה לחוד.</li><li><b>איקס אדום, "לא בוצע"</b> - עובר ליום הלמידה הבא, ונשאר רשום ביום המקורי.</li><li><b>וי כתום</b> - רשות, לא חובה. הוא מסומן מראש, ולא צריך לעשות כלום. פתרת בכל זאת? לחיצה הופכת אותו לירוק. רשות נשארת ביום שלה ולא עוברת הלאה.</li><li><b>המספר ליד "רשות"</b> - המספר של השאלה בסוף הסעיף במדריך. לחיצה עליו פותחת אותה, ולחיצה על ה-! מסבירה למה היא לא חובה.</li><li><b>🎓 ליד מספר שאלה</b> - דומה מאוד לשאלה ממבחן.</li><li><b>"דף נוסחאות"</b> - יש בסעיף שאלות שמשתמשות בו. ליד כל שאלה כתוב באיזה שלב.</li></ul>'
          '<p class="pl-intro">בכל סעיף: קוראים את ההסבר, פותרים לבד את שאלת הדוגמה, ורק אז פותחים את הפתרון.</p>'
          '<p class="pl-intro">⏰ כל יום מתחיל ב-9:00 - ליד כל משימה, סעיף והפסקה כתובה השעה. לוחצים על תאריך בלוח השנה ורואים את הלוז של אותו יום.</p>'
          '<p class="pl-intro">בסוף הלוח: מבחנים מלאים שלא הופיעו במבחנים היומיים, ומבחן טעויות - כל שאלה שקיבלה פחות מ-70. בדיקת הפתרונות הכתובים משתמשת במפתח של "✨ חיפוש חכם".</p>'
@@ -1216,7 +1216,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261225B"
+THEME_V = "20261227A"
 
 
 def theme(page):

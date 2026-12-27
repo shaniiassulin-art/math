@@ -27,8 +27,8 @@
   .pl-qprog{ font-size:.78rem; font-weight:700; color:#34745B; margin-inline-start:4px; }
   li.pl-sec.pl-partial .pl-sec-b > a::after{ content:' · בתהליך'; font-size:.78rem; font-weight:700; color:#A66A18; margin-inline-start:6px; }
   .pl-qd.opt{ border-style:dashed; }
-  /* צבע אחד לכל מצב: בוצע ירוק, לא בוצע אדום, לא מעוניינת צהוב. אותם צבעים בסימון, בשם הסעיף ובשאלות */
-  .plan-section{ --ok:rgb(34,139,78); --ok-bg:rgb(219,243,227); --ok-t:rgb(20,90,48); --bad:rgb(200,40,32); --bad-bg:rgb(253,226,223); --bad-t:rgb(150,26,20); --no:rgb(240,190,0); --no-bg:rgb(255,249,222); --no-t:rgb(92,70,0); }
+  /* צבע אחד לכל מצב: בוצע ירוק, לא בוצע אדום, רשות כתום. אותם צבעים בסימון, בשם הסעיף ובשאלות */
+  .plan-section{ --ok:rgb(34,139,78); --ok-bg:rgb(219,243,227); --ok-t:rgb(20,90,48); --bad:rgb(200,40,32); --bad-bg:rgb(253,226,223); --bad-t:rgb(150,26,20); --no:rgb(240,140,20); --no-bg:rgb(255,249,222); --no-t:rgb(92,70,0); }
   .pl-ctl{ display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
   .pl-ctl[hidden], .pl-no-q[hidden], .pl-qd[hidden]{ display:none !important; }
   .pl-x{ display:inline-flex; align-items:center; gap:8px; min-height:36px; padding:0 10px; border:1px solid #CBD3DD; border-radius:8px; background:#fff; color:#33404F; font-size:.88rem; font-weight:600; line-height:1.3; cursor:pointer; }
@@ -41,7 +41,6 @@
   .plan-section .pl-qd .pl-no-q > input{ margin:0 0 0 5px; }
   .pl-x.on{ background:var(--bad-bg); border-color:var(--bad); color:var(--bad-t); }
   .pl-x.on:has([data-x="no"]){ background:var(--no-bg); border-color:var(--no); color:var(--no-t); }
-  /* "לא מעוניינת" שקט: טקסט אפור בלי מסגרת, וכשמסומן - צהוב בהיר עדין */
   .plan-section .pl-x:has([data-x="no"]), .plan-section .pl-no-q{ border-color:transparent; background:transparent; color:#5B6675; font-weight:400; }
   .plan-section .pl-x:has([data-x="no"]) > input:not(:checked), .plan-section .pl-no-q > input:not(:checked){ border-color:#A9B3BF; }
   .plan-section .pl-x.on:has([data-x="no"]){ background:rgb(255,249,222); border-color:transparent; color:var(--no-t); }
@@ -58,7 +57,7 @@
   .plan-section li.st-no .pl-sec-b > a{ color:var(--no-t); }
   .plan-section li.st-ok .pl-sec-b > a{ color:var(--ok-t); }
   .st-bad .pl-gtag.pl-gno{ display:none; }
-  /* התיבות עצמן: וי ירוק = בוצע, איקס אדום = לא בוצע, וי צהוב = לא מעוניינת */
+  /* התיבות עצמן: וי ירוק = בוצע, איקס אדום = לא בוצע, וי כתום = רשות */
   .plan-section :is(.pl-cb, .pl-qd, .pl-x, .pl-no-q) > input[type=checkbox]{ -webkit-appearance:none; appearance:none; box-sizing:border-box; border:1.5px solid #7C8896; border-radius:4px; background:#fff center/86% no-repeat; opacity:1; }
   .plan-section :is(.pl-cb, .pl-qd, .pl-x, .pl-no-q) > input[type=checkbox]:focus-visible{ outline:2px solid #1E3A5F; outline-offset:2px; }
   .plan-section :is(.pl-cb, .pl-qd, .pl-x, .pl-no-q) > input[type=checkbox]:checked{ background-color:var(--ok); border-color:var(--ok); background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E"); }
@@ -452,10 +451,11 @@
   #plan .pl-body > .pl-gtag{ margin:2px 0; padding:0; background:none; font-size:.9rem; font-weight:500; color:var(--t2); }
   #plan .pl-act{ gap:8px; margin-top:10px; } #plan .pl-act .pl-file, #plan .pl-act .pl-test-btn{ min-height:44px; border-radius:8px !important; font-weight:600; }
   #plan .st-bad .pl-meta > :has(+ .pl-gno:last-child)::after{ content:none; }
+  #plan .pl-qrow:not(:has(.pl-qd:not(.opt))) > span:first-child:not(.pl-qd){ display:none; }
   #plan .pl-meta > .pl-st-t{ direction:rtl; unicode-bidi:normal; }
-  #plan .pl-secs li.st-bad .pl-sec-b > a{ color:var(--bad-t); } #plan .pl-secs li.st-no .pl-sec-b > a{ color:var(--no-t); } #plan .pl-secs li.st-ok .pl-sec-b > a{ color:var(--ok-t); }
+  #plan .pl-secs li.st-bad .pl-sec-b > a{ color:var(--bad-t); } #plan .pl-secs li.st-no .pl-sec-b > a{ color:var(--t1); } #plan .pl-secs li.st-ok .pl-sec-b > a{ color:var(--ok-t); }
   #plan .pl-qd.opt{ background:none; flex-basis:auto; margin-inline-end:auto; } #plan .pl-qrow:has(.opt)::after{ content:""; order:1; flex-basis:100%; height:0; margin-top:-8px; }
-  #plan .pl-qd.opt:is(.on, .no), #plan :is(.st-bad, .st-no) .pl-qd.opt{ padding-inline:10px 2px; } #plan .pl-qd.opt.on{ background:var(--ok-bg) !important; } #plan .pl-qd.opt.no, #plan .st-no .pl-qd.opt:not(.on){ background:var(--no-bg) !important; } #plan .st-bad .pl-qd.opt:not(.on):not(.no){ background:var(--bad-bg) !important; }
+  #plan .pl-qd.opt.on{ padding-inline:10px 2px; } #plan .pl-qrow[hidden]{ display:none; } #plan .pl-qd.opt.on{ background:var(--ok-bg) !important; } #plan .pl-qd.opt.no{ background:none !important; }
   @media (max-width:389px){ #plan .pl-tools{ gap:8px; } #plan .pl-tools > .pl-btn, #plan .pl-tools > .pl-chip{ padding:0 10px; font-size:.9rem; } }
 </style>
 <script>
@@ -573,7 +573,7 @@
       cb.setAttribute('aria-label', 'פתרתי את השאלה הזאת'); cb.title = 'סימון: פתרתי את השאלה הזאת';
       var why = a.nextElementSibling && a.nextElementSibling.classList.contains('pl-why') ? a.nextElementSibling : null;
       a.parentNode.insertBefore(w, a); w.appendChild(cb); w.appendChild(a);
-      if(cb.dataset.opt){ var no = document.createElement('label'); no.className = 'pl-no-q'; no.innerHTML = '<input type="checkbox"><span>לא מעוניינת</span>'; no.firstChild.dataset.skip = cb.dataset.q; w.appendChild(no); }
+      if(cb.dataset.opt) cb.setAttribute('aria-label', 'שאלת רשות, לא חובה. סימון = פתרתי');
       if(why) w.appendChild(why);
       cb.addEventListener('change', function(){
         mark(cb.dataset.q, cb.checked);
@@ -607,10 +607,10 @@
       if(st) m.appendChild(st); if(hot){ add(hot.title); hot.remove(); } if(nv) m.appendChild(nv); if(fs){ add('דף נוסחאות'); fs.remove(); } a.after(m);
     });
   })();
-  // שורת הסימון בכל סעיף, מבחן ושיעורי בית: "לא בוצע, להעביר" (עובר ליום הלמידה הבא), וברשות גם "לא מעוניינת" (נשאר כאן)
+  // שורת הסימון בכל סעיף, מבחן ושיעורי בית: "לא בוצע, להעביר" (עובר ליום הלמידה הבא), וברשות "להעביר ליום אחר"
   function ctl(id, nv){
     var c = document.createElement('div'); c.className = 'pl-ctl'; c.dataset.id = id;
-    c.innerHTML = '<label class="pl-x"><input type="checkbox" data-x="mv"><span></span></label>' + (nv ? '<label class="pl-x"><input type="checkbox" data-x="no"><span>לא מעוניינת</span></label>' : '');
+    c.innerHTML = '<label class="pl-x"><input type="checkbox" data-x="mv"><span></span></label>';
     return c;
   }
   secItems.forEach(function(li){
@@ -626,24 +626,25 @@
     var c = host.querySelector('.pl-ctl'); if(!c) return;
     var id = c.dataset.id, here = dayOf(host), mv = c.querySelector('[data-x="mv"]'), no = c.querySelector('[data-x="no"]'), by = done[amMoveKey(id)] === here;
     if(ghost && host._auto === undefined) host._auto = !by;
-    var sk = !fin && !!done[skId(id)]; if(no) no.checked = sk;
+    var nv = !!host.dataset.nv, sk = nv && !fin && !by && !(ghost && host._auto); if(no) no.checked = sk;      // רשות: כברירת מחדל וי כתום - לא חובה, נשאר ביום הזה ולא עובר
     mv.checked = !fin && !sk && (by || !!(ghost && host._auto)); mv.disabled = !!(ghost && host._auto && !by);
     var at = '';
     if(ghost && mv.checked){ var real = [].filter.call(sec.querySelectorAll('li.pl-sec, .pl-task[data-id]'), function(x){ return x.dataset.id === id; })[0]; if(real && dayOf(real) !== here) at = ' · הועבר ל-' + ddmm(dayOf(real)); }
-    mv.nextElementSibling.textContent = 'לא בוצע' + at; mv.title = 'לא בוצע: עובר ליום הלמידה הבא';
+    mv.nextElementSibling.textContent = (sk ? 'להעביר ליום אחר' : 'לא בוצע') + at; mv.title = 'לא בוצע: עובר ליום הלמידה הבא';
     host.classList.toggle('st-bad', mv.checked); host.classList.toggle('st-no', sk); host.classList.toggle('st-ok', !!fin);
     c.hidden = !!fin;
     [].forEach.call(c.querySelectorAll('.pl-x'), function(l){ l.classList.toggle('on', l.firstChild.checked); });
   }
   function skipPaint(li){
     var here = dayOf(li), g = li.classList.contains('pl-gsec'), fin = g ? done[li.dataset.id] === here : !!done[li.dataset.id], s = !!done[skId(li.dataset.id)] && !fin;
-    li.classList.toggle('pl-skipped', s); ctlPaint(li, fin, g);
-    [].forEach.call(li.querySelectorAll('.pl-no-q input'), function(b){
-      var id = b.dataset.skip, at = !done[id] && done[skId(id)], w = b.closest('.pl-qd');
-      w.classList.toggle('no', !!at); b.checked = !!at; b.parentNode.classList.toggle('on', !!at); b.parentNode.hidden = !!done[id] || s || (!!li.dataset.nv && !at);   // בסעיף שכולו רשות מסמנים פעם אחת, על הסעיף
-      // הסעיף עבר ליום אחר: השאלה נשארת ביום שבו סומנה, ולא מופיעה שוב
-      w.hidden = !!at && at !== here && [].some.call(sec.querySelectorAll('.pl-day[data-date="' + at + '"] li.pl-gsec'), function(x){ return x.dataset.id === li.dataset.id; });
+    ctlPaint(li, fin, g);
+    // שאלת רשות בתוך סעיף חובה: וי כתום עד שפותרים (ואז ירוק). אם הסעיף עבר ליום אחר - היא נשארת ביום המקורי ולא עוברת איתו
+    var back = !g && !li.dataset.nv && li.querySelector('.pl-qd.opt') && [].filter.call(sec.querySelectorAll('li.pl-gsec'), function(x){ return x.dataset.id === li.dataset.id; })[0];
+    [].forEach.call(li.querySelectorAll('.pl-qd.opt'), function(w){
+      var b = w.querySelector('input'), v = done[b.dataset.q], on = g ? typeof v === 'string' && v <= here : !!v;
+      w.classList.toggle('no', !on); w.hidden = !!back && (!v || (typeof v === 'string' && v < here)); if(g) b.disabled = false;
     });
+    var row = li.querySelector('.pl-qrow'); if(row) row.hidden = !row.querySelector('.pl-qd:not([hidden]), .pl-qx');
   }
   // אחרי "לא בוצע" (או ביטול שלו) הלוח מסתדר מחדש במקום, בלי לטעון את העמוד: מחזירים הכול למצב ההתחלתי ומחשבים שוב
   var ORIG = null;
@@ -684,6 +685,7 @@
       saveDone(); return;
     }
     if(x.dataset.skip){ put(skId(x.dataset.skip), x.checked ? dayOf(x) : 0); saveDone(); paint(); return; }
+    if(x.dataset.opt && x.closest('li.pl-gsec')){ put(x.dataset.q, x.checked ? dayOf(x) : 0); saveDone(); paint(); return; }
     // סימנת שבוצע - הסימונים האחרים של אותו יום מתבטלים
     if(!x.checked) return; var li = x.closest('li.pl-sec, li.pl-gsec, .pl-task'); if(!li) return;
     var id2 = x.dataset.q || (x.closest('.pl-cb') ? li.dataset.id : ''), ch = false; if(!id2) return;
@@ -774,7 +776,7 @@
   });
   // מספור השאלות על המסך = המספור בקובץ היומי (רצף אחד לשני הקורסים)
   function numberDay(day){ var n = 0; [].forEach.call(day.querySelectorAll('li.pl-sec .pl-qc, li.pl-gsec .pl-qc'), function(c){
-    if(c.classList.contains('pl-qc-opt')){ c.textContent = 'רשות'; c.title = 'לא חובה - לא נכנסת לקובץ היומי'; return; }
+    if(c.classList.contains('pl-qc-opt')){ c.textContent = 'רשות: שאלה ' + (c.dataset.n || '') + ' בסעיף'; c.title = 'לא חובה, ולא נכנסת לקובץ היומי. המספר הוא המספר של השאלה בסוף הסעיף במדריך'; return; }
     n++; c.textContent = n; c.title = 'שאלה ' + n + ' בקובץ השאלות של היום'; }); }
   // מה שהופיע בכל יום נשמר, כדי שיום שעבר יישאר בדיוק כמו שהיה
   var SNAP = KEY + ':days', snap = load(SNAP, {});
