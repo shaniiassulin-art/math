@@ -1702,7 +1702,7 @@
         if(!D.fits(60)) D.page();
         D.text([[it.mc ? 'התשובה שבחרתי: ______' : 'התשובה הסופית:', 26, true, '#1E6B3A']], 2); if(!it.mc) D.lines(26);
       });
-      SH.forEach(function(k){ SI[k].forEach(function(im, i){ D.page(); D.text([['דף הנוסחאות · ' + NAMES[k] + (SI[k].length > 1 ? ' · עמוד ' + (i + 1) : ''), 24, true]], 2); D.put(im); }); });
+      SH.forEach(function(k){ SI[k].forEach(function(im, i){ D.page(); if(!i) T.push(['דף הנוסחאות', NAMES[k], D.at()]); D.text([['דף הנוסחאות · ' + NAMES[k] + (SI[k].length > 1 ? ' · עמוד ' + (i + 1) : ''), 24, true]], 2); D.put(im); }); });
       // בסוף, כמו בספר: התשובות הסופיות של שאלות הלמידה (לא של המבחן)
       var AN = Q.filter(function(q){ return q.t !== 'test' && LS[q.k + 'ans-' + q.id.replace(/-sample$/, '')]; });
       if(AN.length){ D.page(); T.push(['תשובות סופיות', 'לשאלות הלמידה. הפתרון המלא באתר', D.at()]); D.text([['תשובות סופיות', 36, true], ['רק לבדיקה אחרי שפתרת. הפתרון המלא, שלב אחרי שלב, נמצא באתר.', 24, false, '#5B6B7C']], 6);
