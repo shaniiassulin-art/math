@@ -72,8 +72,8 @@ ex7-s4 #2 inv_row @1 ; det_thm @2 #3 det_thm @2
 ex7-s5 #3 adj @1
 ex7-s6
 ex7-s6-q2
-ex8-s1 #2 sub1 ~ $x,y$ הם שני פולינומים מ-$U$ #3 sub1 ~ בודקים רק חיבור, כלומר $\lambda=1$ #4 sub2
-ex8-s3 #1 sub1 ; tr_sum ; tr_lam #2 sub2 #3 sub1 ~ בודקים רק כפל במספר, כלומר $y=0$
+ex8-s1 #2 sub2 @1 ; sub1 @2 ~ $x,y$ הם שני פולינומים מ-$U$ #3 sub1 @3 ~ בודקים רק חיבור, כלומר $\lambda=1$ #4 sub2 @1
+ex8-s3 #1 sub2 @1 ; sub1 @2 ; tr_sum @2 ; tr_lam @2 #2 sub2 @1 #3 sub1 @2 ~ בודקים רק כפל במספר, כלומר $y=0$
 ex9-s1
 ex9-s1-q2
 ex9-s2
@@ -210,18 +210,18 @@ ex6-s2 #2 d_pow @1 ~ $\alpha=1/3$ ; dq @2 ; chain @4 #3 d_pow @2 ~ $n=3$ ; d_sin
 ex6-s3 #1 chain @2 ; dq @4 ~ $f$ של הדף היא $u$, ו-$g$ של הדף היא $v$
 ex6-s4 #1 d_a @1 ~ $a=5$ ; chain @3 #2 d_atan @1 ; chain @3 #3 d_acos @1 ; chain @2
 ex6-s7 #2 dp @1 ; d_ln @2 ; chain @2 #3 d_e @1 ; chain @1
-ex7-s1 #1 dp ; d_e ; mono #2 fermat
-ex7-s1-q2 #1 fermat
-ex7-s2 #1 rolle
-ex7-s3 #2 lagr ; d_atan
-ex7-s5 #1 dp ; d_ln #2 mono
-ex7-s6 #2 d_e ; mono
-ex7-s7 #2 d_e ; mono
-ex8-s1 #1 d_pow #2 fermat #3 mono #4 mono
-ex8-s2 #2 lhop ; d_cos ; sin #3 lhop ; d_ln ; d_pow #4 lhop #5 sin
-ex8-s3 #1 lhop
-ex8-s4 #1 dp ; d_ln #2 conv ; infl
-ex8-s5 #1 dp ; d_e #2 mono #3 conv ; infl #5 lhop
+ex7-s1 #1 dp @2 ; d_e @2 ; mono @2 #2 fermat @3
+ex7-s1-q2 #1 fermat @1
+ex7-s2 #1 rolle @1
+ex7-s3 #2 d_atan @1 ; lagr @2
+ex7-s5 #1 dp @2 ; d_ln @2 #2 mono @1
+ex7-s6 #2 d_e @1 ; mono @3
+ex7-s7 #2 d_e @1 ; mono @2
+ex8-s1 #1 d_pow @1 #2 fermat @1 #3 mono @1 #4 mono @2
+ex8-s2 #2 lhop @2 ; d_cos @2 ; sin @3 #3 lhop @2 ; d_ln @2 ; d_pow @2 #4 lhop @3 ; d_ln @3 #5 sin @2 ; lhop @2
+ex8-s3 #1 lhop @1
+ex8-s4 #1 dp @1 ; d_ln @1 #2 conv @1 ; infl @2
+ex8-s5 #1 dp @1 ; d_e @1 #2 mono @1 #3 dp @1 ; conv @2 ; infl @2 #5 lhop @2
 ex8-s6 #3 asym #4 asym #5 asym ; a45
 ex9-s1 #2 asym ~ כאן $a=0$ ו-$b=0$ #3 dp ; d_e ; mono #4 conv ; infl
 ex9-s2 #1 dq ; d_ln ; mono
