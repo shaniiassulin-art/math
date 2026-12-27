@@ -104,7 +104,35 @@ def dia_of(seg, at):
     return ''
 
 
-def strip(page): return RE.sub('', page).replace('<div class="qg" hidden>', '<div class="qg">')
+def strip(page): return RE.sub('', page).replace('<div class="qg" hidden>', '<div class="qg">').replace('<div class="summary-sheet" hidden>', '<div class="summary-sheet">').replace('<div class="key-idea" hidden>', '<div class="key-idea">')
+
+
+def summary(k, u, d, key):
+    """סיכום הנושא (tools/lessons/summary.py). כל .us-p הוא חלק שנשאר שלם גם בקובץ היומי"""
+    import fs_use as F
+    P = lambda title, body: f'<div class="us-p"><div class="us-h">{title}</div>{body}</div>'
+    h = f'<!--ls--><div class="ls us" id="sum-ex{u}"><div class="us-p us-top"><div class="us-k">סיכום הנושא</div><h4 class="us-t">{mt(d["t"])}</h4><p>{key}</p></div>'
+    if d['fs']:
+        it = [f'<div class="us-f"><div class="us-w">{mt(w)}</div>{F.text_html(F.CAT[k][j][2])}</div>' for j, w in d['fs']]
+        h += '<div class="us-p"><div class="us-h">📄 מדף הנוסחאות</div>' + it[0] + '</div>' + ''.join(f'<div class="us-p us-in">{x}</div>' for x in it[1:])
+        h += '<a class="ls-a us-a" href="files/formulas.pdf" target="_blank" rel="noopener">לדף הנוסחאות המלא ↗</a>'
+    else: h += P('📄 מדף הנוסחאות', '<p>בנושא הזה אין נוסחה שלוקחים מהדף. הכול צריך לזכור.</p>')
+    for n, (t, ls) in enumerate(d['mem']):
+        h += f'<div class="us-p{" us-in" if n else ""}">' + ('' if n else '<div class="us-h">🧠 לזכור בעל פה, לא מופיע בדף</div>') + f'<div class="us-m"><b class="us-s">{mt(t)}</b>{lines(ls)}</div></div>'
+    h += P('🔍 מה רואים, ומה עושים', '<dl class="us-d">' + ''.join(f'<div><dt>{mt(a)}</dt><dd>{mt(b)}</dd></div>' for a, b in d['how']) + '</dl>')
+    h += P('⚠️ טעויות נפוצות', '<ul class="us-l">' + ''.join(f'<li>{mt(x)}</li>' for x in d['warn']) + '</ul>')
+    return R.fix_cols(R.fix_bars(h + '</div>')) + '<!--/ls-->\n'
+
+
+def summaries(k, page):
+    sys.path.insert(0, os.path.join(HERE, 'lessons'))
+    import summary as M
+    for u, d in M.SUM[k].items():
+        a = page.index(f'<section class="exercise" id="ex{u}"'); z = page.index('</section>', a); seg = page[a:z]
+        key = re.search(r'<div class="key-idea">\s*<h4>.*?</h4>\s*<p>(.*?)</p>', seg, re.S)[1]; at = seg.index('<div class="summary-sheet">')
+        seg = seg[:at] + summary(k, u, d, key) + seg[at:].replace('<div class="summary-sheet">', '<div class="summary-sheet" hidden>', 1).replace('<div class="key-idea">', '<div class="key-idea" hidden>', 1)
+        page = page[:a] + seg + page[z:]
+    return page
 
 
 SITE_C = [False]
@@ -131,4 +159,4 @@ def inject(k, page):
         if key == sid:      # השרטוט של השיטה עובר לתוך ההסבר
             dia = dia_of(seg, at)
         page = page[:a + at] + lesson(key, d, qid, QG[key], dia) + page[a + at:]
-    return page
+    return summaries(k, page)

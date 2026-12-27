@@ -475,6 +475,14 @@
   .ls-g .qg-r{ padding:6px 0; } .ls-g .qg-r + .qg-r{ border-top:1px solid #E1E8F0; } .qg[hidden]{ display:none; }
   .ls-fs{ font-size:.9rem; color:#5B6B7C; } .ls-go{ padding-top:16px; border-top:1px solid #E3E8EE; } .ls-a{ display:inline-flex; align-items:center; min-height:44px; margin-top:8px; padding:0 18px; border-radius:8px; background:#1E3A5F; color:#fff !important; font-weight:600; text-decoration:none; }
   @media (max-width:560px){ .ls{ padding:14px 12px; } }
+  #plan .pl-sum{ display:inline-block; margin:4px 0; font-size:.92rem; font-weight:600; color:var(--pl,#1E3A5F); text-decoration:underline; text-underline-offset:4px; }
+  /* סיכום הנושא בסוף היחידה */
+  .us{ margin:40px 0 24px; padding:26px 26px 22px; scroll-margin-top:90px; } .us-p{ margin:0 0 26px; } .us-p:has(+ .us-in){ margin-bottom:0; } .us-k{ font-size:.86rem; font-weight:700; color:#5B6B7C; } .us .us-t{ margin:2px 0 8px !important; font-size:1.35rem; font-weight:800; color:#1E3A5F; }
+  .us-h{ margin:0 0 10px; padding-top:18px; border-top:1px solid #E2E7EE; font-size:1.06rem; font-weight:800; color:#1E3A5F; }
+  .us-f, .us-m{ padding:10px 0; } .us-in > .us-f, .us-in > .us-m{ border-top:1px dashed #E2E7EE; } .us-w{ font-weight:600; color:#34445E; } .us-f .fs-use-m{ margin:4px 0; text-align:center; overflow:visible; } .us-s{ display:block; color:#34445E; }
+  .us-a{ margin:0 0 26px; } .us-d{ margin:0; } .us-d > div{ display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:4px 18px; padding:9px 0; border-top:1px dashed #E2E7EE; } .us-d > div:first-child{ border-top:0; } .us-d dt{ font-weight:700; color:#34445E; } .us-d dd{ margin:0; }
+  .us .kv{ max-width:560px; } .us-l{ margin:0; padding-inline-start:20px; } .us-l li{ margin:6px 0; }
+  @media (max-width:560px){ .us{ padding:18px 14px; } .us-d > div{ grid-template-columns:1fr; gap:0; } }
   /* חזרה ממוקדת ושאלות ממבחנים: אותו עיצוב כמו סעיף */
   #plan .pl-task:has(ol.pl-rows) > .pl-cb{ display:none; } #plan ol.pl-rows{ margin:8px 0 0; padding:0; list-style:none; }
   #plan .pl-row{ display:flex; align-items:flex-start; gap:12px; padding:14px 0; } #plan .pl-row + .pl-row{ border-top:1px solid var(--ln); } #plan .pl-row .pl-sec-b{ flex:1; min-width:0; } #plan .pl-row .pl-sec-b > a{ display:block; text-decoration:none; }
@@ -1067,7 +1075,15 @@
   var empty = document.createElement('p'); empty.className = 'pl-empty'; empty.hidden = true;
   sec.querySelector('.pl-tools').insertAdjacentElement('afterend', empty);
   function fmtDate(ts){ var d = new Date(ts); return d.getDate() + '.' + (d.getMonth() + 1); }
+  // סיכום הנושא (tools/lessons/summary.py): מופיע אחרי סעיף החובה האחרון של היחידה, ביום שבו הוא נמצא עכשיו. גם בקובץ של אותו יום
+  function unitEnds(){
+    var o = {}; [].forEach.call(sec.querySelectorAll('li.pl-sec'), function(li){ if(!li.dataset.nv && li.querySelector('.pl-qd:not(.opt)')) o[li._k + li.dataset.sid.split('-')[0]] = li; }); return o; }
+  function paintSums(){
+    [].forEach.call(sec.querySelectorAll('.pl-sum'), function(x){ x.remove(); });
+    var U = unitEnds(); Object.keys(U).forEach(function(u){ var a = document.createElement('a'); a.className = 'pl-sum'; a.href = BASE[u.charAt(0)] + '#sum-' + u.slice(1); a.textContent = 'סיימת את הנושא? לסיכום ←'; U[u].querySelector('.pl-meta').after(a); });
+  }
   function paint(){
+    paintSums();
     var tot = {C: 0, A: 0}, ok = {C: 0, A: 0};
     tasks.forEach(function(li){
       var on = isDone(li), s = li.closest('[data-s]').dataset.s;
@@ -1532,8 +1548,8 @@
     var P = window.MathPdf, X = 40, CW = 515, TOP = 40, BOT = 802, k = CW / 1360;
     var pages = [[]], pg = pages[0], y = TOP;
     function newPage(){ pg = []; pages.push(pg); y = TOP; }
-    function put(im, gap){
-      var w = CW, h = im.h * k; if(h > BOT - TOP){ var f = (BOT - TOP) / h; w *= f; h *= f; }
+    function put(im, gap, sc){
+      var w = CW * (sc || 1), h = im.h * k * (sc || 1); if(h > BOT - TOP){ var f = (BOT - TOP) / h; w *= f; h *= f; }
       if(y + h > BOT) newPage();
       var it = {img: im, x: X + CW - w, y: y, w: w, h: h}; pg.push(it); y += h + (gap || 0); return it;
     }
@@ -1541,6 +1557,8 @@
     return {
       k: k,
       fits: function(h){ return y + h <= BOT; },
+      // הקטנה קלה (עד 15%), רק אם היא חוסכת עמוד שלם
+      pack: function(H){ var n = function(f){ var t = y, p = 1; H.forEach(function(h){ if(t + h * f > BOT){ p++; t = TOP; } t += h * f; }); return p; }, a = n(1); return n(.92) < a ? .92 : n(.85) < a ? .85 : 1; },
       page: newPage,
       put: put,
       text: function(lines, gap){ put(txt(lines), gap); },
@@ -1623,6 +1641,7 @@
         if(x) Q.push({t: 'exam', k: k, id: id, n: ++qn}); else { var e = ENT[k + id.replace(/(-q\d+)?-sample$/, '')]; if(e) Q.push({t: 'focus', k: k, id: id, s: e, n: ++qn}); } });
     });
     if(!Q.length && !SH.length) return Promise.reject({msg: 'אין שאלות ביום הזה.'});
+    var UE = unitEnds(); Object.keys(UE).forEach(function(u){ if(dayOf(UE[u]) !== dayEl.dataset.date) return; var l = Q.filter(function(q){ return q.t === 'learn' && q.k + q.id.split('-')[0] === u; }).pop(); if(l) l.sum = 'sum-' + u.slice(1); });
     var IM = {}, cur = 0;
     function worker(){ if(cur >= Q.length) return Promise.resolve(); var a = Q[cur++], tt = a.t === 'test' || a.t === 'exam', u = BASE[a.k] + (tt ? 'review-img/' : 'exam-img/');
       return idx(u + 'index.json').then(function(inf){ if(!inf.q[a.id]) throw new Error('img ' + a.id); return jpg(u + a.id + (tt ? '-q.jpg' : '.jpg'), inf.q[a.id]); }).then(function(im){ IM[a.k + a.id] = im; return worker(); }); }
@@ -1632,7 +1651,7 @@
     // ההסבר שלפני השאלה (tools/lesson_images.js): בעמוד נפרד, לפני השאלה הראשונה בנושא ולפני שאלה שיש בה משהו חדש
     var LS = {}, seenS = {}, lsn = [];
     Q.forEach(function(q){ if(q.t !== 'learn') return; var x = q.id.replace(/-sample$/, ''), sid = x.replace(/-q\d+$/, ''); q.ls = seenS[q.k + sid] || x === sid ? [] : [sid]; if(!seenS[q.k + sid] && x === sid) q.ls = [sid]; else if(x !== sid) q.ls.push(x); seenS[q.k + sid] = 1; });
-    function lessonImgs(k){ var u = BASE[k] + 'lesson-img/'; return idx(u + 'index.json').then(function(inf){ return Promise.all(Q.filter(function(q){ return q.k === k && q.ls; }).map(function(q){ return Promise.all(q.ls.map(function(x){ return !inf.q[x] ? null
+    function lessonImgs(k){ var u = BASE[k] + 'lesson-img/'; return idx(u + 'index.json').then(function(inf){ return Promise.all(Q.filter(function(q){ return q.k === k && q.ls; }).map(function(q){ return Promise.all(q.ls.concat(q.sum || []).map(function(x){ return !inf.q[x] ? null
       : Promise.all(inf.q[x].map(function(sz, i){ return jpg(u + x + '-' + (i + 1) + '.jpg?' + inf.v, sz); })).then(function(a){ LS[k + x] = a; }); })); })); }, function(){}); }
     function formula(a){ var u = BASE[a[0]] + '../fs-img/' + a[0] + '/'; return idx(u + 'index.json').then(function(inf){ var z = inf.q[a[1]]; if(!z) throw new Error('formula ' + a[1]); return jpg(u + a[1] + '.jpg?' + inf.v, z).then(function(im){ FM[a[0]][a[1]] = {im: im, ex: z[2]}; }); }); }
     // ביום שיש בו מעבר על דף הנוסחאות - הדף עצמו נכנס לסוף הקובץ
@@ -1651,7 +1670,9 @@
         (q.ls || []).forEach(function(x){ var a = LS[q.k + x]; if(!a) return;
           D.text([['הסבר לפני שאלה ' + q.n + ' · סעיף ' + q.s[1] + ' · ' + NAMES[q.k], 24, true, '#5B6B7C']], 4); a.forEach(function(im){ D.put(im, 8); }); D.page(); });
         var nm = NAMES[q.k], im = IM[q.k + q.id];
-        if(q.s){ drawQ(D, q.s, BASE[q.k], q.id, im, 'שאלה ' + q.n + (q.t === 'focus' ? ' · חזרה ממוקדת' : '') + ' · ' + nm, FM[q.k]); return; }
+        if(q.s){ drawQ(D, q.s, BASE[q.k], q.id, im, 'שאלה ' + q.n + (q.t === 'focus' ? ' · חזרה ממוקדת' : '') + ' · ' + nm, FM[q.k]);
+          if(q.sum && LS[q.k + q.sum]){ D.page(); D.text([['סיכום הנושא · ' + nm, 24, true, '#5B6B7C']], 4); var S = LS[q.k + q.sum], sc = D.pack(S.map(function(im){ return im.h * D.k; })); S.forEach(function(im){ D.put(im, 0, sc); }); }
+          return; }
         var t = ALLT[q.key], it = ALLI[q.id], gl = (it.guide || []).map(function(g){ return g[0] + ' ' + g[2]; });
         D.block([[t ? t.title + ' · ' + nm + ' · שאלה ' + q.n + ' מתוך ' + q.of : 'שאלה ' + q.n + ' · שאלה ממבחן · ' + nm, 34, true], [it.label + (it.subs ? '  ·  ' + subsTxt(it) : '') + (backTxt(q.key, q.id) ? '  ·  ' + backTxt(q.key, q.id) : ''), 24, false, '#24384F']]
           .concat(gl.length ? wrapLines('איך פותרים - במדריך: ' + gl.join('  ·  '), 22, false, '#2B4C8C') : []), im, 120);
@@ -1725,9 +1746,10 @@
 
 
   // ---------- ההסבר שלפני השאלה הוא ההסבר היחיד של הסעיף: סיכום השיטה הקודם לא מוצג (מה שהיה רק בו - שולב בהסבר, tools/lessons/more.py) ----------
-  [].forEach.call(document.querySelectorAll('.ls[id]:not([id*="-q"])'), function(l){
+  [].forEach.call(document.querySelectorAll('.ls[id]:not([id*="-q"]):not(.us)'), function(l){
     for(var e = l.nextElementSibling, x; e && !e.matches('.sample, .ls, h3.q'); e = x){ x = e.nextElementSibling; e.remove(); }
   });
+  [].forEach.call(document.querySelectorAll('.summary-sheet[hidden], .key-idea[hidden]'), function(x){ x.remove(); });      // הוחלפו בסיכום הנושא
   // ---------- לחיצה על שאלה (#hl:...): מסמנים ב"שלבי הפתרון" של הסעיף את השלבים שהשאלה צריכה ----------
   function hlGo(noScroll){
     var h = decodeURIComponent(location.hash.slice(1));
