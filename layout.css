@@ -715,3 +715,12 @@ body.am .sidebar .search-box input[type=search]{ height:46px!important; backgrou
 body.am .sidebar .search-box input[type=search]::placeholder{ color:#A9B6C7!important; }
 body.am .sidebar .search-box input[type=search]:focus{ border-color:#8FB0D9!important; box-shadow:0 0 0 3px rgb(143 176 217 / .3)!important; }
 body.am .sidebar .search-status:not(:empty){ margin-top:8px; color:#C9D3E0; }
+
+/* הגרף בסוף הפתרון ובסוף הדוגמה */
+body.am .content .sol-g{ margin:18px 0 6px!important; padding:14px!important; border:1px solid var(--line,#E2E7EE)!important; border-radius:12px; background:#fff; }
+body.am .content .sol-gh{ margin:0 0 8px; font-weight:700; color:var(--brand); text-align:right; }
+body.am .content .sol-g .dia-cap{ line-height:1.8; text-align:right; }
+
+/* גרף בתשובה של Gemini */
+.xa-g{ margin:14px 0; padding:12px; border:1px solid #E2E7EE; border-radius:12px; background:#fff; } .xa-g svg{ display:block; width:100%; max-width:420px; height:auto; margin:0 auto; } .xa-g figcaption{ margin-top:8px; font-size:.92rem; line-height:1.7; color:#56616F; text-align:right; }
+.xa-gl{ display:flex; flex-wrap:wrap; gap:4px 16px; justify-content:center; font-size:.9rem; } .xa-gl i{ display:inline-block; width:14px; height:3px; margin-inline-end:6px; vertical-align:middle; border-radius:2px; }

@@ -222,41 +222,41 @@ ex8-s2 #2 lhop @2 ; d_cos @2 ; sin @3 #3 lhop @2 ; d_ln @2 ; d_pow @2 #4 lhop @3
 ex8-s3 #1 lhop @1
 ex8-s4 #1 dp @1 ; d_ln @1 #2 conv @1 ; infl @2
 ex8-s5 #1 dp @1 ; d_e @1 #2 mono @1 #3 dp @1 ; conv @2 ; infl @2 #5 lhop @2
-ex8-s6 #3 asym #4 asym #5 asym ; a45
-ex9-s1 #2 asym ~ כאן $a=0$ ו-$b=0$ #3 dp ; d_e ; mono #4 conv ; infl
-ex9-s2 #1 dq ; d_ln ; mono
-ex9-s4 #2 dq ; mono
-ex10-s1 #1 subst #2 i_sin #3 i_sin #4 i_tan
-ex10-s2 #1 i_pow #2 cos2 ~ $\alpha=2x$ ; i_cos #3 dsin ; i_sin #4 i_atan ~ במקום $x$ שמים $x-2$, ו-$a=3$
-ex10-s3 #2 subst ; d_asin ; i_pow #3 subst ; i_ln
-ex10-s3-q3 #1 subst ; i_pow #2 subst ; i_pow #3 subst ; i_e
-ex10-s4 #2 parts ; i_atan #3 subst #4 parts ; d_ln
-ex10-s4-q2 #2 parts ; i_e #3 parts ; i_sin
-ex10-s4-q3 #1 parts #2 parts
-ex10-s4-q4 #1 subst #2 parts ; i_cos #3 subst #4 parts ; i_sin
-ex11-s1 #4 i_ln
-ex11-s2 #3 i_ln ; i_pow ~ $\alpha=-2$
-ex11-s3 #3 i_ln ; i_atan ~ $a=2$, ובמקום $x$ שמים $x+1$
-ex11-s4 #3 i_ln ; i_atan ~ $a=1$
-ex11-s5 #3 i_ln ; i_atan #4 i_ln
-ex11-s6 #2 subst ; i_pow
-ex11-s6-q2 #2 subst ; i_ln #3 i_sin
-ex11-s7 #1 dsin ~ $\alpha=x$ #2 sin2 ~ $\alpha=2x$ #3 i_cos
-ex12-s1 #1 subst #3 i_pow ; nl
-ex12-s1-q2 #1 subst ; d_atan #2 i_pow ~ $\alpha=1/2$ ; nl
-ex12-s2 #1 i_tan #2 parts ; nl #3 a45s
-ex12-s3 #2 i_pow ; nl
-ex12-s4 #2 psin #3 psin ; nl
-ex12-s5 #2 i_pow ; nl
-ex12-s6 #1 ftc ; mono #2 dp ; d_e #3 conv ; infl
-ex12-s7-q2 #1 lhop ; ftc ; dp #2 lhop ; d_tan ; dp
-ex12-s7 #1 lhop #2 leib ~ $h(x)=x^2$, $g(x)=0$ #3 sin ~ במקום $x$ שמים $x^2$
-ex12-s8 #2 i_cos ; i_sin ; nl ; a45s #4 i_pow ; nl
-ex13-s1-q2 #2 i_ln ; nl
-ex13-s1 #2 parts ; nl ; i_pow ~ $\alpha=-3$ #3 lhop
-ex13-s3 #2 cmp1 ; i_atan ~ $a=2$ #3 cmp1 ~ הפוך: הקטנה מתבדרת, ולכן גם הגדולה ; pint ~ $p=1$
-ex13-s4 #2 cmp2 ; pint ~ $p=4$ #3 cmp2 ; pint ~ $p=1$ #4 sin ~ במקום $x$ שמים $1/x$ ; cmp2 ; pint ~ $p=5/2$
-ex13-s5 #1 lhop #2 parts ; nl ; i_e
+ex8-s6 #1 asym @2 #4 asym @1 #5 asym @1 ; a45 @1
+ex9-s1 #2 lhop @1 ; d_e @1 ; asym @2 ~ כאן $a=0$ ו-$b=0$ #3 dp @1 ; d_e @1 ; mono @2 #4 dp @1 ; conv @2 ; infl @3
+ex9-s2 #1 dq @1 ; d_ln @1 ; mono @2 #2 lhop @2 ; d_ln @2
+ex9-s4 #2 dq @1 ; mono @3
+ex10-s1 #1 subst @1 #2 i_sin @1 #3 i_sin @2 #4 i_tan @1
+ex10-s2 #1 i_pow @2 #2 cos2 @1 ~ $\alpha=2x$ ; i_cos @2 #3 dsin @2 ; i_sin @3 #4 i_atan @2 ~ במקום $x$ שמים $x-2$, ו-$a=3$
+ex10-s3 #2 subst @2 ; i_pow @2 ; d_asin @3 #3 dsin @1 ; subst @2 ; i_ln @2
+ex10-s3-q3 #1 d_cos @1 ; subst @2 ; i_pow @2 #2 d_ln @1 ; subst @2 ; i_pow @2 #3 subst @2 ; i_e @2
+ex10-s4 #2 d_atan @1 ; parts @2 ; i_atan @3 #3 subst @1 #4 d_ln @1 ; parts @2
+ex10-s4-q2 #2 i_e @1 ; parts @2 #3 i_cos @1 ; parts @2 ; i_sin @3
+ex10-s4-q3 #1 parts @3 #2 parts @2
+ex10-s4-q4 #1 subst @1 #2 i_sin @1 ; parts @2 #3 subst @1 #4 i_cos @1 ; parts @2
+ex11-s1 #4 i_ln @1
+ex11-s2 #3 i_ln @1 ; i_pow @1 ~ $\alpha=-2$
+ex11-s3 #3 i_ln @1 ; i_atan @2 ~ $a=2$, ובמקום $x$ שמים $x+1$
+ex11-s4 #3 i_ln @1 ; i_atan @2 ~ $a=1$
+ex11-s5 #3 i_ln @3 ; i_atan @3 ~ במקום $x$ שמים $x+1/2$ #4 i_ln @1
+ex11-s6 #2 subst @1 ; i_pow @2
+ex11-s6-q2 #2 subst @2 ; i_ln @3 #3 i_sin @1
+ex11-s7 #1 dsin @2 ~ $\alpha=x$ #2 sin2 @1 ~ $\alpha=2x$ #3 i_cos @1
+ex12-s1 #2 subst @1 #3 i_pow @1 ; nl @2
+ex12-s1-q2 #1 d_atan @1 ; subst @1 ; a45 @2 #2 i_pow @1 ~ $\alpha=1/2$ ; nl @2
+ex12-s2 #1 i_tan @1 #2 parts @1 ; a45 @2 ; tg @3 #3 a45s @1 ; nl @1
+ex12-s3 #2 i_pow @2 ; nl @2
+ex12-s4 #3 i_pow @2 ; nl @2
+ex12-s5 #2 i_pow @1 ; nl @2
+ex12-s6 #1 ftc @1 ; mono @2 #2 dp @1 ; d_e @1 #3 conv @1 ; infl @1
+ex12-s7-q2 #1 ftc @2 ; dp @3 ; lhop @4 #2 lhop @1 ; d_tan @1 ; dp @1
+ex12-s7 #2 leib @1 ~ $h(x)=x^2$, $g(x)=0$ #3 lhop @1 ; sin @2 ~ במקום $x$ שמים $x^2$
+ex12-s8 #2 i_cos @2 ; i_sin @2 ; nl @3 ; a45s @3 #4 i_pow @2 ; nl @2
+ex13-s1-q2 #2 i_ln @1 ; nl @2
+ex13-s1 #2 i_pow @1 ~ $\alpha=-3$ ; parts @2 ; nl @3 #3 lhop @1
+ex13-s3 #2 cmp1 @1 ; i_atan @2 ~ $a=2$ #3 cmp1 @1 ~ הפוך: אם הקטנה מתבדרת, גם הגדולה ; pint @2 ~ $p=1$
+ex13-s4 #2 cmp2 @2 ; pint @3 ~ $p=4$ #3 cmp2 @2 ; pint @3 ~ $p=1$ #4 sin @2 ~ במקום $x$ שמים $1/x$ ; cmp2 @2 ; pint @3 ~ $p=5/2$
+ex13-s5 #1 lhop @2 #2 i_e @1 ; parts @2 ; nl @3
 '''
 
 

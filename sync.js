@@ -157,9 +157,11 @@
   // ---------- הכפתור והחלון בלוח הלמידה ----------
   var tools = document.querySelector('#plan .pl-tools'); if(!tools) return;
   var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pl-btn'; btn.id = 'plSync'; btn.setAttribute('aria-expanded', 'false');
-  var after = document.getElementById('plLearned'); if(after) after.insertAdjacentElement('afterend', btn); else tools.insertBefore(btn, tools.firstChild);
+  var after = document.getElementById('plLearned'); var tile = after && after.closest('.pl-tile');
+  if(tile){ var tl = document.createElement('div'); tl.className = 'pl-tile'; btn.className = 'pl-tb'; tl.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg><small>אותם סימונים בכל המכשירים</small>'; tl.insertBefore(btn, tl.lastChild); tile.insertAdjacentElement('afterend', tl); }
+  else if(after) after.insertAdjacentElement('afterend', btn); else tools.insertBefore(btn, tools.firstChild);
   function label(){
-    if(!code()){ btn.textContent = 'סנכרון בין המכשירים'; return; }
+    if(!code()){ btn.textContent = btn.closest('.pl-tile') ? 'סנכרון' : 'סנכרון בין המכשירים'; return; }
     var l = +raw(LAST), d = new Date(l), h = l ? d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2) : '';
     btn.textContent = status === 'error' ? '⚠️ הסנכרון לא הצליח · ננסה שוב' : status === 'offline' ? '☁️ אין אינטרנט · יסתנכרן אחר כך' : '☁️ מסונכרן' + (h ? ' · ' + h : '');
     var sm = document.querySelector('.pl-kit > summary small'); if(sm) sm.textContent = status === 'error' ? 'הסנכרון לא הצליח' : status === 'offline' ? 'אין אינטרנט' : 'מסונכרן' + (h ? ' ' + h : '');      // המצב נראה גם כשהכלים סגורים

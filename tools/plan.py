@@ -982,7 +982,7 @@ def build(site, data):
             for n, x in enumerate(ids, 1):
                 qn += 1
                 rs = opt_reason(k, sid, x)
-                qs.append(f'<a class="pl-qc{" pl-qc-opt" if rs else ""}{" pl-qc-ex" if like_txt(k, x)[0] else ""}" href="{b}#hl:{x}" data-n="{samples_of(k, sid).index(x) + 1}" title="שאלה {qn} בקובץ השאלות = '
+                qs.append(f'<a class="pl-qc{" pl-qc-opt" if rs else ""}{" pl-qc-ex" if like_txt(k, x)[0] else ""}{" pl-qc-hot" if prio_tier(k, sid) and not rs else ""}" href="{b}#hl:{x}" data-n="{samples_of(k, sid).index(x) + 1}" title="שאלה {qn} בקובץ השאלות = '
                           + (f'שאלה לדוגמה {n} מתוך {len(ids)} בסעיף' if len(ids) > 1 else 'השאלה לדוגמה בסעיף') + (' (לא חובה)' if rs else '') + f'">{qn}</a>'
                           + (why(rs) if rs else ''))
             out.append(f'<li class="pl-sec" data-sid="{sid}" data-min="{sec_min(k, u, sid)}"{' data-nv="1"' if status(k, sid) == 'skip' else ''}><label class="pl-cb pl-cb-s"><input type="checkbox" aria-label="סיימתי את סעיף {u}.{j}"></label><div class="pl-sec-b"><a href="{b}#{sid}">' + (f'<span class="pl-st-t">{hm(SCH[0][2][(k, sid)])}</span>' if (k, sid) in SCH[0][2] else '')
@@ -1115,18 +1115,19 @@ def build(site, data):
 
     h = ['\n    <!-- plan:start --><section class="plan-section" id="plan" aria-labelledby="planTitle">',
          '<h2 id="planTitle">🗓️ לוח למידה · 20.12-14.1</h2>',
-         '<details class="pl-intro-d"><summary>ℹ️ איך עובד הלוח</summary>',
-         '<p class="pl-intro">חדו״א 1 ואלגברה לינארית במקביל, בימים א׳-ה׳. בכל יום, בכל קורס:</p>',
-         '<ol class="pl-rules"><li><b>📖 ללמוד</b> את הסעיפים של היום במדריך.</li>'
-         '<li><b>📝 מבחן יומי</b> משאלות ממבחנים קודמים שמתאימות למה שכבר למדת - לא השאלות שבמדריך. '
-         'כל שאלה מופיעה ביום שבו מסיימים את הסעיפים שהיא צריכה, ובימים שאין שאלות כאלה כתוב שאין מבחן. '
-         'פותרים על דף, מצלמים ומגישים (באמריקאיות בוחרים תשובה בדף). הבדיקה היא מול הפתרון של המבחן, ומקבלים ציון ומשוב לכל שאלה.</li><li><b>שאלה שלא הצליחה</b> (פחות מ-70) חוזרת במבחן יומי, 3 ימים אחר כך או במבחן הראשון שאחרי זה, ונכנסת גם לקובץ היומי.</li></ol>'
-         '<p class="pl-intro"><b>הסימונים:</b></p><ul class="pl-rules"><li><b>וי ירוק</b> - בוצע. אפשר לסמן סעיף שלם, או כל שאלה לחוד.</li><li><b>איקס אדום, "לא בוצע"</b> - עובר ליום הלמידה הבא, ונשאר רשום ביום המקורי.</li><li><b>וי צהוב</b> - רשות, לא חובה. הוא מסומן מראש, ולא צריך לעשות כלום. פתרת בכל זאת? לחיצה הופכת אותו לירוק. רשות נשארת ביום שלה ולא עוברת הלאה.</li><li><b>"2 | רשות"</b> - שאלה מספר 2 בסוף הסעיף במדריך. לחיצה על המספר פותחת אותה, ושם כתוב למה היא לא חובה.</li><li><b>🎓 ליד מספר שאלה</b> - דומה מאוד לשאלה ממבחן.</li><li><b>"דף נוסחאות"</b> - יש בסעיף שאלות שמשתמשות בו. ליד כל שאלה כתוב באיזה שלב.</li></ul>'
-         '<p class="pl-intro">בכל סעיף: קוראים את ההסבר, פותרים לבד את שאלת הדוגמה, ורק אז פותחים את הפתרון.</p>'
-         '<p class="pl-intro">⏰ כל יום מתחיל ב-9:00 - ליד כל משימה, סעיף והפסקה כתובה השעה. לוחצים על תאריך בלוח השנה ורואים את הלוז של אותו יום.</p>'
-         '<p class="pl-intro">בסוף הלוח: מבחנים מלאים שלא הופיעו במבחנים היומיים, וחזרה. בדיקת הפתרונות הכתובים משתמשת במפתח של "✨ חיפוש חכם".</p>'
-         '<p class="pl-intro">סעיף שלא סימנת ✓ עד חצות עובר לימי הלמידה הבאים, והיום עצמו נשאר כמו שהיה. גם מבחן שלא נעשה עובר ליום הלמידה הבא. סעיף עם התגית \"לא הופיע באף מבחן\" לא עובר הלאה.</p>'
-         '<p class="pl-intro">בכל יום לומדים חדו״א ואלגברה לסירוגין, בחלקים של עד שעה ועשרים. יום אחד מתחיל בחדו״א, והיום הבא באלגברה. בימים של מבחן מלא מתחילים במבחן.</p></details>',
+         '<div class="pl-help">'
+         '<section><h4>מה אומר כל סימון</h4><ul class="pl-key">'
+         '<li><i class="pl-k ok"></i><span><b>בוצע</b>אפשר לסמן סעיף שלם, או כל שאלה לבד.</span></li>'
+         '<li><i class="pl-k bad"></i><span><b>לא בוצע</b>עובר ליום הלמידה הבא, ונשאר רשום ביום המקורי.</span></li>'
+         '<li><i class="pl-k opt"></i><span><b>רשות</b>לא חובה, ולא עוברת הלאה. פתרת בכל זאת? לחיצה הופכת לירוק.</span></li>'
+         '<li><i class="pl-ke">🔥</i><span><b>חוזר במבחנים</b>הנושא הופיע בכמה מבחנים. כדאי להשקיע בו.</span></li>'
+         '<li><i class="pl-ke">🎓</i><span><b>דומה למבחן</b>שאלה דומה מאוד לשאלה ממבחן.</span></li></ul></section>'
+         '<section><h4>איך עובד יום</h4><ol class="pl-steps">'
+         '<li>קוראים את ההסבר, ופותרים לבד את השאלות של הסעיף.</li>'
+         '<li>רק אחרי שניסית, פותחים את הפתרון.</li>'
+         '<li>בסוף היום, אם יש, מבחן יומי: פותרים על דף, מצלמים ומקבלים ציון ומשוב.</li>'
+         '<li>שאלה עם ציון מתחת ל-70 חוזרת אחרי כמה ימים, במבחן של אותו היום.</li>'
+         '<li>מה שלא סומן עד חצות עובר ליום הלמידה הבא.</li></ol></section></div>',
          '<div class="pl-top">'
          + ''.join(f'<div class="pl-prog" data-s="{k}"><div class="pl-prog-h">{SUBJ[k]["icon"]} {SUBJ[k]["name"]} <b class="pl-pc">0%</b></div>'
                    f'<div class="pl-bar"><i></i></div><div class="pl-pn"></div></div>' for k in ['C', 'A'])
@@ -1165,26 +1166,6 @@ def build(site, data):
         d += dt.timedelta(days=1)
     cg.append('</div><p class="pl-cal-k">📝 יש מבחן · 🏁 מבחן מלא · ✏️ שיעורי בית · ✓ יום שהושלם</p></div>')
     h.insert(2, ''.join(cg))
-    pr = ['<details class="pl-intro-d pl-prio"><summary>🎯 סדר עדיפויות למבחן - מה חוזר הכי הרבה במבחני החזרה</summary>'
-          '<p class="pl-intro">לפי כל השאלות במבחני החזרה: כמה מבחנים כל סעיף הופיע בהם. 🔥🔥 = חוזר הרבה, 🔥 = חוזר. '
-          'בסעיפים האלה כל שאלות התרגול חובה, ובימי הסיום יש עליהם גם חזרה ממוקדת.</p>']
-    for k in SUBJ:
-        p_, tot = prio(k)
-        names = {sid: (f'{u}.{j}', t) for u in units[k] for j, (sid, t) in enumerate(units[k][u]['secs'], 1)}
-        top = [sid for sid in sorted(p_, key=lambda x: (-p_[x][0], -p_[x][1], x)) if prio_tier(k, sid) and sid in names]
-        b = '' if SUBJ[k]['site'] == site else f'../{SUBJ[k]["site"]}/'
-        pr.append(f'<h4 class="pl-ov-w">{SUBJ[k]["icon"]} {SUBJ[k]["name"]} <span>({tot} מבחנים)</span></h4><ol class="pl-focus">'
-                  + ''.join(f'<li><a href="{b}#{sid}">{"🔥🔥" if prio_tier(k, sid) == 2 else "🔥"} {names[sid][0]} {bdi(names[sid][1])}</a> <small>· ב-{p_[sid][0]} מבחנים, {p_[sid][1]} שאלות</small></li>' for sid in top) + '</ol>')
-    pr.append('</details>')
-    h.insert(3, ''.join(pr))
-    sk = ['<details class="pl-intro-d pl-skip"><summary>⚪ רשימה: הסעיפים שלא הופיעו באף מבחן</summary>'
-          '<p class="pl-intro">אף שאלה במבחנים שבאתר לא בדקה את הסעיפים האלה, גם לא בתת-סעיף. הם נמצאים בלוח כמו כל סעיף אחר, עם התגית "⚪ לא הופיע באף מבחן", אבל השאלות שלהם רשות ולא נכנסות לקובץ היומי. זה לא מבטיח שהם לא יופיעו, רק שהסיכוי נמוך.</p>']
-    for k in SUBJ:
-        b = '' if SUBJ[k]['site'] == site else f'../{SUBJ[k]["site"]}/'
-        ls = [(u, j, sid, t) for u in units[k] for j, (sid, t) in enumerate(units[k][u]['secs'], 1) if status(k, sid) == 'skip']
-        sk.append(f'<h4 class="pl-ov-w">{SUBJ[k]["icon"]} {SUBJ[k]["name"]} <span>({len(ls)} סעיפים · {prio(k)[1]} מבחנים נבדקו)</span></h4><ul class="pl-focus pl-skl">'
-                  + ''.join(f'<li><a href="{b}#{sid}">{u}.{j} {bdi(t)}</a></li>' for u, j, sid, t in ls) + '</ul>')
-    sk.append('</details>'); h.insert(4, ''.join(sk))
     SCH = [None]
     for i, day in enumerate(DAYS):
         SCH[0] = schedule(i, units, items, tests, days)
@@ -1240,7 +1221,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261227L"
+THEME_V = "20261227M"
 
 
 def theme(page):

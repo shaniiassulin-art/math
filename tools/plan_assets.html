@@ -248,7 +248,7 @@
   .sx-r{ font-size:.88rem; line-height:1.6; color:#4A5A6C; }
   .sx-like{ width:fit-content; max-width:100%; padding:4px 10px; border-radius:8px; background:#FFE9DE; color:#9A3412; } .sx-like a{ color:#9A3412!important; font-weight:700; }
   .sx-fs{ display:inline-block; margin:2px 0; padding:2px 10px; min-height:32px; border:1px solid #D9B23C; border-radius:6px; background:#fff; color:#6B4A00; font:inherit; font-weight:700; text-align:start; cursor:pointer; }
-  .pl-qc-ex::after{ content:'🎓'; font-size:.72em; margin-inline-start:3px; }
+  .pl-qc-ex::after{ content:'🎓'; font-size:.72em; margin-inline-start:3px; } .pl-qc-hot::after{ content:'🔥'; font-size:.72em; margin-inline-start:3px; } .pl-qc-hot.pl-qc-ex::after{ content:'🔥🎓'; letter-spacing:1px; }
   .pr-row{ display:inline-block; margin:4px 0 8px; padding:3px 12px; border-radius:100px; font-size:.85rem; font-weight:800; }
   .pr-d{ display:block; width:fit-content; max-width:100%; border-radius:10px; } .pr-d summary{ min-height:32px; line-height:32px; cursor:pointer; } .pr-d ul{ margin:4px 0 8px; padding:0 20px 0 0; font-weight:600; line-height:1.9; }
   .pr-0{ background:#EEF3F8; } .pr-b{ background:#EEF3F8; border-radius:10px; } .pr-s{ background:#F1F2F4; border-radius:10px; }
@@ -416,12 +416,19 @@
   body.am #plan{ --t1:#1F2A3A; --t2:#56616F; --ln:#E3E8EE; }
   #plan .pl-cal{ border:0 !important; padding:0; background:none; margin:8px 0 20px; } #plan .pl-cd-dots{ display:none; } #plan .pl-cd{ min-height:52px; }
   #plan .pl-top{ display:grid; gap:12px; margin:0 0 16px; } #plan .pl-prog{ margin:0; padding:0; border:0 !important; background:none !important; box-shadow:none !important; } #plan .pl-prog-h{ margin:0 0 6px; } #plan .pl-prog-h .pl-pc{ font-weight:500; color:var(--t2); } #plan .pl-pn{ display:none; }
-  #plan .pl-kit{ margin:0 0 4px; border-block:1px solid var(--ln); } #plan .pl-kit > summary{ min-height:48px; display:flex; align-items:center; gap:8px; font-weight:600; color:var(--t1); cursor:pointer; list-style:none; } #plan .pl-kit > summary::-webkit-details-marker{ display:none; }
-  #plan .pl-kit > summary small{ font-size:.85rem; font-weight:400; color:var(--t2); }
-  #plan .pl-kit > summary::after{ content:""; width:8px; height:8px; margin-inline-start:auto; margin-inline-end:6px; border:solid var(--t2); border-width:0 2px 2px 0; transform:rotate(45deg); } #plan .pl-kit[open] > summary::after{ transform:rotate(-135deg); }
-  #plan .pl-kit-b{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap:8px; padding:4px 0 12px; }
-  #plan .pl-kit-b button{ width:100%; min-height:44px; margin:0; padding:8px 14px; justify-content:flex-start; text-align:start; border:1px solid var(--ln) !important; border-radius:8px !important; background:#fff !important; color:var(--t1) !important; font-size:.95rem; font-weight:500 !important; line-height:1.4; }
-  #plan .pl-kit .pl-intro-d{ margin:0; border-top:1px solid var(--ln); } #plan .pl-kit .pl-intro-d > summary{ font-weight:500; color:var(--t1); }
+  #plan .pl-kit{ margin:4px 0 8px; border:1px solid var(--ln); border-radius:14px; background:#fff; } #plan .pl-kit > summary{ min-height:52px; display:flex; align-items:center; padding:0 16px; font-weight:600; color:var(--t1); cursor:pointer; list-style:none; } #plan .pl-kit > summary::-webkit-details-marker{ display:none; }
+  #plan .pl-kit > summary small{ margin-inline-start:10px; font-size:.85rem; font-weight:400; color:var(--t2); }
+  #plan .pl-kit > summary::after{ content:""; width:8px; height:8px; margin-inline-start:auto; margin-inline-end:4px; border:solid var(--t2); border-width:0 2px 2px 0; transform:rotate(45deg); } #plan .pl-kit[open] > summary::after{ transform:rotate(-135deg); }
+  #plan .pl-kit-b{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap:10px; padding:4px 16px 16px; }
+  #plan .pl-tile{ position:relative; display:grid; align-content:start; gap:4px; padding:14px; border-radius:12px; background:rgb(244 247 251); transition:background .15s; } #plan .pl-tile:hover{ background:rgb(233 240 248); } #plan .pl-tile:focus-within{ box-shadow:0 0 0 2px #2B4C78; }
+  #plan .pl-tile svg{ width:22px; height:22px; margin:0 0 4px; fill:none; stroke:#2B4C78; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  #plan .pl-tile button{ all:unset; cursor:pointer; font-family:inherit; font-size:1rem; font-weight:600; line-height:1.4; color:var(--t1); } #plan .pl-tile button::after{ content:""; position:absolute; inset:0; border-radius:12px; } #plan .pl-tile small{ font-size:.86rem; line-height:1.5; color:var(--t2); }
+  #plan .pl-help{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap:20px 32px; margin:0 16px; padding:18px 0 20px; border-top:1px solid var(--ln); } #plan .pl-help h4{ margin:0 0 12px; font-size:1rem; font-weight:600; color:var(--t1); }
+  #plan .pl-key, #plan .pl-steps{ margin:0; padding:0; list-style:none; display:grid; gap:12px; } #plan .pl-key li{ display:grid; grid-template-columns:28px 1fr; gap:12px; align-items:start; } #plan .pl-key span{ font-size:.92rem; line-height:1.55; color:var(--t2); } #plan .pl-key b{ display:block; font-size:.97rem; font-weight:600; color:var(--t1); }
+  #plan .pl-k{ position:relative; width:24px; height:24px; margin-top:2px; border-radius:6px; } #plan .pl-k.ok{ background:rgb(47 125 84); } #plan .pl-k.bad{ background:rgb(139 58 62); } #plan .pl-k.opt{ background:rgb(217 169 56); }
+  #plan .pl-k.ok::after, #plan .pl-k.opt::after{ content:""; position:absolute; left:8.5px; top:4px; width:5px; height:10px; border:solid #fff; border-width:0 2.4px 2.4px 0; transform:rotate(45deg); } #plan .pl-k.opt::after{ border-color:rgb(38 48 63); } #plan .pl-k.bad::before, #plan .pl-k.bad::after{ content:""; position:absolute; left:5px; top:10.8px; width:14px; height:2.4px; background:#fff; transform:rotate(45deg); } #plan .pl-k.bad::after{ transform:rotate(-45deg); }
+  #plan .pl-ke{ font-style:normal; font-size:1.2rem; line-height:1.4; text-align:center; width:24px; }
+  #plan .pl-steps{ counter-reset:s; } #plan .pl-steps li{ counter-increment:s; display:grid; grid-template-columns:28px 1fr; gap:12px; font-size:.95rem; line-height:1.6; color:var(--t1); } #plan .pl-steps li::before{ content:counter(s); width:26px; height:26px; border-radius:50%; background:rgb(233 240 248); color:#2B4C78; font-size:.85rem; font-weight:600; display:grid; place-items:center; }
   #plan .pl-tools{ flex-wrap:nowrap; gap:8px; padding:8px 0; } #plan .pl-tools > .pl-btn, #plan .pl-tools > .pl-chip{ min-height:44px; padding:0 14px; border:1px solid var(--ln) !important; border-radius:8px !important; background:#fff !important; color:var(--t1) !important; font-weight:600 !important; font-size:.95rem; white-space:nowrap; }
   #plan .pl-tools .pl-saved{ order:9; margin-inline-start:auto; font-size:.82rem; font-weight:500; white-space:nowrap; }
   #plan .pl-dh{ flex-wrap:wrap; gap:2px 10px; padding:16px 16px 4px; border:0 !important; } #plan .pl-dn, #plan .pl-dd{ font-size:1.25rem; font-weight:700; color:var(--t1); } #plan .pl-dt{ margin-right:auto; font-size:.95rem; font-weight:500 !important; color:var(--t2) !important; }
@@ -626,7 +633,7 @@
     secItems.forEach(function(li){
       var a = li.querySelector('.pl-sec-b > a'), m = document.createElement('div'), add = function(txt){ var s = document.createElement('span'); s.textContent = txt; m.appendChild(s); }; m.className = 'pl-meta';
       var st = a.querySelector('.pl-st-t'), hot = a.querySelector('.pl-sec-hot'), fs = a.querySelector('.pl-fs'), nv = li.querySelector('.pl-never');
-      if(st) m.appendChild(st); if(hot){ add(hot.title); hot.remove(); } if(nv) m.appendChild(nv); if(fs){ add('דף נוסחאות'); fs.remove(); } a.after(m);
+      if(st) m.appendChild(st); if(hot) hot.remove(); if(nv) m.appendChild(nv); if(fs){ add('דף נוסחאות'); fs.remove(); } a.after(m);
     });
   })();
   // שורת הסימון בכל סעיף, מבחן ושיעורי בית: "לא בוצע, להעביר" (עובר ליום הלמידה הבא), וברשות "להעביר ליום אחר"
@@ -662,9 +669,10 @@
     ctlPaint(li, fin, g);
     // שאלת רשות בתוך סעיף חובה: וי צהוב עד שפותרים (ואז ירוק). אם הסעיף עבר ליום אחר - היא נשארת ביום המקורי ולא עוברת איתו
     var back = !g && !li.dataset.nv && li.querySelector('.pl-qd.opt') && [].filter.call(sec.querySelectorAll('li.pl-gsec'), function(x){ return x.dataset.id === li.dataset.id; })[0];
+    var first = !g || [].filter.call(sec.querySelectorAll('li.pl-gsec'), function(x){ return x.dataset.id === li.dataset.id; })[0] === li;      // עבר יותר מפעם אחת: הרשות מופיעה רק ביום הראשון
     [].forEach.call(li.querySelectorAll('.pl-qd.opt'), function(w){
       var b = w.querySelector('input'), v = done[b.dataset.q], on = g ? typeof v === 'string' && v <= here : !!v;
-      w.classList.toggle('no', !on); w.hidden = !!back && (!v || (typeof v === 'string' && v < here)); if(g) b.disabled = false;
+      w.classList.toggle('no', !on); w.hidden = !first ? v !== here : !!back && (!v || (typeof v === 'string' && v < here)); if(g) b.disabled = false;
     });
     var row = li.querySelector('.pl-qrow'); if(row) row.hidden = !row.querySelector('.pl-qd:not([hidden]), .pl-qx');
   }
@@ -1014,8 +1022,14 @@
   setTimeout(function(){
     var bar = sec.querySelector('.pl-tools'), d = document.createElement('details'), box = document.createElement('div'); if(!bar) return;
     d.className = 'pl-kit'; d.innerHTML = '<summary>כלים והסברים <small></small></summary>'; box.className = 'pl-kit-b'; d.appendChild(box);
-    [].slice.call(bar.querySelectorAll('button')).concat([].slice.call(sec.querySelectorAll('.pl-extra button'))).forEach(function(b){ if(b.id !== 'plToday'){ b.textContent = b.textContent.replace(/^[^א-ת]+/, ''); box.appendChild(b); } });
-    [].forEach.call(sec.querySelectorAll(':scope > .pl-intro-d'), function(x){ d.appendChild(x); });
+    // כל כלי = אריח קטן: ציור, שם, ומה הוא עושה. השם עצמו נשאר טקסט הכפתור (חלק מהכפתורים מעדכנים אותו)
+    var I = {plPush: ['M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6', 'לשקלל מחדש', 'מחלק מה שלא הספקת על הימים הבאים'], plLearned: ['M4 12l5 5L20 6', 'מה כבר למדתי', 'לסמן נושאים שסיימת קודם'],
+      plCal: ['M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', 'להוסיף ליומן', 'קובץ עם כל הימים ליומן שלך'], plBackup: ['M12 4v11M7 10l5 5 5-5M5 20h14', 'גיבוי לקובץ', 'לשמור את הסימונים בצד'], sync: ['M7 7h11l-3-3M17 17H6l3 3', 'סנכרון', 'אותם סימונים בכל המכשירים']};
+    [].slice.call(bar.querySelectorAll('button')).concat([].slice.call(sec.querySelectorAll('.pl-extra button'))).forEach(function(b){ if(b.id === 'plToday' || b.id === 'plSave') return;
+      var x = I[b.id] || I.sync, t = document.createElement('div'); t.className = 'pl-tile'; b.className = 'pl-tb'; if(I[b.id]) b.textContent = x[1]; else b.textContent = b.textContent.replace(/^[^א-ת]+/, '');
+      t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + x[0] + '"/></svg><small>' + x[2] + '</small>'; t.insertBefore(b, t.lastChild); box.appendChild(t); });
+    var sv = document.getElementById('plSave'); if(sv) sv.hidden = true;      // נשמר לבד אחרי כל סימון
+    var hp = sec.querySelector(':scope > .pl-help'); if(hp) d.appendChild(hp);
     bar.before(d); var ex = sec.querySelector('.pl-extra'); if(ex) ex.hidden = true;
     var pn = document.getElementById('plSavePanel'); if(pn) d.after(pn);
   }, 0);
@@ -1891,9 +1905,63 @@
       if(window.temml && !/[\u0590-\u05FF]/.test(tex.replace(/\\text\s*\{[^{}]*\}/g, ''))) try { return window.temml.renderToString(tex, {displayMode: block, throwOnError: true, trust: false}).replace(/^<math[^>]*>/, '<math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"' + (block ? ' displaystyle="true"' : '') + '>'); } catch(e){}
       return '<span class="xa-m" dir="ltr">' + esc(untex(tex)) + '</span>';
     }
+    // ---------- גרפים בתשובה של Gemini: הוא כותב רק תיאור (```graph {...}```), והאתר מצייר. הביטויים מחושבים במפענח קטן, בלי להריץ קוד ----------
+    function mathFn(src){
+      var s = String(src).replace(/\s+/g, '').replace(/−/g, '-').replace(/·|\*\*/g, function(m){ return m === '**' ? '^' : '*'; }).replace(/π/g, 'pi'), i = 0;
+      var FN = {sin: Math.sin, cos: Math.cos, tan: Math.tan, tg: Math.tan, arctan: Math.atan, atan: Math.atan, arcsin: Math.asin, arccos: Math.acos, ln: Math.log, log: Math.log, log2: Math.log2, log10: Math.log10, exp: Math.exp, sqrt: Math.sqrt, cbrt: Math.cbrt, abs: Math.abs, floor: Math.floor, sign: Math.sign};
+      function bad(){ throw new Error('expr'); }
+      function sum(){ var a = mul(); while(s[i] === '+' || s[i] === '-') a = bin(s[i++], a, mul()); return a; }
+      function bin(o, a, b){ return o === '+' ? function(x){ return a(x) + b(x); } : o === '-' ? function(x){ return a(x) - b(x); } : o === '*' ? function(x){ return a(x) * b(x); } : o === '/' ? function(x){ return a(x) / b(x); }
+        : function(x){ var p = a(x), q = b(x); if(p < 0 && q % 1){ var n = Math.round(1 / q); if(Math.abs(1 / q - n) < 1e-9 && n % 2) return -Math.pow(-p, q); } return Math.pow(p, q); }; }
+      function mul(){ var a = una(); for(;;){ if(s[i] === '*' || s[i] === '/') a = bin(s[i++], a, una()); else if(i < s.length && /[a-z0-9.(|]/i.test(s[i]) && !(s[i] === '|' && inAbs)) a = bin('*', a, una()); else return a; } }
+      function una(){ if(s[i] === '-'){ i++; var a = una(); return function(x){ return -a(x); }; } if(s[i] === '+'){ i++; return una(); } return pow(); }
+      function pow(){ var a = atom(); if(s[i] === '^'){ i++; return bin('^', a, una()); } return a; }
+      var inAbs = 0;
+      function atom(){ var m, r;
+        if(s[i] === '('){ i++; var o = inAbs; inAbs = 0; r = sum(); inAbs = o; if(s[i++] !== ')') bad(); return r; }
+        if(s[i] === '|'){ i++; inAbs++; r = sum(); inAbs--; if(s[i++] !== '|') bad(); return function(x){ return Math.abs(r(x)); }; }
+        if((m = /^\d+(\.\d+)?|^\.\d+/.exec(s.slice(i)))){ i += m[0].length; var v = +m[0]; return function(){ return v; }; }
+        if((m = /^[a-z]+\d*/i.exec(s.slice(i)))){ var w = m[0]; 
+          for(var k in FN) if(w === k && s[i + k.length] === '('){ i += k.length; r = atom(); return (function(f){ return function(x){ return f(r(x)); }; })(FN[k]); }
+          if(w.slice(0, 2) === 'pi'){ i += 2; return function(){ return Math.PI; }; } if(w[0] === 'e'){ i++; return function(){ return Math.E; }; } if(/^[xtnu]/.test(w)){ i++; return function(x){ return x; }; } }
+        bad(); }
+      var f = sum(); if(i !== s.length) bad(); return f;
+    }
+    function num(v){ var n = typeof v === 'number' ? v : mathFn(v)(0); if(!isFinite(n)) throw new Error('num'); return n; }
+    var CX = ['rgb(47,93,143)', 'rgb(178,106,25)', 'rgb(46,125,84)', 'rgb(110,86,160)'];
+    function graph(src){
+      var d = JSON.parse(src), W = 340, H = 230, P = 26, o = [], lb = [], T = function(x, y, t, a, c, it){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + (a || 'middle') + '" fill="' + (c || 'rgb(31,42,58)') + '" font-size="13" paint-order="stroke" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"' + (it ? ' font-style="italic"' : '') + ' font-family="Assistant,Arial,sans-serif">' + esc(String(t).replace(/\$/g, '').slice(0, 26)) + '</text>'; };
+      var cap = d.cap ? '<figcaption>' + ltr(untex(String(d.cap)).slice(0, 260)) + '</figcaption>' : '';
+      if(d.signs){      // טבלת סימנים על ציר
+        var n = d.signs.length, st = (W - 2 * P) / n; H = 92; o.push('<line x1="14" y1="54" x2="' + (W - 14) + '" y2="54" stroke="rgb(31,42,58)" stroke-width="1.5"/>');
+        d.signs.forEach(function(s, i){ var plus = /\+/.test(s); o.push('<circle cx="' + (P + st * (i + .5)) + '" cy="30" r="12" fill="' + (plus ? 'rgb(228,241,233)' : 'rgb(248,231,231)') + '"/>' + T(P + st * (i + .5), 35, plus ? '+' : '−', 'middle', plus ? CX[2] : 'rgb(160,50,55)')); if(i) o.push('<line x1="' + (P + st * i) + '" y1="48" x2="' + (P + st * i) + '" y2="60" stroke="rgb(31,42,58)" stroke-width="1.5"/>' + T(P + st * i, 78, (d.at || [])[i - 1] || '')); });
+        return '<figure class="xa-g"><svg viewBox="0 0 ' + W + ' ' + H + '" direction="ltr" role="img" aria-label="טבלת סימנים">' + o.join('') + '</svg>' + cap + '</figure>'; }
+      var x0 = num(d.x[0]), x1 = num(d.x[1]), F = (d.f || []).slice(0, 4).map(function(c, i){ return {g: mathFn(c.e), a: c.from == null ? x0 : num(c.from), b: c.to == null ? x1 : num(c.to), t: c.t, c: CX[i]}; }), y0, y1;
+      if(!(x1 > x0)) throw new Error('x');
+      if(d.y){ y0 = num(d.y[0]); y1 = num(d.y[1]); }
+      else { var V = []; F.forEach(function(c){ for(var k = 0; k <= 200; k++){ var v = c.g(c.a + (c.b - c.a) * k / 200); if(isFinite(v)) V.push(v); } }); V.sort(function(a, b){ return a - b; }); y0 = V[Math.floor(V.length * .03)]; y1 = V[Math.floor(V.length * .97)]; (d.points || []).concat(d.vectors || []).forEach(function(p){ y0 = Math.min(y0 == null ? 0 : y0, num(p.y)); y1 = Math.max(y1 == null ? 0 : y1, num(p.y)); }); var mg = (y1 - y0) * .18 || 1; y0 -= mg; y1 += mg * 1.8; }
+      if(!(y1 > y0)) throw new Error('y');
+      if(x0 > 0 && x0 < (x1 - x0)) x0 = -(x1 - x0) * .06; if(y0 > 0) y0 = -(y1 - y0) * .1; if(y1 < 0) y1 = -(y0) * .1;
+      var X = function(x){ return P + (x - x0) / (x1 - x0) * (W - 2 * P); }, Y = function(y){ return P + (y1 - y) / (y1 - y0) * (H - 2 * P); }, id = 'g' + (graph.n = (graph.n || 0) + 1), ox = Math.max(x0, Math.min(x1, 0)), ink = 'rgb(31,42,58)';
+      o.push('<defs><clipPath id="' + id + '"><rect x="' + P + '" y="' + P + '" width="' + (W - 2 * P) + '" height="' + (H - 2 * P) + '"/></clipPath><marker id="' + id + 'a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="' + ink + '"/></marker><marker id="' + id + 'v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="' + CX[0] + '"/></marker></defs>');
+      var L = function(a, b, c, e, st, w, m){ o.push('<line x1="' + X(a).toFixed(1) + '" y1="' + Y(b).toFixed(1) + '" x2="' + X(c).toFixed(1) + '" y2="' + Y(e).toFixed(1) + '" stroke="' + st + '" stroke-width="' + w + '"' + (m || '') + '/>'); };
+      if(d.area){ var A = mathFn(d.area.e), a = num(d.area.from), b = num(d.area.to), pt = ['M' + X(a) + ',' + Y(0)]; for(var k = 0; k <= 120; k++){ var xx = a + (b - a) * k / 120, v = A(xx); if(isFinite(v)) pt.push('L' + X(xx).toFixed(1) + ',' + Y(Math.max(y0, Math.min(y1, v))).toFixed(1)); } o.push('<path d="' + pt.join(' ') + ' L' + X(b) + ',' + Y(0) + 'Z" fill="' + CX[0] + '" fill-opacity=".16"/>'); }
+      L(x0, 0, x1, 0, ink, 1.4, ' marker-end="url(#' + id + 'a)"'); L(ox, y0, ox, y1, ink, 1.4, ' marker-end="url(#' + id + 'a)"'); o.push(T(W - P - 2, Y(0) + 17, d.xl || 'x', 'end', ink, 1)); o.push(T(X(ox) + 9, P + 8, d.yl || 'y', 'start', ink, 1));
+      (d.h || []).forEach(function(h){ var y = num(h.y == null ? h : h.y); L(x0, y, x1, y, CX[1], 1.5, ' stroke-dasharray="5 4"'); if(h.t) lb.push(T(P + 4, Y(y) - 7, h.t, 'start', CX[1])); });
+      (d.v || []).forEach(function(h){ var x = num(h.x == null ? h : h.x); L(x, y0, x, y1, 'rgb(120,132,148)', 1.3, ' stroke-dasharray="5 4"'); if(h.t) lb.push(T(X(x) + 5, Y(0) + 17, h.t, 'start')); });
+      F.forEach(function(c){ var p = [], prev = null, N = 700, R = y1 - y0; for(var k = 0; k <= N; k++){ var x = c.a + (c.b - c.a) * k / N, v = c.g(x), ok = isFinite(v); if(ok && prev !== null && Math.abs(v - prev) > 3 * R && v * prev < 0) ok = false; if(!ok){ prev = null; continue; } p.push((prev === null ? 'M' : 'L') + X(x).toFixed(1) + ',' + Y(Math.max(y0 - R, Math.min(y1 + R, v))).toFixed(1)); prev = v; }
+        o.push('<path d="' + p.join(' ') + '" fill="none" stroke="' + c.c + '" stroke-width="2.3" stroke-linejoin="round" clip-path="url(#' + id + ')"/>'); });
+      (d.vectors || []).forEach(function(p){ var x = num(p.x), y = num(p.y); L(0, 0, x, y, CX[0], 2.2, ' marker-end="url(#' + id + 'v)"'); if(p.t) o.push(T(X(x) + 8, Y(y) - 6, p.t, 'start', CX[0])); });
+      (d.points || []).forEach(function(p){ var x = num(p.x), y = num(p.y); o.push('<circle cx="' + X(x).toFixed(1) + '" cy="' + Y(y).toFixed(1) + '" r="4.8" fill="' + (p.open ? '#fff' : CX[1]) + '" stroke="' + CX[1] + '" stroke-width="2"/>'); if(p.t) lb.push(T(X(x) + 9, Y(y) - 9, p.t, 'start')); });
+      var lg = F.length > 1 && F.some(function(c){ return c.t; }) ? '<div class="xa-gl">' + F.map(function(c){ return '<span><i style="background:' + c.c + '"></i><bdi dir="ltr">' + esc(untex(c.t || '')) + '</bdi></span>'; }).join('') + '</div>' : '';
+      return '<figure class="xa-g"><svg viewBox="0 0 ' + W + ' ' + H + '" direction="ltr" role="img" aria-label="גרף">' + o.join('') + lb.join('') + '</svg>' + lg + cap + '</figure>';
+    }
     function fmt(t, part){
+      var GV = [];
+      t = t.replace(/[\uE000-\uF8FF]/g, '').replace(/```\s*graph\s*([\s\S]*?)```/g, function(m, j){ var h = ''; try { h = graph(j.trim()); } catch(e){} GV.push(h); return '\n' + String.fromCharCode(0xF800 + GV.length - 1) + '\n'; });      // תיאור לא תקין - פשוט בלי גרף
+      t = t.replace(/```\s*graph[\s\S]*$/, function(){ GV.push(part ? '<p class="xa-cont">📈 מצייר גרף…</p>' : ''); return '\n' + String.fromCharCode(0xF800 + GV.length - 1) + '\n'; });
       var F = [], put = function(tex, block){ if(F.length > 6000) return tex; F.push([tex, block]); return String.fromCharCode(0xE000 + F.length - 1); };
-      t = t.replace(/\r/g, '').replace(/[\uE000-\uF8FF]/g, '').replace(/```[a-z]*\n?/g, '');
+      t = t.replace(/\r/g, '').replace(/```[a-z]*\n?/g, '');
       t = t.replace(/\\\[([\s\S]*?)\\\]/g, '$$$$$1$$$$').replace(/\\\(([\s\S]*?)\\\)/g, '$$$1$$');
       t = t.replace(/\$\$([\s\S]+?)\$\$/g, function(m, x){ return '\n' + put(x, true) + '\n'; }).replace(/\$([^$\n]+?)\$/g, function(m, x){ return put(x, false); });
       if(part){ var o = t.search(/\$|\\\[|\\\(/); if(o >= 0) t = t.slice(0, o); }      // נוסחה שעוד נכתבת - מחכים שתסתיים
@@ -1903,6 +1971,7 @@
       lines.forEach(function(raw){
         var l = raw.trim(), num, bul, head;
         if(!l || /^[-*_]{3,}$/.test(l) || /^[.,:;]$/.test(l)){ flush(); return; }
+        if(/^[\uF800-\uF8FF]$/.test(l)){ flush(); out.push(GV[l.charCodeAt(0) - 0xF800] || ''); return; }
         if(FO.test(l.replace(/\*\*/g, ''))){ flush(); out.push('<div class="xa-eq" dir="ltr">' + math(l.replace(/\*\*|[\s.,:;]+$/g, ''), true) + '</div>'); return; }
         head = /^#+\s+/.test(l) || /^\*\*[^*]+\*\*:?$/.test(l); l = l.replace(/^#+\s*/, '');
         num = /^\*{0,2}(\d{1,2})[.)]\*{0,2}\s+(.*)$/.exec(l); bul = /^[*\-•]\s+(.*)$/.exec(l); if(num) l = num[2]; else if(bul) l = bul[1];
@@ -1926,7 +1995,11 @@
       + 'תשובה קצרה וממוקדת (עד כ-200 מילים, אלא אם נשאלה שאלת המשך שמחייבת יותר). ')
       + 'כתיבת מתמטיקה: כל ביטוי מתמטי, גם קצר כמו $x$ או $f(x)$, ב-LaTeX בין סימני דולר. בתוך משפט $...$ וקצר בלבד. כל חישוב, משוואה או דוגמה - בשורה נפרדת לגמרי בין $$...$$, ורק צעד אחד בכל שורה כזאת (לא שרשרת ארוכה של שוויונות, אלא כמה שורות $$...$$ זו אחר זו, עם כמה מילים בעברית ביניהן). '
       + 'שברים תמיד עם \\frac, שורשים עם \\sqrt, חזקות עם ^{ }, גבולות עם \\lim_{ }, אינטגרלים עם \\int, מטריצות עם \\begin{bmatrix} ומערכות עם \\begin{cases}. בלי מילים בעברית בתוך הנוסחאות. '
-      + 'מבנה: משפט פתיחה קצר, אחריו השלבים ממוספרים (1. 2. 3.) כשכל שלב מתחיל בשורה חדשה, ואם יש דוגמה - שורה נפרדת **דוגמה** ומתחתיה החישוב. מותר להדגיש מילים בודדות ב-**כך**.'; };
+      + 'מבנה: משפט פתיחה קצר, אחריו השלבים ממוספרים (1. 2. 3.) כשכל שלב מתחיל בשורה חדשה, ואם יש דוגמה - שורה נפרדת **דוגמה** ומתחתיה החישוב. מותר להדגיש מילים בודדות ב-**כך**. '
+      + 'ציור: כשהקטע עוסק בגבול, רציפות, נגזרת, משיק, קיצון, אסימפטוטה, שטח, אי-שוויון, ערך מוחלט, מספר מרוכב במישור או וקטורים - הוסיפי ציור אחד במקום שבו הוא עוזר להבין (או כשמבקשים). כשציור לא מוסיף, אל תוסיפי. האתר מצייר לבד מתוך תיאור, בדיוק בצורה הזאת, בשורות משלו:\n'
+      + '```graph\n{"x":[-6,6],"y":[-1,2],"f":[{"e":"sin(x)/x","from":-6,"to":6,"t":"f"}],"points":[{"x":0,"y":1,"open":true,"t":"1"}],"h":[{"y":0,"t":""}],"v":[{"x":2,"t":"2"}],"area":{"e":"x^2","from":0,"to":1},"vectors":[{"x":3,"y":2,"t":"z"}],"cap":"משפט קצר בעברית שמסביר מה רואים"}\n```\n'
+      + 'חובה רק x, וכל השאר רק אם צריך. e הוא ביטוי ב-x עם + - * / ^ וסוגריים, והפונקציות sin cos tan arctan ln exp sqrt abs, והמספרים pi ו-e. פונקציה מפוצלת = כמה איברים ב-f עם from ו-to. open:true = עיגול ריק (הפונקציה לא מוגדרת שם). הנקודות והערכים חייבים להיות מחושבים נכון. '
+      + 'לטבלת סימנים: ```graph\n{"signs":["-","+","-"],"at":["0","2"],"cap":"..."}\n```. בלי LaTeX ובלי סימני דולר בתוך התיאור, ואל תזכירי בטקסט את התיאור עצמו.'; };
     function send(){
       var key = ''; try { key = localStorage.getItem('mathGeminiKey_v1') || ''; } catch(e){}
       if(!key){

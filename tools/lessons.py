@@ -90,6 +90,7 @@ def lesson(key, d, qid, qg=(), dia=''):
     h += '<div class="ls-p ls-q"><div class="ls-bh">שאלת דוגמה, נפתור אותה יחד</div>' + lines(d['q']) + '</div>'
     for n, (t, ls, bx) in enumerate(d['steps'], 1):
         h += f'<div class="ls-p ls-s"><div class="ls-st"><span class="ls-n">{n}</span><b>{mt(t)}</b></div>{lines(ls, n)}{"".join(box(b) for b in bx)}</div>'
+    if SITE_C[0] and 'L:' + key in S.SG.S: h += '<div class="ls-p">' + S.SG.html('L:' + key, mt) + '</div>'
     if d.get('more'): h += '<div class="ls-p">' + box(('know', 'עוד דברים שכדאי להכיר', d['more'])) + '</div>'
     h += '<div class="ls-p ls-go"><div class="ls-bh">עכשיו השאלה שלך</div>' + lines(d['go']) + f'<a class="ls-a" href="#{qid}">לשאלה ↓</a></div></div>'
     return R.fix_cols(R.fix_bars(h)) + '<!--/ls-->\n'
@@ -106,8 +107,11 @@ def dia_of(seg, at):
 def strip(page): return RE.sub('', page).replace('<div class="qg" hidden>', '<div class="qg">')
 
 
+SITE_C = [False]
+
+
 def inject(k, page):
-    D = load(k)
+    D = load(k); SITE_C[0] = k == 'C'
     for key, d in D.items():
         sid = re.match(r'ex\d+-s\d+', key)[0]
         a = page.index(f'<h3 class="q" id="{sid}"'); z = re.compile(r'<h3 class="q" id="|</section>').search(page, a + 10).start()

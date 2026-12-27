@@ -169,6 +169,7 @@ def special_line(x):
     x = x.strip()
     if x.startswith('svg:'):
         return DIA.diagram(x[4:].strip())
+    if x.startswith('sg:'): return SG.html(x[3:].strip())
     if x.startswith('cap:'):
         return f'<div class="dia-src">{mathify(x[4:])}</div>'
     if x.startswith('img:'):                  # גרף מקובץ הפתרון הרשמי: שם קובץ¦כותרת¦הערה
@@ -241,6 +242,7 @@ def tips_block(items):
 
 _os = importlib.util.spec_from_file_location('official_graphs', os.path.join(HERE, 'samples', 'official_graphs.py'))
 OG = importlib.util.module_from_spec(_os); _os.loader.exec_module(OG)     # הגרפים מקובצי הפתרון הרשמיים
+import sol_graphs as SG   # noqa: E402  הגרף בסוף הפתרון
 import qgloss, qindex   # noqa: E402  📖 מה הכוונה: הסבר קצר לכל סימון ומושג שמופיע בשאלה
 import sample_src   # noqa: E402  איזה תרגיל, שאלה וסעיף + קישור לקובץ
 FULL = {'calculus-1': 'full_c', 'algebra-solutions': 'full_a'}
@@ -315,6 +317,7 @@ def render_one(sid, d, tips=(), num=None):
     allsteps = [(t, list(ls)) for t, ls in d['steps']]
     for si, dname in OG.dia(SITE[0], sid, d.get('dia', [])):          # drawings with axes, added at the end of a step
         allsteps[si][1].append(dname)
+    if SITE[0] == 'calculus-1' and sid in SG.S: allsteps[-1][1].append('sg:' + sid)      # הגרף של הפונקציה, בסוף הפתרון
     for n, (title, lines) in enumerate(allsteps, 1):
         title = re.sub(r'^שלב \d+( במצגת)?\s*[:\-]\s*', '', title)   # the step number is already on the green chip
         body = f'<div class="sol-title">{mathify(title)}</div>' + tips_block(where.get((n - 1, -1)))
@@ -1092,6 +1095,7 @@ DET, ANS = {}, {}
 
 def put_detail(site, page):
     """התוכן המפורק נכנס רק בסוף, באותו עיצוב של ההסברים שלפני השאלות (lessons.lines), בלי הפיצול האוטומטי של שורות"""
+    page = re.sub(r'<!--sg:([\w:-]+)-->', lambda m: SG.html(m[1], mathify), page)
     if not any(s == site for s, _ in DET): return page
     import lessons
     for s, x in DET:      # התשובה הסופית של שאלה מפורקת: משפט רגיל, בלי לפצל נוסחאות לשורות (הפיצול ערבב את הסדר)
