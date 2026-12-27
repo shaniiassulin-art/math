@@ -116,6 +116,7 @@ def status(k, sid):
 def opt_reason(k, sid, x):
     """למה השאלה לא חובה. בנושא שחוזר במבחנים כל שאלות התרגול חובה (בקשת הסטודנטית, 23.12)"""
     if status(k, sid) == 'skip': return 'הנושא הזה לא הופיע באף מבחן עבר, ולכן השאלה לא חובה ולא נכנסת לקובץ היומי. אפשר לפתור אותה אם יש זמן.'
+    if like_txt(k, x)[0]: return None      # דומה מאוד לשאלה ממבחן = תמיד חובה (אישרה, 27.12)
     return None if prio_tier(k, sid) else PF.reason(k, x)
 
 
