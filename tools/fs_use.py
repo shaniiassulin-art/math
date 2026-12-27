@@ -8,6 +8,7 @@ import re
 _DM = r'A\in M_{n}(IR)'
 CAT = {'A': {
   't_sum': (1, '1. מטריצה משוחלפת', r'$(A+B)^{t}=A^{t}+B^{t}$', 'transp'), 't_lam': (1, '1. מטריצה משוחלפת', r'$(\lambda A)^{t}=\lambda A^{t}$', 'transp'), 't_prod': (1, '1. מטריצה משוחלפת', r'$(AB)^{t}=B^{t}A^{t}$', 'transp'),
+  'tr_def': (1, '2. עקבה של מטריצה ריבועית', r'$Tr(A)=a_{1,1}+a_{2,2}+a_{3,3}+\dots+a_{n,n}$', 'trace'), 'tr_lam': (1, '2. עקבה של מטריצה ריבועית', r'$tr(\lambda A)=\lambda\,tr(A)$', 'trace'),
   'tr_sum': (1, '2. עקבה של מטריצה ריבועית', r'$tr(A+B)=tr(A)+tr(B)$', 'trace'), 'tr_t': (1, '2. עקבה של מטריצה ריבועית', r'$tr(A^{t})=tr(A)$', 'trace'), 'tr_ab': (1, '2. עקבה של מטריצה ריבועית', r'$tr(AB)=tr(BA)$', 'trace'),
   'inv_prod': (1, '3. מטריצה ריבועית הפיכה', r'$(AB)^{-1}=B^{-1}A^{-1}$', 'inv'), 'inv_lam': (1, '3. מטריצה ריבועית הפיכה', r'$(\lambda A)^{-1}=\frac{1}{\lambda}A^{-1}$', 'inv'), 'inv_t': (1, '3. מטריצה ריבועית הפיכה', r'$(A^{t})^{-1}=(A^{-1})^{t}$', 'inv'),
   'inv_row': (1, '3. מטריצה ריבועית הפיכה - משפט', rf'${_DM}$ הפיכה אם ורק אם $A$ שקולת שורה למטריצת היחידה $I_{{n}}$', 'inv_row'),
@@ -16,6 +17,7 @@ CAT = {'A': {
   'det_t': (1, '4. דטרמיננטה של מטריצה ריבועית', r'$\det(A^{t})=\det(A)$', 'det'), 'det_inv': (1, '4. דטרמיננטה של מטריצה ריבועית', r'$\det(A^{-1})=\frac{1}{\det(A)}$', 'det'),
   'det_thm': (1, '4. דטרמיננטה של מטריצה ריבועית - משפט', rf'${_DM}$: $A$ הפיכה אם ורק אם $\det(A)\neq 0$', 'det_inv'),
   'rank_def': (1, '5. דרגה של מטריצה', r'$rank(A)=\dim(Col(A))=\dim(Row(A))$', 'rank'), 'rank_reg': (1, '5. דרגה של מטריצה, טענה 2', r'$A$ רגולרית אם ורק אם $rank(A)=n$', 'rank'),
+  'rank_row': (1, '5. דרגה של מטריצה, טענה 1', r'אם $A,B\in M_{n,p}(IR)$ שקולות שורות אז $rank(A)=rank(B)$', 'rank'), 'rank_prod': (1, '5. דרגה של מטריצה, טענה 3', r'$rank(AB)\le\min(rank(A),rank(B))$', 'rank'),
   'null': (1, '5. דרגה של מטריצה - משפט', r'$n=\dim(Null(A))+rank(A)$', 'null'), 'map_dim': (2, '12. העתקה לינארית, טענה 2', r'$\dim E=\dim(\ker T)+\dim(Im\,T)$', 'map_dim'),
   'conj_sum': (1, '7. מספר המרוכב הצמוד', r'$\overline{z_{1}+z_{2}}=\overline{z_{1}}+\overline{z_{2}}$', 'conj'), 'conj_prod': (1, '7. מספר המרוכב הצמוד', r'$\overline{z_{1}\cdot z_{2}}=\overline{z_{1}}\cdot\overline{z_{2}}$', 'conj'),
   'conj_quot': (1, '7. מספר המרוכב הצמוד', r'$$\overline{z_{1}\cdot z_{2}}=\overline{z_{1}}\cdot\overline{z_{2}}$$ (בדף כתוב הכלל למכפלה, והוא נכון גם למנה)', 'conj'),
@@ -61,6 +63,10 @@ CAT = {'A': {
   'tg': (2, 'VIII. נוסחאות טריגונומטריות', r'$\mathrm{tg}\,\alpha=\frac{\sin\alpha}{\cos\alpha}$', 't_tan'), 'cot': (2, 'VIII. נוסחאות טריגונומטריות', r'$\cot\alpha=\frac{\cos\alpha}{\sin\alpha}$', 't_tan'),
   'cmc': (2, 'VIII. נוסחאות טריגונומטריות', r'$\cos\alpha-\cos\beta=-2\sin\left(\frac{\alpha+\beta}{2}\right)\sin\left(\frac{\alpha-\beta}{2}\right)$', 't_sum'),
   'a90': (3, 'VIII. ערכים של זוויות מיוחדות', r'$\sin 0=0=\cos\left(\frac{\pi}{2}\right)$', 'angles'),
+  'a0': (3, 'VIII. ערכים של זוויות מיוחדות', r'$\sin\left(\frac{\pi}{2}\right)=1=\cos 0$', 'angles'), 'a45': (3, 'VIII. ערכים של זוויות מיוחדות', r'$\mathrm{tg}\left(\frac{\pi}{4}\right)=1$', 'angles'), 'a45s': (3, 'VIII. ערכים של זוויות מיוחדות', r'$\sin\left(\frac{\pi}{4}\right)=\frac{\sqrt{2}}{2}=\cos\left(\frac{\pi}{4}\right)$', 'angles'),
+  'd_pow': (3, 'IX. נגזרות של פונקציות אלמנטריות', r"$(x^{n})'=nx^{n-1},\quad (x^{\alpha})'=\alpha x^{\alpha-1}$", 'dtab'), 'd_e': (3, 'IX. נגזרות של פונקציות אלמנטריות', r"$(e^{x})'=e^{x}$", 'dtab'), 'd_ln': (3, 'IX. נגזרות של פונקציות אלמנטריות', r"$(\ln|x|)'=\frac{1}{x}$", 'dtab'), 'd_sin': (3, 'IX. נגזרות של פונקציות אלמנטריות', r"$(\sin x)'=\cos x$", 'dtab'),
+  'd_cos': (3, 'IX. נגזרות של פונקציות אלמנטריות', r"$(\cos x)'=-\sin x$", 'dtab'), 'd_tan': (3, 'IX. נגזרות של פונקציות אלמנטריות', r"$(\mathrm{tg}\,x)'=\frac{1}{\cos^{2}x}$", 'dtab'), 'd_asin': (3, 'IX. נגזרות של פונקציות אלמנטריות', r"$(\arcsin x)'=\frac{1}{\sqrt{1-x^{2}}}$", 'dtab'),
+  'i_cos': (3, 'IX. אינטגרלים של פונקציות אלמנטריות', r'$\int\cos x\,dx=\sin x+C$', 'itab'), 'i_tan': (3, 'IX. אינטגרלים של פונקציות אלמנטריות', r'$\int\frac{dx}{\cos^{2}x}=\mathrm{tg}\,x+C$', 'itab'),
   'd_atan': (3, 'IX. נגזרות של פונקציות אלמנטריות', r"$(\mathrm{arctg}\,x)'=\frac{1}{1+x^{2}}$", 'dtab'), 'd_a': (3, 'IX. נגזרות של פונקציות אלמנטריות', r"$(a^{x})'=a^{x}\ln a$", 'dtab'), 'd_acos': (3, 'IX. נגזרות של פונקציות אלמנטריות', r"$(\arccos x)'=\frac{-1}{\sqrt{1-x^{2}}}$", 'dtab'),
   'i_pow': (3, 'IX. אינטגרלים של פונקציות אלמנטריות', r'$$\int x^{\alpha}\,dx=\frac{x^{\alpha+1}}{\alpha+1}+C$$ $(\alpha\neq -1)$', 'itab'), 'i_ln': (3, 'IX. אינטגרלים של פונקציות אלמנטריות', r'$\int\frac{dx}{x}=\ln|x|+C$', 'itab'), 'i_e': (3, 'IX. אינטגרלים של פונקציות אלמנטריות', r'$\int e^{x}\,dx=e^{x}+C$', 'itab'),
   'i_sin': (3, 'IX. אינטגרלים של פונקציות אלמנטריות', r'$\int\sin x\,dx=-\cos x+C$', 'itab'), 'i_atan': (3, 'IX. אינטגרלים של פונקציות אלמנטריות', r'$\int\frac{dx}{a^{2}+x^{2}}=\frac{1}{a}\mathrm{arctg}\frac{x}{a}+C$', 'iarctan'),
@@ -126,6 +132,8 @@ def _full():
 _full()
 assert all(j in CAT['C' if g == 'C' else 'A'] for g, o in OV.items() for v in o.values() for j in v.split())
 BASE_FS = None
+import fs_map  # noqa: E402
+MAP = {'C': fs_map.parse(fs_map.C, CAT['C']), 'S': fs_map.parse(fs_map.A, CAT['A'])}      # שאלות החובה: קודם לכל דבר אחר
 GRP = {'algebra-solutions': 'S', 'algebra-theory': 'T', 'calculus-1': 'C'}
 _cache = {}
 
@@ -135,7 +143,15 @@ def _flat(e):
     return re.sub(r'\s+', ' ', plan._lin(e)).strip()
 
 
+def uses(site, x, i):
+    """[(מזהה, תת-שלב, מה מציבים)] לשלב i (מ-0), או None אם השאלה לא ב-fs_map"""
+    q = MAP.get(GRP[site], {}).get(x)
+    return None if q is None else q.get(i + 1, [])
+
+
 def step_ids(site, x, i, st):
+    u = uses(site, x, i)
+    if u is not None: return [j for j, _, _ in u]
     if st.select_one('.ls-d'):      # פתרון מפורק לתתי שלבים: הנוסחאות שהשלב משתמש בהן נקבעו לפני הפירוק (lessons/fs_base.json), כי הנוסח החדש מזכיר גם נוסחאות אחרות
         global BASE_FS
         if BASE_FS is None:
@@ -179,15 +195,21 @@ def name_html(k, j):
     return F._inl(CAT[k][j][1].replace('\\\\', '\\'))
 
 
-def item(k, j):
+def item(k, j, note=''):
+    import fs_explain as F
     p, name, t, ex = CAT[k][j]
     nm = name_html(k, j)
-    return (f'<div class="fs-use-i" data-fs-id="{j}"><div class="fs-use-n">{nm}</div><div class="fs-use-f">{text_html(t)}</div>' + (f'<button type="button" class="fx-btn" data-fx="k:{ex}" aria-expanded="false">💡 הסבר הנוסחה</button>' if ex else '') + '</div>')
+    return (f'<div class="fs-use-i" data-fs-id="{j}"><div class="fs-use-n">{nm}</div><div class="fs-use-f">{text_html(t)}</div>' + (f'<div class="fs-use-w"><b>כאן:</b> {F._inl(note)}</div>' if note else '') + (f'<button type="button" class="fx-btn" data-fx="k:{ex}" aria-expanded="false">💡 הסבר הנוסחה</button>' if ex else '') + '</div>')
 
 
-def block(site, x, i, ids):
+def block(site, x, i, ids, notes=()):
     g = GRP[site]; k = 'C' if g == 'C' else 'A'
     p = CAT[k][ids[0]][0]
     return ('<!--fu--><div class="fs-use"><div class="fs-use-h">📄 <b>בשלב הזה משתמשים ב' + ('נוסחה' if len(ids) == 1 else 'נוסחאות') + ' מדף הנוסחאות:</b></div>'
-            + ''.join(item(k, j) for j in ids)
+            + ''.join(item(k, j, dict(notes).get(j, '')) for j in ids)
             + f'<a class="fs-use-a" href="files/formulas.pdf#page={p}" target="_blank" rel="noopener">לדף הנוסחאות, עמ׳ {p} ↗</a></div><!--/fu-->')
+
+
+def F_inl(t):
+    import fs_explain as F
+    return F._inl(t)

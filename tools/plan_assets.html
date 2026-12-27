@@ -1582,12 +1582,12 @@
     var fsBase = new URL(base || './', location.href).href.split('#')[0];
     var sum = sol.reduce(function(a, x){ return a + x[1] + (x[3] ? 5 : 0); }, 0);
     sol.forEach(function(x, i){
-      var fs = (x[2] || []).map(function(f){ return FM[f]; }).filter(Boolean), fh = fs.reduce(function(a, f){ return a + f.im.h * D.k + 34; }, 0);
+      var nt = x[4] || {}, fs = (x[2] || []).map(function(f){ return FM[f] && {im: FM[f].im, ex: FM[f].ex, nt: nt[f] && MathPdf.textImg(wrapLines('כאן: ' + nt[f], 24, true, '#7A5200'))}; }).filter(Boolean), fh = fs.reduce(function(a, f){ return a + (f.im.h + (f.nt ? f.nt.h : 0)) * D.k + 34; }, 0);
       var im2 = MathPdf.textImg(wrapLines((i + 1) + '. ' + x[0], 25, true, '#1F2A47')), h = x[3] ? 200 : x[1] * LN, last = i === sol.length - 1;
       if(!D.fits(im2.h * D.k + fh + Math.min(h, last ? h : 3 * LN) + 8 + (last ? 58 : 0))) D.page();   // השלב האחרון נשאר יחד עם התשובה
       D.put(im2, 2);
       // הנוסחה עצמה, בתוך השלב שמשתמש בה. בקובץ PDF אין כפתור שנפתח ונסגר, ולכן ההסבר הוא קישור לאתר
-      fs.forEach(function(f){ D.put(f.im, 3); if(f.ex) D.link([['💡 הסבר הנוסחה - לחיצה פותחת אותו באתר', 22, true, '#1E3A5F']], fsBase + '#fx:' + f.ex, 6); });
+      fs.forEach(function(f){ D.put(f.im, 3); if(f.nt) D.put(f.nt, 2); if(f.ex) D.link([['💡 הסבר הנוסחה - לחיצה פותחת אותו באתר', 22, true, '#1E3A5F']], fsBase + '#fx:' + f.ex, 6); });
       if(x[3]) D.axes(180); var nl = x[3] ? Math.min(x[1], 2) : x[1]; if(nl) D.lines(nl * LN); else if(!x[3]) D.gap(8);
     });
     if(!sum) D.lines(4 * LN);

@@ -286,9 +286,6 @@ body.am .rail-tip #amTipBody p{ margin:0; }
   body.am .sidebar{ position:fixed!important; top:0!important; right:0; height:100dvh!important; width:min(88vw,360px)!important; z-index:80; padding:16px 14px 40px!important; }
   body.am .sidebar-close{ display:inline-grid!important; place-items:center; float:left; width:44px!important; height:44px!important; border-radius:50%!important; background:#2A3A52!important; color:#fff!important; margin-bottom:10px; }
   body.am .am-course-pick{ clear:both; }
-  body.am .sidebar .search-box{ position:static!important; margin:0 0 14px!important; padding:0!important; background:none!important; }
-  body.am .sidebar .search-box input[type=search]{ height:46px!important; background:#2A3A52!important; border:1px solid #3A4B63!important; border-radius:10px!important; color:#fff!important; font-size:16px!important; }
-  body.am .sidebar .search-box input[type=search]::placeholder{ color:#A9B6C7!important; }
   body.am .sidebar .search-status{ color:#C2CCD9!important; }
   body.am .toc a{ min-height:42px; }
   body.am .drawer-backdrop{ background:rgba(16,24,40,.45)!important; z-index:75!important; }
@@ -681,6 +678,7 @@ body.am .fs-use-h{ color:#6B4A00; }
 body.am .fs-use-i{ margin:8px 0 0; } body.am .fs-use-i + .fs-use-i{ padding-top:10px; border-top:1px solid #EBD9A0; }
 body.am .fs-use-n{ font-size:.92rem; color:#5B4A1E; }
 body.am .fs-use-f{ margin:2px 0 8px; font-size:1.08rem; line-height:2; } body.am .fs-use-f math{ margin-inline:.12em; } body.am .fs-use-m{ padding:4px 0; direction:ltr; text-align:center; }
+body.am .fs-use-w{ margin:0 0 10px; line-height:1.8; } body.am .fs-use-w b{ color:#6B4A00; }
 body.am .fs-use .fx-btn{ margin:0; min-height:44px; } body.am .fs-use .fx{ margin:10px 0 4px; }
 body.am .fs-use-a{ display:inline-flex; align-items:center; min-height:44px; margin-top:4px; color:#6B4A00; font-weight:700; }
 @media (max-width:640px){ body.am .fs-use{ padding:10px; } body.am .fs-use .fx{ padding:12px 10px; } }
@@ -710,3 +708,10 @@ body.am .fq-row em{ font-style:normal; line-height:36px; font-size:.86rem; color
 /* כל סעיף בנוסח השאלה בשורה חדשה, עם רווח קטן */
 .sample-q .tline + br{ display:none; }
 .sample-q .tline + br + .tline{ margin-top:8px; }
+
+/* החיפוש בתפריט הצד, בכל הרוחבים: על הרקע הכהה, בלי מלבן לבן מסביב */
+body.am .sidebar .search-box{ position:static!important; margin:0 0 14px!important; padding:0!important; background:none!important; }
+body.am .sidebar .search-box input[type=search]{ height:46px!important; background:#2A3A52!important; border:1px solid #3A4B63!important; border-radius:10px!important; color:#fff!important; font-size:16px!important; }
+body.am .sidebar .search-box input[type=search]::placeholder{ color:#A9B6C7!important; }
+body.am .sidebar .search-box input[type=search]:focus{ border-color:#8FB0D9!important; box-shadow:0 0 0 3px rgb(143 176 217 / .3)!important; }
+body.am .sidebar .search-status:not(:empty){ margin-top:8px; color:#C9D3E0; }

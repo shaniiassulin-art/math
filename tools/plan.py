@@ -625,7 +625,7 @@ _SPOIL = re.compile(r'^(?:\(?([א-ו])\)?\s*[-–:.]\s*)?((?:לא )?נכון\b.*
 def write_space(k, st, q, xid='', n=0):
     """[כותרת השלב, כמה שורות לכתוב בו, מה ממנו בדף הנוסחאות, האם לשרטט] - לפי מה שבאמת כתוב בפתרון של השלב.
     שורת חישוב = שורה; הסבר במילים בלי חישוב = בלי שורות (קוראים, לא כותבים), חוץ מהוכחות."""
-    from bs4 import NavigableString   # noqa: F401
+    from bs4 import BeautifulSoup
     flat = lambda e: re.sub(r'\s+', ' ', _lin(e)).strip()
     t = st.select_one('.sol-title'); body = st.select_one('.sol-body') or st
     proof = bool(re.search('הוכיחו|הראו|הפריכו|נמקו', q))
@@ -644,7 +644,8 @@ def write_space(k, st, q, xid='', n=0):
     title = flat(t) if t else ''
     m = _SPOIL.match(title)
     if m: title = f'סעיף {m.group(1)}: בודקים ומנמקים' if m.group(1) else 'בודקים ומנמקים'
-    return [title, min(5 if det else 9, int(-(-w // 1)) or int(det)), labels, int(bool(body.select_one('svg')) and bool(re.search('שרטט|סקיצ|ציירו', q)))]
+    return [title, min(5 if det else 9, int(-(-w // 1)) or int(det)), labels, int(bool(body.select_one('svg')) and bool(re.search('שרטט|סקיצ|ציירו', q))),
+            {j: flat(BeautifulSoup(fs_use.F_inl(w), 'html.parser')) for j, _, w in fs_use.uses(SUBJ[k]['site'], xid, n) or [] if w}]
 
 
 def steps_of(k, sid):
@@ -1239,7 +1240,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261227I"
+THEME_V = "20261227J"
 
 
 def theme(page):

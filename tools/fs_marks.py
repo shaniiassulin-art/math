@@ -103,8 +103,12 @@ def _solution(site, x, h):
             ids = fs_use.step_ids(site, x, i, BeautifulSoup(st, 'html.parser').select_one('.sol-step'))
             if ids:
                 st = _EL.sub(lambda m: re.sub(r'class="([^"]*)"', r'class="\1 in-fs"', m.group(0), count=1) if find(k, _flat(m.group(0))) and not m.group(0).startswith('<span class="tline') else m.group(0), st)
-                st, n = re.subn(r'(<div class="sol-title">.*?</div>)', lambda q: q.group(1) + fs_use.block(site, x, i, ids), st, count=1, flags=re.S)
-                assert n, (site, x, i)
+                us = fs_use.uses(site, x, i) or [(j, 0, '') for j in ids]
+                for sb in dict.fromkeys(u[1] for u in us):      # מתחת לכותרת השלב, או מתחת לכותרת של תת-השלב שמשתמש בנוסחה
+                    a = r'(<div class="sol-title">.*?</div>)' if not sb else rf'(<div class="ls-sub"><span class="ls-sn">{i + 1}\.{sb}</span>.*?</div>)'
+                    g = [u for u in us if u[1] == sb]
+                    st, n = re.subn(a, lambda q: q.group(1) + fs_use.block(site, x, i, [u[0] for u in g], [(u[0], u[2]) for u in g]), st, count=1, flags=re.S)
+                    assert n, (site, x, i, sb)
         out.append(st)
     return ''.join(out)
 
