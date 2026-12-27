@@ -105,6 +105,31 @@ function amPlanAll(Ls, ts, done, dates, today, cut, snap){
   open.forEach(function(t){ var l = learnt(t); if(l > day[t.id]) day[t.id] = l; });
   both.tests = day; return both;
 }
+// שאלה שהציון האחרון שלה במבחן פחות מ-70 חוזרת במבחן יומי של אותו קורס, 3 ימים אחרי ההגשה או במבחן הראשון שאחרי זה (עד 4 חוזרות במבחן, השאר במבחן שאחריו).
+// T = {מבחן: {subj, kind, items}}. kind: daily / exam (מבחן מלא, לא מוסיפים לו) / back (מבחן יומי בסוף הלוח, רק משאלות שחזרו) / old (מבחן טעויות ישן שהוגש).
+// מחזיר {מבחן: [{id, from: תאריך הטעות}]}. במבחן שכבר הוגש - מה שהיה בו בפועל, מעבר לשאלות הקבועות שלו.
+function amBack(T, res, today){
+  var GAP = 3, CAP = 4, FROM = '2026-12-28', out = {}, last = {}, known = {};
+  var iso = function(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  Object.keys(T).forEach(function(k){ T[k].items.forEach(function(id){ known[T[k].subj + id] = 1; }); });
+  Object.keys(res).filter(function(k){ return res[k] && res[k].items && /^\d{4}-\d\d-\d\d-[CA]/.test(k); }).sort(function(a, b){ return res[a].at - res[b].at; }).forEach(function(k){
+    var r = res[k], c = k[11];
+    Object.keys(r.items).forEach(function(id){ if(known[c + id]) last[c + id] = {id: id, c: c, s: r.items[id].s, at: r.at}; });
+    var more = (r.order || Object.keys(r.items)).filter(function(id){ return known[c + id] && T[k] && T[k].items.indexOf(id) < 0; });
+    if(more.length) out[k] = more.map(function(id){ return {id: id, from: ''}; }); });
+  var eff = function(k){ var d = k.slice(0, 10); return d < today ? today : d; };
+  Object.keys(last).map(function(x){ return last[x]; }).filter(function(x){ return x.s < 70; }).sort(function(a, b){ return a.at - b.at || (a.id < b.id ? -1 : 1); }).forEach(function(x){
+    var d = new Date(x.at), day = iso(d), due = iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + GAP, 12)); if(due < FROM) due = FROM;
+    var c = Object.keys(T).filter(function(k){ return T[k].subj === x.c && !res[k] && (T[k].kind === 'daily' || T[k].kind === 'back'); })
+      .sort(function(a, b){ var p = eff(a), q = eff(b); return p < q ? -1 : p > q ? 1 : a < b ? 1 : -1; });
+    if(c.some(function(k){ return T[k].items.indexOf(x.id) >= 0; })) return;
+    var to = c.filter(function(k){ return eff(k) >= due && (T[k].kind === 'back' || (out[k] || []).length < CAP); })[0]
+      || c.filter(function(k){ return eff(k) > day && eff(k) >= FROM; }).pop(); if(!to) return;
+    (out[to] = out[to] || []).push({id: x.id, from: day}); });
+  return out;
+}
+function amBackMin(t, back, mc){ return !t || t.kind === 'old' ? 0 : (back || []).reduce(function(a, x){ return a + (mc(x.id) ? 4 : 15); }, 0); }
+function amBackTxt(n, only){ return n === 1 ? (only ? 'שאלה אחת שחזרה ממבחן קודם' : 'ועוד שאלה אחת שחזרה') : (only ? '' : 'ועוד ') + n + ' שאלות שחזרו' + (only ? ' ממבחנים קודמים' : ''); }
 // המפתח של הסימון "לא בוצע, להעביר": C-move-<סעיף>, ובמבחן / שיעורי בית mv:<מזהה>
 function amMoveKey(id){ return /-sec-/.test(id) ? id.replace('-sec-', '-move-') : 'mv:' + id; }
 // הזמן של סעיף שחלק משאלות החובה בו כבר נפתרו

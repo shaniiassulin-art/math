@@ -130,10 +130,10 @@
   .today-key{ margin:12px 0 0; padding:10px 12px; border-radius:10px; background:#FCF1F1; color:var(--rust); font-weight:700; font-size:.92rem; }
   .today-key a, .today-late a{ color:inherit; }
 </style>
-  <link rel="stylesheet" href="redesign.css?v=20261227B">
-  <link rel="stylesheet" href="site-fixes.css?v=20261227B">
-  <link rel="stylesheet" href="layout.css?v=20261227B">
-  <script src="sync.js?v=20261227B" defer></script>
+  <link rel="stylesheet" href="redesign.css?v=20261227C">
+  <link rel="stylesheet" href="site-fixes.css?v=20261227C">
+  <link rel="stylesheet" href="layout.css?v=20261227C">
+  <script src="sync.js?v=20261227C" defer></script>
 </head>
 <body class="am am-hub">
 <!-- hub:topbar:start -->
@@ -368,6 +368,31 @@ function amPlanAll(Ls, ts, done, dates, today, cut, snap){
   open.forEach(function(t){ var l = learnt(t); if(l > day[t.id]) day[t.id] = l; });
   both.tests = day; return both;
 }
+// שאלה שהציון האחרון שלה במבחן פחות מ-70 חוזרת במבחן יומי של אותו קורס, 3 ימים אחרי ההגשה או במבחן הראשון שאחרי זה (עד 4 חוזרות במבחן, השאר במבחן שאחריו).
+// T = {מבחן: {subj, kind, items}}. kind: daily / exam (מבחן מלא, לא מוסיפים לו) / back (מבחן יומי בסוף הלוח, רק משאלות שחזרו) / old (מבחן טעויות ישן שהוגש).
+// מחזיר {מבחן: [{id, from: תאריך הטעות}]}. במבחן שכבר הוגש - מה שהיה בו בפועל, מעבר לשאלות הקבועות שלו.
+function amBack(T, res, today){
+  var GAP = 3, CAP = 4, FROM = '2026-12-28', out = {}, last = {}, known = {};
+  var iso = function(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  Object.keys(T).forEach(function(k){ T[k].items.forEach(function(id){ known[T[k].subj + id] = 1; }); });
+  Object.keys(res).filter(function(k){ return res[k] && res[k].items && /^\d{4}-\d\d-\d\d-[CA]/.test(k); }).sort(function(a, b){ return res[a].at - res[b].at; }).forEach(function(k){
+    var r = res[k], c = k[11];
+    Object.keys(r.items).forEach(function(id){ if(known[c + id]) last[c + id] = {id: id, c: c, s: r.items[id].s, at: r.at}; });
+    var more = (r.order || Object.keys(r.items)).filter(function(id){ return known[c + id] && T[k] && T[k].items.indexOf(id) < 0; });
+    if(more.length) out[k] = more.map(function(id){ return {id: id, from: ''}; }); });
+  var eff = function(k){ var d = k.slice(0, 10); return d < today ? today : d; };
+  Object.keys(last).map(function(x){ return last[x]; }).filter(function(x){ return x.s < 70; }).sort(function(a, b){ return a.at - b.at || (a.id < b.id ? -1 : 1); }).forEach(function(x){
+    var d = new Date(x.at), day = iso(d), due = iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + GAP, 12)); if(due < FROM) due = FROM;
+    var c = Object.keys(T).filter(function(k){ return T[k].subj === x.c && !res[k] && (T[k].kind === 'daily' || T[k].kind === 'back'); })
+      .sort(function(a, b){ var p = eff(a), q = eff(b); return p < q ? -1 : p > q ? 1 : a < b ? 1 : -1; });
+    if(c.some(function(k){ return T[k].items.indexOf(x.id) >= 0; })) return;
+    var to = c.filter(function(k){ return eff(k) >= due && (T[k].kind === 'back' || (out[k] || []).length < CAP); })[0]
+      || c.filter(function(k){ return eff(k) > day && eff(k) >= FROM; }).pop(); if(!to) return;
+    (out[to] = out[to] || []).push({id: x.id, from: day}); });
+  return out;
+}
+function amBackMin(t, back, mc){ return !t || t.kind === 'old' ? 0 : (back || []).reduce(function(a, x){ return a + (mc(x.id) ? 4 : 15); }, 0); }
+function amBackTxt(n, only){ return n === 1 ? (only ? 'שאלה אחת שחזרה ממבחן קודם' : 'ועוד שאלה אחת שחזרה') : (only ? '' : 'ועוד ') + n + ' שאלות שחזרו' + (only ? ' ממבחנים קודמים' : ''); }
 // המפתח של הסימון "לא בוצע, להעביר": C-move-<סעיף>, ובמבחן / שיעורי בית mv:<מזהה>
 function amMoveKey(id){ return /-sec-/.test(id) ? id.replace('-sec-', '-move-') : 'mv:' + id; }
 // הזמן של סעיף שחלק משאלות החובה בו כבר נפתרו
@@ -423,20 +448,26 @@ function amTestAfter(need, ids, done, nv){
     if(load('studyPlan_v2:pushed', '') === today){ var t1 = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1); cut = t1.getFullYear() + '-' + pad(t1.getMonth() + 1) + '-' + pad(t1.getDate()); }
     // מבחן שלא נעשה בזמן עובר ליום הלמידה הבא - כמו בלוח עצמו
     var dates = days.map(function(d){ return d.date; });
-    var empty = function(t){ return !res[t.id] && /טעויות/.test(t.t) && !Object.keys(res).some(function(x){ return x[11] === t.id[11] && x.slice(0, 10) <= t.id.slice(0, 10) && Object.keys(res[x].items || {}).some(function(i){ return res[x].items[i].s < 70; }); }); };   // מבחן טעויות בלי טעויות
+    // שאלות שחזרו ממבחנים קודמים (amBack): נכנסות למבחן היומי, ומבחן בלי שאלות לא מוצג
+    var T = {}, MC = {}; (P.mc || []).forEach(function(i){ MC[i] = 1; });
+    days.forEach(function(d){ ['C', 'A'].forEach(function(k){ d[k].tasks.forEach(function(t){ if(t.test) T[t.id] = {subj: k, kind: t.kind, items: t.items}; }); }); });
+    var back = amBack(T, res, today);
+    days.forEach(function(d){ ['C', 'A'].forEach(function(k){ d[k].tasks = d[k].tasks.filter(function(t){
+      if(!t.test) return true; var b = back[t.id] || []; if(!t.items.length && !b.length && !res[t.id]) return false;
+      t.m += amBackMin(T[t.id], b, function(i){ return MC[i]; }); if(b.length) t.sub = t.items.length ? t.sub + ' · ' + amBackTxt(b.length) : amBackTxt(b.length, true); return true; }); }); });
     var both = {tests: {}}, testDay = function(t){ return both.tests[t.id] || t.id.slice(0, 10); };
     var taskDay = function(t){ return t.test ? testDay(t) : t.secs ? t.id.slice(0, 10) : amTaskDay(t.id, done[t.id], done[amMoveKey(t.id)], dates, cut); };
     // אותו חישוב כמו בלוח: כל הימים מסתיימים בערך באותה שעה
     var Ls = {}, ts = [];
     ['C', 'A'].forEach(function(k){ days.forEach(function(d){ d[k].tasks.forEach(function(t){
       if(t.secs){ (Ls[k] = Ls[k] || []).push({date: d.date, secs: t.secs}); return; }
-      if(t.m) ts.push({id: t.id, m: t.m, test: t.test, need: t.need, r: t.test && res[t.id], empty: t.test && empty(t)}); }); }); });
+      if(t.m) ts.push({id: t.id, m: t.m, test: t.test, need: t.need, r: t.test && res[t.id]}); }); }); });
     both = amPlanAll(Ls, ts, done, dates, today, cut, load('studyPlan_v2:days', {}));
     ['C', 'A'].forEach(function(k){
       var site = P.sites[k], tot = 0, ok = 0;
       days.forEach(function(d){ d[k].tasks.forEach(function(t){
         if(t.secs){ t.secs.forEach(function(x){ if(x.nv) return; tot++; if(done[x.id]) ok++; }); return; }   // סעיפים שלא הספקת מתחלקים מחדש בלוח, ולכן הם לא באיחור
-        tot++; var y = isDone(t); if(y) ok++; else if(t.test ? !empty(t) && testDay(t) < today : taskDay(t) < today) late++; }); });
+        tot++; var y = isDone(t); if(y) ok++; else if(t.test ? testDay(t) < today : taskDay(t) < today) late++; }); });
       var pc = tot ? Math.round(100 * ok / tot) : 0;
       var L = [], info = {};
       days.forEach(function(d){ d[k].tasks.forEach(function(t){ if(t.secs){ L.push({date: d.date, secs: t.secs}); t.secs.forEach(function(x){ info[x.id] = x; }); } }); });
