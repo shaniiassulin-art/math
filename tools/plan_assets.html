@@ -26,9 +26,8 @@
   .pl-qd.on a.pl-qc{ background:#EFF6F1 !important; color:#24533F !important; text-decoration:line-through; }
   .pl-qprog{ font-size:.78rem; font-weight:700; color:#34745B; margin-inline-start:4px; }
   li.pl-sec.pl-partial .pl-sec-b > a::after{ content:' · בתהליך'; font-size:.78rem; font-weight:700; color:#A66A18; margin-inline-start:6px; }
-  .pl-qd.opt{ border-style:dashed; }
-  /* צבע אחד לכל מצב: בוצע ירוק, לא בוצע אדום, רשות כתום. אותם צבעים בסימון, בשם הסעיף ובשאלות */
-  .plan-section{ --ok:rgb(34,139,78); --ok-bg:rgb(219,243,227); --ok-t:rgb(20,90,48); --bad:rgb(200,40,32); --bad-bg:rgb(253,226,223); --bad-t:rgb(150,26,20); --no:rgb(240,140,20); --no-bg:rgb(255,249,222); --no-t:rgb(92,70,0); }
+  /* צבע אחד לכל מצב: בוצע ירוק, לא בוצע אדום, רשות צהוב. אותם צבעים בסימון, בשם הסעיף ובשאלות */
+  .plan-section{ --ok:rgb(34,139,78); --ok-bg:rgb(219,243,227); --ok-t:rgb(20,90,48); --bad:rgb(200,40,32); --bad-bg:rgb(253,226,223); --bad-t:rgb(150,26,20); --no:rgb(245,196,0); --no-bg:rgb(255,249,222); --no-t:rgb(92,70,0); }
   .pl-ctl{ display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
   .pl-ctl[hidden], .pl-no-q[hidden], .pl-qd[hidden]{ display:none !important; }
   .pl-x{ display:inline-flex; align-items:center; gap:8px; min-height:36px; padding:0 10px; border:1px solid #CBD3DD; border-radius:8px; background:#fff; color:#33404F; font-size:.88rem; font-weight:600; line-height:1.3; cursor:pointer; }
@@ -45,19 +44,18 @@
   .plan-section .pl-x:has([data-x="no"]) > input:not(:checked), .plan-section .pl-no-q > input:not(:checked){ border-color:#A9B3BF; }
   .plan-section .pl-x.on:has([data-x="no"]){ background:rgb(255,249,222); border-color:transparent; color:var(--no-t); }
   .plan-section .pl-cb input, .plan-section .pl-qd > input{ accent-color:var(--ok); }
-  .pl-qd.opt{ border-style:solid; }
   .pl-no-q{ display:inline-flex; align-items:center; min-height:32px; padding:0 8px 0 10px; border-right:1px solid #CBD3DD; color:#33404F; font-weight:600; white-space:nowrap; cursor:pointer; }
   .pl-qd .pl-no-q input{ width:18px; height:18px; margin:0 0 0 7px; }
   .plan-section .pl-qd.on, .plan-section .pl-qd.on a.pl-qc{ background:var(--ok-bg) !important; border-color:var(--ok) !important; color:var(--ok-t) !important; text-decoration:none; }
   .plan-section .st-bad .pl-qd:not(.on):not(.no), .plan-section .st-bad .pl-qd:not(.on):not(.no) a.pl-qc{ background:var(--bad-bg) !important; border-color:var(--bad) !important; color:var(--bad-t) !important; }
   .plan-section .pl-qd.no, .plan-section .pl-qd.no a.pl-qc, .plan-section .st-no .pl-qd:not(.on), .plan-section .st-no .pl-qd:not(.on) a.pl-qc{ background:var(--no-bg) !important; border-color:rgb(240,222,150) !important; color:var(--no-t) !important; }
-  @media (max-width:389px){ .pl-qrow{ padding-inline-start:0; } .pl-qd .pl-no-q{ padding:0 4px 0 6px; } .pl-qd.opt a.pl-qc{ padding-inline:4px !important; min-width:0 !important; } .pl-qd.opt .pl-why{ margin:0 3px; } }
+  @media (max-width:389px){ .pl-qrow{ padding-inline-start:0; } .pl-qd .pl-no-q{ padding:0 4px 0 6px; } }
   .plan-section .pl-qd.no .pl-no-q{ color:var(--no-t); }
   .plan-section li.st-bad .pl-sec-b > a, .plan-section .pl-gtest.st-bad .pl-t{ color:var(--bad-t); }
   .plan-section li.st-no .pl-sec-b > a{ color:var(--no-t); }
   .plan-section li.st-ok .pl-sec-b > a{ color:var(--ok-t); }
   .st-bad .pl-gtag.pl-gno{ display:none; }
-  /* התיבות עצמן: וי ירוק = בוצע, איקס אדום = לא בוצע, וי כתום = רשות */
+  /* התיבות עצמן: וי ירוק = בוצע, איקס אדום = לא בוצע, וי צהוב = רשות */
   .plan-section :is(.pl-cb, .pl-qd, .pl-x, .pl-no-q) > input[type=checkbox]{ -webkit-appearance:none; appearance:none; box-sizing:border-box; border:1.5px solid #7C8896; border-radius:4px; background:#fff center/86% no-repeat; opacity:1; }
   .plan-section :is(.pl-cb, .pl-qd, .pl-x, .pl-no-q) > input[type=checkbox]:focus-visible{ outline:2px solid #1E3A5F; outline-offset:2px; }
   .plan-section :is(.pl-cb, .pl-qd, .pl-x, .pl-no-q) > input[type=checkbox]:checked{ background-color:var(--ok); border-color:var(--ok); background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E"); }
@@ -67,7 +65,6 @@
   .plan-section .pl-task.done > .pl-st::before{ background:var(--ok); border-color:var(--ok); }
   .pl-gtag.pl-gno{ background:#FBE1DE; color:#8E1F17; }
   .pl-from{ background:#EAF0F7; color:#1E3A5F; }
-  .pl-qd.opt a.pl-qc{ background:#fff !important; color:#4A5462 !important; }
   .pl-why{ display:inline-block; position:relative; vertical-align:middle; margin-inline-start:10px; }
   .pl-qd .pl-why{ margin:0 8px; }
   .pl-qd{ overflow:visible !important; }
@@ -444,18 +441,19 @@
   #plan .pl-meta{ font-size:.88rem; line-height:1.6; color:var(--t2); } #plan .pl-meta > *{ display:inline; margin:0; padding:0; background:none; color:inherit; font-size:inherit; font-weight:400; } #plan .pl-meta > *:not(:last-child)::after{ content:" ·"; } #plan .pl-meta > *{ margin-left:4px; } #plan .st-bad .pl-meta > .pl-gno{ display:none; }
   #plan .pl-qrow{ gap:8px; margin:10px 0 0; padding:0; font-size:.92rem; color:var(--t2); } #plan .pl-qrow > *{ order:1; }
   #plan .pl-qd{ min-height:40px; border:1px solid #D3DAE2; border-radius:8px; background:#fff; } #plan .pl-qd > input{ width:18px; height:18px; margin:0; margin-inline-start:10px; } #plan .pl-qd a.pl-qc{ min-width:34px; min-height:38px; padding:0 8px; background:transparent !important; border:0 !important; color:var(--t1) !important; font-size:.98rem; font-weight:600; }
-  #plan .pl-qd.opt{ order:2; border-color:transparent !important; } #plan .pl-qd.opt > input{ margin-inline-start:0; } #plan .pl-qd.opt a.pl-qc{ font-weight:400; font-size:.92rem; color:var(--t2) !important; }
   #plan .pl-qd .pl-no-q{ min-height:40px; border:0; padding:0; margin-inline-start:8px; background:none; font-size:.92rem; } #plan .pl-qd .pl-no-q > input{ width:18px; height:18px; margin:0; margin-inline-end:8px; }
   #plan .pl-why > summary{ width:24px; height:24px; border:1px solid #C5CDD7; background:#fff; color:var(--t2); font-size:.82rem; } #plan .pl-qx{ order:3; margin:0; font-size:.88rem; color:var(--t2); }
   #plan .pl-ctl{ gap:4px 20px; margin:4px 0 0; } #plan .pl-x{ min-height:36px; padding:0; gap:8px; border:0; background:none; font-size:.92rem; font-weight:400; color:var(--t2); } #plan .pl-x > input{ width:18px; height:18px; } #plan .pl-x.on{ background:none; font-weight:600; color:var(--bad-t); } #plan .pl-x.on:has([data-x="no"]){ background:none; color:var(--no-t); }
   #plan .pl-body > .pl-gtag{ margin:2px 0; padding:0; background:none; font-size:.9rem; font-weight:500; color:var(--t2); }
   #plan .pl-act{ gap:8px; margin-top:10px; } #plan .pl-act .pl-file, #plan .pl-act .pl-test-btn{ min-height:44px; border-radius:8px !important; font-weight:600; }
   #plan .st-bad .pl-meta > :has(+ .pl-gno:last-child)::after{ content:none; }
-  #plan .pl-qrow:not(:has(.pl-qd:not(.opt))) > span:first-child:not(.pl-qd){ display:none; }
   #plan .pl-meta > .pl-st-t{ direction:rtl; unicode-bidi:normal; }
   #plan .pl-secs li.st-bad .pl-sec-b > a{ color:var(--bad-t); } #plan .pl-secs li.st-no .pl-sec-b > a{ color:var(--t1); } #plan .pl-secs li.st-ok .pl-sec-b > a{ color:var(--ok-t); }
-  #plan .pl-qd.opt{ background:none; flex-basis:auto; margin-inline-end:auto; } #plan .pl-qrow:has(.opt)::after{ content:""; order:1; flex-basis:100%; height:0; margin-top:-8px; }
-  #plan .pl-qd.opt.on{ padding-inline:10px 2px; } #plan .pl-qrow[hidden]{ display:none; } #plan .pl-qd.opt.on{ background:var(--ok-bg) !important; } #plan .pl-qd.opt.no{ background:none !important; }
+  /* שאלת רשות: אותו עיצוב כמו כל שאלה, עם "| רשות" ליד המספר */
+  #plan .pl-qrow[hidden]{ display:none; } #plan .pl-qd.opt{ order:2; } #plan .pl-qd.opt .pl-why{ display:none; }
+  #plan .pl-qd.opt.no, #plan .pl-qd.opt.no a.pl-qc{ background:#fff !important; border-color:#D3DAE2 !important; color:var(--t1) !important; }
+  #plan .pl-qd.opt.no a.pl-qc{ background:transparent !important; } #plan .pl-qprog:empty{ display:none; } #plan .pl-qprog{ order:3; }
+  #plan .pl-qd .pl-o{ margin-inline-start:8px; padding-inline-start:8px; border-inline-start:1px solid currentColor; font-size:.88rem; font-weight:500; line-height:1; }
   @media (max-width:389px){ #plan .pl-tools{ gap:8px; } #plan .pl-tools > .pl-btn, #plan .pl-tools > .pl-chip{ padding:0 10px; font-size:.9rem; } }
 </style>
 <script>
@@ -626,7 +624,7 @@
     var c = host.querySelector('.pl-ctl'); if(!c) return;
     var id = c.dataset.id, here = dayOf(host), mv = c.querySelector('[data-x="mv"]'), no = c.querySelector('[data-x="no"]'), by = done[amMoveKey(id)] === here;
     if(ghost && host._auto === undefined) host._auto = !by;
-    var nv = !!host.dataset.nv, sk = nv && !fin && !by && !(ghost && host._auto); if(no) no.checked = sk;      // רשות: כברירת מחדל וי כתום - לא חובה, נשאר ביום הזה ולא עובר
+    var nv = !!host.dataset.nv, sk = nv && !fin && !by && !(ghost && host._auto); if(no) no.checked = sk;      // רשות: כברירת מחדל וי צהוב - לא חובה, נשאר ביום הזה ולא עובר
     mv.checked = !fin && !sk && (by || !!(ghost && host._auto)); mv.disabled = !!(ghost && host._auto && !by);
     var at = '';
     if(ghost && mv.checked){ var real = [].filter.call(sec.querySelectorAll('li.pl-sec, .pl-task[data-id]'), function(x){ return x.dataset.id === id; })[0]; if(real && dayOf(real) !== here) at = ' · הועבר ל-' + ddmm(dayOf(real)); }
@@ -638,7 +636,7 @@
   function skipPaint(li){
     var here = dayOf(li), g = li.classList.contains('pl-gsec'), fin = g ? done[li.dataset.id] === here : !!done[li.dataset.id], s = !!done[skId(li.dataset.id)] && !fin;
     ctlPaint(li, fin, g);
-    // שאלת רשות בתוך סעיף חובה: וי כתום עד שפותרים (ואז ירוק). אם הסעיף עבר ליום אחר - היא נשארת ביום המקורי ולא עוברת איתו
+    // שאלת רשות בתוך סעיף חובה: וי צהוב עד שפותרים (ואז ירוק). אם הסעיף עבר ליום אחר - היא נשארת ביום המקורי ולא עוברת איתו
     var back = !g && !li.dataset.nv && li.querySelector('.pl-qd.opt') && [].filter.call(sec.querySelectorAll('li.pl-gsec'), function(x){ return x.dataset.id === li.dataset.id; })[0];
     [].forEach.call(li.querySelectorAll('.pl-qd.opt'), function(w){
       var b = w.querySelector('input'), v = done[b.dataset.q], on = g ? typeof v === 'string' && v <= here : !!v;
@@ -776,7 +774,7 @@
   });
   // מספור השאלות על המסך = המספור בקובץ היומי (רצף אחד לשני הקורסים)
   function numberDay(day){ var n = 0; [].forEach.call(day.querySelectorAll('li.pl-sec .pl-qc, li.pl-gsec .pl-qc'), function(c){
-    if(c.classList.contains('pl-qc-opt')){ c.textContent = 'רשות: שאלה ' + (c.dataset.n || '') + ' בסעיף'; c.title = 'לא חובה, ולא נכנסת לקובץ היומי. המספר הוא המספר של השאלה בסוף הסעיף במדריך'; return; }
+    if(c.classList.contains('pl-qc-opt')){ c.innerHTML = (c.dataset.n || '') + '<span class="pl-o">רשות</span>'; c.title = 'לא חובה, ולא נכנסת לקובץ היומי. המספר הוא המספר של השאלה בסוף הסעיף במדריך'; return; }
     n++; c.textContent = n; c.title = 'שאלה ' + n + ' בקובץ השאלות של היום'; }); }
   // מה שהופיע בכל יום נשמר, כדי שיום שעבר יישאר בדיוק כמו שהיה
   var SNAP = KEY + ':days', snap = load(SNAP, {});
