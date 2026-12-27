@@ -25,6 +25,15 @@ def load(k):
 mt = S.mathify
 
 
+def kv(rows):
+    """שורות של תווית וערך. כשבערך יש מילים הן תמיד זו לצד זו (הטקסט יכול לרדת שורה), והתווית נשארת בצד ימין גם כשהיא נוסחה"""
+    out = ''
+    for x in rows:
+        k, v = (y.strip() for y in x[2:].split(' | ', 1)) if ' | ' in x else ('', x[2:].strip())
+        out += f'<div class="kv-k">{mt(k)}</div><div class="kv-v heb">{mt(v)}</div>' if k and S._has_heb(v) else S._kv(x)
+    return f'<div class="kv">{out}</div><!--/kv-->'
+
+
 def lines(ls, no=''):
     """no = מספר השלב: פריט שהוא (כותרת, שורות) הוא תת-שלב ממוספר - 2.1, 2.2"""
     out, i, k = '', 0, 0
@@ -36,7 +45,7 @@ def lines(ls, no=''):
         if x.startswith(('= ', '↓ ')):
             j = i
             while j < len(ls) and isinstance(ls[j], str) and ls[j][:2] == x[:2]: j += 1
-            out += S.render_lines(ls[i:j]); i = j; continue
+            out += kv(ls[i:j]) if x[0] == '=' else S.render_lines(ls[i:j]); i = j; continue
         if x.startswith('svg:'): out += S.special_line(x)
         elif x.startswith('$$'): out += '<div class="formula">' + R.mwrap(x[2:-2], True) + '</div>'
         else: out += f'<p>{mt(x)}</p>'

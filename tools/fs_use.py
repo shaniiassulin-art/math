@@ -125,6 +125,7 @@ def _full():
 
 _full()
 assert all(j in CAT['C' if g == 'C' else 'A'] for g, o in OV.items() for v in o.values() for j in v.split())
+BASE_FS = None
 GRP = {'algebra-solutions': 'S', 'algebra-theory': 'T', 'calculus-1': 'C'}
 _cache = {}
 
@@ -135,6 +136,13 @@ def _flat(e):
 
 
 def step_ids(site, x, i, st):
+    if st.select_one('.ls-d'):      # פתרון מפורק לתתי שלבים: הנוסחאות שהשלב משתמש בהן נקבעו לפני הפירוק (lessons/fs_base.json), כי הנוסח החדש מזכיר גם נוסחאות אחרות
+        global BASE_FS
+        if BASE_FS is None:
+            import json, os
+            BASE_FS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lessons', 'fs_base.json'), encoding='utf-8'))
+        v = BASE_FS[GRP[site]].get(f'{x}#{i + 1}')
+        if v is not None: return v.split()
     if st.select_one('.fs-use, .ls-alt'):
         import copy
         st = copy.copy(st); [u.decompose() for u in st.select('.fs-use, .ls-alt')]
