@@ -431,9 +431,9 @@
   #plan .pl-steps{ counter-reset:s; } #plan .pl-steps li{ counter-increment:s; display:grid; grid-template-columns:28px 1fr; gap:12px; font-size:.95rem; line-height:1.6; color:var(--t1); } #plan .pl-steps li::before{ content:counter(s); width:26px; height:26px; border-radius:50%; background:rgb(233 240 248); color:#2B4C78; font-size:.85rem; font-weight:600; display:grid; place-items:center; }
   #plan .pl-tools{ flex-wrap:nowrap; gap:8px; padding:8px 0; } #plan .pl-tools > .pl-btn, #plan .pl-tools > .pl-chip{ min-height:44px; padding:0 14px; border:1px solid var(--ln) !important; border-radius:8px !important; background:#fff !important; color:var(--t1) !important; font-weight:600 !important; font-size:.95rem; white-space:nowrap; }
   #plan .pl-tools .pl-saved{ order:9; margin-inline-start:auto; font-size:.82rem; font-weight:500; white-space:nowrap; }
-  #plan .pl-dh{ flex-wrap:wrap; gap:2px 10px; padding:16px 16px 4px; border:0 !important; } #plan .pl-dn, #plan .pl-dd{ font-size:1.25rem; font-weight:700; color:var(--t1); } #plan .pl-dt{ margin-right:auto; font-size:.95rem; font-weight:500 !important; color:var(--t2) !important; }
+  #plan .pl-dh{ flex-wrap:wrap; gap:2px 10px; padding:16px 16px 4px; border:0 !important; } #plan .pl-dn, #plan .pl-dd{ font-size:1.25rem; font-weight:700; color:var(--t1); } #plan .pl-dh{ align-items:center; } #plan .pl-dt{ margin-inline-start:4px; padding:2px 12px; border-radius:8px; background:#E8EFF7; font-size:1.1rem; font-weight:700 !important; color:#1E3A5F !important; white-space:nowrap; }
   #plan .pl-badge{ flex-basis:100%; margin:0; padding:0; background:none !important; color:var(--t2) !important; font-size:.9rem; font-weight:500; } #plan .pl-day.is-today .pl-badge{ display:none; }
-  #plan .pl-cnt{ display:grid; gap:2px; padding:4px 16px 0; font-size:.95rem; color:var(--t2); } #plan .pl-cnt b{ font-weight:600; color:var(--t1); }
+  #plan .pl-cnt{ display:grid; gap:2px; padding:4px 16px 0; font-size:.95rem; color:var(--t2); } #plan .pl-cnt b{ font-size:1.05rem; font-weight:700; color:var(--t1); } #plan .pl-cnt b.all{ color:#1E6B3A; } #plan .pl-cnt-s{ display:flex; flex-wrap:wrap; gap:0 20px; } #plan .pl-cnt-s span{ white-space:nowrap; }
   #plan .pl-dayfile{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; margin:12px 16px 4px; padding:0; border:0; background:none; } #plan .pl-dayfile[hidden]{ display:none; } #plan .pl-dayfile-s{ margin:0; font-size:.88rem; color:var(--t2); }
   #plan .pl-tasks.pl-day-list{ gap:0; padding:8px 16px 16px; }
   #plan .pl-task, #plan .pl-none{ padding:12px 0; border:0; } #plan .pl-task:has(ol.pl-secs) > .pl-cb{ display:none; }
@@ -1065,11 +1065,24 @@
     [].forEach.call(d.querySelectorAll('li.pl-gsec, .pl-gtest'), function(li){ if(!li.dataset.nv) c[of(li)][1]++; });
     return c;
   }
+  // בראש כל יום: כמה שאלות חובה נעשו מתוך כל שאלות החובה של היום (אותן שאלות שבקובץ היומי: למידה, חזרה ומבחן יומי). מה שעבר הלאה נספר ביום המקורי כלא נעשה
+  function qCounts(d){
+    var c = {C: [0, 0], A: [0, 0]}, date = d.dataset.date, by = function(v){ return !!v && (typeof v !== 'string' || v <= date || DATES.filter(function(x){ return x <= v; }).pop() === date); };
+    [].forEach.call(d.querySelectorAll('li.pl-sec, li.pl-gsec'), function(li){
+      var g = li.classList.contains('pl-gsec'), all = g ? done[li.dataset.id] === date : onDay(li, date), x = c[li._k];
+      qIds(li).forEach(function(id){ x[1]++; if(all || (g ? typeof done[id] === 'string' && done[id] <= date : by(done[id]))) x[0]++; }); });
+    [].forEach.call(d.querySelectorAll('.pl-task:not(.pl-gone)'), function(li){
+      if(li.hidden || ownSecs(li).length) return;
+      var g = li.classList.contains('pl-gtest'), n = li.dataset.test ? anyTestItems(li.dataset.test).length : li.querySelectorAll('.pl-row .pl-qc').length, x = c[li.closest('[data-s]').dataset.s];
+      x[1] += n; if(!g && onDay(li, date)) x[0] += n; });
+    return c;
+  }
   function paintCount(d){
-    var el = d.querySelector('.pl-cnt'), c = counts(d);
+    var el = d.querySelector('.pl-cnt'), c = qCounts(d), n = c.C[0] + c.A[0], t = c.C[1] + c.A[1], w = ' שאלות';
     if(!el){ el = document.createElement('div'); el.className = 'pl-cnt'; d.querySelector('.pl-dh').insertAdjacentElement('afterend', el); }
-    el.innerHTML = ['C', 'A'].filter(function(k){ return c[k][1]; }).map(function(k){ var n = c[k][0], t = c[k][1];
-      return '<span' + (n === t ? ' class="all"' : '') + '>' + NAMES[k] + ': <b>' + (n === t ? '✓ ' : '') + 'הושלמו ' + n + ' מתוך ' + t + '</b> ' + (t === 1 ? 'משימה' : 'משימות') + '</span>'; }).join('');
+    if(t) el.innerHTML = '<b' + (n === t ? ' class="all"' : '') + '>' + (n === t ? '✓ ' : '') + 'עשית ' + n + ' מתוך ' + t + w + '</b>'
+      + (c.C[1] && c.A[1] ? '<div class="pl-cnt-s">' + ['C', 'A'].map(function(k){ return '<span>' + NAMES[k] + ': ' + c[k][0] + ' מתוך ' + c[k][1] + '</span>'; }).join('') + '</div>' : '');
+    else { c = counts(d); el.innerHTML = ['C', 'A'].filter(function(k){ return c[k][1]; }).map(function(k){ return '<span>' + NAMES[k] + ': הושלמו ' + c[k][0] + ' מתוך ' + c[k][1] + ' ' + (c[k][1] === 1 ? 'משימה' : 'משימות') + '</span>'; }).join(''); }
     el.hidden = !el.innerHTML;
   }
   var empty = document.createElement('p'); empty.className = 'pl-empty'; empty.hidden = true;
