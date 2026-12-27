@@ -957,16 +957,16 @@ details.legend[open] > summary::after{ content:"לחצי לסגירה"; }
   @media print{ .file-actions, .files-filter{ display:none; } }
 </style>
 <!-- files-css:end -->
-  <link rel="stylesheet" href="../redesign.css?v=20261227O">
-  <link rel="stylesheet" href="../site-fixes.css?v=20261227O">
-  <script src="../site-fixes.js?v=20261227O" defer></script>
+  <link rel="stylesheet" href="../redesign.css?v=20261227P">
+  <link rel="stylesheet" href="../site-fixes.css?v=20261227P">
+  <script src="../site-fixes.js?v=20261227P" defer></script>
   <script id="amBoot">(function(){var u='intro';try{var h=decodeURIComponent(location.hash.slice(1)),m=/^(?:hl:)?(ex\d+)(?:-|~|$)/.exec(h);
 if(m)u=m[1];else if(!h||!/^intro$/.test(h)){var s=JSON.parse(localStorage.getItem('mathPlace_v1:'+location.pathname)||'null');m=s&&/^(ex\d+)(?:-|$)/.exec(s.a||'');if(m)u=m[1];}}catch(e){}
 window.__amUnit=u;var c=document.createElement('style');c.id='amBootCss';c.textContent='.content>.exercise:not(#'+u+')'+(u==='intro'?'':',.content>#intro')+'{display:none}';document.head.appendChild(c);
 window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})();</script>
-  <link rel="stylesheet" href="../layout.css?v=20261227O">
-  <script src="../layout.js?v=20261227O" defer></script>
-  <script src="../sync.js?v=20261227O" defer></script>
+  <link rel="stylesheet" href="../layout.css?v=20261227P">
+  <script src="../layout.js?v=20261227P" defer></script>
+  <script src="../sync.js?v=20261227P" defer></script>
 </head>
 <body class="am">
 <!-- hub:topbar:start -->
@@ -5530,14 +5530,15 @@ try {
     lines.forEach(function(l){ g.font = (l[2] ? '700 ' : '400 ') + l[1] + "px Assistant, 'Arial Hebrew', Arial, sans-serif"; g.fillStyle = l[3] || '#263B55'; drawRtl(g, String(l[0]), W - 2, y + l[1] * 0.12); y += Math.round(l[1] * 1.45); });
     return {bytes: b64bytes(c.toDataURL('image/jpeg', 0.9)), w: W, h: H};
   }
-  function makePdf(pages){   // pages: [[{img, x, y, w, h} | {line:[x1,y1,x2,y2]}]] - נקודות, y מלמעלה
+  function makePdf(pages, toc){   // pages: [[{img, x, y, w, h} | {line:[x1,y1,x2,y2]}]] - נקודות, y מלמעלה
     var enc = new TextEncoder(), parts = [], off = 0, offs = [], imgs = [], n;
     function push(x){ var b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); off += b.length; }
     pages.forEach(function(pg){ pg.forEach(function(it){ if(it.img && imgs.indexOf(it.img) < 0) imgs.push(it.img); }); });
-    var firstImg = 3, firstPage = firstImg + imgs.length, total = firstPage + pages.length * 2 - 1;
+    var firstImg = 3, firstPage = firstImg + imgs.length, total = firstPage + pages.length * 2 - 1 + (toc && toc.length ? toc.length + 1 : 0);      // toc: [[כותרת, מספר עמוד מ-0]] - סימניות בקובץ
     push(new Uint8Array([37, 80, 68, 70, 45, 49, 46, 52, 10, 37, 226, 227, 207, 211, 10]));
     function obj(k, body){ offs[k] = off; push(k + ' 0 obj\n' + body + '\nendobj\n'); }
-    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    var oRoot = firstPage + pages.length * 2, dest = function(p){ return '[' + (firstPage + p * 2) + ' 0 R /XYZ 0 842 0]'; };
+    obj(1, '<< /Type /Catalog /Pages 2 0 R' + (toc && toc.length ? ' /Outlines ' + oRoot + ' 0 R' : '') + ' >>');
     var kids = pages.map(function(_, i){ return (firstPage + i * 2) + ' 0 R'; }).join(' ');
     obj(2, '<< /Type /Pages /Kids [' + kids + '] /Count ' + pages.length + ' >>');
     imgs.forEach(function(im, i){
@@ -5554,7 +5555,8 @@ try {
       });
       var pn = firstPage + i * 2, cn = pn + 1;
       // קישורים (למשל לדף הנוסחאות באתר): {link: url, x, y, w, h}
-      var an = pg.filter(function(it){ return it.link; }).map(function(it){
+      var an = pg.filter(function(it){ return it.link || it.to != null; }).map(function(it){
+        if(it.to != null) return '<< /Type /Annot /Subtype /Link /Rect [' + it.x.toFixed(1) + ' ' + (842 - it.y - it.h).toFixed(1) + ' ' + (it.x + it.w).toFixed(1) + ' ' + (842 - it.y).toFixed(1) + '] /Border [0 0 0] /Dest ' + dest(it.to) + ' >>';
         var u = encodeURI(it.link).replace(/[()\\]/g, function(c){ return '\\' + c; });
         return '<< /Type /Annot /Subtype /Link /Rect [' + it.x.toFixed(1) + ' ' + (842 - it.y - it.h).toFixed(1) + ' ' + (it.x + it.w).toFixed(1) + ' ' + (842 - it.y).toFixed(1) + '] /Border [0 0 0] /A << /S /URI /URI (' + u + ') >> >>'; });
       obj(pn, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << ' +
@@ -5562,6 +5564,11 @@ try {
       var cb = enc.encode(cs); offs[cn] = off;
       push(cn + ' 0 obj\n<< /Length ' + cb.length + ' >>\nstream\n'); push(cb); push('\nendstream\nendobj\n');
     });
+    if(toc && toc.length){
+      obj(oRoot, '<< /Type /Outlines /First ' + (oRoot + 1) + ' 0 R /Last ' + (oRoot + toc.length) + ' 0 R /Count ' + toc.length + ' >>');
+      toc.forEach(function(t, i){ var hx = 'FEFF'; for(var j = 0; j < t[0].length; j++) hx += ('000' + t[0].charCodeAt(j).toString(16)).slice(-4);
+        obj(oRoot + 1 + i, '<< /Title <' + hx + '> /Parent ' + oRoot + ' 0 R' + (i ? ' /Prev ' + (oRoot + i) + ' 0 R' : '') + (i < toc.length - 1 ? ' /Next ' + (oRoot + i + 2) + ' 0 R' : '') + ' /Dest ' + dest(t[1]) + ' >>'); });
+    }
     var xo = off, x = 'xref\n0 ' + (total + 1) + '\n0000000000 65535 f \n';
     for(var k = 1; k <= total; k++) x += ('0000000000' + offs[k]).slice(-10) + ' 00000 n \n';
     push(x + 'trailer\n<< /Size ' + (total + 1) + ' /Root 1 0 R >>\nstartxref\n' + xo + '\n%%EOF\n');
@@ -5597,7 +5604,7 @@ try {
       return {blob: makePdf(pages), name: name};
     });
   }
-  window.MathPdf = {makePdf: makePdf, textImg: textImg};   // גם מבחני החזרה משתמשים בזה
+  window.MathPdf = {makePdf: makePdf, textImg: textImg, drawRtl: drawRtl};   // גם מבחני החזרה משתמשים בזה
   function sharePdf(cur, qs, btn){
     var note = document.getElementById('xmPdfNote');
     function say(t){ if(note){ note.textContent = t; note.hidden = !t; } }

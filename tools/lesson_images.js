@@ -15,7 +15,7 @@ const FONT = [[400, 400], [600, 700], [700, 700]].map(([w, f]) => [['hebrew', HE
     const p = await b.newPage({ viewport: { width: W + 80, height: 1200 }, deviceScaleFactor: 2 });
     await p.route(/fonts\.googleapis\.com/, r => r.fulfill({ contentType: 'text/css', body: FONT })); await p.route(/fonts\.gstatic\.com/, r => r.abort());
     await p.goto(`http://127.0.0.1:${srv.address().port}/${site}/`, { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(800);
-    const L = await p.evaluate(W => { document.head.insertAdjacentHTML('beforeend', `<style>#xr{position:absolute;top:0;left:0;width:${W}px;background:#fff;direction:rtl;z-index:99999} body > :not(#xr){visibility:hidden!important} #xr .ls{margin:0!important;border:0!important;padding:0!important;background:#fff!important} #xr .ls-p{margin:0!important} #xr .us-p{margin:0!important;padding-bottom:6px} #xr .us-top{padding-bottom:12px} #xr .us-k{display:none} #xr .us-h{border-top:1px solid #CBD5E1} #xr .ls-a{display:none!important} #xr .ls-alt > summary::after{display:none!important}</style>`);
+    const L = await p.evaluate(W => { document.head.insertAdjacentHTML('beforeend', `<style>#xr{position:absolute;top:0;left:0;width:${W}px;background:#fff;direction:rtl;z-index:99999} body > :not(#xr){visibility:hidden!important} #xr .ls{margin:0!important;border:0!important;padding:0!important;background:#fff!important} #xr .ls-p{margin:0!important} #xr .us-p{margin:0!important;padding-bottom:6px} #xr .us-top{padding-bottom:12px} #xr .us-k{display:none} #xr .xans{padding:2px 0 4px;color:#1F2A47;font-size:17px;line-height:1.8} #xr .us-h{border-top:1px solid #CBD5E1} #xr .ls-a{display:none!important} #xr .ls-alt > summary::after{display:none!important}</style>`);
       document.body.insertAdjacentHTML('beforeend', '<div id="xr"></div>'); return [...document.querySelectorAll('.ls')].map(e => [e.id.replace(/^ls-/, ''), e.querySelectorAll(':scope > .ls-p, :scope > .us-p').length]); }, W);
     const only = process.argv[2] && new RegExp(process.argv[2]);      // אפשר לצייר רק חלק: node tools/lesson_images.js '^sum-'
     let q = {}; if (only) { try { q = JSON.parse(fs.readFileSync(path.join(out, 'index.json'), 'utf8')).q; } catch (e) {} }
@@ -24,6 +24,11 @@ const FONT = [[400, 400], [600, 700], [700, 700]].map(([w, f]) => [['hebrew', HE
         await p.evaluate(([key, i]) => { const s = document.getElementById(key.startsWith('sum-') ? key : 'ls-' + key), c = s.cloneNode(false); c.removeAttribute('id'); c.appendChild(s.querySelectorAll(':scope > .ls-p, :scope > .us-p')[i].cloneNode(true)); c.querySelectorAll('details').forEach(d => { d.open = true; }); const x = document.getElementById('xr'); x.replaceChildren(c); window.scrollTo(0, 0); }, [key, i]);
         const el = await p.$('#xr'), bb = await el.boundingBox(); await el.screenshot({ path: path.join(out, `${key}-${i + 1}.jpg`), type: 'jpeg', quality: 82 }); q[key].push([Math.round(bb.width * 2), Math.round(bb.height * 2)]);
       } }
+    // התשובה הסופית של כל שאלה, לעמוד התשובות שבסוף הקובץ היומי
+    const A = await p.evaluate(() => [...document.querySelectorAll('.box.sample')].filter(b => !/^rv-/.test(b.id) && document.querySelector('#' + b.id.replace(/-sample$/, '') + '-sol .sol-ans')).map(b => b.id.replace(/-sample$/, '')));
+    for (const x of A) { const key = 'ans-' + x; if (only && !only.test(key)) continue;
+      await p.evaluate(x => { const c = document.querySelector('#' + x + '-sol .sol-ans').cloneNode(true); c.querySelectorAll('.sol-ans-lbl').forEach(e => e.remove()); c.className = 'xans'; document.getElementById('xr').replaceChildren(c); window.scrollTo(0, 0); }, x);
+      const el = await p.$('#xr'), bb = await el.boundingBox(); await el.screenshot({ path: path.join(out, `${key}-1.jpg`), type: 'jpeg', quality: 80 }); q[key] = [[Math.round(bb.width * 2), Math.round(bb.height * 2)]]; }
     fs.writeFileSync(path.join(out, 'index.json'), JSON.stringify({ v, q })); console.log(site, L.length); await p.close();
   }
   await b.close(); srv.close();

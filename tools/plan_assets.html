@@ -1582,8 +1582,24 @@
       // כותרת + תמונה: מתחילים עמוד חדש אם לא נכנס יחד עם קצת מקום לפתרון
       block: function(label, im, room){ var lab = txt(label), need = (lab.h + im.h) * k + room;
         if(!this.fits(Math.min(need, BOT - TOP))) newPage(); put(lab, 2); put(im, 6); },
-      pdf: function(){ return P.makePdf(pages); }
+      at: function(){ return pages.length - 1; },
+      room: function(){ return BOT - y; }, full: BOT - TOP,
+      // מספר בתחתית כל עמוד, תוכן עניינים בעמוד הראשון (T: [[כותרת, פרטים, עמוד]]) וסימניות
+      book: function(foot, T, at){
+        T.forEach(function(t, i){ var r = tocLine(t[0], t[1], t[2] + 1), h = r.h * k, it = {img: r, x: X, y: at + i * h, w: CW, h: h}; pages[0].push(it, {to: t[2], x: X, y: it.y, w: CW, h: h}); });
+        pages.forEach(function(p, i){ var c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 700; c.height = 40; g.fillStyle = '#fff'; g.fillRect(0, 0, 700, 40); g.textBaseline = 'top'; g.font = "400 22px Assistant, 'Arial Hebrew', Arial, sans-serif"; g.fillStyle = '#7B8794';
+          var s = foot + ' · עמוד ' + (i + 1), w = P.drawRtl(g, s, 690, 90); P.drawRtl(g, s, 350 + w / 2, 8); p.push({img: canvImg(c), x: X + (CW - 700 * k) / 2, y: 812, w: 700 * k, h: 40 * k}); });
+        return P.makePdf(pages, T.map(function(t){ return [t[0] + (t[1] ? ' · ' + t[1] : ''), t[2]]; })); }
     };
+  }
+  function canvImg(c){ var b = atob(c.toDataURL('image/jpeg', .9).split(',')[1]), u = new Uint8Array(b.length); for(var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return {bytes: u, w: c.width, h: c.height}; }
+  // שורה בתוכן העניינים: כותרת מימין, נקודות, ומספר העמוד משמאל
+  function tocLine(t, sub, n){
+    var c = document.createElement('canvas'), g = c.getContext('2d'), F = "px Assistant, 'Arial Hebrew', Arial, sans-serif"; c.width = 1360; c.height = 50; g.fillStyle = '#fff'; g.fillRect(0, 0, 1360, 50); g.textBaseline = 'top';
+    var s = 27; do { g.font = '700 ' + s + F; } while(g.measureText(t).width > 900 && --s > 17); g.fillStyle = '#1F2A47'; var x = 1358 - window.MathPdf.drawRtl(g, t, 1358, 10);
+    if(sub){ g.font = '400 23' + F; g.fillStyle = '#5B6B7C'; x -= 16 + window.MathPdf.drawRtl(g, sub, x - 16, 13); }
+    g.font = '700 26' + F; g.fillStyle = '#1F2A47'; g.textAlign = 'left'; g.direction = 'ltr'; g.fillText(String(n), 2, 11);
+    g.strokeStyle = '#C5CEDA'; g.lineWidth = 2; g.setLineDash([2, 8]); g.beginPath(); g.moveTo(66, 34); g.lineTo(x - 14, 34); g.stroke(); return canvImg(c);
   }
   // שורה ארוכה -> כמה שורות שנכנסות ברוחב העמוד
   var wrapCv = null;
@@ -1612,14 +1628,16 @@
     D.block([['סעיף ' + s[1] + ' · ' + s[2], 28, true, '#34445E'], [title, 34, true]].concat(src ? [['המקור: ' + src, 24, false, '#24384F']] : [], tell), im, 120);
     var fsBase = new URL(base || './', location.href).href.split('#')[0];
     var sum = sol.reduce(function(a, x){ return a + x[1] + (x[3] ? 5 : 0); }, 0);
+    var fix = 60 + LN, rows = 0; sol.forEach(function(x){ fix += 44; (x[2] || []).forEach(function(f){ if(FM[f]) fix += FM[f].im.h * D.k + 34 + ((x[4] || {})[f] ? 16 : 0); }); if(x[3]) fix += 188 + Math.min(x[1], 2) * LN; else rows += x[1]; });
+    var sq = fix + rows * LN > D.room() ? (D.room() - fix) / (rows * LN) : 1; if(sq < .55) sq = 1;
     sol.forEach(function(x, i){
       var nt = x[4] || {}, fs = (x[2] || []).map(function(f){ return FM[f] && {im: FM[f].im, ex: FM[f].ex, nt: nt[f] && MathPdf.textImg(wrapLines('כאן: ' + nt[f], 24, true, '#7A5200'))}; }).filter(Boolean), fh = fs.reduce(function(a, f){ return a + (f.im.h + (f.nt ? f.nt.h : 0)) * D.k + 34; }, 0);
-      var im2 = MathPdf.textImg(wrapLines((i + 1) + '. ' + x[0], 25, true, '#1F2A47')), h = x[3] ? 200 : x[1] * LN, last = i === sol.length - 1;
+      var im2 = MathPdf.textImg(wrapLines((i + 1) + '. ' + x[0], 25, true, '#1F2A47')), h = x[3] ? 200 : Math.floor(x[1] * sq) * LN, last = i === sol.length - 1;
       if(!D.fits(im2.h * D.k + fh + Math.min(h, last ? h : 3 * LN) + 8 + (last ? 58 : 0))) D.page();   // השלב האחרון נשאר יחד עם התשובה
       D.put(im2, 2);
       // הנוסחה עצמה, בתוך השלב שמשתמש בה. בקובץ PDF אין כפתור שנפתח ונסגר, ולכן ההסבר הוא קישור לאתר
       fs.forEach(function(f){ D.put(f.im, 3); if(f.nt) D.put(f.nt, 2); if(f.ex) D.link([['💡 הסבר הנוסחה - לחיצה פותחת אותו באתר', 22, true, '#1E3A5F']], fsBase + '#fx:' + f.ex, 6); });
-      if(x[3]) D.axes(180); var nl = x[3] ? Math.min(x[1], 2) : x[1]; if(nl) D.lines(nl * LN); else if(!x[3]) D.gap(8);
+      if(x[3]) D.axes(180); var nl = x[3] ? Math.min(x[1], 2) : x[1] ? Math.max(1, Math.floor(x[1] * sq)) : 0; if(nl) D.lines(nl * LN); else if(!x[3]) D.gap(8);
     });
     if(!sum) D.lines(4 * LN);
     if(!D.fits(60)) D.page();
@@ -1651,7 +1669,7 @@
     // ההסבר שלפני השאלה (tools/lesson_images.js): בעמוד נפרד, לפני השאלה הראשונה בנושא ולפני שאלה שיש בה משהו חדש
     var LS = {}, seenS = {}, lsn = [];
     Q.forEach(function(q){ if(q.t !== 'learn') return; var x = q.id.replace(/-sample$/, ''), sid = x.replace(/-q\d+$/, ''); q.ls = seenS[q.k + sid] || x === sid ? [] : [sid]; if(!seenS[q.k + sid] && x === sid) q.ls = [sid]; else if(x !== sid) q.ls.push(x); seenS[q.k + sid] = 1; });
-    function lessonImgs(k){ var u = BASE[k] + 'lesson-img/'; return idx(u + 'index.json').then(function(inf){ return Promise.all(Q.filter(function(q){ return q.k === k && q.ls; }).map(function(q){ return Promise.all(q.ls.concat(q.sum || []).map(function(x){ return !inf.q[x] ? null
+    function lessonImgs(k){ var u = BASE[k] + 'lesson-img/'; return idx(u + 'index.json').then(function(inf){ return Promise.all(Q.filter(function(q){ return q.k === k && q.ls; }).map(function(q){ return Promise.all(q.ls.concat(q.sum || [], 'ans-' + q.id.replace(/-sample$/, '')).map(function(x){ return !inf.q[x] ? null
       : Promise.all(inf.q[x].map(function(sz, i){ return jpg(u + x + '-' + (i + 1) + '.jpg?' + inf.v, sz); })).then(function(a){ LS[k + x] = a; }); })); })); }, function(){}); }
     function formula(a){ var u = BASE[a[0]] + '../fs-img/' + a[0] + '/'; return idx(u + 'index.json').then(function(inf){ var z = inf.q[a[1]]; if(!z) throw new Error('formula ' + a[1]); return jpg(u + a[1] + '.jpg?' + inf.v, z).then(function(im){ FM[a[0]][a[1]] = {im: im, ex: z[2]}; }); }); }
     // ביום שיש בו מעבר על דף הנוסחאות - הדף עצמו נכנס לסוף הקובץ
@@ -1664,14 +1682,18 @@
       var D = Doc(), cnt = function(t){ return Q.filter(function(x){ return x.t === t; }).length; };
       var has = [cnt('learn') ? cnt('learn') + ' שאלות ללמידה' : '', cnt('focus') ? cnt('focus') + ' שאלות לחזרה ממוקדת' : '', cnt('exam') ? cnt('exam') + ' שאלות ממבחנים' : '', cnt('test') ? cnt('test') + ' שאלות מבחן' : '', SH.length ? 'דף הנוסחאות' : ''].filter(Boolean).join(' · ');
       D.text([['השאלות של ' + day, 40, true], [has + (Q.length ? ' · רק שאלות חובה, לפי סדר היום' : ''), 26, false, '#555']], 4);
-      D.rule();
+      // בעמוד הראשון: תוכן עניינים. כל נושא מתחיל בעמוד חדש
+      var T = [], tocAt = D.full + 40 - D.room() + 14, sec0 = '';
       Q.forEach(function(q, i){
-        if(i) D.page();
+        D.page();
+        var sk = q.s ? q.t + q.k + q.s[1] : q.key || 'exam'; if(sk !== sec0){ sec0 = sk;
+          var gr = Q.filter(function(z){ return (z.s ? z.t + z.k + z.s[1] : z.key || 'exam') === sk; }), a = gr[0].n, b = gr[gr.length - 1].n;
+          T.push(q.s ? [q.s[1] + ' ' + q.s[2], (q.t === 'focus' ? 'חזרה, ' : '') + (a === b ? 'שאלה ' + a : 'שאלות ' + a + ' עד ' + b) + ' · ' + NAMES[q.k], D.at()] : [q.t === 'test' ? ALLT[q.key].title + ' · ' + NAMES[q.k] : 'שאלות ממבחנים', gr.length === 1 ? 'שאלה אחת' : gr.length + ' שאלות', D.at()]); }
         (q.ls || []).forEach(function(x){ var a = LS[q.k + x]; if(!a) return;
-          D.text([['הסבר לפני שאלה ' + q.n + ' · סעיף ' + q.s[1] + ' · ' + NAMES[q.k], 24, true, '#5B6B7C']], 4); a.forEach(function(im){ D.put(im, 8); }); D.page(); });
+          D.text([['הסבר לפני שאלה ' + q.n + ' · סעיף ' + q.s[1] + ' · ' + NAMES[q.k], 24, true, '#5B6B7C']], 4); var sc = D.pack(a.map(function(im){ return im.h * D.k + 8; })); a.forEach(function(im){ D.put(im, 8, sc); }); D.page(); });
         var nm = NAMES[q.k], im = IM[q.k + q.id];
         if(q.s){ drawQ(D, q.s, BASE[q.k], q.id, im, 'שאלה ' + q.n + (q.t === 'focus' ? ' · חזרה ממוקדת' : '') + ' · ' + nm, FM[q.k]);
-          if(q.sum && LS[q.k + q.sum]){ D.page(); D.text([['סיכום הנושא · ' + nm, 24, true, '#5B6B7C']], 4); var S = LS[q.k + q.sum], sc = D.pack(S.map(function(im){ return im.h * D.k; })); S.forEach(function(im){ D.put(im, 0, sc); }); }
+          if(q.sum && LS[q.k + q.sum]){ D.page(); T.push(['סיכום הנושא', 'יחידה ' + q.sum.slice(6) + ' · ' + nm, D.at()]); D.text([['סיכום הנושא · ' + nm, 24, true, '#5B6B7C']], 4); var S = LS[q.k + q.sum], sc = D.pack(S.map(function(im){ return im.h * D.k; })); S.forEach(function(im){ D.put(im, 0, sc); }); }
           return; }
         var t = ALLT[q.key], it = ALLI[q.id], gl = (it.guide || []).map(function(g){ return g[0] + ' ' + g[2]; });
         D.block([[t ? t.title + ' · ' + nm + ' · שאלה ' + q.n + ' מתוך ' + q.of : 'שאלה ' + q.n + ' · שאלה ממבחן · ' + nm, 34, true], [it.label + (it.subs ? '  ·  ' + subsTxt(it) : '') + (backTxt(q.key, q.id) ? '  ·  ' + backTxt(q.key, q.id) : ''), 24, false, '#24384F']]
@@ -1681,7 +1703,11 @@
         D.text([[it.mc ? 'התשובה שבחרתי: ______' : 'התשובה הסופית:', 26, true, '#1E6B3A']], 2); if(!it.mc) D.lines(26);
       });
       SH.forEach(function(k){ SI[k].forEach(function(im, i){ D.page(); D.text([['דף הנוסחאות · ' + NAMES[k] + (SI[k].length > 1 ? ' · עמוד ' + (i + 1) : ''), 24, true]], 2); D.put(im); }); });
-      return {blob: D.pdf(), name: 'השאלות - ' + day + '.pdf', mist: Q.some(function(q){ return q.t === 'test'; })};
+      // בסוף, כמו בספר: התשובות הסופיות של שאלות הלמידה (לא של המבחן)
+      var AN = Q.filter(function(q){ return q.t !== 'test' && LS[q.k + 'ans-' + q.id.replace(/-sample$/, '')]; });
+      if(AN.length){ D.page(); T.push(['תשובות סופיות', 'לשאלות הלמידה. הפתרון המלא באתר', D.at()]); D.text([['תשובות סופיות', 36, true], ['רק לבדיקה אחרי שפתרת. הפתרון המלא, שלב אחרי שלב, נמצא באתר.', 24, false, '#5B6B7C']], 6);
+        AN.forEach(function(q){ var im = LS[q.k + 'ans-' + q.id.replace(/-sample$/, '')][0]; if(!D.fits((im.h * .9 + 40) * D.k + 8)) D.page(); D.text([['שאלה ' + q.n + ' · ' + NAMES[q.k] + (q.s ? ' ' + q.s[1] : ''), 24, true, '#1E6B3A']], 0); D.put(im, 6, .9); }); }
+      return {blob: D.book(day, T, tocAt), name: 'השאלות - ' + day + '.pdf', mist: Q.some(function(q){ return q.t === 'test'; })};
     });
   }
   function testPdf(key){
