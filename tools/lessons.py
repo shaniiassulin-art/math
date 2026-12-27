@@ -6,7 +6,7 @@
 idea: הרעיון. f: (כותרת, שורות, שם בדף הנוסחאות או None). know0: (כותרת, שורות). q: שאלת הדוגמה. steps: [(כותרת, שורות, ריבועים)]. go: מה דומה ומה שונה בשאלה שלה.
 ריבועים: ('f', כותרת, שורות, דף), ('know', כותרת, שורות), ('warn', [טעויות]), ('check', שורות), ('alt', הדרך השנייה, למה עדיפה הדרך שלנו, שורות) - כלתור נפתח.
 שורות: טקסט עם $נוסחה$, '$$נוסחה$$' בשורה לבד, '= תווית | ערך', '↓ נוסחה | הערה', 'svg:שם'."""
-import html, importlib.util, os, re
+import html, importlib.util, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 _s = importlib.util.spec_from_file_location('samples_l', os.path.join(HERE, 'samples.py')); S = importlib.util.module_from_spec(_s); _s.loader.exec_module(S)
 import reminders as R
@@ -19,6 +19,9 @@ QG = {}
 def load(k):
     p = os.path.join(HERE, 'lessons', {'C': 'calculus', 'A': 'algebra'}[k] + '.py')
     sp = importlib.util.spec_from_file_location('lessons_' + k, p); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+    sys.path.insert(0, os.path.join(HERE, 'lessons'))
+    import more
+    for x, v in more.M[k].items(): m.L[x]['more'] = v      # מה שהיה רק בסיכום השיטה הקודם
     return m.L
 
 
@@ -79,17 +82,25 @@ def terms(seg, qids, seen):
     return out
 
 
-def lesson(key, d, qid, qg=()):
-    h = f'<!--ls--><div class="ls" id="ls-{key}" data-q="{qid}"><div class="ls-p"><div class="ls-h">' + (f'חדש בשאלה הבאה: {mt(d["new"])}' if d.get('new') else 'לפני השאלה הראשונה') + '</div>' + lines(d['idea']) + '</div>'
+def lesson(key, d, qid, qg=(), dia=''):
+    h = f'<!--ls--><div class="ls" id="ls-{key}" data-q="{qid}"><div class="ls-p"><div class="ls-h">' + (f'חדש בשאלה הבאה: {mt(d["new"])}' if d.get('new') else 'לפני השאלה הראשונה') + '</div>' + lines(d['idea']) + dia + '</div>'
     if qg: h += '<div class="ls-p"><div class="ls-box ls-g"><div class="ls-bh">📖 מושגים שיופיעו בשאלה' + ('' if d.get('new') else ' ובהמשך הסעיף') + '</div>' + ''.join(qg) + '</div></div>'
     if d.get('know0'): h += '<div class="ls-p">' + box(('know', *d['know0'])) + '</div>'
     if d.get('f'): h += '<div class="ls-p">' + box(('f', *d['f'])) + '</div>'
     h += '<div class="ls-p ls-q"><div class="ls-bh">שאלת דוגמה, נפתור אותה יחד</div>' + lines(d['q']) + '</div>'
     for n, (t, ls, bx) in enumerate(d['steps'], 1):
         h += f'<div class="ls-p ls-s"><div class="ls-st"><span class="ls-n">{n}</span><b>{mt(t)}</b></div>{lines(ls, n)}{"".join(box(b) for b in bx)}</div>'
+    if d.get('more'): h += '<div class="ls-p">' + box(('know', 'עוד דברים שכדאי להכיר', d['more'])) + '</div>'
     h += '<div class="ls-p ls-go"><div class="ls-bh">עכשיו השאלה שלך</div>' + lines(d['go']) + f'<a class="ls-a" href="#{qid}">לשאלה ↓</a></div></div>'
-    if not d.get('new'): h += '<button type="button" class="ls-more" aria-expanded="false">סיכום השיטה, בלי דוגמה</button>'
     return R.fix_cols(R.fix_bars(h)) + '<!--/ls-->\n'
+
+
+def dia_of(seg, at):
+    """השרטוט שעומד לבד בסעיף, לפני השאלה הראשונה (לא בתוך השלבים)"""
+    for m in re.finditer('<div class="dia">', seg[:seg.index('<div class="box box-q sample"')]):
+        b = seg[at:m.start()]
+        if m.start() >= at and len(re.findall(r'<div\b', b)) == b.count('</div>'): return seg[m.start():S.div_end(seg, m.start())]
+    return ''
 
 
 def strip(page): return RE.sub('', page).replace('<div class="qg" hidden>', '<div class="qg">')
@@ -112,5 +123,8 @@ def inject(k, page):
             for x in own: QG[x[:-7]] = terms(seg, [x], seen)
             seg = seg.replace('<div class="qg">', '<div class="qg" hidden>'); page = page[:a] + seg + page[z:]
             at = seg.index('<div class="callout callout-id">')
-        page = page[:a + at] + lesson(key, d, qid, QG[key]) + page[a + at:]
+        dia = ''
+        if key == sid:      # השרטוט של השיטה עובר לתוך ההסבר
+            dia = dia_of(seg, at)
+        page = page[:a + at] + lesson(key, d, qid, QG[key], dia) + page[a + at:]
     return page
