@@ -135,9 +135,9 @@ def _flat(e):
 
 
 def step_ids(site, x, i, st):
-    if st.select_one('.fs-use'):
+    if st.select_one('.fs-use, .ls-alt'):
         import copy
-        st = copy.copy(st); [u.decompose() for u in st.select('.fs-use')]
+        st = copy.copy(st); [u.decompose() for u in st.select('.fs-use, .ls-alt')]
     """st = אלמנט BeautifulSoup של השלב, בלי הסימונים של האתר"""
     import exam_like, fs_marks
     g = GRP[site]; k = 'C' if g == 'C' else 'A'

@@ -632,7 +632,7 @@ def write_space(k, st, q, xid='', n=0):
     w, labels = 0.0, []
     det = bool(body.select_one('.ls-d'))      # פתרון מפורק: מקום לפי החישובים עצמם, לא לפי ההסברים
     for e in body.select('.formula' if det else '.fl-f, .formula, .kv-v, .sol-line, .sol-bul'):
-        if e.find_parent(class_='tip-panel') or e.find_parent(class_='sol-title'): continue
+        if e.find_parent(class_='tip-panel') or e.find_parent(class_='sol-title') or e.find_parent(class_='ls-alt'): continue
         x = flat(e)
         if 'sol-line' in e['class'] or 'sol-bul' in e['class']:
             ml = e.select('.mline')
@@ -1239,7 +1239,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261227F"
+THEME_V = "20261227G"
 
 
 def theme(page):

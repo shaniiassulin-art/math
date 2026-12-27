@@ -4,7 +4,7 @@
 
 מפתח 'ex4-s1' = ההסבר המלא של הנושא, בראש הסעיף, לפני השאלה הראשונה. מפתח 'ex4-s1-q2' = הסבר קצר לפני שאלה מסוימת שיש בה משהו חדש (new).
 idea: הרעיון. f: (כותרת, שורות, שם בדף הנוסחאות או None). know0: (כותרת, שורות). q: שאלת הדוגמה. steps: [(כותרת, שורות, ריבועים)]. go: מה דומה ומה שונה בשאלה שלה.
-ריבועים: ('f', כותרת, שורות, דף), ('know', כותרת, שורות), ('warn', [טעויות]), ('check', שורות).
+ריבועים: ('f', כותרת, שורות, דף), ('know', כותרת, שורות), ('warn', [טעויות]), ('check', שורות), ('alt', הדרך השנייה, למה עדיפה הדרך שלנו, שורות) - כלתור נפתח.
 שורות: טקסט עם $נוסחה$, '$$נוסחה$$' בשורה לבד, '= תווית | ערך', '↓ נוסחה | הערה', 'svg:שם'."""
 import html, importlib.util, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,6 +30,7 @@ def lines(ls, no=''):
     out, i, k = '', 0, 0
     while i < len(ls):
         x = ls[i]
+        if isinstance(x, tuple) and x[0] == 'alt': out += box(x); i += 1; continue
         if isinstance(x, tuple):
             k += 1; out += f'<div class="ls-sub"><span class="ls-sn">{no}.{k}</span> {mt(x[0])}</div>' + lines(x[1]); i += 1; continue
         if x.startswith(('= ', '↓ ')):
@@ -44,6 +45,9 @@ def lines(ls, no=''):
 
 
 def box(b):
+    if b[0] == 'alt':      # דרך נוספת: נפתח בלחיצה
+        return (f'<details class="ls-alt"><summary><span>יש עוד דרך: {mt(b[1])}</span></summary><div class="ls-ab"><p><b>למה בחרנו בדרך שלמעלה?</b> {mt(b[2])}</p>'
+                f'<p class="ls-ah">כך נראית הדרך השנייה:</p>{lines(b[3])}</div></details>')
     if b[0] == 'f':
         fs = f'<p class="ls-fs">📄 בדף הנוסחאות: {b[3]}</p>' if b[3] else ''
         return f'<div class="ls-box ls-f"><div class="ls-bh">📐 {mt(b[1])}</div>{lines(b[2])}{fs}</div>'
