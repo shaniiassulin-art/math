@@ -477,7 +477,9 @@
   .ls-g .qg-r{ padding:6px 0; } .ls-g .qg-r + .qg-r{ border-top:1px solid #E1E8F0; } .qg[hidden]{ display:none; }
   .ls-fs{ font-size:.9rem; color:#5B6B7C; } .ls-go{ padding-top:16px; border-top:1px solid #E3E8EE; } .ls-a{ display:inline-flex; align-items:center; min-height:44px; margin-top:8px; padding:0 18px; border-radius:8px; background:#1E3A5F; color:#fff !important; font-weight:600; text-decoration:none; }
   @media (max-width:560px){ .ls{ padding:14px 12px; } }
-  #plan .pl-sum{ display:inline-block; margin:4px 0; font-size:.92rem; font-weight:600; color:var(--pl,#1E3A5F); text-decoration:underline; text-underline-offset:4px; }
+  #plan .pl-sumrow{ list-style:none; margin:0; padding:14px 0; border-top:1px solid var(--ln); } #plan .pl-sumrow + :is(.pl-sec, .pl-gsec){ border-top:1px solid var(--ln); }
+  #plan a.pl-sum{ display:flex; flex-direction:column; position:relative; padding:12px 16px; padding-inline-end:40px; border-radius:10px; background:#E8EFF7; text-decoration:none; color:#1E3A5F; line-height:1.5; } #plan .pl-sum-k{ font-size:.88rem; color:#4A5A6E; } #plan .pl-sum-t{ font-size:1.02rem; font-weight:700; }
+  #plan a.pl-sum::after{ content:""; position:absolute; inset-inline-end:18px; top:50%; width:8px; height:8px; margin-top:-5px; border:solid currentColor; border-width:0 0 2px 2px; transform:rotate(45deg); }
   /* סיכום הנושא בסוף היחידה */
   .us{ margin:40px 0 24px; padding:26px 26px 22px; scroll-margin-top:90px; } .us-p{ margin:0 0 26px; } .us-p:has(+ .us-in){ margin-bottom:0; } .us-k{ font-size:.86rem; font-weight:700; color:#5B6B7C; } .us .us-t{ margin:2px 0 8px !important; font-size:1.35rem; font-weight:800; color:#1E3A5F; }
   .us-h{ margin:0 0 10px; padding-top:18px; border-top:1px solid #E2E7EE; font-size:1.06rem; font-weight:800; color:#1E3A5F; }
@@ -1094,9 +1096,15 @@
   // סיכום הנושא (tools/lessons/summary.py): מופיע אחרי סעיף החובה האחרון של היחידה, ביום שבו הוא נמצא עכשיו. גם בקובץ של אותו יום
   function unitEnds(){
     var o = {}; [].forEach.call(sec.querySelectorAll('li.pl-sec'), function(li){ if(!li.dataset.nv && li.querySelector('.pl-qd:not(.opt)')) o[li._k + li.dataset.sid.split('-')[0]] = li; }); return o; }
+  // בלוח: שורה נפרדת אחרי הסעיף האחרון של הנושא (כולל סעיפי רשות)
+  var SUMT = JSON.parse(sec.getAttribute('data-sums') || '{}');
   function paintSums(){
-    [].forEach.call(sec.querySelectorAll('.pl-sum'), function(x){ x.remove(); });
-    var U = unitEnds(); Object.keys(U).forEach(function(u){ var a = document.createElement('a'); a.className = 'pl-sum'; a.href = BASE[u.charAt(0)] + '#sum-' + u.slice(1); a.textContent = 'סיימת את הנושא? לסיכום ←'; U[u].querySelector('.pl-meta').after(a); });
+    [].forEach.call(sec.querySelectorAll('.pl-sumrow'), function(x){ x.remove(); });
+    var U = {}; [].forEach.call(sec.querySelectorAll('li.pl-sec'), function(li){ U[li._k + li.dataset.sid.split('-')[0].slice(2)] = li; });
+    Object.keys(U).forEach(function(u){ if(!SUMT[u]) return;
+      var r = document.createElement('li'), n = u.slice(1); r.className = 'pl-sumrow';
+      r.innerHTML = '<a class="pl-sum" href="' + BASE[u.charAt(0)] + '#sum-ex' + n + '"><span class="pl-sum-k">סיכום הנושא</span><span class="pl-sum-t"></span></a>'; r.querySelector('.pl-sum-t').textContent = SUMT[u];
+      U[u].after(r); });
   }
   function paint(){
     paintSums();
@@ -1817,10 +1825,9 @@
     var sampleId = qn ? parts[0] : '';
     var qbox = sampleId ? document.getElementById(sampleId) : null;
     if(qbox) qbox.classList.add('hl-q');
-    var ls = sampleId ? document.querySelector('.ls[data-q="' + sampleId + '"]') : les;
-    var dest = ls || qbox || box;      // קודם ההסבר, ומתחתיו השאלה
-    var go = function(){ if(window.__mathUserScrolled) return; var y = dest.getBoundingClientRect().top + window.scrollY - 90; window.scrollTo(0, y); };
-    if(!noScroll) [30, 250, 700].forEach(function(ms){ setTimeout(go, ms); });
+    var dest = (qbox && qbox.querySelector('.sample-q')) || qbox || les || box, gap = qbox ? 120 : 90;      // לחיצה על שאלה = ישר לשאלה. להסבר מגיעים מלחיצה על שם הסעיף
+    var go = function(){ if(window.__mathUserScrolled) return; var y = dest.getBoundingClientRect().top + window.scrollY - gap; if(Math.abs(y - window.scrollY) > 3) window.scrollTo({top: y, behavior: 'instant'}); };
+    if(!noScroll) [30, 250, 700, 1200].forEach(function(ms){ setTimeout(go, ms); });
   }
   window.addEventListener('hashchange', function(){ window.__mathUserScrolled = false; setTimeout(hlGo, 60); });
   // ריענון: חוזרים בדיוק לאותו מקום בעמוד (ולא קופצים לשאלה / להיום)

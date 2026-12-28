@@ -736,6 +736,13 @@ DAY_START = 9 * 60
 BREAK, SWITCH, LUNCH, CHUNK = 10, 15, 45, 80      # הפסקה קצרה, מעבר בין קורסים, צהריים, הכי הרבה דקות למידה ברצף
 
 
+def sum_titles():
+    """שמות סיכומי הנושאים (tools/lessons/summary.py), לשורת הסיכום בלוח"""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lessons'))
+    import summary as M
+    return {f'{k}{u}': d['t'] for k in M.SUM for u, d in M.SUM[k].items()}
+
+
 BALANCING = True
 
 
@@ -1124,7 +1131,7 @@ def build(site, data):
                 f'<a class="pl-t pl-go" href="{base(k)}files/formulas.pdf" target="_blank" rel="noopener">📄 מעבר על דף הנוסחאות</a>'
                 f'<div class="pl-how">זה הדף שיהיה במבחן. לכל נוסחה: באיזה סוג שאלה משתמשים בה.</div></div></li>')
 
-    h = ['\n    <!-- plan:start --><section class="plan-section" id="plan" aria-labelledby="planTitle">',
+    h = [f'\n    <!-- plan:start --><section class="plan-section" id="plan" aria-labelledby="planTitle" data-sums="{esc(json.dumps(sum_titles(), ensure_ascii=False))}">',
          '<h2 id="planTitle">🗓️ לוח למידה · 20.12-14.1</h2>',
          '<div class="pl-help">'
          '<section><h4>מה אומר כל סימון</h4><ul class="pl-key">'
