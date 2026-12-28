@@ -141,7 +141,16 @@
   .xa-msg p.xa-cont{ color:#5A6B80; font-size:.92rem; margin-top:8px; }
   .xa-key{ min-height:40px; padding:0 14px; border-radius:100px; border:1.5px solid #34445E; background:#fff; color:#34445E; font:inherit; font-weight:800; cursor:pointer; }
   .xa-more{ display:flex; gap:8px; padding:10px 16px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid #EEE7DA; }
-  .xa-more input{ flex:1; min-width:0; min-height:44px; padding:0 12px; border:1.5px solid #DDD3C2; border-radius:12px; font:inherit; font-size:16px; }
+  .xa-more .xa-in{ flex:1; min-width:0; box-sizing:border-box; height:46px; min-height:46px; max-height:168px; padding:9px 12px; border:1.5px solid #CBD5DF; border-radius:12px; background:#fff; color:#1F2A3A; font:inherit; font-size:16px; line-height:1.6; resize:none; overflow-y:hidden; }
+  .xa-more{ align-items:flex-end; } .xa-me p{ white-space:pre-wrap; }
+  /* סימון שורה מתוך התשובה, כדי לשאול עליה */
+  .xa-ai :is(p, .xa-li, .xa-eq).xa-on{ background:#FFF3C4; border-radius:8px; box-shadow:0 0 0 4px #FFF3C4; }
+  .xa-refs{ flex:1 0 100%; display:grid; gap:6px; max-height:26vh; overflow-y:auto; } .xa-refs:empty{ display:none; }
+  .xa-ref{ display:flex; align-items:flex-start; gap:8px; padding:6px 12px; border-inline-start:4px solid #E3B93C; border-radius:8px; background:#FFF8D6; color:#33404F; font-size:.92rem; line-height:1.7; direction:rtl; text-align:right; }
+  .xa-ref > div{ flex:1; min-width:0; overflow-wrap:anywhere; } .xa-ref p{ margin:0; } .xa-ref .xa-eq{ margin:2px 0; padding:4px 8px; } .xa-ref .xa-li{ margin:0; } .xa-ref .xa-no{ background:none; color:inherit; min-width:0; margin:0; height:auto; }
+  .xa-more .xa-ref button{ flex:none; width:32px; min-height:32px; height:32px; padding:0; border-radius:50%; background:#fff !important; color:#33404F !important; border:1px solid #D9CFA6 !important; font-size:.8rem; }
+  .xa-me .xa-ref{ margin-bottom:8px; } .xa-chat .xa-tip{ font-size:.88rem; color:#5B6B80; }
+  .xa-btn.in-chat{ z-index:80; }
   .xa-more button{ min-height:44px; padding:0 16px; border:0; border-radius:12px; background:#34445E; color:#fff; font:inherit; font-weight:800; cursor:pointer; }
   .xa-more button:disabled{ opacity:.5; }
   body.xa-open{ overflow:hidden; }
@@ -1650,7 +1659,7 @@
   // השאלות הקבועות של המבחן, ואחריהן מה שחזר ממבחנים קודמים
   function anyTestItems(key){ var t = ALLT[key]; return t ? t.items.concat((BACK[key] || []).map(function(x){ return x.id; })) : []; }
   var qNo = function(id){ return +((/-q(\d+)-sample$/.exec(id) || [0, 1])[1]); };
-  // שאלה אחת = עמוד חדש. מתחת לשאלה - השלבים של הפתרון שלה, ובכל שלב מספר שורות לפי מה שבאמת כותבים בו באתר
+  // שאלה אחת = עמוד חדש. מתחת לשאלה - שלבי הפתרון עם הנוסחאות, ואחריהם שורות רצופות לפתרון
   function drawQ(D, s, base, id, im, title, FM){
     var src = (s[10] || {})[id], LN = 26;
     var sol = ((s[6] || {})[String(qNo(id))] || []).filter(function(x){ return !/^ה?תשובה/.test(x[0]); });
@@ -1661,21 +1670,29 @@
       .concat(wrapLines(fo.length ? '📄 בשאלה הזאת משתמשים בדף הנוסחאות (' + (fo.length > 1 ? 'שלבים ' : 'שלב ') + fo.join(', ') + ')' : '📄 בשאלה הזאת אין נוסחה לקחת מדף הנוסחאות', 24, fo.length > 0, fo.length ? '#7A5200' : '#5B6B7C'));
     D.block([['סעיף ' + s[1] + ' · ' + s[2], 28, true, '#34445E'], [title, 34, true]].concat(src ? [['המקור: ' + src, 24, false, '#24384F']] : [], tell), im, 120);
     var fsBase = new URL(base || './', location.href).href.split('#')[0];
-    var sum = sol.reduce(function(a, x){ return a + x[1] + (x[3] ? 5 : 0); }, 0);
-    var fix = 60 + LN, rows = 0; sol.forEach(function(x){ fix += 44; (x[2] || []).forEach(function(f){ if(FM[f]) fix += FM[f].im.h * D.k + 34 + ((x[4] || {})[f] ? 16 : 0); }); if(x[3]) fix += 188 + Math.min(x[1], 2) * LN; else rows += x[1]; });
-    var sq = fix + rows * LN > D.room() ? (D.room() - fix) / (rows * LN) : 1; if(sq < .55) sq = 1;
+    var sum = sol.reduce(function(a, x){ return a + x[1]; }, 0);
+    // כל השלבים יחד, מיד אחרי השאלה. נוסחה מופיעה מתחת לשלב שמשתמש בה
+    if(sol.length) D.text([['שלבי הפתרון', 26, true, '#34445E']], 2);
     sol.forEach(function(x, i){
-      var nt = x[4] || {}, fs = (x[2] || []).map(function(f){ return FM[f] && {im: FM[f].im, ex: FM[f].ex, nt: nt[f] && MathPdf.textImg(wrapLines('כאן: ' + nt[f], 24, true, '#7A5200'))}; }).filter(Boolean), fh = fs.reduce(function(a, f){ return a + (f.im.h + (f.nt ? f.nt.h : 0)) * D.k + 34; }, 0);
-      var im2 = MathPdf.textImg(wrapLines((i + 1) + '. ' + x[0], 25, true, '#1F2A47')), h = x[3] ? 200 : Math.floor(x[1] * sq) * LN, last = i === sol.length - 1;
-      if(!D.fits(im2.h * D.k + fh + Math.min(h, last ? h : 3 * LN) + 8 + (last ? 58 : 0))) D.page();   // השלב האחרון נשאר יחד עם התשובה
-      D.put(im2, 2);
-      // הנוסחה עצמה, בתוך השלב שמשתמש בה. בקובץ PDF אין כפתור שנפתח ונסגר, ולכן ההסבר הוא קישור לאתר
+      var nt = x[4] || {}, fs = (x[2] || []).map(function(f){ return FM[f] && {im: FM[f].im, ex: FM[f].ex, nt: nt[f] && MathPdf.textImg(wrapLines('כאן: ' + nt[f], 24, true, '#7A5200'))}; }).filter(Boolean), fh = fs.reduce(function(a, f){ return a + (f.im.h + (f.nt ? f.nt.h : 0)) * D.k + 26; }, 0);
+      var im2 = MathPdf.textImg(wrapLines((i + 1) + '. ' + x[0], 26, false, '#1F2A47'));
+      if(!D.fits(im2.h * D.k + fh + 4)) D.page();
+      D.put(im2, 4);
+      // בקובץ PDF אין כפתור שנפתח ונסגר, ולכן ההסבר של הנוסחה הוא קישור לאתר
       fs.forEach(function(f){ D.put(f.im, 3); if(f.nt) D.put(f.nt, 2); if(f.ex) D.link([['💡 הסבר הנוסחה - לחיצה פותחת אותו באתר', 22, true, '#1E3A5F']], fsBase + '#fx:' + f.ex, 6); });
-      if(x[3]) D.axes(180); var nl = x[3] ? Math.min(x[1], 2) : x[1] ? Math.max(1, Math.floor(x[1] * sq)) : 0; if(nl) D.lines(nl * LN); else if(!x[3]) D.gap(8);
     });
-    if(!sum) D.lines(4 * LN);
-    if(!D.fits(60)) D.page();
-    D.text([['התשובה הסופית:', 26, true, '#1E6B3A']], 2); D.lines(LN);
+    D.gap(8);
+    sol.forEach(function(x, i){ if(x[3]) D.axes(180); });
+    solveRoom(D, Math.max(14, sum + 6), '', title);
+  }
+  // מקום רציף לפתרון: עד סוף העמוד. אם נשארו פחות מ-min שורות - גם עמוד שלם נוסף. בסוף - שורת התשובה
+  function solveRoom(D, min, label, name){
+    var LN = 26, END = 60;
+    var n = function(){ return Math.floor((D.room() - END) / LN); }, a = n();
+    if(a < 2){ D.page(); a = n(); }
+    else if(a < min){ D.lines(Math.floor((D.room() - 4) / LN) * LN); D.page(); if(name) D.text([['המשך ' + name, 24, true, '#5B6B7C']], 0); a = n(); }
+    D.lines(a * LN);
+    D.text([[label || 'התשובה הסופית:', 26, true, '#1E6B3A']], 2); if(!label) D.lines(LN);
   }
   function dayPdf(btn){
     var dayEl = btn.closest('.pl-day'), day = dayTxt(dayEl.dataset.date), Q = [], SH = [], OPT = {}, qn = 0;
@@ -1732,9 +1749,7 @@
         var t = ALLT[q.key], it = ALLI[q.id], gl = (it.guide || []).map(function(g){ return g[0] + ' ' + g[2]; });
         D.block([[t ? t.title + ' · ' + nm + ' · שאלה ' + q.n + ' מתוך ' + q.of : 'שאלה ' + q.n + ' · שאלה ממבחן · ' + nm, 34, true], [it.label + (it.subs ? '  ·  ' + subsTxt(it) : '') + (backTxt(q.key, q.id) ? '  ·  ' + backTxt(q.key, q.id) : ''), 24, false, '#24384F']]
           .concat(gl.length ? wrapLines('איך פותרים - במדריך: ' + gl.join('  ·  '), 22, false, '#2B4C8C') : []), im, 120);
-        D.lines((it.ln || 6) * 26);
-        if(!D.fits(60)) D.page();
-        D.text([[it.mc ? 'התשובה שבחרתי: ______' : 'התשובה הסופית:', 26, true, '#1E6B3A']], 2); if(!it.mc) D.lines(26);
+        solveRoom(D, it.ln || 6, it.mc ? 'התשובה שבחרתי: ______' : '', 'שאלה ' + q.n + ' · ' + nm);
       });
       SH.forEach(function(k){ SI[k].forEach(function(im, i){ D.page(); if(!i) T.push(['דף הנוסחאות', NAMES[k], D.at()]); D.text([['דף הנוסחאות · ' + NAMES[k] + (SI[k].length > 1 ? ' · עמוד ' + (i + 1) : ''), 24, true]], 2); D.put(im); }); });
       // בסוף, כמו בספר: התשובות הסופיות של שאלות הלמידה (לא של המבחן)
@@ -1763,7 +1778,7 @@
         if(it.mc) D.text([['התשובה שבחרתי: ______', 24, true, '#555']], 2);
         D.lines(room);
       });
-      return {blob: D.pdf(), name: DATA.name + ' - ' + t.title + ' - ' + day + '.pdf'};
+      return {blob: D.book(day, [], 0), name: DATA.name + ' - ' + t.title + ' - ' + day + '.pdf'};
     });
   }
   // הקובץ מוכן: כפתורים ברורים לפתוח / להוריד / לשתף (שיתוף חייב לחיצה ישירה, אז לא משתפים אוטומטית)
@@ -1835,9 +1850,14 @@
     var sampleId = qn ? parts[0] : '';
     var qbox = sampleId ? document.getElementById(sampleId) : null;
     if(qbox) qbox.classList.add('hl-q');
-    var dest = (qbox && qbox.querySelector('.sample-q')) || qbox || les || box, gap = qbox ? 120 : 90;      // לחיצה על שאלה = ישר לשאלה. להסבר מגיעים מלחיצה על שם הסעיף
-    var go = function(){ if(window.__mathUserScrolled) return; var y = dest.getBoundingClientRect().top + window.scrollY - gap; if(Math.abs(y - window.scrollY) > 3) window.scrollTo({top: y, behavior: 'instant'}); };
-    if(!noScroll) [30, 250, 700, 1200].forEach(function(ms){ setTimeout(go, ms); });
+    var dest = qbox || les || box;      // לחיצה על שאלה = לתחילת הכרטיס של השאלה. להסבר מגיעים מלחיצה על שם הסעיף
+    // מה שדבוק לראש המסך מסתיר את תחילת השאלה - מודדים אותו בפועל
+    var top = function(){ var b = 0; [30, 60, 100, 130].forEach(function(y){ document.elementsFromPoint(innerWidth / 2, y).forEach(function(e){ if(!e.closest('dialog') && /fixed|sticky/.test(getComputedStyle(e).position)){ var q = e.getBoundingClientRect(); if(q.top < 80 && q.height < 200) b = Math.max(b, q.bottom); } }); }); return b; };
+    var go = function(){ if(window.__mathUserScrolled || !dest.isConnected || !dest.offsetHeight) return; var gap = top() + 12, y = dest.getBoundingClientRect().top + window.scrollY - gap; if(Math.abs(y - window.scrollY) > 3) window.scrollTo({top: y, behavior: 'instant'}); };
+    if(noScroll) return;
+    [30, 250, 700, 1200, 2000, 3500].forEach(function(ms){ setTimeout(go, ms); });
+    // תוכן שנטען מאוחר (תמונות, גופן) מזיז את העמוד: נשארים על תחילת השאלה עד שהיא גוללת בעצמה
+    if(window.ResizeObserver){ if(window.__hlObs) window.__hlObs.disconnect(); var ob = window.__hlObs = new ResizeObserver(go); ob.observe(document.body); setTimeout(function(){ ob.disconnect(); }, 6000); }
   }
   window.addEventListener('hashchange', function(){ window.__mathUserScrolled = false; setTimeout(hlGo, 60); });
   // ריענון: חוזרים בדיוק לאותו מקום בעמוד (ולא קופצים לשאלה / להיום)
@@ -1863,7 +1883,7 @@
     [0, 100, 400, 700, 1100, 1700, 2500].forEach(function(ms){ setTimeout(function(){ if(!window.__mathUserScrolled) window.scrollTo(0, savedY); }, ms); });
     window.addEventListener('load', function(){ if(!window.__mathUserScrolled) window.scrollTo(0, savedY); });
     setTimeout(function(){ window.__mathRestoring = false; }, 2600);
-  } else setTimeout(hlGo, 900);
+  } else setTimeout(hlGo, 60);
   if(isReload && savedY !== null) setTimeout(function(){ hlGo(true); }, 900);
 
 
@@ -1895,6 +1915,7 @@
     var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'xa-btn'; btn.hidden = true;
     btn.textContent = '✨ להסביר לי את מה שסימנתי'; document.body.appendChild(btn);
     var picked = null, tmr = 0;
+    function mathEl(n){ return n && (n.nodeType === 1 ? n : n.parentElement); }
     function mathOf(n){ var e = n && (n.nodeType === 1 ? n : n.parentElement); return e && e.closest ? e.closest('math') : null; }
     function where(node){
       var el = node && (node.nodeType === 1 ? node : node.parentElement);
@@ -1910,8 +1931,11 @@
         var r = sel.getRangeAt(0), w = where(r.commonAncestorContainer);
         // סימון שמתחיל או נגמר באמצע נוסחה: לוקחים את הנוסחה השלמה, אחרת השבר נקרע והחלקים מוצגים לא במקום
         r = r.cloneRange(); var m0 = mathOf(r.startContainer), m1 = mathOf(r.endContainer); if(m0) r.setStartBefore(m0); if(m1) r.setEndAfter(m1);
-        var box = document.createElement('div'); box.appendChild(r.cloneContents()); [].forEach.call(box.querySelectorAll('.fs-tag, .fx-btn, .fx, .fs-use-a'), function(x){ x.remove(); });
+        var box = document.createElement('div'); box.appendChild(r.cloneContents()); [].forEach.call(box.querySelectorAll('.fs-tag, .fx-btn, .fx, .fs-use-a, .xa-no'), function(x){ x.remove(); });
         var t = text(box);
+        var an = mathEl(r.commonAncestorContainer), inA = an && an.closest('.xa-chat') && !an.closest('.xa-me') && !box.querySelector('.xa-me, .xa-key') && !busy; if(inA) w = null;
+        btn.classList.toggle('in-chat', !!inA); btn.textContent = inA ? '✨ לשאול על מה שסימנתי' : '✨ להסביר לי את מה שסימנתי';
+        if(inA && t.length > 1){ picked = {text: t.slice(0, 1500), ref: 1, frag: box}; btn.hidden = false; return; }
         if(!w || t.length < 2){ btn.hidden = true; return; }
         picked = {text: t.slice(0, 1500), w: w, frag: box}; btn.hidden = false;
       }, 250);
@@ -1938,9 +1962,9 @@
     var modal = document.createElement('div'); modal.className = 'xa-modal'; modal.hidden = true;
     modal.innerHTML = '<div class="xa-card" role="dialog" aria-modal="true" aria-labelledby="xaH"><div class="xa-top"><b id="xaH">✨ הסבר מ-Gemini</b><span class="xa-tools"><button type="button" class="xa-tb xa-old">🕘 שיחות קודמות</button><button type="button" class="xa-x" aria-label="סגירה">✕</button></span></div>'
       + '<div class="xa-body"><div class="xa-hist"></div><div class="xa-info"></div><div class="xa-quote"></div><div class="xa-chat" aria-live="polite"></div></div>'
-      + '<form class="xa-more"><div class="xa-pics"></div><button type="button" class="xa-att" aria-label="צירוף תמונה של הפתרון שלי" title="צירוף תמונה">📷</button><input type="file" class="xa-file" accept="image/*,application/pdf" multiple hidden><input type="text" placeholder="עוד לא ברור? אפשר לשאול כאן שאלת המשך" aria-label="שאלת המשך"><button type="submit">לשאול</button></form></div>';
+      + '<form class="xa-more"><div class="xa-refs"></div><div class="xa-pics"></div><button type="button" class="xa-att" aria-label="צירוף תמונה של הפתרון שלי" title="צירוף תמונה">📷</button><input type="file" class="xa-file" accept="image/*,application/pdf" multiple hidden><textarea class="xa-in" rows="1" enterkeyhint="send" placeholder="עוד לא ברור? אפשר לשאול כאן שאלת המשך" aria-label="שאלת המשך. Enter שולח, Shift ו-Enter יורד שורה"></textarea><button type="submit">לשאול</button></form></div>';
     document.body.appendChild(modal);
-    var chat = modal.querySelector('.xa-chat'), form = modal.querySelector('.xa-more'), inp = form.querySelector('input[type=text]'), hist = [], busy = false, ctl = null;
+    var chat = modal.querySelector('.xa-chat'), form = modal.querySelector('.xa-more'), inp = form.querySelector('.xa-in'), hist = [], busy = false, ctl = null;
     // סגירת החלון לא עוצרת תשובה שנכתבת: היא מסתיימת ברקע ונשמרת בהיסטוריה
     function close(){ modal.hidden = true; document.body.classList.remove('xa-open'); }
     modal.querySelector('.xa-x').addEventListener('click', close);
@@ -2205,7 +2229,7 @@
       }
       go().then(function(t){
         var A = {role: 'model', parts: [{text: t}]}; if(cut) A.cut = 1;
-        H.push(A); keep(C); wait.classList.remove('xa-wait'); answer(wait, A, C); loadTex().then(function(){ answer(wait, A, C); });
+        H.push(A); keep(C); wait.classList.remove('xa-wait'); answer(wait, A, C); loadTex().then(function(){ if(!refs.length) answer(wait, A, C); if(rec === C) tip(); });
       }, function(e){
         if(e && e.name === 'AbortError'){ wait.remove(); return; }
         wait.classList.remove('xa-wait'); wait.innerHTML = '<p>⚠️ ' + esc(e && e.m || 'אין חיבור לאינטרנט. נסי שוב.') + '</p>' + (e && e.d ? '<p class="xa-det" dir="ltr">' + esc(e.d) + '</p>' : ''); retry(wait);
@@ -2268,12 +2292,12 @@
       if(ctl && busy) ctl.abort(); busy = false; sub.disabled = false;
       clearPics(); rec = C; hist = C.h; first = ''; mode(false); head(C); modal.classList.remove('xa-ask');
       qd.innerHTML = C.html || ''; if(!C.html || [].some.call(qd.querySelectorAll('mrow, mfrac, mi, mo, mn, msup, msub, mover, msqrt'), function(x){ return !x.closest('math'); })) qd.textContent = C.text;
-      inp.value = ''; inp.placeholder = 'אפשר להמשיך לשאול כאן'; sub.textContent = 'לשאול'; chat.innerHTML = '';
+      setIn(''); inp.placeholder = 'אפשר להמשיך לשאול כאן'; sub.textContent = 'לשאול'; chat.innerHTML = '';
       loadTex().then(function(){
         if(rec !== C) return; chat.innerHTML = ''; var last = null;
         C.h.forEach(function(m){ if(m.role === 'user'){ last = mine(m) || last; } else { last = bubble('xa-ai', ''); answer(last, m, C); } });
         if(C.h.length && C.h[C.h.length - 1].role === 'user'){ last = bubble('xa-ai', '<p>על השאלה הזאת עוד לא התקבלה תשובה.</p>'); retry(last); }
-        if(last) last.scrollIntoView({block: 'start'});
+        tip(); if(last) last.scrollIntoView({block: 'start'});
       });
     }
     old.addEventListener('click', function(){ list(); });
@@ -2285,7 +2309,7 @@
       if(li){ var l2 = document.createElement('li'); l2.appendChild(b); li.insertAdjacentElement('afterend', l2); } else n.insertAdjacentElement('afterend', b);
     });
     btn.addEventListener('click', function(){
-      if(!picked) return; clearPics();
+      if(!picked) return; if(picked.ref){ btn.hidden = true; addRef(picked.text, picked.frag.innerHTML); try { window.getSelection().removeAllRanges(); } catch(e){} return; } clearPics();
       var p = picked; btn.hidden = true; loadTex();
       if(ctl && busy) ctl.abort(); busy = false; sub.disabled = false; rec = null; mode(false);
       qd.innerHTML = ''; [].forEach.call(p.frag.querySelectorAll('annotation, button, input, script'), function(x){ x.remove(); }); [].forEach.call(p.frag.querySelectorAll('[id]'), function(x){ x.removeAttribute('id'); });
@@ -2293,7 +2317,7 @@
       chat.innerHTML = ''; hist = []; info.textContent = ''; info.classList.remove('is-bad');
       rec = {id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), site: HERE, course: DATA.name || '', sec: p.w.h3.id, title: p.w.h3.textContent.trim(), text: p.text, html: qh.length < 60000 ? qh : '', h: hist};
       first = 'ההקשר מהמדריך:\n' + context(p.w) + '\n\nהקטע שהסטודנטית סימנה ולא מבינה:\n«' + p.text + '»\n\n';
-      open(); inp.value = '';
+      open(); setIn('');
       modal.classList.add('xa-ask'); inp.placeholder = 'מה לא ברור לך כאן?'; sub.textContent = 'לשלוח';
       chat.innerHTML = '<p class="xa-hint">✍️ כתבי למטה מה בדיוק לא ברור לך בקטע הזה, ו-Gemini יענה על השאלה שלך. אפשר גם לשלוח בלי לכתוב - ותקבלי הסבר כללי של הקטע.</p>';
       try { window.getSelection().removeAllRanges(); } catch(e){}
@@ -2306,7 +2330,7 @@
       hist = []; rec = {id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), free: 1, site: HERE, course: DATA.name || '', sec: '', title: 'שאלה חופשית', text: '', html: '', h: hist};
       first = 'הסעיפים במדריך:\n' + [].map.call(document.querySelectorAll('h3.q[id^="ex"]'), function(h){ return h.id.replace(/^ex(\d+)-s(\d+)$/, '$1.$2') + ' ' + h.textContent.replace(/\s+/g, ' ').trim().replace(/^\d+\.\s*/, ''); }).join('\n').slice(0, 9000) + '\n\n';
       mode(false); qd.innerHTML = ''; info.textContent = ''; info.classList.remove('is-bad'); open();
-      modal.classList.add('xa-ask'); inp.value = ''; inp.placeholder = 'השאלה שלך'; sub.textContent = 'לשלוח';
+      modal.classList.add('xa-ask'); setIn(''); inp.placeholder = 'השאלה שלך'; sub.textContent = 'לשלוח';
       chat.innerHTML = '<p class="xa-hint">✍️ אפשר לשאול כל שאלה על החומר, גם אם היא לא קשורה לשאלה מסוימת באתר. למשל: מה ההבדל בין רציפות לגזירות? השיחה נשמרת ב"שיחות קודמות".</p>';
       setTimeout(function(){ try { inp.focus(); } catch(e){} }, 50);
     }
@@ -2314,12 +2338,35 @@
     var pics = [], reading = 0, file = form.querySelector('.xa-file'), strip = form.querySelector('.xa-pics'), MAXP = 8;
     function src(p){ return p.inline_data && /^image\//.test(p.inline_data.mime_type) ? 'data:' + p.inline_data.mime_type + ';base64,' + p.inline_data.data : ''; }
     function note(t){ var n = chat.querySelector('.xa-note') || chat.appendChild(mk('p', 'xa-hint xa-note')); n.setAttribute('role', 'status'); n.textContent = '⚠️ ' + t; n.scrollIntoView({block: 'nearest'}); }
-    function clearPics(){ pics = []; paintPics(); }
+    function clearPics(){ pics = []; paintPics(); clearRefs(); }
+    // ---------- שאלה על שורה מתוך התשובה: לחיצה כפולה (בטלפון - שתי נגיעות) מסמנת שורה שלמה, לחיצה כפולה שוב מבטלת ----------
+    var refs = [], strp = form.querySelector('.xa-refs'), ROW = '.xa-ai .xa-li, .xa-ai .xa-eq, .xa-ai p:not(.xa-cont):not(.xa-det)';
+    function clearRefs(){ if(refs.length) inp.placeholder = 'עוד לא ברור? אפשר לשאול כאן שאלת המשך'; refs = []; paintRefs(); }
+    function paintRefs(){ strp.textContent = ''; [].forEach.call(chat.querySelectorAll('.xa-on'), function(x){ if(!refs.some(function(f){ return f.el === x; })) x.classList.remove('xa-on'); });
+      refs.forEach(function(f){ var d = mk('div', 'xa-ref'), c = mk('div', ''), x = mk('button', '', '✕'); c.innerHTML = f.html; x.setAttribute('aria-label', 'ביטול הסימון');
+        x.addEventListener('click', function(){ if(refs.length < 2) clearRefs(); else { refs.splice(refs.indexOf(f), 1); paintRefs(); } }); d.appendChild(c); d.appendChild(x); strp.appendChild(d); }); if(window.amFit) window.amFit(strp); strp.scrollTop = strp.scrollHeight; }
+    function addRef(t, html, el){ if(refs.length >= 6 || t.length < 2) return; refs.push({t: t, html: html.length < 30000 ? html : esc(t), el: el}); paintRefs(); tip(true); inp.placeholder = 'מה לא ברור כאן?'; try { inp.focus({preventScroll: true}); } catch(e){} }
+    function tip(used){ var K = 'mathChatRowTip', o = chat.querySelector('.xa-tip'); if(o) o.remove(); try { if(used) localStorage.setItem(K, '1'); if(used || localStorage.getItem(K)) return; } catch(e){ if(used) return; }
+      chat.appendChild(mk('p', 'xa-tip', '💡 משהו כאן לא ברור? לחיצה כפולה על שורה מסמנת אותה, ואז אפשר לשאול עליה.')); }
+    function row(t){ var el = mathEl(t), x = el && el.closest && !el.closest('button, a') && el.closest(ROW); if(!x || busy || x.closest('.xa-wait')) return false;
+      var i = refs.map(function(f){ return f.el; }).indexOf(x); btn.hidden = true; clearTimeout(tmr);
+      if(i >= 0){ refs.splice(i, 1); paintRefs(); } else { x.classList.add('xa-on'); var c = x.cloneNode(true), no = c.querySelector('.xa-no'); if(no) no.remove(); c.classList.remove('xa-on'); addRef(text(c), c.outerHTML, x); }
+      try { window.getSelection().removeAllRanges(); } catch(e){} return true; }
+    var tch = 0, tp = null, t1 = 0;
+    chat.addEventListener('dblclick', function(e){ if(Date.now() - tch < 800) return; if(row(e.target)) e.stopPropagation(); });
+    chat.addEventListener('touchstart', function(e){ tp = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY, Date.now(), e.target] : null; }, {passive: true});
+    chat.addEventListener('touchend', function(e){ var c = e.changedTouches[0]; tch = Date.now(); if(!tp || Math.abs(c.clientX - tp[0]) > 12 || Math.abs(c.clientY - tp[1]) > 12 || tch - tp[2] > 350){ t1 = 0; return; }
+      var x = tp[3].closest && tp[3].closest(ROW); if(t1 && x && t1.x === x && tch - t1.at < 400){ t1 = 0; if(row(x)) e.preventDefault(); } else t1 = {x: x, at: tch}; });
+    // Enter שולח, Shift+Enter יורד שורה. התיבה גדלה עם הטקסט
+    function grow(){ inp.style.height = 'auto'; var h = Math.min(inp.scrollHeight + 3, 168); inp.style.height = (inp.value ? Math.max(h, 46) : 46) + 'px'; inp.style.overflowY = inp.value && inp.scrollHeight > 168 ? 'auto' : 'hidden'; }
+    function setIn(v){ inp.value = v; grow(); }
+    inp.addEventListener('input', grow);
+    inp.addEventListener('keydown', function(e){ if(e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return; e.preventDefault(); if(!sub.disabled) sub.click(); });
     function paintPics(){ strip.textContent = ''; pics.forEach(function(p, i){
       var d = mk('div', 'xa-pic', src(p.part) ? '' : 'PDF'), x = mk('button', '', '✕'); if(src(p.part)) d.style.backgroundImage = 'url(' + src(p.part) + ')'; x.setAttribute('aria-label', 'הסרת תמונה ' + (i + 1));
       x.addEventListener('click', function(){ pics.splice(i, 1); paintPics(); }); d.appendChild(x); strip.appendChild(d); }); }
     function mine(m){      // הבועה של ההודעה שלה: תמונות וטקסט
-      var im = m.parts.filter(function(p){ return p.inline_data; }), h = (im.length ? '<div class="xa-imgs">' + im.map(function(p, i){ return src(p) ? '<img alt="תמונה ' + (i + 1) + ' של הפתרון שלי" src="' + src(p) + '">' : '<span>📄 קובץ PDF</span>'; }).join('') + '</div>' : '') + (m.q ? '<p dir="auto">' + esc(m.q) + '</p>' : '');
+      var im = m.parts.filter(function(p){ return p.inline_data; }), h = (im.length ? '<div class="xa-imgs">' + im.map(function(p, i){ return src(p) ? '<img alt="תמונה ' + (i + 1) + ' של הפתרון שלי" src="' + src(p) + '">' : '<span>📄 קובץ PDF</span>'; }).join('') + '</div>' : '') + (m.rf || []).map(function(x){ return '<div class="xa-ref"><div>' + x + '</div></div>'; }).join('') + (m.q ? '<p dir="auto">' + esc(m.q) + '</p>' : '');
       return h && bubble('xa-me', h); }
     function choose(){ file.click(); }
     form.querySelector('.xa-att').addEventListener('click', choose);
@@ -2345,7 +2392,7 @@
       qd.innerHTML = ''; while(qc.firstChild) qd.appendChild(qc.firstChild); var qh = qd.innerHTML;
       hist = []; rec = {id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), check: 1, site: HERE, course: DATA.name || '', sec: (rv ? '' : 'hl:') + b.id, title: ti, text: qt, html: qh.length < 60000 ? qh : '', h: hist};
       first = 'הקורס: ' + (DATA.name || '') + '\nהשאלה:\n' + qt + '\n\nהפתרון המלא באתר:\n' + solText(b) + '\n\n';
-      mode(false); info.textContent = ''; info.classList.remove('is-bad'); open(); modal.querySelector('.xa-body').scrollTop = 0; modal.classList.add('xa-ask'); inp.value = ''; inp.placeholder = 'רוצה להוסיף משהו? (לא חובה)'; sub.textContent = 'לבדוק';
+      mode(false); info.textContent = ''; info.classList.remove('is-bad'); open(); modal.querySelector('.xa-body').scrollTop = 0; modal.classList.add('xa-ask'); setIn(''); inp.placeholder = 'רוצה להוסיף משהו? (לא חובה)'; sub.textContent = 'לבדוק';
       chat.innerHTML = '<div><p class="xa-hint">צלמי את הפתרון שכתבת, גם אם הוא לא גמור. Gemini ישווה אותו לפתרון שבאתר ויגיד מה חסר.</p><button type="button" class="xa-up">📷 לצרף תמונות של הפתרון</button></div>';
       chat.querySelector('.xa-up').addEventListener('click', choose);
     }
@@ -2356,21 +2403,24 @@
     window.addEventListener('hashchange', askHash); setTimeout(askHash, 400);
     var first = '', sub = form.querySelector('button[type=submit]');
     form.addEventListener('submit', function(e){
-      e.preventDefault(); if(busy || reading) return; var q = inp.value.trim(), ph = pics.map(function(p){ return p.part; }); if(!q && !ph.length && rec && rec.free) return;
+      e.preventDefault(); if(busy || reading) return; var q = inp.value.trim(), ph = pics.map(function(p){ return p.part; }); if(!q && !ph.length && !refs.length && rec && rec.free) return;
       if(rec && rec.check && !hist.length && !q && !ph.length){ note('צריך לצרף קודם תמונה של הפתרון שלך.'); return; }
       if(hist.concat({parts: ph}).reduce(function(a, m){ return m.parts.reduce(function(b, p){ return b + (p.inline_data ? p.inline_data.data.length : 0); }, a); }, 0) > 17e6){ note('התמונות גדולות מדי יחד. כדאי לשלוח פחות תמונות.'); return; }
       if(!hist.length && first){
         chat.innerHTML = '';
         hist.push({role: 'user', q: q, parts: [{text: first + (rec.check ? (ph.length ? 'מצורפים הצילומים של הפתרון שלה (' + ph.length + '), לפי הסדר.' : 'היא הקלידה את הפתרון במקום לצלם.') + (q ? '\nמה שהיא כתבה: ' + q : '') + '\nבדקי מה חסר כדי שהפתרון שלה יהיה שלם כמו באתר.' : rec.free ? 'השאלה של הסטודנטית: ' + q : q ? 'השאלה שלה על הקטע: ' + q + '\nעני בדיוק על מה שהיא שואלת.' : 'הסבירי לה את הקטע הזה.')}].concat(ph)}); mine(hist[0]); clearPics();
-        inp.value = ''; modal.classList.remove('xa-ask');
+        setIn(''); modal.classList.remove('xa-ask');
         inp.placeholder = 'עוד לא ברור? אפשר לשאול כאן שאלת המשך'; sub.textContent = 'לשאול';
         send(); if(rec.h.length) head(rec); return;
       }
-      if(!q && !ph.length) return;
+      if(!q && !ph.length && !refs.length) return;
       if(!hist.length) return;
+      var rf = refs.map(function(f){ return f.html; }), rt = refs.length ? 'השאלה היא על ' + (refs.length > 1 ? 'השורות האלה' : 'השורה הזאת') + ' מתוך התשובה שלך:\n' + refs.map(function(f){ return '«' + f.t + '»'; }).join('\n') + '\n\n' : '';
+      if(rt && !q) rt += 'זה לא ברור לי. הסבירי בדיוק את זה, צעד אחר צעד.'; else if(rt) rt += 'השאלה: ';
+      if(chat.querySelector('.xa-tip')) chat.querySelector('.xa-tip').remove();
       var lm = hist[hist.length - 1];      // השאלה הקודמת נשארה בלי תשובה - שולחים את שתיהן יחד
-      if(lm.role === 'user'){ lm.parts[0].text += '\n\nועוד שאלה: ' + q; lm.q = (lm.q ? lm.q + '\n' : '') + q; lm.parts = lm.parts.concat(ph); mine({q: q, parts: ph}); clearPics(); inp.value = ''; send(); return; }
-      inp.value = ''; hist.push({role: 'user', q: q, parts: [{text: q || 'הנה עוד צילום של הפתרון שלי. מה עכשיו חסר?'}].concat(ph)}); mine(hist[hist.length - 1]); clearPics(); send();
+      if(lm.role === 'user'){ lm.parts[0].text += '\n\nועוד שאלה: ' + rt + q; if(rf.length) lm.rf = (lm.rf || []).concat(rf); lm.q = (lm.q ? lm.q + '\n' : '') + q; lm.parts = lm.parts.concat(ph); mine({q: q, parts: ph, rf: rf}); clearPics(); setIn(''); send(); return; }
+      setIn(''); hist.push({role: 'user', q: q, rf: rf, parts: [{text: rt + q || 'הנה עוד צילום של הפתרון שלי. מה עכשיו חסר?'}].concat(ph)}); mine(hist[hist.length - 1]); clearPics(); send();
     });
   })();
 
