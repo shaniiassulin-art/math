@@ -145,6 +145,15 @@
   .xa-more button{ min-height:44px; padding:0 16px; border:0; border-radius:12px; background:#34445E; color:#fff; font:inherit; font-weight:800; cursor:pointer; }
   .xa-more button:disabled{ opacity:.5; }
   body.xa-open{ overflow:hidden; }
+  /* צירוף תמונות של הפתרון */
+  .xa-more{ flex-wrap:wrap; } .xa-pics{ flex:1 0 100%; display:flex; flex-wrap:wrap; gap:8px; } .xa-pics:empty{ display:none; }
+  .xa-pic{ position:relative; width:64px; height:64px; border:1px solid #CBD5DF; border-radius:8px; background:#F4F6F8 center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:.8rem; color:#4A5A6E; }
+  .xa-more .xa-pic button{ position:absolute; top:-8px; inset-inline-start:-8px; width:28px; min-height:28px; height:28px; padding:0; border-radius:50%; font-size:.8rem; line-height:1; }
+  .xa-more button.xa-att{ flex:none; width:44px; padding:0; border:1.5px solid #CBD5DF; background:#fff !important; color:#34445E; font-size:1.2rem; } .xa-att[hidden]{ display:none; }
+  .xa-imgs{ display:flex; flex-wrap:wrap; gap:8px; } .xa-imgs img{ width:96px; height:120px; object-fit:cover; border:1px solid #CBD5DF; border-radius:8px; background:#fff; } .xa-me .xa-imgs + p{ margin-top:8px; }
+  .xa-up{ display:flex; align-items:center; justify-content:center; width:100%; min-height:64px; margin-top:12px; border:1.5px dashed #8FA3B8; border-radius:12px; background:#fff; color:#1E3A5F; font:inherit; font-weight:700; cursor:pointer; }
+  .xa-chk{ min-height:44px; margin:8px 0; margin-inline-start:8px; padding:0 16px; border:1px solid #CBD5DF; border-radius:10px; background:#fff; color:#1E3A5F; font:inherit; font-weight:700; cursor:pointer; }
+  @media (max-width:560px){ body.am .content .box.sample > .sample-btn + .xa-chk{ margin:12px 0 8px !important; } } @media print{ .xa-chk{ display:none; } }
   .hl-dim{ opacity:.38; }
   .hl-q{ outline:2px solid #9DB7E0; outline-offset:3px; }
   .hl-note{ margin:0 0 10px; padding:8px 12px; border-radius:10px; background:#FFF8D6; border:1.5px solid #F0D96A; font-weight:700; font-size:.92rem; }
@@ -1240,7 +1249,7 @@
       if(!src){ q.insertAdjacentHTML('beforeend', '<a href="files/' + esc(it.f) + '-solution.pdf" target="_blank" rel="noopener">הפתרון הרשמי ↗</a>'); return; }
       s = src.cloneNode(true);
       var o = src.querySelectorAll('.am-br'); [].forEach.call(s.querySelectorAll('.am-br'), function(x, n){ if(o[n] && o[n]._math) x.replaceWith(o[n]._math.cloneNode(true)); });
-      [].forEach.call(s.querySelectorAll('.box-title, .sample-btn, .sample-hint, .fx'), function(x){ x.remove(); });
+      [].forEach.call(s.querySelectorAll('.box-title, .sample-btn, .xa-chk, .sample-hint, .fx'), function(x){ x.remove(); });
       s.removeAttribute('id'); [].forEach.call(s.querySelectorAll('[id]'), function(x){ x.id = 'sol-' + x.id; }); [].forEach.call(s.querySelectorAll('[aria-controls]'), function(x){ x.setAttribute('aria-controls', 'sol-' + x.getAttribute('aria-controls')); });
       var so = s.querySelector('.sample-sol'); if(so) so.hidden = false;
       q.appendChild(s);
@@ -1928,9 +1937,9 @@
     var modal = document.createElement('div'); modal.className = 'xa-modal'; modal.hidden = true;
     modal.innerHTML = '<div class="xa-card" role="dialog" aria-modal="true" aria-labelledby="xaH"><div class="xa-top"><b id="xaH">✨ הסבר מ-Gemini</b><span class="xa-tools"><button type="button" class="xa-tb xa-old">🕘 שיחות קודמות</button><button type="button" class="xa-x" aria-label="סגירה">✕</button></span></div>'
       + '<div class="xa-body"><div class="xa-hist"></div><div class="xa-info"></div><div class="xa-quote"></div><div class="xa-chat" aria-live="polite"></div></div>'
-      + '<form class="xa-more"><input type="text" placeholder="עוד לא ברור? אפשר לשאול כאן שאלת המשך" aria-label="שאלת המשך"><button type="submit">לשאול</button></form></div>';
+      + '<form class="xa-more"><div class="xa-pics"></div><button type="button" class="xa-att" aria-label="צירוף תמונה של הפתרון שלי" title="צירוף תמונה">📷</button><input type="file" class="xa-file" accept="image/*,application/pdf" multiple hidden><input type="text" placeholder="עוד לא ברור? אפשר לשאול כאן שאלת המשך" aria-label="שאלת המשך"><button type="submit">לשאול</button></form></div>';
     document.body.appendChild(modal);
-    var chat = modal.querySelector('.xa-chat'), form = modal.querySelector('.xa-more'), inp = form.querySelector('input'), hist = [], busy = false, ctl = null;
+    var chat = modal.querySelector('.xa-chat'), form = modal.querySelector('.xa-more'), inp = form.querySelector('input[type=text]'), hist = [], busy = false, ctl = null;
     // סגירת החלון לא עוצרת תשובה שנכתבת: היא מסתיימת ברקע ונשמרת בהיסטוריה
     function close(){ modal.hidden = true; document.body.classList.remove('xa-open'); }
     modal.querySelector('.xa-x').addEventListener('click', close);
@@ -2057,7 +2066,17 @@
     }
     function show(el, t, part){ el.innerHTML = fmt(t, part); if(window.amFit) window.amFit(el); }
     function bubble(cls, html){ var d = document.createElement('div'); d.className = 'xa-msg ' + cls; d.innerHTML = html; chat.appendChild(d); d.scrollIntoView({block: 'nearest'}); return d; }
-    var SYS = function(C){ var course = C.course; return (C.free ? 'את/ה מורה פרטי/ת סבלני/ת למתמטיקה בקורס ' + (course || '') + ' באוניברסיטה. הסטודנטית שואלת שאלה כללית על חומר הלימוד, שלא קשורה לתרגיל מסוים באתר. '
+    var CHECK = 'את/ה מורה פרטי/ת סבלני/ת ומדויק/ת למתמטיקה. הסטודנטית פתרה לבד שאלה מהמדריך, ומצרפת צילום של הפתרון שכתבה ביד (או מקלידה אותו). קיבלת גם את השאלה ואת הפתרון המלא שבאתר. '
+      + 'המטרה: להגיד לה בדיוק מה חסר או שגוי אצלה, כדי שהפתרון שלה יהיה שלם כמו הפתרון שבאתר. '
+      + 'איך בודקים: קראי בעיון את כל מה שכתוב בצילומים, שורה אחר שורה, ורק אחר כך עברי על שלבי הפתרון שבאתר אחד אחד ובדקי אם המהות של כל שלב מופיעה אצלה. '
+      + 'התייחסי רק למה שבאמת כתוב בצילום. אל תמציאי שורות שלא שם, ואל תגידי שמשהו חסר אם הוא כתוב במילים אחרות, בסדר אחר, או מקוצר אבל ברור. אם משהו לא קריא, אמרי איפה בדיוק ואל תנחשי. אם בצילום יש שאלה אחרת, אמרי את זה ועצרי. '
+      + 'הפתרון שבאתר הוא הנכון. אם היא פתרה בדרך אחרת נכונה, אמרי שזה נכון, וציין/י בקצרה במה הדרך באתר שונה. '
+      + 'מה נחשב חסר: שלב חישוב שבלעדיו לא ברור איך הגיעה לתוצאה, נימוק או תנאי של משפט (רציפות, מכנה שונה מ-0, הפיכות וכדומה), סימון חשוב כמו lim או dx, מקרה שלא נבדק, ותשובה סופית. הסברי רקע, כותרות, גרפים, בדיקות ו"דרך נוספת" שבאתר לא נחשבים חסרים. '
+      + 'מבנה התשובה: שורה ראשונה - סיכום במשפט אחד: האם התשובה הסופית נכונה, והאם הפתרון שלם. '
+      + 'אחר כך **מה כבר יש** - משפט אחד או שניים. אחר כך **מה חסר או צריך תיקון** - רשימה ממוספרת לפי הסדר בפתרון, ובכל סעיף: באיזה מקום בפתרון שלה, מה חסר או שגוי ולמה זה חשוב, ואז השורה המדויקת שכדאי לכתוב, בנוסחה נפרדת. התחילי מטעויות, ואחריהן דברים חסרים. '
+      + 'אם יש דברים שלא חובה, רכזי אותם בסוף בשורה אחת תחת **לא חובה**. אם הכול שלם - אמרי את זה בפשטות, ואל תמציאי הערות. אל תכתבי מחדש את כל הפתרון ואל תתני ציון. '
+      + 'פני אליה בלשון נקבה, בעברית פשוטה, קצר וענייני. בשאלות המשך עני בדיוק על מה שהיא שואלת, על סמך הצילום והפתרון. ';
+    var SYS = function(C){ var course = C.course; return (C.check ? CHECK : C.free ? 'את/ה מורה פרטי/ת סבלני/ת למתמטיקה בקורס ' + (course || '') + ' באוניברסיטה. הסטודנטית שואלת שאלה כללית על חומר הלימוד, שלא קשורה לתרגיל מסוים באתר. '
       + 'עני בעברית פשוטה וברורה, בדיוק על מה שהיא שואלת, צעד אחר צעד, עם דוגמה קטנה כשזה עוזר. אם חסר פרט כדי לענות נכון - שאלי אותה שאלה אחת קצרה. '
       + 'לשאלה הראשונה מצורפת רשימת הסעיפים במדריך: אם יש סעיף שמסביר בדיוק את זה, צייני בסוף את המספר והשם שלו כמו שהם ברשימה. אל תמציאי סעיפים. מותר לענות גם על שאלה מהקורס השני (חדו"א 1 / אלגברה לינארית). '
       + 'תשובה קצרה וממוקדת (עד כ-250 מילים, אלא אם השאלה מחייבת יותר). ' : 'את/ה מורה פרטי/ת סבלני/ת למתמטיקה בקורס ' + (course || '') + ' באוניברסיטה. הסטודנטית לומדת ממדריך באתר, ומסמנת קטע שהיא לא מבינה (מהסבר, משלב בפתרון או מפתרון של שאלה). '
@@ -2079,23 +2098,28 @@
         hist.pop(); return;
       }
       var H = hist, C = rec; keep(C);
-      busy = true; form.querySelector('button').disabled = true; loadTex();
-      var wait = bubble('xa-ai xa-wait', '<p>⏳ Gemini כותב הסבר…</p>');
+      busy = true; sub.disabled = true; loadTex();
+      var doing = C.check ? '⏳ Gemini בודק את הפתרון שלך…' : '⏳ Gemini כותב הסבר…', wait = bubble('xa-ai xa-wait', '<p>' + doing + '</p>');
       var my = ctl = new AbortController();
       // מהיר: מודל בלי "חשיבה" ארוכה, והתשובה מוצגת תוך כדי כתיבה (streaming)
       // הסדר: מודל מהיר ומעודכן עם "חשיבה" מינימלית, ורק אם הוא לא זמין - הבא. מה שעבד נזכר לפעם הבאה.
       // (מודלי 2.5 פתוחים רק למי שכבר השתמש בהם; בלי הגבלת חשיבה המודל חושב הרבה לפני המילה הראשונה)
       var G = {temperature: 0.3, maxOutputTokens: 8192}, T = function(x){ return Object.assign({}, G, {thinkingConfig: x}); };
       var TRY = [], add = function(m, cs){ cs.forEach(function(c, i){ TRY.push({id: m + '/' + i, m: m, g: c}); }); };
+      if(C.check){      // בדיקת כתב יד מול פתרון: צריך לחשוב לפני שעונים, גם אם זה לוקח קצת יותר
+        G.temperature = 0.1; G.maxOutputTokens = 16384;
+        add('gemini-3.8-flash', [T({thinkingLevel: 'medium'}), T({thinkingLevel: 'low'})]); add('gemini-flash-latest', [T({thinkingLevel: 'low'}), G]); add('gemini-2.5-flash', [T({thinkingBudget: 2048})]);
+      } else {
       add('gemini-3.8-flash', [T({thinkingLevel: 'minimal'}), T({thinkingLevel: 'low'})]);
       add('gemini-flash-lite-latest', [T({thinkingLevel: 'minimal'}), G]);
       add('gemini-flash-latest', [T({thinkingLevel: 'low'}), G]);
       add('gemini-2.5-flash', [T({thinkingBudget: 0})]);
-      var good = ''; try { good = localStorage.getItem('mathExplainModel_v1') || ''; } catch(e){}
+      }
+      var good = ''; try { good = C.check ? '' : localStorage.getItem('mathExplainModel_v1') || ''; } catch(e){}
       TRY.sort(function(a, b){ return (b.id === good) - (a.id === good); });
-      var ti = 0, limited = false, FIRST = 12000, t0 = Date.now(), clock = setInterval(function(){
+      var ti = 0, limited = false, FIRST = C.check ? 60000 : hist.some(function(m){ return m.parts.length > 1; }) ? 30000 : 12000, t0 = Date.now(), clock = setInterval(function(){
         if(!wait.classList.contains('xa-wait')) return; var s = Math.round((Date.now() - t0) / 1000);
-        wait.innerHTML = '<p>⏳ Gemini כותב הסבר… (' + s + ' שנ׳' + (ti ? ', עברתי למודל אחר' : '') + ')</p>'; }, 1000);
+        wait.innerHTML = '<p>' + doing + ' (' + s + ' שנ׳' + (ti ? ', עברתי למודל אחר' : '') + ')</p>'; }, 1000);
       function skip(sameModel){ var m = TRY[ti].m; ti++; if(!sameModel) while(ti < TRY.length && TRY[ti].m === m) ti++; return ti < TRY.length; }
       // תשובה שנקטעה (Google הפסיק באמצע, החיבור נתקע או נגמר המקום): ממשיכים אותה לבד מהשורה השלמה האחרונה
       var IDLE = 15000, base = '', before = '', conts = 0, cut = false;
@@ -2134,7 +2158,7 @@
                   if(c && c.finishReason) why = c.finishReason;
                 } catch(e){}
               });
-              if(x.done){ if(!acc) throw {next: 1}; if(why === 'STOP') try { localStorage.setItem('mathExplainModel_v1', M.id); } catch(e){} return acc; }
+              if(x.done){ if(!acc) throw {next: 1}; if(why === 'STOP' && !C.check) try { localStorage.setItem('mathExplainModel_v1', M.id); } catch(e){} return acc; }
               if(acc){ clearTimeout(tm); tm = setTimeout(function(){ late = true; one.abort(); }, IDLE);      // התחיל לענות ונתקע
                 wait.classList.remove('xa-wait'); if(acc.length > had && !(before && /^\s*\**<?(E|EN|END)?>?$/.test(acc.slice(0, 5)))) base ? draft(base + acc) : show(wait, acc, true); }
               return pump(); }); };
@@ -2161,7 +2185,7 @@
       }, function(e){
         if(e && e.name === 'AbortError'){ wait.remove(); return; }
         wait.classList.remove('xa-wait'); wait.innerHTML = '<p>⚠️ ' + esc(e && e.m || 'אין חיבור לאינטרנט. נסי שוב.') + '</p>'; retry(wait);
-      }).then(function(){ clearInterval(clock); if(ctl !== my) return; busy = false; form.querySelector('button').disabled = false; });
+      }).then(function(){ clearInterval(clock); if(ctl !== my) return; busy = false; sub.disabled = false; });
     }
     // תשובה של Gemini; אם היא נקטעה והיא האחרונה - כפתור להמשיך אותה
     function answer(el, A, C){
@@ -2189,7 +2213,7 @@
     function mk(tag, cls, txt){ var e = document.createElement(tag); if(tag === 'button') e.type = 'button'; e.className = cls; if(txt) e.textContent = txt; return e; }
     function when(t){ var d = new Date(t), n = new Date(), p = function(x){ return ('0' + x).slice(-2); }, h = d.getHours() + ':' + p(d.getMinutes()), y = new Date(n); y.setDate(n.getDate() - 1);
       return (d.toDateString() === n.toDateString() ? 'היום' : d.toDateString() === y.toDateString() ? 'אתמול' : d.getDate() + '.' + (d.getMonth() + 1) + (d.getFullYear() === n.getFullYear() ? '' : '.' + d.getFullYear())) + ' ' + h; }
-    function mode(list){ modal.classList.toggle('is-list', list); H1.textContent = list ? '🕘 השיחות שלי עם Gemini' : rec && rec.free ? '💬 שאלה ל-Gemini' : '✨ הסבר מ-Gemini'; qd.hidden = !list && !!(rec && rec.free); old.hidden = list; }
+    function mode(list){ modal.classList.toggle('is-list', list); H1.textContent = list ? '🕘 השיחות שלי עם Gemini' : rec && rec.free ? '💬 שאלה ל-Gemini' : rec && rec.check ? '📷 בדיקת הפתרון שלי' : '✨ הסבר מ-Gemini'; qd.hidden = !list && !!(rec && rec.free); old.hidden = list; }
     function open(){ modal.hidden = false; document.body.classList.add('xa-open'); }
     function list(msg){
       mode(true); open(); box.textContent = 'טוען…'; modal.querySelector('.xa-body').scrollTop = 0;
@@ -2200,7 +2224,7 @@
         box.appendChild(mk('p', 'xa-hint', 'לחיצה על שיחה פותחת אותה, ואפשר להמשיך לשאול. השיחות שמורות רק בדפדפן הזה.'));
         all.forEach(function(C){
           var row = mk('div', 'xa-row'), b = mk('button', 'xa-go'), q = C.h[0] && C.h[0].q;
-          b.innerHTML = '<b>' + (q ? esc(q) : 'הסבר: ' + ltr((C.text || '').replace(/\s+/g, ' ').slice(0, 90))) + '</b><small>' + esc((C.course ? C.course + ' · ' : '') + C.title) + '</small><small>' + esc(when(C.t)) + '</small>';
+          b.innerHTML = '<b>' + (q ? esc(q) : (C.check ? 'בדיקת הפתרון שלי: ' : 'הסבר: ') + ltr((C.text || '').replace(/\s+/g, ' ').slice(0, 90))) + '</b><small>' + esc((C.course ? C.course + ' · ' : '') + C.title) + '</small><small>' + esc(when(C.t)) + '</small>';
           b.addEventListener('click', function(){ resume(C); });
           var x = mk('button', 'xa-tb xa-del', '🗑 מחיקה'); x.setAttribute('aria-label', 'מחיקת השיחה: ' + (q || C.title));
           sure(x, 'למחוק?', function(){ drop(C.id).then(function(){ list('✓ השיחה נמחקה.'); }); });
@@ -2218,12 +2242,12 @@
     function resume(C){
       if(rec && rec.id === C.id && !rec.gone){ mode(false); chat.lastElementChild && chat.lastElementChild.scrollIntoView({block: 'start'}); return; }      // כבר פתוחה (אולי עוד נכתבת)
       if(ctl && busy) ctl.abort(); busy = false; sub.disabled = false;
-      rec = C; hist = C.h; first = ''; mode(false); head(C); modal.classList.remove('xa-ask');
+      clearPics(); rec = C; hist = C.h; first = ''; mode(false); head(C); modal.classList.remove('xa-ask');
       qd.innerHTML = C.html || ''; if(!C.html || [].some.call(qd.querySelectorAll('mrow, mfrac, mi, mo, mn, msup, msub, mover, msqrt'), function(x){ return !x.closest('math'); })) qd.textContent = C.text;
       inp.value = ''; inp.placeholder = 'אפשר להמשיך לשאול כאן'; sub.textContent = 'לשאול'; chat.innerHTML = '';
       loadTex().then(function(){
         if(rec !== C) return; chat.innerHTML = ''; var last = null;
-        C.h.forEach(function(m){ if(m.role === 'user'){ if(m.q) last = bubble('xa-me', '<p dir="auto">' + esc(m.q) + '</p>'); } else { last = bubble('xa-ai', ''); answer(last, m, C); } });
+        C.h.forEach(function(m){ if(m.role === 'user'){ last = mine(m) || last; } else { last = bubble('xa-ai', ''); answer(last, m, C); } });
         if(C.h.length && C.h[C.h.length - 1].role === 'user'){ last = bubble('xa-ai', '<p>על השאלה הזאת עוד לא התקבלה תשובה.</p>'); retry(last); }
         if(last) last.scrollIntoView({block: 'start'});
       });
@@ -2237,7 +2261,7 @@
       if(li){ var l2 = document.createElement('li'); l2.appendChild(b); li.insertAdjacentElement('afterend', l2); } else n.insertAdjacentElement('afterend', b);
     });
     btn.addEventListener('click', function(){
-      if(!picked) return;
+      if(!picked) return; clearPics();
       var p = picked; btn.hidden = true; loadTex();
       if(ctl && busy) ctl.abort(); busy = false; sub.disabled = false; rec = null; mode(false);
       qd.innerHTML = ''; [].forEach.call(p.frag.querySelectorAll('annotation, button, input, script'), function(x){ x.remove(); }); [].forEach.call(p.frag.querySelectorAll('[id]'), function(x){ x.removeAttribute('id'); });
@@ -2254,7 +2278,7 @@
     // 💬 למעלה, ליד החיפוש החכם: שאלה חופשית על החומר, בלי קשר לשאלה מסוימת באתר
     function free(){
       if(busy && rec && rec.free && !rec.gone){ mode(false); open(); return; }      // התשובה עוד נכתבת - חוזרים אליה
-      if(ctl && busy) ctl.abort(); busy = false; sub.disabled = false; loadTex();
+      if(ctl && busy) ctl.abort(); busy = false; sub.disabled = false; loadTex(); clearPics();
       hist = []; rec = {id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), free: 1, site: HERE, course: DATA.name || '', sec: '', title: 'שאלה חופשית', text: '', html: '', h: hist};
       first = 'הסעיפים במדריך:\n' + [].map.call(document.querySelectorAll('h3.q[id^="ex"]'), function(h){ return h.id.replace(/^ex(\d+)-s(\d+)$/, '$1.$2') + ' ' + h.textContent.replace(/\s+/g, ' ').trim().replace(/^\d+\.\s*/, ''); }).join('\n').slice(0, 9000) + '\n\n';
       mode(false); qd.innerHTML = ''; info.textContent = ''; info.classList.remove('is-bad'); open();
@@ -2262,26 +2286,67 @@
       chat.innerHTML = '<p class="xa-hint">✍️ אפשר לשאול כל שאלה על החומר, גם אם היא לא קשורה לשאלה מסוימת באתר. למשל: מה ההבדל בין רציפות לגזירות? השיחה נשמרת ב"שיחות קודמות".</p>';
       setTimeout(function(){ try { inp.focus(); } catch(e){} }, 50);
     }
+    // ---------- תמונות: הפתרון שלה בכתב יד. מוקטנות בדפדפן לפני השליחה, ונשמרות עם השיחה ----------
+    var pics = [], reading = 0, file = form.querySelector('.xa-file'), strip = form.querySelector('.xa-pics'), MAXP = 8;
+    function src(p){ return p.inline_data && /^image\//.test(p.inline_data.mime_type) ? 'data:' + p.inline_data.mime_type + ';base64,' + p.inline_data.data : ''; }
+    function note(t){ var n = chat.querySelector('.xa-note') || chat.appendChild(mk('p', 'xa-hint xa-note')); n.setAttribute('role', 'status'); n.textContent = '⚠️ ' + t; n.scrollIntoView({block: 'nearest'}); }
+    function clearPics(){ pics = []; paintPics(); }
+    function paintPics(){ strip.textContent = ''; pics.forEach(function(p, i){
+      var d = mk('div', 'xa-pic', src(p.part) ? '' : 'PDF'), x = mk('button', '', '✕'); if(src(p.part)) d.style.backgroundImage = 'url(' + src(p.part) + ')'; x.setAttribute('aria-label', 'הסרת תמונה ' + (i + 1));
+      x.addEventListener('click', function(){ pics.splice(i, 1); paintPics(); }); d.appendChild(x); strip.appendChild(d); }); }
+    function mine(m){      // הבועה של ההודעה שלה: תמונות וטקסט
+      var im = m.parts.filter(function(p){ return p.inline_data; }), h = (im.length ? '<div class="xa-imgs">' + im.map(function(p, i){ return src(p) ? '<img alt="תמונה ' + (i + 1) + ' של הפתרון שלי" src="' + src(p) + '">' : '<span>📄 קובץ PDF</span>'; }).join('') + '</div>' : '') + (m.q ? '<p dir="auto">' + esc(m.q) + '</p>' : '');
+      return h && bubble('xa-me', h); }
+    function choose(){ file.click(); }
+    form.querySelector('.xa-att').addEventListener('click', choose);
+    file.addEventListener('change', function(){
+      var fs = [].slice.call(file.files || []), over = pics.length + fs.length > MAXP, C0 = rec; file.value = ''; fs = fs.slice(0, MAXP - pics.length); if(!fs.length) return over ? note('אפשר לצרף עד ' + MAXP + ' תמונות.') : 0;
+      var n0 = chat.querySelector('.xa-note'); if(n0) n0.remove(); reading++; sub.disabled = true;
+      Promise.all(fs.map(function(f){ return photo(f).then(function(p){ return {part: p}; }, function(){ return null; }); })).then(function(ps){
+        reading--; if(!busy) sub.disabled = false; if(rec !== C0) return;
+        var ok = ps.filter(Boolean); pics = pics.concat(ok); paintPics();
+        if(ok.length < ps.length) note('תמונה אחת או יותר לא נפתחה. אפשר לנסות צילום מסך שלה.'); else if(over) note('אפשר לצרף עד ' + MAXP + ' תמונות.'); });
+    });
+    // הכפתור ליד כל שאלה
+    function solText(b){ var s = b.querySelector('.sample-sol'); if(!s) return ''; s = s.cloneNode(true); [].forEach.call(s.querySelectorAll('.fs-use, .fs-tag, .fx, .fx-btn, .sol-g, .sol-gh, button, svg'), function(x){ x.remove(); });
+      // בלי שורות חדשות הכול נדבק ("x^3" ואחריו "3x^3"), ואז קשה להשוות
+      [].forEach.call(s.querySelectorAll('div, p, li, dt, dd, summary, .tline'), function(x){ x.appendChild(document.createTextNode(x.classList.contains('kv-k') ? ' : ' : '\n')); });
+      return text(s).slice(0, 14000); }
+    function check(b){
+      if(ctl && busy) ctl.abort(); busy = false; sub.disabled = !!reading; loadTex(); clearPics();
+      var q = b.querySelector('.sample-q'), t = b.querySelector('.box-title'), rv = /^rv-/.test(b.id), w = rv ? null : where(b), qc = document.createElement('div'), sib = q.nextElementSibling;
+      qc.appendChild(q.cloneNode(true)); while(sib && !sib.matches('.sample-btn, .xa-chk, .sample-sol, .tline')){ qc.appendChild(sib.cloneNode(true)); sib = sib.nextElementSibling; }
+      [].forEach.call(qc.querySelectorAll('annotation, button, input, script'), function(x){ x.remove(); }); [].forEach.call(qc.querySelectorAll('[id]'), function(x){ x.removeAttribute('id'); });
+      var qt = text(qc), n = /-q(\d+)-sample$/.exec(b.id), ti = w ? w.h3.textContent.replace(/\s+/g, ' ').trim() + ' · שאלה ' + (n ? n[1] : 1) : (t ? t.textContent.replace(/\s+/g, ' ').trim().slice(0, 90) : 'שאלה ממבחן');
+      qd.innerHTML = ''; while(qc.firstChild) qd.appendChild(qc.firstChild); var qh = qd.innerHTML;
+      hist = []; rec = {id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), check: 1, site: HERE, course: DATA.name || '', sec: (rv ? '' : 'hl:') + b.id, title: ti, text: qt, html: qh.length < 60000 ? qh : '', h: hist};
+      first = 'הקורס: ' + (DATA.name || '') + '\nהשאלה:\n' + qt + '\n\nהפתרון המלא באתר:\n' + solText(b) + '\n\n';
+      mode(false); info.textContent = ''; info.classList.remove('is-bad'); open(); modal.querySelector('.xa-body').scrollTop = 0; modal.classList.add('xa-ask'); inp.value = ''; inp.placeholder = 'רוצה להוסיף משהו? (לא חובה)'; sub.textContent = 'לבדוק';
+      chat.innerHTML = '<div><p class="xa-hint">צלמי את הפתרון שכתבת, גם אם הוא לא גמור. Gemini ישווה אותו לפתרון שבאתר ויגיד מה חסר.</p><button type="button" class="xa-up">📷 לצרף תמונות של הפתרון</button></div>';
+      chat.querySelector('.xa-up').addEventListener('click', choose);
+    }
+    [].forEach.call(document.querySelectorAll('.box.sample'), function(b){ var s = b.querySelector('.sample-btn'); if(!s || !b.querySelector('.sample-q') || !b.querySelector('.sample-sol')) return;
+      var c = mk('button', 'xa-chk', '📷 לבדוק את הפתרון שלי'); c.addEventListener('click', function(){ check(b); }); s.insertAdjacentElement('afterend', c); });
     [].forEach.call(document.querySelectorAll('[data-ask]'), function(b){ b.addEventListener('click', free); });
     function askHash(){ if(location.hash === '#ask'){ try { history.replaceState(null, '', location.pathname + location.search); } catch(e){} free(); } }
     window.addEventListener('hashchange', askHash); setTimeout(askHash, 400);
-    var first = '', sub = form.querySelector('button');
+    var first = '', sub = form.querySelector('button[type=submit]');
     form.addEventListener('submit', function(e){
-      e.preventDefault(); if(busy) return; var q = inp.value.trim(); if(!q && rec && rec.free) return;
+      e.preventDefault(); if(busy || reading) return; var q = inp.value.trim(), ph = pics.map(function(p){ return p.part; }); if(!q && !ph.length && rec && rec.free) return;
+      if(rec && rec.check && !hist.length && !q && !ph.length){ note('צריך לצרף קודם תמונה של הפתרון שלך.'); return; }
+      if(hist.concat({parts: ph}).reduce(function(a, m){ return m.parts.reduce(function(b, p){ return b + (p.inline_data ? p.inline_data.data.length : 0); }, a); }, 0) > 17e6){ note('התמונות גדולות מדי יחד. כדאי לשלוח פחות תמונות.'); return; }
       if(!hist.length && first){
         chat.innerHTML = '';
-        if(q) bubble('xa-me', '<p dir="auto">' + esc(q) + '</p>');
-        hist.push({role: 'user', q: q, parts: [{text: first + (rec.free ? 'השאלה של הסטודנטית: ' + q : q ? 'השאלה שלה על הקטע: ' + q + '\nעני בדיוק על מה שהיא שואלת.' : 'הסבירי לה את הקטע הזה.')}]});
+        hist.push({role: 'user', q: q, parts: [{text: first + (rec.check ? (ph.length ? 'מצורפים הצילומים של הפתרון שלה (' + ph.length + '), לפי הסדר.' : 'היא הקלידה את הפתרון במקום לצלם.') + (q ? '\nמה שהיא כתבה: ' + q : '') + '\nבדקי מה חסר כדי שהפתרון שלה יהיה שלם כמו באתר.' : rec.free ? 'השאלה של הסטודנטית: ' + q : q ? 'השאלה שלה על הקטע: ' + q + '\nעני בדיוק על מה שהיא שואלת.' : 'הסבירי לה את הקטע הזה.')}].concat(ph)}); mine(hist[0]); clearPics();
         inp.value = ''; modal.classList.remove('xa-ask');
         inp.placeholder = 'עוד לא ברור? אפשר לשאול כאן שאלת המשך'; sub.textContent = 'לשאול';
         send(); if(rec.h.length) head(rec); return;
       }
-      if(!q) return;
+      if(!q && !ph.length) return;
       if(!hist.length) return;
       var lm = hist[hist.length - 1];      // השאלה הקודמת נשארה בלי תשובה - שולחים את שתיהן יחד
-      if(lm.role === 'user'){ lm.parts[0].text += '\n\nועוד שאלה: ' + q; lm.q = (lm.q ? lm.q + '\n' : '') + q; bubble('xa-me', '<p dir="auto">' + esc(q) + '</p>'); inp.value = ''; send(); return; }
-      bubble('xa-me', '<p dir="auto">' + esc(q) + '</p>'); inp.value = '';
-      hist.push({role: 'user', q: q, parts: [{text: q}]}); send();
+      if(lm.role === 'user'){ lm.parts[0].text += '\n\nועוד שאלה: ' + q; lm.q = (lm.q ? lm.q + '\n' : '') + q; lm.parts = lm.parts.concat(ph); mine({q: q, parts: ph}); clearPics(); inp.value = ''; send(); return; }
+      inp.value = ''; hist.push({role: 'user', q: q, parts: [{text: q || 'הנה עוד צילום של הפתרון שלי. מה עכשיו חסר?'}].concat(ph)}); mine(hist[hist.length - 1]); clearPics(); send();
     });
   })();
 
