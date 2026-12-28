@@ -1920,14 +1920,16 @@
     function where(node){
       var el = node && (node.nodeType === 1 ? node : node.parentElement);
       if(!el || el.closest('.plan-section, .xa-modal, #aiOverlay, header, nav, .plt-modal, input, textarea')) return null;
+      var rv = el.closest('.review-section .box.sample[id]');      // שאלה ממבחן: אין לה סעיף במדריך, אז הכותרת היא של השאלה עצמה
+      if(rv){ var bt = rv.querySelector('.box-title'), e0 = document.createElement('b'); e0.id = rv.id; e0.textContent = 'שאלה ממבחן: ' + (bt ? bt.textContent.replace(/\s+/g, ' ').trim().slice(0, 90) : ''); return {el: el, h3: e0, sec: rv}; }
       var sec = el.closest('section.exercise'); if(!sec) return null;
       var h3 = null; [].forEach.call(sec.querySelectorAll('h3.q'), function(h){ if(h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING || h === el || h.contains(el)) h3 = h; });
-      return h3 ? {el: el, h3: h3, sec: sec} : null;
+      h3 = h3 || sec.querySelector('h3.q'); return h3 ? {el: el, h3: h3, sec: sec} : null;
     }
     document.addEventListener('selectionchange', function(){
       clearTimeout(tmr);
       tmr = setTimeout(function(){
-        var sel = window.getSelection(); if(!sel || sel.isCollapsed || !sel.rangeCount){ btn.hidden = true; return; }
+        var sel = window.getSelection(); if(!sel || sel.isCollapsed || !sel.rangeCount){ if(!rows.length) btn.hidden = true; return; } rows = [];
         var r = sel.getRangeAt(0), w = where(r.commonAncestorContainer);
         // סימון שמתחיל או נגמר באמצע נוסחה: לוקחים את הנוסחה השלמה, אחרת השבר נקרע והחלקים מוצגים לא במקום
         r = r.cloneRange(); var m0 = mathOf(r.startContainer), m1 = mathOf(r.endContainer); if(m0) r.setStartBefore(m0); if(m1) r.setEndAfter(m1);
@@ -1941,6 +1943,23 @@
       }, 250);
     });
     btn.addEventListener('pointerdown', function(e){ e.preventDefault(); });
+    // לחיצה כפולה על שורה (המרקר) מספיקה כדי לשאול עליה - לא צריך לתפוס את המילים עם העכבר. כמה שורות ברצף מצטרפות לשאלה אחת
+    var rows = [], rtm = 0;
+    function askRows(){
+      if(!rows.length){ btn.hidden = true; return; }
+      rows.sort(function(a, b){ return a[0].compareDocumentPosition(b[0]) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1; });
+      var w = where(rows[0][0]), box = document.createElement('div'), ts = []; if(!w){ rows = []; btn.hidden = true; return; }
+      rows.forEach(function(els){ var d = document.createElement('div'), t = [];
+        els.slice().sort(function(a, b){ return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1; }).forEach(function(x, i){ var c = document.createElement('span'); c.innerHTML = x.innerHTML; [].forEach.call(c.querySelectorAll('.fs-tag, .fx-btn, .fx, .fs-use-a, button, input, script'), function(z){ z.remove(); }); if(i) d.appendChild(document.createTextNode(' : ')); d.appendChild(c); t.push(text(c)); });
+        box.appendChild(d); ts.push(t.join(' : ')); });
+      picked = {text: ts.join('\n').slice(0, 1500), w: w, frag: box}; btn.classList.remove('in-chat'); btn.textContent = rows.length > 1 ? '✨ לשאול על ' + rows.length + ' השורות שסימנתי' : '✨ לשאול על השורה שסימנתי'; btn.hidden = false;
+    }
+    window.addEventListener('am-mkrow', function(e){ clearTimeout(rtm); clearTimeout(tmr); var d = e.detail; rows = rows.filter(function(r){ return r[0] !== d.els[0]; }); if(d.on) rows.push(d.els); askRows(); });
+    // לחיצה אחת על שורה שכבר מסומנת - אפשר לשאול עליה שוב; לחיצה במקום אחר סוגרת את הכפתור
+    document.addEventListener('click', function(e){
+      if(e.target === btn || !e.target.closest || e.target.closest('.xa-modal')) return; var m = !e.target.closest('a, button, summary, label, input') && e.target.closest('.mk-row'); clearTimeout(rtm);
+      rtm = setTimeout(function(){ var s = window.getSelection(); if(s && !s.isCollapsed) return; if(m && m.classList.contains('mk-row')){ if(!rows.some(function(r){ return r.indexOf(m) >= 0; })){ rows = [[m]]; askRows(); } } else { rows = []; btn.hidden = true; } }, 450);
+    });
     function context(w){
       var out = ['הסעיף במדריך: ' + w.h3.textContent.trim()], el = w.h3.nextElementSibling, n = 0;
       while(el && !(el.matches && el.matches('h3.q, .summary-sheet')) && n < 6000){
@@ -2131,9 +2150,9 @@
       // (מודלי 2.5 סגורים למי שלא השתמש בהם - 404. ב-3.8 אין minimal, ופרמטר temperature כבר לא נתמך; בלי הגבלת חשיבה המודל חושב הרבה לפני המילה הראשונה)
       var G = {maxOutputTokens: 8192}, T = function(x){ return Object.assign({}, G, {thinkingConfig: x}); };
       var TRY = [], add = function(m, cs){ cs.forEach(function(c, i){ TRY.push({id: m + '/' + i, m: m, g: c}); }); };
-      if(C.check){      // בדיקת כתב יד מול פתרון: צריך לחשוב לפני שעונים, גם אם זה לוקח קצת יותר
+      if(C.check){      // בדיקת כתב יד מול פתרון: חשיבה קצרה. חשיבה בינונית לקחה כמעט דקה
         G.maxOutputTokens = 16384;
-        add('gemini-3.8-flash', [T({thinkingLevel: 'medium'}), T({thinkingLevel: 'low'})]); add('gemini-flash-latest', [T({thinkingLevel: 'low'}), G]); add('gemini-3.6-flash', [T({thinkingLevel: 'low'})]); add('gemini-3.5-flash-lite', [T({thinkingLevel: 'high'}), G]);
+        add('gemini-3.8-flash', [T({thinkingLevel: 'low'})]); add('gemini-flash-latest', [T({thinkingLevel: 'low'}), G]); add('gemini-3.6-flash', [T({thinkingLevel: 'low'})]); add('gemini-3.5-flash-lite', [T({thinkingLevel: 'medium'}), G]); add('gemini-flash-lite-latest', [T({thinkingLevel: 'low'}), G]);
       } else {
       add('gemini-3.8-flash', [T({thinkingLevel: 'low'})]);
       add('gemini-flash-lite-latest', [T({thinkingLevel: 'minimal'}), G]);
@@ -2142,7 +2161,7 @@
       }
       var good = ''; try { good = C.check ? '' : localStorage.getItem('mathExplainModel_v1') || ''; } catch(e){}
       TRY.sort(function(a, b){ return (b.id === good) - (a.id === good); });
-      var ti = 0, fails = [], again = {}, listed = false, limited = false, FIRST = C.check ? 90000 : hist.some(function(m){ return m.parts.length > 1; }) ? 30000 : 12000, t0 = Date.now(), clock = setInterval(function(){
+      var ti = 0, fails = [], again = {}, listed = false, limited = false, FIRST = C.check ? 45000 : hist.some(function(m){ return m.parts.length > 1; }) ? 30000 : 12000, t0 = Date.now(), clock = setInterval(function(){
         if(!wait.classList.contains('xa-wait')) return; var s = Math.round((Date.now() - t0) / 1000);
         wait.innerHTML = '<p>' + doing + ' (' + s + ' שנ׳' + (ti ? ', עברתי למודל אחר' : '') + ')</p>'; }, 1000);
       function skip(sameModel){ var m = TRY[ti].m; ti++; if(!sameModel) while(ti < TRY.length && TRY[ti].m === m) ti++; return ti < TRY.length; }
@@ -2162,8 +2181,24 @@
         return go().then(null, function(e){ if(e && e.name === 'AbortError') throw e; cut = !before; return full; });
       }
       function msgs(){ var h = H.map(function(m){ return {role: m.role, parts: m.parts}; }); return base ? h.concat([{role: 'model', parts: [{text: base}]}, {role: 'user', parts: [{text: 'התשובה שלך נקטעה באמצע. המשיכי אותה מיד אחרי השורה האחרונה שכתבת: בלי פתיחה, בלי לחזור על מה שכבר נכתב, באותו מספור ובאותם כללי כתיבה, עד הסוף. אם התשובה כבר שלמה ואין מה להוסיף - כתבי רק <END>.'}]}]) : h; }
-      function go(){
-        var M = TRY[ti], acc = '', why = '', one = new AbortController(), late = false, stopAll = function(){ one.abort(); };
+      // לא מחכים למודל איטי: אם אין תשובה אחרי כמה שניות שולחים במקביל גם למודל אחר, ומי שמתחיל לענות ראשון - עונה
+      var SIDE = C.check ? [[6000, 'gemini-3.6-flash'], [12000, 'gemini-3.5-flash-lite'], [22000, 'gemini-flash-lite-latest']] : [[6000, 'gemini-flash-lite-latest'], [14000, 'gemini-3.5-flash-lite']];
+      // מי שענה ראשון בפעם הקודמת נשלח הפעם כמעט מיד
+      if(C.check) try { var w0 = JSON.parse(localStorage.getItem('mathCheckModel_v1') || 'null'); if(w0 && Date.now() - w0.t < 864e5) SIDE.forEach(function(x){ if(x[1] === w0.m) x[0] = 2000; }); } catch(e){}
+      function fast(){
+        var h = {win: null, all: []}, live = 1, err = null, tms = [];
+        return new Promise(function(ok, no){
+          var end = function(f){ return function(x){ tms.forEach(clearTimeout); f(x); }; }, win = end(ok), lose = end(no);
+          go(h).then(win, function(e){ live--; if(e && e.lost) return; if(!live || (e && (e.name === 'AbortError' || (e.m && !e.d)))) lose(e); else err = e; });
+          SIDE.forEach(function(x){ tms.push(setTimeout(function(){
+            var S = TRY.filter(function(t){ return t.m === x[1]; })[0]; if(!S || h.win || err || my.signal.aborted || TRY[ti].m === S.m || fails.some(function(f){ return f[0] === S.m; })) return;
+            live++; go(h, S).then(win, function(e){ live--; if(e && e.name === 'AbortError') lose(e); else if(!live && err) lose(err); });
+          }, x[0])); });
+        });
+      }
+      function go(h, S){
+        var M = S || TRY[ti], acc = '', why = '', one = new AbortController(), late = false, stopAll = function(){ one.abort(); };
+        if(h){ if(h.win) return Promise.reject({lost: 1}); h.all.push(one); }
         my.signal.addEventListener('abort', stopAll, {once: true});
         var tm = setTimeout(function(){ late = true; one.abort(); }, ti === TRY.length - 1 ? 60000 : FIRST);   // לא התחיל לענות - עוברים למודל הבא
         var fin = function(){ clearTimeout(tm); my.signal.removeEventListener('abort', stopAll); };
@@ -2183,6 +2218,7 @@
                   if(c && c.finishReason) why = c.finishReason;
                 } catch(e){}
               });
+              if(acc && h && !h.win){ h.win = one; if(C.check) try { localStorage.setItem('mathCheckModel_v1', JSON.stringify({m: M.m, t: Date.now()})); } catch(e){} if(S) ti = TRY.indexOf(S); h.all.forEach(function(o){ if(o !== one) o.abort(); }); }
               if(x.done){ if(!acc) throw {next: 1}; if(why === 'STOP' && !C.check) try { localStorage.setItem('mathExplainModel_v1', M.id); } catch(e){} return acc; }
               if(acc){ clearTimeout(tm); tm = setTimeout(function(){ late = true; one.abort(); }, IDLE);      // התחיל לענות ונתקע
                 wait.classList.remove('xa-wait'); if(acc.length > had && !(before && /^\s*\**<?(E|EN|END)?>?$/.test(acc.slice(0, 5)))) base ? draft(base + acc) : show(wait, acc, true); }
@@ -2197,13 +2233,14 @@
         }).then(function(t){ fin(); return check(t, why); }, function(e){
           fin();
           if(my.signal.aborted) throw {name: 'AbortError'};
+          if(h && h.win && h.win !== one) throw {lost: 1};
           if(e && e.m) throw e;
           if(acc) return check(acc, why);                       // נקטע באמצע - ממשיכים מהמקום שנעצר
           if(!late && !(e && e.next) && navigator.onLine === false) throw {m: 'אין חיבור לאינטרנט. נסי שוב.'};
-          var st = late ? 'time' : e && e.st || (e && e.next ? 'empty' : 'net'); fails.push([M.m, st]);
-          if(st >= 500 && !again[M.m]){ again[M.m] = 1; return new Promise(function(ok){ setTimeout(ok, 2000); }).then(function(){ if(my.signal.aborted) throw {name: 'AbortError'}; return go(); }); }   // עומס רגעי - עוד ניסיון אחד באותו מודל
-          if(skip(!late && e && e.same)) return go();
-          return more().then(function(ok){ if(my.signal.aborted) throw {name: 'AbortError'}; if(ok) return go(); throw {m: reason(), d: fails.map(function(f){ return f[0].replace('gemini-', '') + ': ' + f[1]; }).join(' · ')}; });
+          var st = late ? 'time' : e && e.st || (e && e.next ? 'empty' : 'net'); fails.push([M.m, st]); if(S) throw e || {};
+          if(st >= 500 && !again[M.m]){ again[M.m] = 1; return new Promise(function(ok){ setTimeout(ok, 2000); }).then(function(){ if(my.signal.aborted) throw {name: 'AbortError'}; return go(h); }); }   // עומס רגעי - עוד ניסיון אחד באותו מודל
+          if(skip(!late && e && e.same)) return go(h);
+          return more().then(function(ok){ if(my.signal.aborted) throw {name: 'AbortError'}; if(ok) return go(h); throw {m: reason(), d: fails.map(function(f){ return f[0].replace('gemini-', '') + ': ' + f[1]; }).join(' · ')}; });
         });
       }
       // כל המודלים ברשימה נכשלו: שואלים את Google אילו מודלים פתוחים למפתח הזה, ומנסים את החדשים שעוד לא ניסינו
@@ -2227,7 +2264,7 @@
         if(has(function(x){ return x === 'net'; })) return 'לא הצלחתי להתחבר ל-Google. נסי שוב.';
         return 'Google לא קיבל את הבקשה. שלחי צילום מסך של ההודעה הזאת כדי שאפשר יהיה לתקן.';
       }
-      go().then(function(t){
+      fast().then(function(t){
         var A = {role: 'model', parts: [{text: t}]}; if(cut) A.cut = 1;
         H.push(A); keep(C); wait.classList.remove('xa-wait'); answer(wait, A, C); loadTex().then(function(){ if(!refs.length) answer(wait, A, C); if(rec === C) tip(); });
       }, function(e){
@@ -2310,7 +2347,7 @@
     });
     btn.addEventListener('click', function(){
       if(!picked) return; if(picked.ref){ btn.hidden = true; addRef(picked.text, picked.frag.innerHTML); try { window.getSelection().removeAllRanges(); } catch(e){} return; } clearPics();
-      var p = picked; btn.hidden = true; loadTex();
+      var p = picked; btn.hidden = true; rows = []; loadTex();
       if(ctl && busy) ctl.abort(); busy = false; sub.disabled = false; rec = null; mode(false);
       qd.innerHTML = ''; [].forEach.call(p.frag.querySelectorAll('annotation, button, input, script'), function(x){ x.remove(); }); [].forEach.call(p.frag.querySelectorAll('[id]'), function(x){ x.removeAttribute('id'); });
       qd.appendChild(p.frag); var qh = qd.innerHTML;

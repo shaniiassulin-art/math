@@ -13,20 +13,22 @@
 (function(){
   var KEY = 'studyPlan_v2', SITE = (location.pathname.match(/(calculus-1|algebra-solutions|algebra-theory)/) || [])[1]; if(!SITE) return;
   var ROW = '.formula, .kv-v, .kv-k, .fl-step, .sol-bul, .sol-title, .sol-sub, .sol-ans, .ls-st, .ls-sub, .ls-h, .ls-bh, .qg-r, .tip-h, .box-title, .callout-title, .tline, .sol-line, p, li, td, h3.q';
+  // שורות שנוספו אחר כך: רשימה נפרדת, כדי שהמספרים של הסימונים השמורים לא יזוזו
+  var ROW2 = '.fs-use-f, .fs-use-n, .fs-use-w, .fs-use-h, .us-f, .rv-opt, .sx-r, .fl-arr, .us-h, .us-t, .us-k, .us-s, dd, dt', ANY = ROW + ', ' + ROW2;
   function load(){ try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e){ return {}; } }
   function row(t){
     if(!t || !t.closest || t.closest('a, button, input, select, textarea, summary, label, .plan-section, .plt, #aiOverlay, .xa-modal, nav')) return null;
-    var e = t.closest(ROW); if(!e || !e.closest('section.exercise, .review-section')) return null;
+    var e = t.closest(ANY); if(!e || !e.closest('section.exercise, .review-section')) return null;
     var h = e.closest('.sol-title, .sol-sub, .sol-bul, .fl-step, .kv-v, .kv-k, .formula, .qg-r'); return h || e;
   }
   // תווית וערך באותה שורה מסומנים יחד
   function pair(e){ var o = e.classList.contains('kv-v') ? e.previousElementSibling : e.classList.contains('kv-k') ? e.nextElementSibling : null; return o && o.matches(e.classList.contains('kv-v') ? '.kv-k' : '.kv-v') ? [e, o] : [e]; }
   // מזהה קבוע: האלמנט הקרוב שיש לו id, והמספר של השורה בתוכו
-  function idOf(e){ var a = e.parentElement.closest('[id]'); if(!a) return ''; return 'mk:' + SITE + ':' + a.id + ':' + [].indexOf.call(a.querySelectorAll(ROW), e); }
+  function idOf(e){ var a = e.parentElement.closest('[id]'); if(!a) return ''; var old = e.matches(ROW); return 'mk:' + SITE + ':' + a.id + ':' + (old ? '' : 'b') + [].indexOf.call(a.querySelectorAll(old ? ROW : ROW2), e); }
   function lead(e){ var p = pair(e); return p.length > 1 && e.classList.contains('kv-v') ? p[1] : e; }
   function paint(){
     var L = load(), pre = 'mk:' + SITE + ':'; [].forEach.call(document.querySelectorAll('.mk-row'), function(x){ x.classList.remove('mk-row'); });
-    Object.keys(L).forEach(function(k){ if(k.indexOf(pre) !== 0 || !L[k]) return; var m = /^(.+):(\d+)$/.exec(k.slice(pre.length)), a = m && document.getElementById(m[1]), e = a && a.querySelectorAll(ROW)[+m[2]]; if(e) pair(e).forEach(function(x){ x.classList.add('mk-row'); }); });
+    Object.keys(L).forEach(function(k){ if(k.indexOf(pre) !== 0 || !L[k]) return; var m = /^(.+):(b?)(\d+)$/.exec(k.slice(pre.length)), a = m && document.getElementById(m[1]), e = a && a.querySelectorAll(m[2] ? ROW2 : ROW)[+m[3]]; if(e) pair(e).forEach(function(x){ x.classList.add('mk-row'); }); });
   }
   function toggle(t){
     var e = row(t); if(!e) return false; e = lead(e); var id = idOf(e); if(!id) return false;
@@ -34,7 +36,7 @@
     try { localStorage.setItem(KEY, JSON.stringify(L)); } catch(x){ return false; }
     try { window.getSelection().removeAllRanges(); } catch(x){}
     var ev; try { ev = new StorageEvent('storage', {key: KEY}); } catch(x){ ev = new Event('storage'); } window.dispatchEvent(ev);
-    paint(); return true;
+    paint(); window.dispatchEvent(new CustomEvent('am-mkrow', {detail: {els: pair(e), on: !!L[id]}})); return true;
   }
   var tch = 0, last = null;
   document.addEventListener('dblclick', function(e){ if(Date.now() - tch < 800) return; toggle(e.target); });
