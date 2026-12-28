@@ -153,6 +153,7 @@
   .xa-imgs{ display:flex; flex-wrap:wrap; gap:8px; } .xa-imgs img{ width:96px; height:120px; object-fit:cover; border:1px solid #CBD5DF; border-radius:8px; background:#fff; } .xa-me .xa-imgs + p{ margin-top:8px; }
   .xa-up{ display:flex; align-items:center; justify-content:center; width:100%; min-height:64px; margin-top:12px; border:1.5px dashed #8FA3B8; border-radius:12px; background:#fff; color:#1E3A5F; font:inherit; font-weight:700; cursor:pointer; }
   .xa-chk{ min-height:44px; margin:8px 0; margin-inline-start:8px; padding:0 16px; border:1px solid #CBD5DF; border-radius:10px; background:#fff; color:#1E3A5F; font:inherit; font-weight:700; cursor:pointer; }
+  .xa-chat p.xa-det{ color:#5B6B80; font-size:.8rem; text-align:left; overflow-wrap:anywhere; }
   @media (max-width:560px){ body.am .content .box.sample > .sample-btn + .xa-chk{ margin:12px 0 8px !important; } } @media print{ .xa-chk{ display:none; } }
   .hl-dim{ opacity:.38; }
   .hl-q{ outline:2px solid #9DB7E0; outline-offset:3px; }
@@ -1469,9 +1470,9 @@
     });
   }
   function ask(parts, key, signal, prog){
-    var MODELS = ['gemini-3.8-flash', 'gemini-flash-latest', 'gemini-2.5-flash'], CFG = [{thinkingLevel: 'low'}, {thinkingBudget: 2048}, null];
+    var MODELS = ['gemini-3.8-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite'], CFG = [{thinkingLevel: 'low'}, null];
     var pref = load(AIPREF, {}), mi = 0, lvl = pref[MODELS[0]] || 0, tries = 0, last = {code: 'upstream'};
-    function body(){ return JSON.stringify({contents: [{role: 'user', parts: parts}], generationConfig: Object.assign({responseMimeType: 'application/json', temperature: 0.1}, CFG[lvl] ? {thinkingConfig: CFG[lvl]} : {})}); }
+    function body(){ return JSON.stringify({contents: [{role: 'user', parts: parts}], generationConfig: Object.assign({responseMimeType: 'application/json'}, CFG[lvl] ? {thinkingConfig: CFG[lvl]} : {})}); }
     function parse(t){ try { return JSON.parse(t); } catch(e){} var a = t.indexOf('{'), b = t.lastIndexOf('}'); if(a >= 0 && b > a) return JSON.parse(t.slice(a, b + 1)); throw {code: 'json'}; }
     function next(){
       if(mi >= MODELS.length || tries > 6) return Promise.reject(last);
@@ -2103,21 +2104,21 @@
       var my = ctl = new AbortController();
       // מהיר: מודל בלי "חשיבה" ארוכה, והתשובה מוצגת תוך כדי כתיבה (streaming)
       // הסדר: מודל מהיר ומעודכן עם "חשיבה" מינימלית, ורק אם הוא לא זמין - הבא. מה שעבד נזכר לפעם הבאה.
-      // (מודלי 2.5 פתוחים רק למי שכבר השתמש בהם; בלי הגבלת חשיבה המודל חושב הרבה לפני המילה הראשונה)
-      var G = {temperature: 0.3, maxOutputTokens: 8192}, T = function(x){ return Object.assign({}, G, {thinkingConfig: x}); };
+      // (מודלי 2.5 סגורים למי שלא השתמש בהם - 404. ב-3.8 אין minimal, ופרמטר temperature כבר לא נתמך; בלי הגבלת חשיבה המודל חושב הרבה לפני המילה הראשונה)
+      var G = {maxOutputTokens: 8192}, T = function(x){ return Object.assign({}, G, {thinkingConfig: x}); };
       var TRY = [], add = function(m, cs){ cs.forEach(function(c, i){ TRY.push({id: m + '/' + i, m: m, g: c}); }); };
       if(C.check){      // בדיקת כתב יד מול פתרון: צריך לחשוב לפני שעונים, גם אם זה לוקח קצת יותר
-        G.temperature = 0.1; G.maxOutputTokens = 16384;
-        add('gemini-3.8-flash', [T({thinkingLevel: 'medium'}), T({thinkingLevel: 'low'})]); add('gemini-flash-latest', [T({thinkingLevel: 'low'}), G]); add('gemini-2.5-flash', [T({thinkingBudget: 2048})]);
+        G.maxOutputTokens = 16384;
+        add('gemini-3.8-flash', [T({thinkingLevel: 'medium'}), T({thinkingLevel: 'low'})]); add('gemini-flash-latest', [T({thinkingLevel: 'low'}), G]); add('gemini-3.6-flash', [T({thinkingLevel: 'low'})]); add('gemini-3.5-flash-lite', [T({thinkingLevel: 'high'}), G]);
       } else {
-      add('gemini-3.8-flash', [T({thinkingLevel: 'minimal'}), T({thinkingLevel: 'low'})]);
+      add('gemini-3.8-flash', [T({thinkingLevel: 'low'})]);
       add('gemini-flash-lite-latest', [T({thinkingLevel: 'minimal'}), G]);
       add('gemini-flash-latest', [T({thinkingLevel: 'low'}), G]);
-      add('gemini-2.5-flash', [T({thinkingBudget: 0})]);
+      add('gemini-3.5-flash-lite', [G]);
       }
       var good = ''; try { good = C.check ? '' : localStorage.getItem('mathExplainModel_v1') || ''; } catch(e){}
       TRY.sort(function(a, b){ return (b.id === good) - (a.id === good); });
-      var ti = 0, limited = false, FIRST = C.check ? 60000 : hist.some(function(m){ return m.parts.length > 1; }) ? 30000 : 12000, t0 = Date.now(), clock = setInterval(function(){
+      var ti = 0, fails = [], again = {}, listed = false, limited = false, FIRST = C.check ? 90000 : hist.some(function(m){ return m.parts.length > 1; }) ? 30000 : 12000, t0 = Date.now(), clock = setInterval(function(){
         if(!wait.classList.contains('xa-wait')) return; var s = Math.round((Date.now() - t0) / 1000);
         wait.innerHTML = '<p>' + doing + ' (' + s + ' שנ׳' + (ti ? ', עברתי למודל אחר' : '') + ')</p>'; }, 1000);
       function skip(sameModel){ var m = TRY[ti].m; ti++; if(!sameModel) while(ti < TRY.length && TRY[ti].m === m) ti++; return ti < TRY.length; }
@@ -2175,16 +2176,39 @@
           if(e && e.m) throw e;
           if(acc) return check(acc, why);                       // נקטע באמצע - ממשיכים מהמקום שנעצר
           if(!late && !(e && e.next) && navigator.onLine === false) throw {m: 'אין חיבור לאינטרנט. נסי שוב.'};
+          var st = late ? 'time' : e && e.st || (e && e.next ? 'empty' : 'net'); fails.push([M.m, st]);
+          if(st >= 500 && !again[M.m]){ again[M.m] = 1; return new Promise(function(ok){ setTimeout(ok, 2000); }).then(function(){ if(my.signal.aborted) throw {name: 'AbortError'}; return go(); }); }   // עומס רגעי - עוד ניסיון אחד באותו מודל
           if(skip(!late && e && e.same)) return go();
-          throw {m: limited ? 'הגעת למגבלת השימוש של Google לרגע. נסי שוב בעוד דקה.' : 'Google לא ענה' + (e && e.st ? ' (' + e.st + ')' : '') + '. נסי שוב.'};
+          return more().then(function(ok){ if(my.signal.aborted) throw {name: 'AbortError'}; if(ok) return go(); throw {m: reason(), d: fails.map(function(f){ return f[0].replace('gemini-', '') + ': ' + f[1]; }).join(' · ')}; });
         });
+      }
+      // כל המודלים ברשימה נכשלו: שואלים את Google אילו מודלים פתוחים למפתח הזה, ומנסים את החדשים שעוד לא ניסינו
+      function more(){
+        if(listed || !fails.some(function(f){ return f[1] === 404 || f[1] === 400; })) return Promise.resolve(false); listed = true;
+        return fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', {headers: {'x-goog-api-key': key}, signal: my.signal}).then(function(r){ return r.ok ? r.json() : {}; }).then(function(d){
+          var ver = function(m){ return parseFloat(m.replace('gemini-', '')) - (/lite/.test(m) ? 0.05 : 0); };
+          (d.models || []).filter(function(x){ return (x.supportedGenerationMethods || []).indexOf('generateContent') >= 0; }).map(function(x){ return x.name.replace('models/', ''); })
+            .filter(function(m){ return /^gemini-\d+(\.\d+)?-flash(-lite)?$/.test(m) && !TRY.some(function(t){ return t.m === m; }); })
+            .sort(function(a, b){ return ver(b) - ver(a); }).slice(0, 3).forEach(function(m){ add(m, [G]); });
+          return ti < TRY.length;
+        }).catch(function(){ return false; });
+      }
+      // הסיבה האמיתית: 404 של מודל שלא פתוח למפתח לא מסתיר עומס, מכסה או זמן
+      function reason(){
+        var has = function(f){ return fails.some(function(x){ return f(x[1]); }); };
+        if(limited) return 'הגעת למגבלת השימוש של Google לרגע. נסי שוב בעוד דקה.';
+        if(has(function(x){ return x >= 500; })) return 'יש עכשיו עומס אצל Google. נסי שוב בעוד כמה דקות.';
+        if(has(function(x){ return x === 'time'; })) return 'Google לא הספיק לענות. נסי שוב.';
+        if(has(function(x){ return x === 403; })) return 'המפתח של Google לא מורשה להשתמש ב-Gemini. אפשר לעדכן אותו ב"✨ חיפוש חכם".';
+        if(has(function(x){ return x === 'net'; })) return 'לא הצלחתי להתחבר ל-Google. נסי שוב.';
+        return 'Google לא קיבל את הבקשה. שלחי צילום מסך של ההודעה הזאת כדי שאפשר יהיה לתקן.';
       }
       go().then(function(t){
         var A = {role: 'model', parts: [{text: t}]}; if(cut) A.cut = 1;
         H.push(A); keep(C); wait.classList.remove('xa-wait'); answer(wait, A, C); loadTex().then(function(){ answer(wait, A, C); });
       }, function(e){
         if(e && e.name === 'AbortError'){ wait.remove(); return; }
-        wait.classList.remove('xa-wait'); wait.innerHTML = '<p>⚠️ ' + esc(e && e.m || 'אין חיבור לאינטרנט. נסי שוב.') + '</p>'; retry(wait);
+        wait.classList.remove('xa-wait'); wait.innerHTML = '<p>⚠️ ' + esc(e && e.m || 'אין חיבור לאינטרנט. נסי שוב.') + '</p>' + (e && e.d ? '<p class="xa-det" dir="ltr">' + esc(e.d) + '</p>' : ''); retry(wait);
       }).then(function(){ clearInterval(clock); if(ctl !== my) return; busy = false; sub.disabled = false; });
     }
     // תשובה של Gemini; אם היא נקטעה והיא האחרונה - כפתור להמשיך אותה
