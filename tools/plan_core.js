@@ -128,6 +128,28 @@ function amBack(T, res, today){
     (out[to] = out[to] || []).push({id: x.id, from: day}); });
   return out;
 }
+// ---------- מבחן שנעשה רק בחלקו: כל שאלה מסומנת לחוד (tq:<מבחן>:<שאלה> = היום שבו נעשתה), וציון של חלק מהשאלות נשמר ב-p:<מבחן> ----------
+function amTq(key, id){ return 'tq:' + key + ':' + id; }
+// תוצאות המבחנים, ועוד מבחנים שכל השאלות שלהם סומנו אחת אחת בלי הגשה מלאה (self)
+function amSelfRes(T, res, done, today){
+  var back = amBack(T, res, today), out = Object.assign({}, res);
+  Object.keys(T).forEach(function(k){
+    var ids = T[k].items.concat((back[k] || []).map(function(x){ return x.id; })); if(res[k] || !ids.length) return;
+    var vs = ids.map(function(id){ return done[amTq(k, id)]; }); if(!vs.every(Boolean)) return;
+    var p = (res['p:' + k] || {}).items || {}, items = {}, d = vs.map(function(v){ return typeof v === 'string' ? v : k.slice(0, 10); }).sort().pop();
+    ids.forEach(function(id){ items[id] = p[id] || {v: 'self', s: 100, fb: ''}; });
+    out[k] = {at: new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8), 12).getTime(), self: 1, order: ids, items: items}; });
+  return out;
+}
+// השאלות שנשארו למבחן ביום שבו הוא מופיע: בלי מה שנעשה ביום קודם (או היום, אם סומן "לא בוצע" והוא עובר למחר)
+function amTqLeft(key, ids, done, today, r){
+  var d = r ? new Date(r.at) : null, D = d ? d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) : today, mv = !r && done[amMoveKey(key)] === today;
+  return ids.filter(function(id){ var v = done[amTq(key, id)]; return !v || (typeof v === 'string' && (mv ? v > D : v >= D)); });
+}
+// הזמן של מה שנשאר. שאלה אמריקאית קצרה משאלה פתוחה
+function amTqMin(m, ids, left, mc){
+  var w = function(l){ return l.reduce(function(a, id){ return a + (mc(id) ? 4 : 15); }, 0); }; return left.length === ids.length || !left.length ? m : Math.max(5, Math.round(m * w(left) / w(ids) / 5) * 5);
+}
 function amBackMin(t, back, mc){ return !t || t.kind === 'old' ? 0 : (back || []).reduce(function(a, x){ return a + (mc(x.id) ? 4 : 15); }, 0); }
 function amBackTxt(n, only){ return n === 1 ? (only ? 'שאלה אחת שחזרה ממבחן קודם' : 'ועוד שאלה אחת שחזרה') : (only ? '' : 'ועוד ') + n + ' שאלות שחזרו' + (only ? ' ממבחנים קודמים' : ''); }
 // המפתח של הסימון "לא בוצע, להעביר": C-move-<סעיף>, ובמבחן / שיעורי בית mv:<מזהה>

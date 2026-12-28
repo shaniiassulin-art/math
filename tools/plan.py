@@ -1317,6 +1317,8 @@ def write_hub_data(section, pdata):
                     row = art[li.start():]; row = row[:row.index('<div class="pl-res">')]
                     need = sorted({f'{k}-sec-{x}' for x in re.findall(r'#hl:([^"~]+)', row)})
                     if need: one['need'] = need
+                    # הסעיפים של כל שאלה לחוד: שאלה שכבר נעשתה לא מעכבת את המבחן
+                    if need: one['nq'] = [sorted({f'{k}-sec-{x}' for x in re.findall(r'#hl:([^"~]+)', q)}) for q in row.split('<li><b>')[1:]]
                     one['kind'] = pdata[2][one['id']]['kind']; one['items'] = pdata[2][one['id']]['items']      # לשאלות שחוזרות (amBack)
                 tasks.append(one)
             none = re.search(r'<li class="pl-none" data-s="%s">.*?<span class="pl-t">(.*?)</span>' % k, art, flags=re.S)

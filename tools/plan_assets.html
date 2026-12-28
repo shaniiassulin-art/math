@@ -71,6 +71,8 @@
   .pl-qd .pl-why{ margin:0 8px; }
   .pl-qd{ overflow:visible !important; }
   .pl-qd > a.pl-qc{ border-radius:0 6px 6px 0 !important; }
+  .pl-tqrow label.pl-qd{ cursor:pointer; } .pl-tqrow[hidden]{ display:none !important; } .pl-tqn{ min-width:30px; padding:0 8px; box-sizing:border-box; text-align:center; font-weight:600; } .pl-tqrow .pl-qd.on .pl-tqn{ color:var(--ok-t); }
+  .plt-part{ align-items:center; margin:0 0 14px; } .plt-part p{ flex:1 0 100%; margin:0; }
   .pl-why > summary{ list-style:none; display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:#FBF3E2; border:1px solid #EFDDB4;
     color:#A0670F; font-size:.75rem; font-weight:900; cursor:pointer; line-height:1; }
   .pl-why > summary::-webkit-details-marker{ display:none; }
@@ -834,7 +836,7 @@
   days.forEach(function(d){
     if(!d.querySelector('.pl-task')) return;
     var x = document.createElement('div'); x.className = 'pl-dayfile';
-    x.innerHTML = '<button type="button" class="pl-file" data-file="day">קובץ השאלות של היום</button><span class="pl-dayfile-s">כל שאלות החובה של היום, עם המבחנים</span>';
+    x.innerHTML = '<button type="button" class="pl-file" data-file="day">קובץ השאלות של היום</button><span class="pl-dayfile-s">שאלות החובה של היום, עם המבחנים. מה שסימנת שעשית לא נכנס</span>';
     d.querySelector('.pl-dh').insertAdjacentElement('afterend', x);
   });
   // מספור השאלות על המסך = המספור בקובץ היומי (רצף אחד לשני הקורסים)
@@ -857,18 +859,49 @@
     cb.addEventListener('change', function(){ put(g.dataset.id, cb.checked ? date : 0); qIds(g).forEach(function(id){ if(cb.checked){ if(!done[id]) put(id, date); } }); saveDone(); rebuildAt(cb); });
     return g;
   }
-  function needOf(li){ return [].map.call(li.querySelectorAll('.pl-qg:not(.pl-qg-b) a[href*="#hl:"]'), function(a){ return li.dataset.s + '-sec-' + a.getAttribute('href').split('#hl:')[1].split('~')[0]; }); }
+  // מבחן שנעשה בחלקו: RX = התוצאות, כולל מבחנים שכל השאלות שלהם סומנו. שאלה שכבר נעשתה לא דורשת יותר את הסעיפים שלה
+  var RX = res;
+  function rx(){ RX = amSelfRes(ALLT, res, done, today); }
+  function isMc(id){ return ALLI[id] && ALLI[id].mc; }
+  function tqKey(li){ return li.dataset.test || li._key; }
+  function needOf(li){ var key = tqKey(li), T = ALLT[key]; [].forEach.call(li.querySelectorAll('ol.pl-qs > li:not(.pl-qb)'), function(q, i){ q.classList.toggle('tq-done', !!(T && done[amTq(key, T.items[i])])); });
+    return [].map.call(li.querySelectorAll('li:not(.tq-done) > .pl-qg:not(.pl-qg-b) a[href*="#hl:"]'), function(a){ return li.dataset.s + '-sec-' + a.getAttribute('href').split('#hl:')[1].split('~')[0]; }); }
   var BACK = {}, TDAY = {}, TS;      // המבחנים והמשימות: כמה זמן כל אחד, ומה המבחן צריך
   // שאלות שחזרו: מוסיפים אותן למבחן היומי (רשימה, זמן). מבחן בלי שאלות לא מוצג
+  // השאלות שמוצגות בשורה של המבחן: ביום המקורי - כולן; אחרי שעבר - רק מה שעוד לא נעשה עד אותו יום
+  function tqVis(li){
+    var key = tqKey(li), ids = key ? anyTestItems(key) : [], d = dayOf(li), late = li._gh || (li.classList.contains('pl-gtest') && d > key.slice(0, 10));
+    return ids.filter(function(id){ var v = done[amTq(key, id)]; return !late || !v || (typeof v === 'string' && v >= d); });
+  }
+  function tqOn(li, id){ var key = tqKey(li), v = done[amTq(key, id)], d = dayOf(li); return li.classList.contains('pl-gtest') ? typeof v === 'string' && v <= d : !!v || !!RX[key]; }
+  function tqPaint(){
+    [].forEach.call(sec.querySelectorAll('.pl-test, .pl-gtest'), function(li){
+      var key = tqKey(li); if(!ALLT[key]) return;
+      var g = li.classList.contains('pl-gtest'), row = li.querySelector('.pl-tqrow'), ids = tqVis(li), all = anyTestItems(key), n = ids.filter(function(id){ return tqOn(li, id); }).length, bd = li.querySelector('.pl-body');
+      if(!row){ row = document.createElement('div'); row.className = 'pl-qrow pl-tqrow'; bd.insertBefore(row, bd.querySelector('.pl-tq') || bd.querySelector('.pl-res')); }
+      row.hidden = !!res[key] && !g; if(row.hidden) return;
+      row.innerHTML = '<span>' + (ids.length === 1 ? 'שאלה' : 'שאלות') + '</span>' + ids.map(function(id){ var on = tqOn(li, id), i = all.indexOf(id) + 1; return '<label class="pl-qd' + (on ? ' on' : '') + '"><input type="checkbox" data-tq="' + esc(id) + '"' + (on ? ' checked' : '') + ' aria-label="עשיתי את שאלה ' + i + ' במבחן"><b class="pl-tqn">' + i + '</b></label>'; }).join('')
+        + (!g && (n || ids.length < all.length) ? '<span class="pl-qprog">' + (ids.length < all.length ? 'נשארו ' + (ids.length - n) + ' מתוך ' + all.length : 'עשית ' + n + ' מתוך ' + ids.length) + '</span>' : '');
+      var t = li.querySelector('.pl-gno'); if(g && t){ t._t = t._t || t.textContent; t.textContent = n ? 'נעשו ' + n + ' מתוך ' + ids.length + ' · השאר הועברו ל-' + t._t.split('ל-').pop() : t._t; }
+    });
+  }
+  sec.addEventListener('change', function(e){
+    var x = e.target, id = x.dataset.tq; if(!id) return; e.stopImmediatePropagation();
+    var li = x.closest('.pl-task'), key = tqKey(li), day = li.closest('.pl-day'), d = day.dataset.date, y = li.getBoundingClientRect().top;
+    put(amTq(key, id), x.checked ? (li.classList.contains('pl-gtest') ? d : today) : 0);
+    saveDone(); rebuild();
+    var n = [].filter.call(day.querySelectorAll('.pl-test, .pl-gtest'), function(q){ return tqKey(q) === key; })[0]; if(!n) return;
+    window.scrollBy({top: n.getBoundingClientRect().top - y, behavior: 'instant'}); var i = [].filter.call(n.querySelectorAll('[data-tq]'), function(q){ return q.dataset.tq === id; })[0]; if(i) i.focus({preventScroll: true});
+  }, true);
   function backs(){
-    BACK = amBack(ALLT, res, today);
+    rx(); BACK = amBack(ALLT, RX, today);
     tasks.forEach(function(li){
       var key = li.dataset.test, T = key && ALLT[key]; if(!T) return;
       var tm = ownTime(li), sub = li.querySelector('.pl-sub'), ol = li.querySelector('ol.pl-qs'), bk = BACK[key] || [], q = rng(tm);
       li._t0 = li._t0 || {m: q[1] - q[0], sub: sub.textContent};
-      li._off = !T.items.length && !bk.length && !res[key];
+      li._off = !T.items.length && !bk.length && !res[key]; li._gh = false;
       if(li._off){ var p = li.previousElementSibling, nx = li.nextElementSibling; if(p && p.classList.contains('pl-brk')) p.remove(); else if(nx && nx.classList.contains('pl-brk')) nx.remove(); li.remove(); return; }
-      setRng(tm, q[0], q[0] + li._t0.m + amBackMin(T, bk, function(id){ return ALLI[id].mc; }));
+      var al = anyTestItems(key); setRng(tm, q[0], q[0] + amTqMin(li._t0.m + amBackMin(T, bk, isMc), al, amTqLeft(key, al, done, today, RX[key]), isMc));
       sub.textContent = !bk.length ? li._t0.sub : T.items.length ? li._t0.sub + ' · ' + amBackTxt(bk.length) : '· ' + amBackTxt(bk.length, true);
       [].forEach.call(ol.querySelectorAll('.pl-qb'), function(x){ x.remove(); });
       bk.forEach(function(x, i){ var it = ALLI[x.id], e = document.createElement('li'); e.className = 'pl-qb';
@@ -896,7 +929,7 @@
     var cut = cutDate(), now = [], Ls = {}, learnOf = {C: {}, A: {}}, byId = {};
     TS = tasks.slice(0, ORIG.n).filter(function(li){ return !li._off && li.dataset.id && !isLearnParent(li) && !li.classList.contains('pl-opt') && rng(ownTime(li)); }).map(function(li){
       var q = rng(ownTime(li)); return {id: li.dataset.id, m: q[1] - q[0], test: !!li.dataset.test, need: li.dataset.test ? needOf(li) : null}; });
-    TS.forEach(function(t){ t.r = t.test && res[t.id]; });
+    TS.forEach(function(t){ t.r = t.test && RX[t.id]; });
     ['C', 'A'].forEach(function(k){
       var L = [];
       days.forEach(function(d){ var lt = d.querySelector('.pl-task[data-s="' + k + '"][data-id$="-learn"]'); if(!lt) return;
@@ -1024,16 +1057,16 @@
       if(touched.indexOf(date) < 0) touched.push(date);
     }
     [].slice.call(sec.querySelectorAll('.pl-test')).forEach(function(li){
-      var key = li.dataset.test, orig = key.slice(0, 10), r = res[key];
+      var key = li.dataset.test, orig = key.slice(0, 10);
       var home = TDAY[key] || orig, mv = done[amMoveKey(key)]; if(home === orig || !byDate[home]) return;
       // גם מבחן שהיום שלו הוא היום (או כבר עבר, והוא מעולם לא הוצג בו) אבל הסעיפים שלו נלמדים רק אחר כך: הוא נדחה איתם, ולא "לא בוצע"
       if(mv !== orig && (orig >= today || (orig >= '2026-12-27' && snap[orig] && snap[orig].indexOf('T-' + key) < 0))){      // יום שעוד לא הגיע: המבחן פשוט עובר יחד עם הסעיפים שלו, בלי סימן "לא בוצע"
         var b1 = [li.previousElementSibling, li.nextElementSibling].filter(function(x){ return x && x.classList.contains('pl-brk'); })[0]; if(b1) b1.remove(); li.remove(); if(touched.indexOf(orig) < 0) touched.push(orig);
         var t1 = document.createElement('span'); t1.className = 'pl-gtag'; t1.textContent = 'עבר מ-' + ddmm(orig); li.querySelector('.pl-t').after(t1); li._moved = true; li._key = key; put(home, li); return; }
       var g = li.cloneNode(true), tag = document.createElement('span'), act = g.querySelector('.pl-act');
-      g.className = 'pl-task pl-cont pl-gtest'; g.removeAttribute('data-test'); g.removeAttribute('data-id'); if(act) act.remove();
+      g.className = 'pl-task pl-cont pl-gtest'; g.removeAttribute('data-test'); g.removeAttribute('data-id'); if(act) act.remove(); var rs = g.querySelector('.pl-res'); if(rs) rs.textContent = '';
       tag.className = 'pl-gtag'; tag.textContent = '✗ לא בוצע ביום הזה · הועבר ל-' + ddmm(home); tag.classList.add('pl-gno'); g.querySelector('.pl-t').after(tag);
-      li.replaceWith(g);
+      li.replaceWith(g); g._key = key; li._gh = true;
       var t2 = document.createElement('span'); t2.className = 'pl-gtag'; t2.textContent = 'עבר מ-' + ddmm(orig); li.querySelector('.pl-t').after(t2); li._moved = true; li._key = key; put(home, li);
       dates.forEach(function(d){ if(d > orig && d < home && (mv === d || (d < today && (snap[d] || []).indexOf('T-' + key) >= 0))){ var m = g.cloneNode(true); m._moved = true; m._key = key; put(d, m); } });      // גם בימים שבדרך, אם הוא הופיע בהם, נשאר סימן
     });
@@ -1073,7 +1106,7 @@
   function isDone(li){
     if(li.classList.contains('pl-sec')) return !!done[li.dataset.id];
     if(isLearnParent(li) || li.classList.contains('pl-cont')) return ownSecs(li).every(function(x){ return x.classList.contains('pl-gsec') ? done[x.dataset.id] === x._day.dataset.date : done[x.dataset.id] || (x.dataset.nv && done[skId(x.dataset.id)]); });
-    return li.dataset.test ? !!res[li.dataset.test] : !!done[li.dataset.id];
+    return li.dataset.test ? !!RX[li.dataset.test] : !!done[li.dataset.id];
   }
   // מה נספר: כל סעיף בנפרד, ושאר המשימות (חימום, מבחן); משימת "ללמוד" עצמה לא נספרת פעמיים
   function countables(root){ return [].slice.call(root.querySelectorAll('.pl-task:not(.pl-opt):not(.pl-gone):not(.pl-cont), li.pl-sec')).filter(function(li){ return !isLearnParent(li) && !li.dataset.nv; }); }   // סעיף שלא הופיע באף מבחן הוא רשות ולא נספר
@@ -1097,7 +1130,8 @@
       qIds(li).forEach(function(id){ x[1]++; if(all || (g ? typeof done[id] === 'string' && done[id] <= date : by(done[id]))) x[0]++; }); });
     [].forEach.call(d.querySelectorAll('.pl-task:not(.pl-gone)'), function(li){
       if(li.hidden || ownSecs(li).length) return;
-      var g = li.classList.contains('pl-gtest'), n = li.dataset.test ? anyTestItems(li.dataset.test).length : li.querySelectorAll('.pl-row .pl-qc').length, x = c[li.closest('[data-s]').dataset.s];
+      var g = li.classList.contains('pl-gtest'), n = li.querySelectorAll('.pl-row .pl-qc').length, x = c[li.closest('[data-s]').dataset.s];
+      if(ALLT[tqKey(li)]){ var vs = tqVis(li); x[1] += vs.length; x[0] += !g && RX[tqKey(li)] ? (onDay(li, date) ? vs.length : 0) : vs.filter(function(id){ return tqOn(li, id); }).length; return; }
       x[1] += n; if(!g && onDay(li, date)) x[0] += n; });
     return c;
   }
@@ -1111,6 +1145,8 @@
   }
   var empty = document.createElement('p'); empty.className = 'pl-empty'; empty.hidden = true;
   sec.querySelector('.pl-tools').insertAdjacentElement('afterend', empty);
+  // הציון על השאלות שכבר נבדקו, במבחן שעוד לא הסתיים
+  function partScore(key){ var p = (res['p:' + key] || {}).items || {}, ks = Object.keys(p); return ks.length ? {n: ks.length, s: Math.round(ks.reduce(function(a, k){ return a + p[k].s; }, 0) / ks.length)} : null; }
   function fmtDate(ts){ var d = new Date(ts); return d.getDate() + '.' + (d.getMonth() + 1); }
   // סיכום הנושא (tools/lessons/summary.py): מופיע אחרי סעיף החובה האחרון של היחידה, ביום שבו הוא נמצא עכשיו. גם בקובץ של אותו יום
   function unitEnds(){
@@ -1126,7 +1162,7 @@
       U[u].after(r); });
   }
   function paint(){
-    paintSums();
+    rx(); tqPaint(); paintSums();
     var tot = {C: 0, A: 0}, ok = {C: 0, A: 0};
     tasks.forEach(function(li){
       var on = isDone(li), s = li.closest('[data-s]').dataset.s;
@@ -1134,8 +1170,9 @@
       var cb = li.querySelector('.pl-cb input'); if(cb) cb.checked = on;
       if(li.dataset.test){
         var r = res[li.dataset.test], box = li.querySelector('.pl-res'), btn = li.querySelector('button.pl-test-btn');
-        box.textContent = r ? '✅ נבדק · ציון ' + r.score + ' · ' + fmtDate(r.at) : '';
-        if(btn) btn.textContent = r ? 'משוב / הגשה מחדש' : 'להתחלת המבחן';
+        var sf = !r && RX[li.dataset.test], pt = !r && partScore(li.dataset.test), some = anyTestItems(li.dataset.test).some(function(id){ return done[amTq(li.dataset.test, id)]; });
+        box.textContent = r ? '✅ נבדק · ציון ' + r.score + ' · ' + fmtDate(r.at) : (sf ? '✅ כל השאלות סומנו' : '') + (pt ? (sf ? ' · ' : '') + 'נבדקו ' + pt.n + ' שאלות · ציון ' + pt.s + ' עליהן' : '');
+        if(btn) btn.textContent = r ? 'משוב / הגשה מחדש' : sf ? 'הגשה לבדיקה' : some ? 'להמשך המבחן' : 'להתחלת המבחן';
       }
     });
     [].forEach.call(sec.querySelectorAll('li.pl-gsec'), function(g){ g._paint(); });
@@ -1287,9 +1324,19 @@
     });
   }
 
+  // מה מוצג בטופס: רק מה שעוד לא נעשה. אם הכול סומן - מה שעוד לא נבדק
+  function formItems(){
+    if(res[cur.key] || cur.redo) return cur.items; var p = (res['p:' + cur.key] || {}).items || {}, un = cur.items.filter(function(id){ return !p[id]; });
+    var l = cur.all ? un : cur.items.filter(function(id){ return !done[amTq(cur.key, id)]; }); return l.length ? l : un.length ? un : cur.items;
+  }
   function showForm(){
-    var items = cur.items, t = cur.test;
+    var items = cur.ask = formItems(), t = cur.test;
     mBody.innerHTML = '';
+    if(items.length < cur.items.length){
+      var hv = document.createElement('div'), un = cur.items.filter(function(id){ return items.indexOf(id) < 0 && !((res['p:' + cur.key] || {}).items || {})[id]; }).length; hv.className = 'plt-row plt-part';
+      hv.innerHTML = '<p>כבר עשית ' + (cur.items.length - items.length) + ' מתוך ' + cur.items.length + ' שאלות. כאן מופיע רק מה שנשאר.</p>' + (partScore(cur.key) ? '<button type="button" class="plt-sec" data-p="1">המשוב שקיבלתי</button>' : '') + (un ? '<button type="button" class="plt-sec" data-p="2">להגיש גם את מה שסימנתי</button>' : '');
+      mBody.appendChild(hv); [].forEach.call(hv.querySelectorAll('button'), function(b){ b.addEventListener('click', function(){ if(b.dataset.p === '1') showResult(); else { cur.all = true; showForm(); } }); });
+    }
     if(!items.length){ mBody.innerHTML = '<div class="plt-score"><p>אין כרגע שאלות במבחן הזה.</p></div>'; return; }
     var hasOpen = items.some(function(id){ var it = DATA.items[id]; return !(it.k === 'ex' && it.mc); });
     var note = document.createElement('p'); note.className = 'plt-note';
@@ -1297,10 +1344,10 @@
       + 'מותר רק דף הנוסחאות, כמו במבחן - הכפתור "📄 דף הנוסחאות" למעלה. '
       + (hasOpen ? 'כותבים על דף, ומסמנים ליד כל תשובה את מספר השאלה כאן (1, 2, 3...). בסוף מצלמים את כל הדפים ומעלים למטה. ' : '')
       + (items.some(function(id){ return DATA.items[id].mc; }) ? 'בשאלות האמריקאיות בוחרים תשובה כאן בדף. ' : '')
-      + 'הבדיקה היא מול הפתרון הרשמי.';
+      + 'הבדיקה היא מול הפתרון הרשמי. אפשר להגיש גם רק חלק מהשאלות: מה שלא ענית עליו נשאר פתוח.';
     mBody.appendChild(note);
-    items.forEach(function(id, i){
-      var it = DATA.items[id], q = document.createElement('div'); q.className = 'plt-q';
+    items.forEach(function(id){
+      var i = cur.items.indexOf(id), it = DATA.items[id], q = document.createElement('div'); q.className = 'plt-q';
       q.innerHTML = '<div class="plt-qh"><span class="plt-qn">' + (i + 1) + '</span><span>' + esc(it.label) + '</span>'
         + (it.subs ? '<span class="plt-subs">' + esc(subsTxt(it)) + ' בלבד</span>' : '') + (backTxt(cur.key, id) ? '<span class="plt-subs">' + backTxt(cur.key, id) + '</span>' : '') + '</div>'
         + ((it.guide || []).length ? '<div class="plt-guide">📖 במדריך: ' + it.guide.map(function(g){ return '<a href="' + esc(location.pathname) + '#hl:' + esc(g[1]) + '~' + esc(id) + '" target="_blank" rel="noopener">' + esc(g[0] + ' ' + g[2]) + ' ↗</a>'; }).join(' · ') + '</div>' : '');
@@ -1352,7 +1399,7 @@
   // ---------- שליחה ובדיקה ----------
   function say(st, txt, err){ st.textContent = txt; st.classList.toggle('err', !!err); }
   function submit(btn, st){
-    var items = cur.items, out = {}, open = [];
+    var items = cur.ask || cur.items, out = {}, open = [];
     items.forEach(function(id){
       var it = DATA.items[id];
       if(it.k === 'ex' && it.mc){
@@ -1361,7 +1408,9 @@
           : {v: v ? 'wrong' : 'missing', s: 0, fb: (v ? 'סימנת ' + v + '. ' : 'לא סומנה תשובה. ') + 'התשובה הנכונה היא ' + it.ans + '. כדאי לעבור על הפתרון המלא.'};
       } else open.push(id);
     });
-    if(open.length && !cur.photos.length){ say(st, 'צריך להעלות לפחות תמונה אחת של הפתרון.', true); return; }
+    var chose = Object.keys(out).some(function(id){ return out[id].v !== 'missing'; });
+    if(!cur.photos.length && !chose){ say(st, open.length ? 'צריך להעלות לפחות תמונה אחת של הפתרון, או לבחור תשובה.' : 'עוד לא נבחרה אף תשובה.', true); return; }
+    if(open.length && !cur.photos.length){ open.forEach(function(id){ out[id] = {v: 'missing', s: 0, fb: 'לא הוגש פתרון לשאלה הזאת.'}; }); open = []; }
     if(!open.length){ finish(out, ''); return; }
     var key = ''; try { key = localStorage.getItem('mathGeminiKey_v1') || ''; } catch(e){}
     if(!key){
@@ -1390,6 +1439,19 @@
     });
   }
   function finish(out, summary){
+    // מה שלא נענה: בהגשה מחדש נשאר הציון הקודם. בהגשה רגילה השאלה נשארת פתוחה, והמבחן לא נסגר
+    var was = res[cur.key], pk = 'p:' + cur.key, p = (res[pk] || {}).items || {}, miss = [];
+    if(was) Object.keys(was.items || {}).forEach(function(id){ if(!out[id] || out[id].v === 'missing') out[id] = was.items[id]; });
+    else {
+      Object.keys(out).forEach(function(id){ if(out[id].v === 'missing'){ if(!p[id]) miss.push(id); delete out[id]; } });
+      if(!Object.keys(out).length){ var st = mBody.querySelector('.plt-status'), sb = mBody.querySelector('.plt-send'); if(sb) sb.disabled = false; say(st, 'לא נמצאה תשובה לאף שאלה בצילום. כדאי לבדוק שהמספר של השאלה כתוב ליד כל תשובה, ולהגיש שוב.', true); return; }
+      Object.keys(out).forEach(function(id){ if(!done[amTq(cur.key, id)]) put(amTq(cur.key, id), today); });
+      cur.items.forEach(function(id){ if(!out[id] && p[id]) out[id] = p[id]; }); saveDone();
+      if(cur.items.some(function(id){ return !done[amTq(cur.key, id)]; }) || miss.length){
+        res[pk] = {at: Date.now(), items: out, summary: summary}; if(!store(RES, res)) alert('לא הצלחתי לשמור בדפדפן. כדאי לצלם את המשוב.');
+        cur.photos = []; cur.all = false; rebuild(); showResult(); modal.scrollTop = 0; return;
+      }
+    }
     var ids = Object.keys(out), tot = ids.reduce(function(a, id){ return a + out[id].s; }, 0);
     save({score: ids.length ? Math.round(tot / ids.length) : 0, items: out, summary: summary, order: cur.items});
     showResult();
@@ -1397,10 +1459,10 @@
   function save(r){ var was = res[cur.key]; r.at = Date.now(); r.first = was ? was.first || was.at : r.at; res[cur.key] = r; if(!store(RES, res)) alert('לא הצלחתי לשמור בדפדפן. כדאי לצלם את המשוב.'); rebuild(); }
 
   function showResult(){
-    var r = res[cur.key], items = r.order || Object.keys(r.items || {});
+    var full = res[cur.key], r = full || res['p:' + cur.key], items = full ? r.order || Object.keys(r.items || {}) : cur.items, ps = !full && partScore(cur.key), left = full ? 0 : cur.items.filter(function(id){ return !done[amTq(cur.key, id)]; }).length;
     mBody.innerHTML = '';
     var sc = document.createElement('div'); sc.className = 'plt-score';
-    sc.innerHTML = '<b>' + r.score + '</b><p><strong>ציון המבחן</strong> · נבדק ב-' + fmtDate(r.at) + (r.summary ? '<br>' + esc(r.summary) : '') + '</p>';
+    sc.innerHTML = '<b>' + (full ? r.score : ps.s) + '</b><p><strong>' + (full ? 'ציון המבחן' + (Object.keys(r.items || {}).length < items.length ? ' (על ' + Object.keys(r.items).length + ' השאלות שנבדקו)' : '') : 'הציון על ' + ps.n + ' מתוך ' + cur.items.length + ' שאלות') + '</strong> · נבדק ב-' + fmtDate(r.at) + (r.summary ? '<br>' + esc(r.summary) : '') + '</p>';
     mBody.appendChild(sc);
     var VN = {correct: '✅ נכון', partial: '🟡 חלקי', wrong: '❌ לא נכון', missing: '⚪ לא נמצאה תשובה'};
     items.forEach(function(id, i){
@@ -1416,7 +1478,8 @@
       mBody.appendChild(q);
     });
     var row = document.createElement('div'); row.className = 'plt-row';
-    row.innerHTML = '<button type="button" class="plt-sec" data-sol="' + esc(cur.key) + '">📖 הפתרונות המלאים</button><button type="button" class="plt-sec" data-again>הגשה מחדש</button><button type="button" class="plt-sec" data-close>סגירה</button>';
+    if(left) mBody.insertAdjacentHTML('beforeend', '<p class="plt-note">' + (left === 1 ? 'נשארה עוד שאלה אחת' : 'נשארו עוד ' + left + ' שאלות') + '. אם לא תספיקי היום, רק מה שנשאר יעבור ליום הלמידה הבא.</p>');
+    row.innerHTML = '<button type="button" class="plt-sec" data-sol="' + esc(cur.key) + '">📖 הפתרונות המלאים</button><button type="button" class="plt-sec" data-again>' + (full ? 'הגשה מחדש' : left ? 'לשאלות שנשארו' : 'לשאלות שלא נבדקו') + '</button><button type="button" class="plt-sec" data-close>סגירה</button>';
     mBody.appendChild(row);
     mBody.querySelectorAll('[data-close]').forEach(function(a){ a.addEventListener('click', function(){ close(); }); });
     row.querySelector('[data-again]').addEventListener('click', function(){ cur.photos = []; showForm(); modal.scrollTop = 0; });
@@ -1695,21 +1758,21 @@
     D.text([[label || 'התשובה הסופית:', 26, true, '#1E6B3A']], 2); if(!label) D.lines(LN);
   }
   function dayPdf(btn){
-    var dayEl = btn.closest('.pl-day'), day = dayTxt(dayEl.dataset.date), Q = [], SH = [], OPT = {}, qn = 0;
+    var dayEl = btn.closest('.pl-day'), day = dayTxt(dayEl.dataset.date), Q = [], SH = [], OPT = {}, qn = 0, skip = 0, add = function(q, fin){ if(fin) skip++; else Q.push(q); };      // מה שכבר סומן שבוצע לא נכנס לקובץ. המספרים נשארים כמו בלוח
     [].forEach.call(dayEl.querySelectorAll('li.pl-sec a.pl-qc-opt, li.pl-gsec a.pl-qc-opt'), function(a){ OPT[a.closest('li.pl-sec, li.pl-gsec')._k + a.getAttribute('href').split('#hl:')[1]] = 1; });
     [].forEach.call(dayEl.querySelectorAll(':scope > ul.pl-day-list > li'), function(li){
       if(li.hidden || li.classList.contains('pl-gone')) return;
       var k = li.dataset.s, ss = ownSecs(li);
       if(ss.length) ss.forEach(function(x){ var e = ENT[k + x.dataset.sid]; if(!e) return;
-        (e[8] || []).forEach(function(id){ if(!OPT[k + id]) Q.push({t: 'learn', k: k, id: id, s: e, n: ++qn}); }); });
+        (e[8] || []).forEach(function(id){ if(!OPT[k + id]) add({t: 'learn', k: k, id: id, s: e, n: ++qn}, done[x.dataset.id] || done[k + '-q-' + id]); }); });
       else if(li.dataset.test){ var ids = anyTestItems(li.dataset.test);
-        ids.forEach(function(id, i){ Q.push({t: 'test', k: k, id: id, key: li.dataset.test, n: i + 1, of: ids.length}); }); }
+        ids.forEach(function(id, i){ add({t: 'test', k: k, id: id, key: li.dataset.test, n: i + 1, of: ids.length}, RX[li.dataset.test] || done[amTq(li.dataset.test, id)]); }); }
       else if(li.classList.contains('pl-gtest')) return;
-      else if(/-sheet$/.test(li.dataset.id || '')) SH.push(k);
-      else [].forEach.call(li.querySelectorAll('.pl-row .pl-qc'), function(a){ var h = a.getAttribute('href'), x = /#rv-(.+)-sample$/.exec(h), id = x ? x[1] : h.split('#hl:')[1];
-        if(x) Q.push({t: 'exam', k: k, id: id, n: ++qn}); else { var e = ENT[k + id.replace(/(-q\d+)?-sample$/, '')]; if(e) Q.push({t: 'focus', k: k, id: id, s: e, n: ++qn}); } });
+      else if(/-sheet$/.test(li.dataset.id || '')){ if(done[li.dataset.id]) skip++; else SH.push(k); }
+      else [].forEach.call(li.querySelectorAll('.pl-row .pl-qc'), function(a){ var h = a.getAttribute('href'), x = /#rv-(.+)-sample$/.exec(h), id = x ? x[1] : h.split('#hl:')[1], rw = a.closest('.pl-row'), fin = done[li.dataset.id] || done[rw.dataset.row];
+        if(x) add({t: 'exam', k: k, id: id, n: ++qn}, fin); else { var e = ENT[k + id.replace(/(-q\d+)?-sample$/, '')]; if(e) add({t: 'focus', k: k, id: id, s: e, n: ++qn}, fin); } });
     });
-    if(!Q.length && !SH.length) return Promise.reject({msg: 'אין שאלות ביום הזה.'});
+    if(!Q.length && !SH.length) return Promise.reject({msg: skip ? 'כבר סימנת שעשית את כל השאלות של היום הזה, אז אין מה להכניס לקובץ.' : 'אין שאלות ביום הזה.'});
     var UE = unitEnds(); Object.keys(UE).forEach(function(u){ if(dayOf(UE[u]) !== dayEl.dataset.date) return; var l = Q.filter(function(q){ return q.t === 'learn' && q.k + q.id.split('-')[0] === u; }).pop(); if(l) l.sum = 'sum-' + u.slice(1); });
     var IM = {}, cur = 0;
     function worker(){ if(cur >= Q.length) return Promise.resolve(); var a = Q[cur++], tt = a.t === 'test' || a.t === 'exam', u = BASE[a.k] + (tt ? 'review-img/' : 'exam-img/');
@@ -1732,14 +1795,14 @@
     return Promise.all([worker(), worker(), worker(), worker(), worker(), worker(), lessonImgs('C'), lessonImgs('A')].concat(need.map(formula), shp.map(sheet))).then(function(){
       var D = Doc(), cnt = function(t){ return Q.filter(function(x){ return x.t === t; }).length; };
       var has = [cnt('learn') ? cnt('learn') + ' שאלות ללמידה' : '', cnt('focus') ? cnt('focus') + ' שאלות לחזרה ממוקדת' : '', cnt('exam') ? cnt('exam') + ' שאלות ממבחנים' : '', cnt('test') ? cnt('test') + ' שאלות מבחן' : '', SH.length ? 'דף הנוסחאות' : ''].filter(Boolean).join(' · ');
-      D.text([['השאלות של ' + day, 40, true], [has + (Q.length ? ' · רק שאלות חובה, לפי סדר היום' : ''), 26, false, '#555']], 4);
+      D.text([['השאלות של ' + day, 40, true], [has + (Q.length ? ' · רק שאלות חובה, לפי סדר היום' : ''), 26, false, '#555']].concat(skip ? [['מה שכבר סימנת שעשית לא נכנס לקובץ. המספרים כמו בלוח הלמידה.', 24, false, '#555']] : []), 4);
       // בעמוד הראשון: תוכן עניינים. כל נושא מתחיל בעמוד חדש
       var T = [], tocAt = D.full + 40 - D.room() + 14, sec0 = '';
       Q.forEach(function(q, i){
         D.page();
         var sk = q.s ? q.t + q.k + q.s[1] : q.key || 'exam'; if(sk !== sec0){ sec0 = sk;
           var gr = Q.filter(function(z){ return (z.s ? z.t + z.k + z.s[1] : z.key || 'exam') === sk; }), a = gr[0].n, b = gr[gr.length - 1].n;
-          T.push(q.s ? [q.s[1] + ' ' + q.s[2], (q.t === 'focus' ? 'חזרה, ' : '') + (a === b ? 'שאלה ' + a : 'שאלות ' + a + ' עד ' + b) + ' · ' + NAMES[q.k], D.at()] : [q.t === 'test' ? ALLT[q.key].title + ' · ' + NAMES[q.k] : 'שאלות ממבחנים', gr.length === 1 ? 'שאלה אחת' : gr.length + ' שאלות', D.at()]); }
+          T.push(q.s ? [q.s[1] + ' ' + q.s[2], (q.t === 'focus' ? 'חזרה, ' : '') + (a === b ? 'שאלה ' + a : b - a >= gr.length ? 'שאלות ' + gr.map(function(z){ return z.n; }).join(', ') : 'שאלות ' + a + ' עד ' + b) + ' · ' + NAMES[q.k], D.at()] : [q.t === 'test' ? ALLT[q.key].title + ' · ' + NAMES[q.k] : 'שאלות ממבחנים', gr.length === 1 ? 'שאלה אחת' : gr.length + ' שאלות', D.at()]); }
         (q.ls || []).forEach(function(x){ var a = LS[q.k + x]; if(!a) return;
           D.text([['הסבר לפני שאלה ' + q.n + ' · סעיף ' + q.s[1] + ' · ' + NAMES[q.k], 24, true, '#5B6B7C']], 4); var sc = D.pack(a.map(function(im){ return im.h * D.k + 8; })); a.forEach(function(im){ D.put(im, 8, sc); }); D.page(); });
         var nm = NAMES[q.k], im = IM[q.k + q.id];
@@ -1802,9 +1865,11 @@
     var btn = e.target.closest && e.target.closest('button.pl-file'); if(!btn) return;
     var msg = btn.parentElement.querySelector('.pl-file-msg');
     if(!msg){ msg = document.createElement('span'); msg.className = 'pl-file-msg'; msg.setAttribute('aria-live', 'polite'); btn.parentElement.appendChild(msg); }
+    var sg = JSON.stringify([done, Object.keys(res)]);      // סימנת עוד משהו - הקובץ מוכן מחדש, בלי מה שסומן
+    if(btn._file && btn._sg !== sg){ btn._file = null; btn.textContent = btn._lb; var ro = btn.parentElement.querySelector('.pl-file-acts'); if(ro) ro.remove(); }
     if(btn._file){ fileDeliver(btn, msg); return; }
     if(!window.MathPdf){ msg.textContent = 'לא הצלחתי להכין את הקובץ. נסי לרענן את הדף.'; return; }
-    var label = btn.textContent; btn.disabled = true; btn.textContent = '⏳ מכינה את הקובץ...'; msg.textContent = '';
+    var label = btn.textContent; btn._sg = sg; btn._lb = label; btn.disabled = true; btn.textContent = '⏳ מכינה את הקובץ...'; msg.textContent = '';
     var isTest = btn.getAttribute('data-file') === 'test';
     (isTest ? testPdf(btn.getAttribute('data-key')) : dayPdf(btn)).then(function(r){
       var file = null; try { file = new File([r.blob], r.name, {type: 'application/pdf'}); } catch(x){}

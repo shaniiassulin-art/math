@@ -243,10 +243,14 @@
     // שאלות שחזרו ממבחנים קודמים (amBack): נכנסות למבחן היומי, ומבחן בלי שאלות לא מוצג
     var T = {}, MC = {}; (P.mc || []).forEach(function(i){ MC[i] = 1; });
     days.forEach(function(d){ ['C', 'A'].forEach(function(k){ d[k].tasks.forEach(function(t){ if(t.test) T[t.id] = {subj: k, kind: t.kind, items: t.items}; }); }); });
-    var back = amBack(T, res, today);
+    res = amSelfRes(T, res, done, today); var back = amBack(T, res, today);
     days.forEach(function(d){ ['C', 'A'].forEach(function(k){ d[k].tasks = d[k].tasks.filter(function(t){
       if(!t.test) return true; var b = back[t.id] || []; if(!t.items.length && !b.length && !res[t.id]) return false;
-      t.m += amBackMin(T[t.id], b, function(i){ return MC[i]; }); if(b.length) t.sub = t.items.length ? t.sub + ' · ' + amBackTxt(b.length) : amBackTxt(b.length, true); return true; }); }); });
+      t.m += amBackMin(T[t.id], b, function(i){ return MC[i]; }); if(b.length) t.sub = t.items.length ? t.sub + ' · ' + amBackTxt(b.length) : amBackTxt(b.length, true);
+      var all = t.items.concat(b.map(function(x){ return x.id; })), left = amTqLeft(t.id, all, done, today, res[t.id]), n = all.filter(function(i){ return !done[amTq(t.id, i)]; }).length; t.m = amTqMin(t.m, all, left, function(i){ return MC[i]; });
+      if(n < all.length && !res[t.id]) t.sub = 'נשארו ' + n + ' מתוך ' + all.length + ' שאלות';
+      if(t.nq) t.need = [].concat.apply([], t.nq.filter(function(x, i){ return !done[amTq(t.id, t.items[i])]; }));
+      return true; }); }); });
     var both = {tests: {}}, testDay = function(t){ return both.tests[t.id] || t.id.slice(0, 10); };
     var taskDay = function(t){ return t.test ? testDay(t) : t.secs ? t.id.slice(0, 10) : amTaskDay(t.id, done[t.id], done[amMoveKey(t.id)], dates, cut); };
     // אותו חישוב כמו בלוח: כל הימים מסתיימים בערך באותה שעה
