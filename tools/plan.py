@@ -116,9 +116,14 @@ def status(k, sid):
 
 def opt_reason(k, sid, x):
     """למה השאלה לא חובה. בנושא שחוזר במבחנים כל שאלות התרגול חובה (בקשת הסטודנטית, 23.12)"""
-    if status(k, sid) == 'skip': return 'הנושא הזה לא הופיע באף מבחן עבר, ולכן השאלה לא חובה ולא נכנסת לקובץ היומי. אפשר לפתור אותה אם יש זמן.'
+    if status(k, sid) == 'skip': return PF.reason(k, x) or 'הנושא הזה לא הופיע באף מבחן עבר, אבל עוד לא תרגלת משהו דומה. לא חובה, ויש לשאלה זמן ביום.'
     if like_txt(k, x)[0]: return None      # דומה מאוד לשאלה ממבחן = תמיד חובה (אישרה, 27.12)
     return None if prio_tier(k, sid) else PF.reason(k, x)
+
+
+def opt_kind(k, sid, x):
+    """שני סוגים של רשות (בקשה מ-28.12): dup = כבר תרגלת דבר זהה, בלי זמן בלוח. new = לא תרגלת, אבל לא הופיע במבחנים: כן נספר בזמן. None = חובה"""
+    return None if not opt_reason(k, sid, x) else 'dup' if PF.reason(k, x) else 'new'
 
 
 def prio_tier(k, sid):
@@ -731,14 +736,20 @@ DAY_START = 9 * 60
 BREAK, SWITCH, LUNCH, CHUNK = 10, 15, 45, 80      # הפסקה קצרה, מעבר בין קורסים, צהריים, הכי הרבה דקות למידה ברצף
 
 
+BALANCING = True
+
+
 def sec_min(k, u, sid=None):
     """כמה דקות לסעיף: 10 דקות לקרוא את ההסבר + זמן לכל שאלה לדוגמה (בקובץ השאלות של היום).
     ביחידות הראשונות 10 דק׳ לשאלה, בהמשך - נגזרות, אינטגרלים, מרחבים - 15 דק׳ (הוגדל לבקשת הסטודנטית: לא היה מספיק זמן)."""
     per = (10 if u <= 4 else 15) if k == 'C' else (10 if u <= 2 else 15)
     if not sid:
         return 10 + per
-    n = len([x for x in samples_plan(k, sid) if not opt_reason(k, sid, x)])     # רק שאלות חובה נספרות בזמן
-    return 10 + per * n if n else 15
+    kinds = [opt_kind(k, sid, x) for x in samples_plan(k, sid)]
+    if BALANCING:                                  # חלוקת הסעיפים לימים נקבעה לפי הזמנים הקודמים, ונשארת כמו שהיא
+        n = kinds.count(None); return 10 + per * n if n else 15
+    n = len(kinds) - kinds.count('dup')            # חובה, וגם רשות שעוד לא תורגלה. מה שכבר תורגל - בלי זמן
+    return 10 + per * n if n else 0
 
 
 # כמה שאלות לדוגמה נכנסות לקובץ היומי: בנושאים שכמעט לא מופיעים במבחנים - פחות (השאר נשארות במדריך, לא חובה)
@@ -982,10 +993,10 @@ def build(site, data):
             for n, x in enumerate(ids, 1):
                 qn += 1
                 rs = opt_reason(k, sid, x)
-                qs.append(f'<a class="pl-qc{" pl-qc-opt" if rs else ""}{" pl-qc-ex" if like_txt(k, x)[0] else ""}{" pl-qc-hot" if prio_tier(k, sid) and not rs else ""}" href="{b}#hl:{x}" data-n="{samples_of(k, sid).index(x) + 1}" title="שאלה {qn} בקובץ השאלות = '
+                qs.append(f'<a class="pl-qc{" pl-qc-opt" if rs else ""}{" pl-qc-dup" if opt_kind(k, sid, x) == "dup" else ""}{" pl-qc-ex" if like_txt(k, x)[0] else ""}{" pl-qc-hot" if prio_tier(k, sid) and not rs else ""}" href="{b}#hl:{x}" data-n="{samples_of(k, sid).index(x) + 1}" title="שאלה {qn} בקובץ השאלות = '
                           + (f'שאלה לדוגמה {n} מתוך {len(ids)} בסעיף' if len(ids) > 1 else 'השאלה לדוגמה בסעיף') + (' (לא חובה)' if rs else '') + f'">{qn}</a>'
                           + (why(rs) if rs else ''))
-            out.append(f'<li class="pl-sec" data-sid="{sid}" data-min="{sec_min(k, u, sid)}"{' data-nv="1"' if status(k, sid) == 'skip' else ''}><label class="pl-cb pl-cb-s"><input type="checkbox" aria-label="סיימתי את סעיף {u}.{j}"></label><div class="pl-sec-b"><a href="{b}#{sid}">' + (f'<span class="pl-st-t">{hm(SCH[0][2][(k, sid)])}</span>' if (k, sid) in SCH[0][2] else '')
+            out.append(f'<li class="pl-sec" data-sid="{sid}" data-min="{sec_min(k, u, sid)}"{' data-nv="1"' if status(k, sid) == 'skip' else ''}{' data-dup="1"' if ids and all(opt_kind(k, sid, x) == 'dup' for x in ids) else ''}><label class="pl-cb pl-cb-s"><input type="checkbox" aria-label="סיימתי את סעיף {u}.{j}"></label><div class="pl-sec-b"><a href="{b}#{sid}">' + (f'<span class="pl-st-t">{hm(SCH[0][2][(k, sid)])}</span>' if (k, sid) in SCH[0][2] else '')
                        + f'<span class="pl-sn">{u}.{j}</span> {bdi(t)}'
                        + (' <span class="pl-fs" title="משתמשים בדף הנוסחאות">📄</span>' if uses_fs(k, sid) else '')
                        + ({2: ' <span class="pl-sec-hot" title="חוזר הרבה במבחנים">🔥🔥</span>', 1: ' <span class="pl-sec-hot" title="חוזר במבחנים">🔥</span>'}.get(prio_tier(k, sid), '')) + '</a>'
@@ -1119,7 +1130,8 @@ def build(site, data):
          '<section><h4>מה אומר כל סימון</h4><ul class="pl-key">'
          '<li><i class="pl-k ok"></i><span><b>בוצע</b>אפשר לסמן סעיף שלם, או כל שאלה לבד.</span></li>'
          '<li><i class="pl-k bad"></i><span><b>לא בוצע</b>עובר ליום הלמידה הבא, ונשאר רשום ביום המקורי.</span></li>'
-         '<li><i class="pl-k opt"></i><span><b>רשות</b>לא חובה, ולא עוברת הלאה. פתרת בכל זאת? לחיצה הופכת לירוק.</span></li>'
+         '<li><i class="pl-k opt"></i><span><b>רשות</b>עוד לא תרגלת משהו דומה, אבל זה לא הופיע במבחנים. נספרת בזמן של היום.</span></li>'
+         '<li><i class="pl-k opt dup"></i><span><b>רשות, כבר תרגלת</b>אותה שיטה כמו בשאלה אחרת שיש בלוח. לא נספרת בזמן, ואפשר לדלג.</span></li>'
          '<li><i class="pl-ke">🔥</i><span><b>חוזר במבחנים</b>הנושא הופיע בכמה מבחנים. כדאי להשקיע בו.</span></li>'
          '<li><i class="pl-ke">🎓</i><span><b>דומה למבחן</b>שאלה דומה מאוד לשאלה ממבחן.</span></li></ul></section>'
          '<section><h4>איך עובד יום</h4><ol class="pl-steps">'
@@ -1251,7 +1263,9 @@ def apply(site, page, data):
 
 
 def main():
+    global BALANCING
     data = drop_weekly(build_balanced())
+    BALANCING = False
     if '--report' in sys.argv:
         units, items, tests, days = data
         for key, t in sorted(tests.items()):
