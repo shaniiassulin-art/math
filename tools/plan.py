@@ -370,8 +370,11 @@ def build_data():
         items[q['id']] = dict(k='ex', label=f'{exams[q["exam"]]} · {q["num"]}', mc=bool(q.get('mc')), ans=ans,
                               nopts=len(op.split('|||')) if op else 0, ln=min(14, max(3, sum(len(ls) for _, ls in q['steps']))), text=qt.strip() + ('\nאפשרויות: ' + ' | '.join(
                                   f'{l}. {x}' for l, x in zip('אבגדהוזח', op.split('|||'))) if op else ''), sol=sol)
+        ef = exam_pages.find(q['id'])      # הקובץ המקורי של המבחן, בעמוד של השאלה
+        items[q['id']].update(ef=f'files/exams/{ef[0]}.pdf#page={ef[1]}', ep=ef[1], **({'es': 1} if ef[2] else {}))
         return q['id']
 
+    import exam_pages
     from plan_guide import GUIDE
     tests, days = {}, {k: [] for k in SUBJ}
     for k in SUBJ:
@@ -1016,7 +1019,8 @@ def build(site, data):
         tt = tests[key]
         b = base(k)
         lis = ''.join(f'<li><b>שאלה {n}</b> · {esc(items[iid]["label"])}<span class="pl-qg">'
-                      + ''.join(f'<a href="{b}#hl:{sid}~{iid}">📖 {num} {bdi(gt)}</a>' for num, sid, gt in items[iid]['guide']) + '</span></li>'
+                      + ''.join(f'<a href="{b}#hl:{sid}~{iid}">📖 {num} {bdi(gt)}</a>' for num, sid, gt in items[iid]['guide'])
+                      + (f'<a class="pl-ef" href="{b}{items[iid]["ef"]}" target="_blank" rel="noopener">📄 קובץ המבחן, עמ׳ {items[iid]["ep"]}{" (כולל פתרון)" if items[iid].get("es") else ""} ↗</a>' if items[iid].get('ef') else '') + '</span></li>'
                       for n, iid in enumerate(tt['items'], 1))
         return f'<details class="pl-tq"><summary>השאלות במבחן ואיפה לומדים אותן במדריך</summary><ol class="pl-qs">{lis}</ol></details>'
 
@@ -1231,7 +1235,7 @@ def build(site, data):
     pdata = dict(subj=here, name=SUBJ[here]['name'], hl=hl, hlx=hlx, tests=mine, items={i: items[i] for i in sorted(need)},
                  # המבחנים של הקורס השני - רק מה שצריך לקובץ היומי המשותף
                  xt=dict(tests={key: t for key, t in tests.items() if t['subj'] != here},
-                         items={i: {x: items[i][x] for x in ('label', 'mc', 'subs', 'guide', 'ln') if x in items[i]} for i in {i for t in tests.values() if t['subj'] != here for i in t['items']} | {i for x in SUBJ if x != here for i in topic[x]}}), fsPages=FS_PAGES, cal=cal)
+                         items={i: {x: items[i][x] for x in ('label', 'mc', 'subs', 'guide', 'ln', 'ef', 'ep', 'es') if x in items[i]} for i in {i for t in tests.values() if t['subj'] != here for i in t['items']} | {i for x in SUBJ if x != here for i in topic[x]}}), fsPages=FS_PAGES, cal=cal)
     h.append('<script type="application/json" id="planData">' + json.dumps(pdata, ensure_ascii=False).replace('</', '<\\/') + '</script>')
     h.append('</section><!-- plan:end -->\n')
     return ''.join(h)

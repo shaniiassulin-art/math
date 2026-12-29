@@ -72,6 +72,8 @@
   .pl-qd{ overflow:visible !important; }
   .pl-qd > a.pl-qc{ border-radius:0 6px 6px 0 !important; }
   .pl-tqrow label.pl-qd{ cursor:pointer; } .pl-tqrow[hidden]{ display:none !important; } .pl-tqn{ min-width:30px; padding:0 8px; box-sizing:border-box; text-align:center; font-weight:600; } .pl-tqrow .pl-qd.on .pl-tqn{ color:var(--ok-t); }
+  .plt-solh .plt-score{ flex:1 0 100%; box-sizing:border-box; margin:0; } a.pl-donebtn{ text-decoration:none; }
+  .plt-links a{ display:inline-block; margin-inline-end:14px; } .pl-qs .pl-ef{ display:block; width:fit-content; margin-top:4px; }
   .plt-part{ align-items:center; margin:0 0 14px; } .plt-part p{ flex:1 0 100%; margin:0; }
   .pl-why > summary{ list-style:none; display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:#FBF3E2; border:1px solid #EFDDB4;
     color:#A0670F; font-size:.75rem; font-weight:900; cursor:pointer; line-height:1; }
@@ -693,7 +695,7 @@
     mv.checked = !fin && !sk && (by || !!(ghost && host._auto)); mv.disabled = !!(ghost && host._auto && !by);
     var at = '';
     if(ghost && mv.checked){ var real = [].filter.call(sec.querySelectorAll('li.pl-sec, .pl-task[data-id]'), function(x){ return x.dataset.id === id; })[0]; if(real && dayOf(real) !== here) at = ' · הועבר ל-' + ddmm(dayOf(real)); }
-    mv.nextElementSibling.textContent = (sk ? 'להעביר ליום אחר' : 'לא בוצע') + at; mv.title = 'לא בוצע: עובר ליום הלמידה הבא';
+    mv.nextElementSibling.textContent = (sk ? 'להעביר ליום אחר' : ghost && ALLT[tqKey(host)] && tqVis(host).some(function(q){ return tqOn(host, q); }) ? 'השאר לא בוצע' : 'לא בוצע') + at; mv.title = 'לא בוצע: עובר ליום הלמידה הבא';
     host.classList.toggle('st-bad', mv.checked); host.classList.toggle('st-no', sk); host.classList.toggle('st-ok', !!fin);
     c.hidden = !!fin;
     [].forEach.call(c.querySelectorAll('.pl-x'), function(l){ l.classList.toggle('on', l.firstChild.checked); });
@@ -874,6 +876,8 @@
     return ids.filter(function(id){ var v = done[amTq(key, id)]; return !late || !v || (typeof v === 'string' && v >= d); });
   }
   function tqOn(li, id){ var key = tqKey(li), v = done[amTq(key, id)], d = dayOf(li); return li.classList.contains('pl-gtest') ? typeof v === 'string' && v <= d : !!v || !!RX[key]; }
+  function gradedOf(key){ return (res[key] || res['p:' + key] || {}).items || {}; }
+  function tqDone(key){ var gi = gradedOf(key); return anyTestItems(key).filter(function(id){ return done[amTq(key, id)] || gi[id]; }); }
   function tqPaint(){
     [].forEach.call(sec.querySelectorAll('.pl-test, .pl-gtest'), function(li){
       var key = tqKey(li); if(!ALLT[key]) return;
@@ -883,6 +887,14 @@
       row.innerHTML = '<span>' + (ids.length === 1 ? 'שאלה' : 'שאלות') + '</span>' + ids.map(function(id){ var on = tqOn(li, id), i = all.indexOf(id) + 1; return '<label class="pl-qd' + (on ? ' on' : '') + '"><input type="checkbox" data-tq="' + esc(id) + '"' + (on ? ' checked' : '') + ' aria-label="עשיתי את שאלה ' + i + ' במבחן"><b class="pl-tqn">' + i + '</b></label>'; }).join('')
         + (!g && (n || ids.length < all.length) ? '<span class="pl-qprog">' + (ids.length < all.length ? 'נשארו ' + (ids.length - n) + ' מתוך ' + all.length : 'עשית ' + n + ' מתוך ' + ids.length) + '</span>' : '');
       var t = li.querySelector('.pl-gno'); if(g && t){ t._t = t._t || t.textContent; t.textContent = n ? 'נעשו ' + n + ' מתוך ' + ids.length + ' · השאר הועברו ל-' + t._t.split('ל-').pop() : t._t; }
+      // מה שכבר נעשה: הציון, השאלות והפתרונות - גם ביום המקורי, אחרי שהשאר עבר הלאה
+      var some = tqDone(key).length && (g ? n : !res[key]), act = li.querySelector('.pl-act'), db = li.querySelector('.pl-donebtn');
+      if(some && !db){ if(!act){ act = document.createElement('div'); act.className = 'pl-act'; bd.appendChild(act); }
+        db = document.createElement(DATA.tests[key] ? 'button' : 'a'); db.className = 'pl-file pl-donebtn'; db.textContent = 'מה שעשיתי: ציון, שאלות ופתרונות';
+        if(DATA.tests[key]){ db.type = 'button'; db.dataset.sol = key; db.dataset.done = '1'; } else db.href = BASE[li.dataset.s] + '?done=' + encodeURIComponent(key) + '#plan-' + dayOf(li);
+        act.appendChild(db); }
+      if(db) db.hidden = !some;
+      var rb = g && li.querySelector('.pl-res'); if(rb){ var gi = gradedOf(key), gn = ids.filter(function(id){ return tqOn(li, id) && gi[id]; }); rb.textContent = gn.length ? '✅ נבדק · ציון ' + Math.round(gn.reduce(function(a, id){ return a + gi[id].s; }, 0) / gn.length) + (gn.length < n ? ' (על ' + gn.length + ' מתוך ' + n + ')' : '') : n ? 'עוד לא הוגש לבדיקה' : ''; }
     });
   }
   sec.addEventListener('change', function(e){
@@ -905,7 +917,7 @@
       sub.textContent = !bk.length ? li._t0.sub : T.items.length ? li._t0.sub + ' · ' + amBackTxt(bk.length) : '· ' + amBackTxt(bk.length, true);
       [].forEach.call(ol.querySelectorAll('.pl-qb'), function(x){ x.remove(); });
       bk.forEach(function(x, i){ var it = ALLI[x.id], e = document.createElement('li'); e.className = 'pl-qb';
-        e.innerHTML = '<b>שאלה ' + (T.items.length + i + 1) + '</b> · ' + esc(it.label) + ' · ' + backTxt(key, x.id) + '<span class="pl-qg pl-qg-b">' + (it.guide || []).map(function(g){ return '<a href="' + BASE[li.dataset.s] + '#hl:' + esc(g[1]) + '~' + esc(x.id) + '">📖 ' + esc(g[0]) + ' <bdi>' + esc(g[2]) + '</bdi></a>'; }).join('') + '</span>'; ol.appendChild(e); });
+        e.innerHTML = '<b>שאלה ' + (T.items.length + i + 1) + '</b> · ' + esc(it.label) + ' · ' + backTxt(key, x.id) + '<span class="pl-qg pl-qg-b">' + (it.guide || []).map(function(g){ return '<a href="' + BASE[li.dataset.s] + '#hl:' + esc(g[1]) + '~' + esc(x.id) + '">📖 ' + esc(g[0]) + ' <bdi>' + esc(g[2]) + '</bdi></a>'; }).join('') + '</span>' + examLink(it, BASE[li.dataset.s]); ol.appendChild(e); });
     });
   }
   // השורות של חזרה ממוקדת ושאלות ממבחנים: סימון של כל שורה לחוד. כשכולן מסומנות - המשימה בוצעה
@@ -1272,6 +1284,9 @@
   function testItems(key){ return anyTestItems(key).filter(function(id){ return DATA.items[id]; }); }
   function subsTxt(it){ return it.subs ? 'סעיפים ' + it.subs.split(',').join(', ') : ''; }
 
+  // הקובץ המקורי של המבחן, נפתח בעמוד של השאלה
+  function examLink(it, base){ return it && it.ef ? '<a class="pl-ef" href="' + esc((base || '') + it.ef) + '" target="_blank" rel="noopener">📄 קובץ המבחן, עמ׳ ' + it.ep + (it.es ? ' (כולל פתרון)' : '') + ' ↗</a>' : ''; }
+  var VN = {correct: '✅ נכון', partial: '🟡 חלקי', wrong: '❌ לא נכון', missing: '⚪ לא נמצאה תשובה'};
   function openTest(key){
     var t = DATA.tests[key]; if(!t) return;
     cur = {key: key, test: t, items: testItems(key), photos: []};
@@ -1281,18 +1296,24 @@
   }
 
   // כל הפתרונות של המבחן יחד: אותן שאלות ואותם פתרונות שבעמוד "מבחני חזרה"
-  function openSol(key){
+  function openSol(key, mine){      // mine = רק השאלות שכבר נעשו, עם הציון וההערות
     var t = DATA.tests[key]; if(!t) return;
     cur = {key: key, test: t, items: testItems(key), photos: []};
-    mTitle.textContent = 'הפתרונות המלאים · ' + t.title + ' · ' + DATA.name + ' · ' + fmtDate(new Date(key.slice(0, 10) + 'T12:00').getTime());
+    var gi = gradedOf(key), md = tqDone(key), show = mine ? cur.items.filter(function(id){ return md.indexOf(id) >= 0; }) : cur.items, un = show.filter(function(id){ return !gi[id]; }), gs = show.filter(function(id){ return gi[id]; });
+    mTitle.textContent = (mine ? 'מה שעשיתי · ' : 'הפתרונות המלאים · ') + t.title + ' · ' + DATA.name + ' · ' + fmtDate(new Date(key.slice(0, 10) + 'T12:00').getTime());
     mBody.innerHTML = '';
     var hd = document.createElement('div'); hd.className = 'plt-row plt-solh';
     hd.innerHTML = !cur.items.length ? '<p>אין כרגע שאלות במבחן הזה.</p>'
       : (res[key] ? '' : '<p>עוד לא הגשת את המבחן הזה. כדאי לפתור לבד, ורק אז להסתכל כאן.</p>') + '<button type="button" class="plt-sec" data-back>' + (res[key] ? 'למשוב שקיבלתי' : 'למבחן עצמו') + '</button>';
+    if(mine){
+      hd.innerHTML = (gs.length ? '<div class="plt-score"><b>' + Math.round(gs.reduce(function(a, id){ return a + gi[id].s; }, 0) / gs.length) + '</b><p><strong>הציון על ' + (gs.length === 1 ? 'שאלה אחת' : gs.length + ' שאלות') + '</strong></p></div>' : '')
+        + (un.length ? '<p>' + (un.length === 1 ? 'שאלה אחת סומנה' : un.length + ' שאלות סומנו') + ' כבוצעו, אבל עוד לא הוגשו לבדיקה, ולכן אין להן ציון.</p><button type="button" class="plt-send" data-chk>' + (un.length === 1 ? 'להגיש אותה לבדיקה ולקבל ציון' : 'להגיש אותן לבדיקה ולקבל ציון') + '</button>' : '');
+      var ck = hd.querySelector('[data-chk]'); if(ck) ck.addEventListener('click', function(){ cur.only = un; showForm(); modal.scrollTop = 0; });
+    }
     mBody.appendChild(hd); var bk = hd.querySelector('[data-back]'); if(bk) bk.addEventListener('click', function(){ openTest(key); });
-    cur.items.forEach(function(id, i){
-      var it = DATA.items[id], src = document.getElementById('rv-' + id + '-sample'), q = document.createElement('div'), s;
-      q.className = 'plt-q plt-solq'; q.innerHTML = '<div class="plt-qh"><span class="plt-qn">' + (i + 1) + '</span><span>' + esc(it.label) + '</span></div>'; mBody.appendChild(q);
+    show.forEach(function(id){
+      var i = cur.items.indexOf(id), x0 = gi[id], it = DATA.items[id], src = document.getElementById('rv-' + id + '-sample'), q = document.createElement('div'), s;
+      q.className = 'plt-q plt-solq'; q.innerHTML = '<div class="plt-qh"><span class="plt-qn">' + (i + 1) + '</span><span>' + esc(it.label) + '</span>' + (x0 ? '<span class="plt-v ' + x0.v + '">' + VN[x0.v] + ' · ' + x0.s + '</span>' : '') + '</div>' + (x0 && x0.fb ? '<p class="plt-fb">' + esc(x0.fb) + '</p>' : '') + (it.ef ? '<div class="plt-guide">' + examLink(it) + '</div>' : ''); mBody.appendChild(q);
       if(!src){ q.insertAdjacentHTML('beforeend', '<a href="files/' + esc(it.f) + '-solution.pdf" target="_blank" rel="noopener">הפתרון הרשמי ↗</a>'); return; }
       s = src.cloneNode(true);
       var o = src.querySelectorAll('.am-br'); [].forEach.call(s.querySelectorAll('.am-br'), function(x, n){ if(o[n] && o[n]._math) x.replaceWith(o[n]._math.cloneNode(true)); });
@@ -1301,12 +1322,12 @@
       var so = s.querySelector('.sample-sol'); if(so) so.hidden = false;
       q.appendChild(s);
       var gd = document.createElement('div'); gd.className = 'plt-links'; gd.innerHTML = (it.guide || []).map(function(g){ return '<a href="#hl:' + esc(g[1]) + '~' + esc(id) + '">📖 במדריך: ' + esc(g[0] + ' ' + g[2]) + '</a>'; }).join('');
-      [].forEach.call(gd.children, function(a){ a.addEventListener('click', function(){ close(); }); }); q.appendChild(gd);
+      [].forEach.call(gd.querySelectorAll('a:not(.pl-ef)'), function(a){ a.addEventListener('click', function(){ close(); }); }); q.appendChild(gd);
     });
     modal.hidden = false; document.body.classList.add('plt-open'); modal.scrollTop = 0;
     if(window.amFit) window.amFit(mBody);
   }
-  document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('button[data-sol]'); if(b) openSol(b.getAttribute('data-sol')); });
+  document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('button[data-sol]'); if(b) openSol(b.getAttribute('data-sol'), !!b.dataset.done); });
   mBody.addEventListener('click', function(e){ var b = e.target.closest('.plt-solq .tip-btn[aria-controls]'), x = b && document.getElementById(b.getAttribute('aria-controls')); if(!x) return;
     x.hidden = !x.hidden; b.setAttribute('aria-expanded', String(!x.hidden)); if(window.amFit) window.amFit(x); });
 
@@ -1326,13 +1347,15 @@
 
   // מה מוצג בטופס: רק מה שעוד לא נעשה. אם הכול סומן - מה שעוד לא נבדק
   function formItems(){
+    if(cur.only) return cur.only;
     if(res[cur.key] || cur.redo) return cur.items; var p = (res['p:' + cur.key] || {}).items || {}, un = cur.items.filter(function(id){ return !p[id]; });
     var l = cur.all ? un : cur.items.filter(function(id){ return !done[amTq(cur.key, id)]; }); return l.length ? l : un.length ? un : cur.items;
   }
   function showForm(){
     var items = cur.ask = formItems(), t = cur.test;
     mBody.innerHTML = '';
-    if(items.length < cur.items.length){
+    if(cur.only) mBody.insertAdjacentHTML('beforeend', '<p class="plt-note">כאן רק השאלות שסימנת שעשית ועוד לא נבדקו.</p>');
+    else if(items.length < cur.items.length){
       var hv = document.createElement('div'), un = cur.items.filter(function(id){ return items.indexOf(id) < 0 && !((res['p:' + cur.key] || {}).items || {})[id]; }).length; hv.className = 'plt-row plt-part';
       hv.innerHTML = '<p>כבר עשית ' + (cur.items.length - items.length) + ' מתוך ' + cur.items.length + ' שאלות. כאן מופיע רק מה שנשאר.</p>' + (partScore(cur.key) ? '<button type="button" class="plt-sec" data-p="1">המשוב שקיבלתי</button>' : '') + (un ? '<button type="button" class="plt-sec" data-p="2">להגיש גם את מה שסימנתי</button>' : '');
       mBody.appendChild(hv); [].forEach.call(hv.querySelectorAll('button'), function(b){ b.addEventListener('click', function(){ if(b.dataset.p === '1') showResult(); else { cur.all = true; showForm(); } }); });
@@ -1350,7 +1373,7 @@
       var i = cur.items.indexOf(id), it = DATA.items[id], q = document.createElement('div'); q.className = 'plt-q';
       q.innerHTML = '<div class="plt-qh"><span class="plt-qn">' + (i + 1) + '</span><span>' + esc(it.label) + '</span>'
         + (it.subs ? '<span class="plt-subs">' + esc(subsTxt(it)) + ' בלבד</span>' : '') + (backTxt(cur.key, id) ? '<span class="plt-subs">' + backTxt(cur.key, id) + '</span>' : '') + '</div>'
-        + ((it.guide || []).length ? '<div class="plt-guide">📖 במדריך: ' + it.guide.map(function(g){ return '<a href="' + esc(location.pathname) + '#hl:' + esc(g[1]) + '~' + esc(id) + '" target="_blank" rel="noopener">' + esc(g[0] + ' ' + g[2]) + ' ↗</a>'; }).join(' · ') + '</div>' : '');
+        + ((it.guide || []).length ? '<div class="plt-guide">📖 במדריך: ' + it.guide.map(function(g){ return '<a href="' + esc(location.pathname) + '#hl:' + esc(g[1]) + '~' + esc(id) + '" target="_blank" rel="noopener">' + esc(g[0] + ' ' + g[2]) + ' ↗</a>'; }).join(' · ') + '</div>' : '') + (it.ef ? '<div class="plt-guide">' + examLink(it) + '</div>' : '');
       if(it.k === 'hw'){
         if(it.crop){ var bx = document.createElement('div'); bx.className = 'plt-img'; q.appendChild(bx); drawCrop(it, bx); }
         var a = document.createElement('a'); a.className = 'plt-open'; a.target = '_blank'; a.rel = 'noopener';
@@ -1449,7 +1472,7 @@
       cur.items.forEach(function(id){ if(!out[id] && p[id]) out[id] = p[id]; }); saveDone();
       if(cur.items.some(function(id){ return !done[amTq(cur.key, id)]; }) || miss.length){
         res[pk] = {at: Date.now(), items: out, summary: summary}; if(!store(RES, res)) alert('לא הצלחתי לשמור בדפדפן. כדאי לצלם את המשוב.');
-        cur.photos = []; cur.all = false; rebuild(); showResult(); modal.scrollTop = 0; return;
+        cur.photos = []; cur.all = false; cur.only = null; rebuild(); showResult(); modal.scrollTop = 0; return;
       }
     }
     var ids = Object.keys(out), tot = ids.reduce(function(a, id){ return a + out[id].s; }, 0);
@@ -1464,13 +1487,12 @@
     var sc = document.createElement('div'); sc.className = 'plt-score';
     sc.innerHTML = '<b>' + (full ? r.score : ps.s) + '</b><p><strong>' + (full ? 'ציון המבחן' + (Object.keys(r.items || {}).length < items.length ? ' (על ' + Object.keys(r.items).length + ' השאלות שנבדקו)' : '') : 'הציון על ' + ps.n + ' מתוך ' + cur.items.length + ' שאלות') + '</strong> · נבדק ב-' + fmtDate(r.at) + (r.summary ? '<br>' + esc(r.summary) : '') + '</p>';
     mBody.appendChild(sc);
-    var VN = {correct: '✅ נכון', partial: '🟡 חלקי', wrong: '❌ לא נכון', missing: '⚪ לא נמצאה תשובה'};
     items.forEach(function(id, i){
       var it = DATA.items[id], x = (r.items || {})[id]; if(!it || !x) return;
       var q = document.createElement('div'); q.className = 'plt-q';
       var links = it.k === 'hw'
         ? '<a href="files/' + esc(it.f) + '-solution.pdf" target="_blank" rel="noopener">הפתרון הרשמי ↗</a>'
-        : '<a href="#rv-' + esc(id) + '-sample" data-close>הפתרון המלא ←</a>'
+        : '<a href="#rv-' + esc(id) + '-sample" data-close>הפתרון המלא ←</a>' + examLink(it)
           + (it.guide || []).map(function(g){ return '<a href="#hl:' + esc(g[1]) + '~' + esc(id) + '" data-close>📖 במדריך: ' + esc(g[0] + ' ' + g[2]) + '</a>'; }).join('');
       q.innerHTML = '<div class="plt-qh"><span class="plt-qn">' + (i + 1) + '</span><span>' + esc(it.label) + '</span>'
         + (it.subs ? '<span class="plt-subs">' + esc(subsTxt(it)) + '</span>' : '') + '<span class="plt-v ' + x.v + '">' + VN[x.v] + ' · ' + x.s + '</span></div>'
@@ -1479,7 +1501,7 @@
     });
     var row = document.createElement('div'); row.className = 'plt-row';
     if(left) mBody.insertAdjacentHTML('beforeend', '<p class="plt-note">' + (left === 1 ? 'נשארה עוד שאלה אחת' : 'נשארו עוד ' + left + ' שאלות') + '. אם לא תספיקי היום, רק מה שנשאר יעבור ליום הלמידה הבא.</p>');
-    row.innerHTML = '<button type="button" class="plt-sec" data-sol="' + esc(cur.key) + '">📖 הפתרונות המלאים</button><button type="button" class="plt-sec" data-again>' + (full ? 'הגשה מחדש' : left ? 'לשאלות שנשארו' : 'לשאלות שלא נבדקו') + '</button><button type="button" class="plt-sec" data-close>סגירה</button>';
+    row.innerHTML = '<button type="button" class="plt-sec"' + (full ? '' : ' data-done="1"') + ' data-sol="' + esc(cur.key) + '">📖 ' + (full ? 'הפתרונות המלאים' : 'השאלות והפתרונות שלהן') + '</button><button type="button" class="plt-sec" data-again>' + (full ? 'הגשה מחדש' : left ? 'לשאלות שנשארו' : 'לשאלות שלא נבדקו') + '</button><button type="button" class="plt-sec" data-close>סגירה</button>';
     mBody.appendChild(row);
     mBody.querySelectorAll('[data-close]').forEach(function(a){ a.addEventListener('click', function(){ close(); }); });
     row.querySelector('[data-again]').addEventListener('click', function(){ cur.photos = []; showForm(); modal.scrollTop = 0; });
@@ -1812,6 +1834,7 @@
         var t = ALLT[q.key], it = ALLI[q.id], gl = (it.guide || []).map(function(g){ return g[0] + ' ' + g[2]; });
         D.block([[t ? t.title + ' · ' + nm + ' · שאלה ' + q.n + ' מתוך ' + q.of : 'שאלה ' + q.n + ' · שאלה ממבחן · ' + nm, 34, true], [it.label + (it.subs ? '  ·  ' + subsTxt(it) : '') + (backTxt(q.key, q.id) ? '  ·  ' + backTxt(q.key, q.id) : ''), 24, false, '#24384F']]
           .concat(gl.length ? wrapLines('איך פותרים - במדריך: ' + gl.join('  ·  '), 22, false, '#2B4C8C') : []), im, 120);
+        if(it.ef) D.link([['📄 קובץ המבחן המקורי, עמוד ' + it.ep + (it.es ? ' (כולל פתרון)' : '') + ' - לחיצה פותחת אותו', 22, true, '#1E3A5F']], new URL(BASE[q.k] + it.ef, location.href).href, 6);
         solveRoom(D, it.ln || 6, it.mc ? 'התשובה שבחרתי: ______' : '', 'שאלה ' + q.n + ' · ' + nm);
       });
       SH.forEach(function(k){ SI[k].forEach(function(im, i){ D.page(); if(!i) T.push(['דף הנוסחאות', NAMES[k], D.at()]); D.text([['דף הנוסחאות · ' + NAMES[k] + (SI[k].length > 1 ? ' · עמוד ' + (i + 1) : ''), 24, true]], 2); D.put(im); }); });
@@ -2535,6 +2558,8 @@
   (function(){ var F = /^(sin|cos|tan|cot|tg|ctg|ln|log|arcsin|arccos|arctan|arctg|sinh|cosh|exp|lim|max|min|det|rank|dim|span|Span|Re|Im)$/;
     [].forEach.call(document.getElementsByTagName('mi'), function(m){ var t = m.textContent; if(t.length > 1 && F.test(t) && m.previousElementSibling) m.classList.add('fn-sp'); }); })();
   // ---------- פתיחה ממקום אחר (?test=...) ----------
+  var md = /[?&]done=([^&#]*)/.exec(location.search);
+  if(md && DATA.tests[decodeURIComponent(md[1])]){ try { history.replaceState(null, '', location.pathname + location.hash); } catch(x){} setTimeout(function(){ openSol(decodeURIComponent(md[1]), true); }, 600); }
   var ms = /[?&]sol=([^&#]*)/.exec(location.search);
   if(ms && DATA.tests[decodeURIComponent(ms[1])]){ try { history.replaceState(null, '', location.pathname + location.hash); } catch(x){} setTimeout(function(){ openSol(decodeURIComponent(ms[1])); }, 600); }
   var m = /[?&]test=([^&#]*)/.exec(location.search);
