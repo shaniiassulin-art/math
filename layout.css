@@ -668,15 +668,13 @@ body.am .content .dia.dia-img{ padding:8px 6px!important; }
 @media (max-width:640px){ body.am .am-zoom:has(.dia-img){ padding:56px 6px 24px; } body.am .am-zoom-fig:has(.dia-img){ padding:6px; } }
 
 /* ---------- הנוסחה מדף הנוסחאות, בתוך שלב הפתרון שמשתמש בה (tools/fs_use.py) ---------- */
-body.am .fs-use{ grid-column:1 / -1; display:block; margin:4px 0 14px; padding:12px 14px; box-sizing:border-box; max-width:100%; border:1px solid #D9B23C; border-radius:8px; background:#FFF9E6; color:#1F2A3A; font:400 1rem/1.7 Assistant, Arial, sans-serif; direction:rtl; text-align:right; white-space:normal; }
-body.am .fs-use-h{ color:#6B4A00; }
-body.am .fs-use-i{ margin:8px 0 0; } body.am .fs-use-i + .fs-use-i{ padding-top:10px; border-top:1px solid #EBD9A0; }
-body.am .fs-use-n{ font-size:.92rem; color:#5B4A1E; }
-body.am .fs-use-f{ margin:2px 0 8px; font-size:1.08rem; line-height:2; } body.am .fs-use-f math{ margin-inline:.12em; } body.am .fs-use-m{ padding:4px 0; direction:ltr; text-align:center; }
-body.am .fs-use-w{ margin:0 0 10px; line-height:1.8; } body.am .fs-use-w b{ color:#6B4A00; }
-body.am .fs-use .fx-btn{ margin:0; min-height:44px; } body.am .fs-use .fx{ margin:10px 0 4px; }
-body.am .fs-use-a{ display:inline-flex; align-items:center; min-height:44px; margin-top:4px; color:#6B4A00; font-weight:700; }
-@media (max-width:640px){ body.am .fs-use{ padding:10px; } body.am .fs-use .fx{ padding:12px 10px; } }
+body.am .fs-use{ grid-column:1 / -1; display:block; margin:10px 0; padding:0 12px 0 0; box-sizing:border-box; max-width:100%; border:0; border-inline-start:2px solid #D9B23C; background:none; color:#46536A; font:400 .92rem/1.75 Assistant, Arial, sans-serif; direction:rtl; text-align:right; white-space:normal; }
+body.am .fs-use-i + .fs-use-i{ margin-top:12px; }
+body.am .fs-use-w b{ color:#34445E; font-weight:600; }
+body.am .fs-use-f{ margin:2px 0; font-size:1rem; line-height:1.9; color:#1F2A3A; } body.am .fs-use-f math{ margin-inline:.12em; } body.am .fs-use-m{ padding:2px 0; direction:ltr; text-align:center; }
+body.am .fs-use-l{ display:inline-flex; flex-wrap:wrap; column-gap:16px; vertical-align:baseline; }
+body.am .fs-use .fx-btn, body.am .fs-use-a{ display:inline-flex; align-items:center; min-height:0; margin:0; padding:6px 0; border:0; background:none; box-shadow:none; color:#5B6B7C; font:600 .84rem/1.4 Assistant, Arial, sans-serif; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+body.am .fs-use .fx{ margin:8px 0 4px; }
 @media (min-width:701px){ body.am .fx-sheet{ align-items:center; justify-content:center; } body.am .fx-sheet-in{ max-width:760px; border-radius:10px; } }
 @media (max-width:430px){ body.am .am-logo-mark{ display:none; } body.am .am-top .am-icon,body.am .am-top .am-ai{ flex:0 0 auto; } }
 @media (max-width:350px){ body.am .am-logo-word{ font-size:1rem; } body.am .am-top{ gap:0; padding:0 2px!important; } body.am .am-top :is(.am-icon,.am-ai){ width:40px; } body.am .am-actions{ gap:2px!important; } }

@@ -309,7 +309,7 @@ try { amBars(document); } catch(e){}
     if(!use && window.innerWidth <= 700){ sheet(b); return; }
     var line = use ? null : b.closest('.in-fs'), at = use ? b : line || b.closest('.fs-step, .fs-row') || b, wrap = at.closest('.kv, .flow'); if(wrap) at = wrap;
     box = document.createElement('div'); box.className = 'fx'; box.id = 'fx' + (++uid); box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'הסבר הנוסחה');
-    at.insertAdjacentElement('afterend', box); b.setAttribute('aria-controls', box.id); b.setAttribute('aria-expanded', 'true');
+    if(use) use.appendChild(box); else at.insertAdjacentElement('afterend', box); b.setAttribute('aria-controls', box.id); b.setAttribute('aria-expanded', 'true');
     fill(box, b.getAttribute('data-fx'), line ? flat(line) : '');
   }
   document.querySelectorAll('.fs-tag[data-fs-what], .fs-chip[data-fs-what]').forEach(function(t){

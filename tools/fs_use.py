@@ -195,19 +195,60 @@ def name_html(k, j):
     return F._inl(CAT[k][j][1].replace('\\\\', '\\'))
 
 
-def item(k, j, note=''):
+def item(k, j, note='', again=False):
+    """למה הנוסחה, הנוסחה, ואיך מציבים. again = כבר הופיעה באותו פתרון, ולכן לא חוזרים על ההסבר"""
     import fs_explain as F
-    p, name, t, ex = CAT[k][j]
-    nm = name_html(k, j)
-    return (f'<div class="fs-use-i" data-fs-id="{j}"><div class="fs-use-n">{nm}</div><div class="fs-use-f">{text_html(t)}</div>' + (f'<div class="fs-use-w"><b>כאן:</b> {F._inl(note)}</div>' if note else '') + (f'<button type="button" class="fx-btn" data-fx="k:{ex}" aria-expanded="false">💡 הסבר הנוסחה</button>' if ex else '') + '</div>')
+    from fs_why import W
+    p, name, t, ex = CAT[k][j]; why, how = W[k][j]
+    dot = lambda s: s if s[-1] in '.!?' else s + '.'
+    lead = 'שוב אותה נוסחה:' if again else F._inl(why) + ':'
+    tail = f'<b>כאן:</b> {F._inl(dot(note))} ' if note else '' if again else f'<b>איך מציבים?</b> {F._inl(dot(how))} '
+    if again: return f'<div class="fs-use-i" data-fs-id="{j}"><div class="fs-use-w">{lead}</div><div class="fs-use-f">{text_html(t)}</div>' + (f'<div class="fs-use-w">{tail}</div>' if tail else '') + '</div>'
+    return (f'<div class="fs-use-i" data-fs-id="{j}"><div class="fs-use-w">{lead}</div><div class="fs-use-f">{text_html(t)}</div><div class="fs-use-w">{tail}'
+            f'<span class="fs-use-l"><a class="fs-use-a" href="files/formulas.pdf#page={p}" target="_blank" rel="noopener" aria-label="דף הנוסחאות, עמוד {p}, {re.sub("<[^>]+>|[$]", "", name)}">📄 דף הנוסחאות, עמ׳ {p}</a>'
+            + (f'<button type="button" class="fx-btn" data-fx="k:{ex}" aria-expanded="false">💡 הסבר הנוסחה</button>' if ex else '') + '</span></div></div>')
 
 
-def block(site, x, i, ids, notes=()):
-    g = GRP[site]; k = 'C' if g == 'C' else 'A'
-    p = CAT[k][ids[0]][0]
-    return ('<!--fu--><div class="fs-use"><div class="fs-use-h">📄 <b>בשלב הזה משתמשים ב' + ('נוסחה' if len(ids) == 1 else 'נוסחאות') + ' מדף הנוסחאות:</b></div>'
-            + ''.join(item(k, j, dict(notes).get(j, '')) for j in ids)
-            + f'<a class="fs-use-a" href="files/formulas.pdf#page={p}" target="_blank" rel="noopener">לדף הנוסחאות, עמ׳ {p} ↗</a></div><!--/fu-->')
+def block(site, x, i, ids, notes=(), seen=()):
+    k = 'C' if GRP[site] == 'C' else 'A'
+    return '<!--fu--><div class="fs-use">' + ''.join(item(k, j, dict(notes).get(j, ''), j in seen) for j in ids) + '</div><!--/fu-->'
+
+
+_TAG = re.compile(r'<!--.*?-->|<(/?)([a-zA-Z][\w-]*)[^>]*?(/?)>', re.S)
+_VOID = {'br', 'img', 'hr', 'input', 'wbr'}
+
+
+def kids(h, a, z):
+    """הילדים הישירים בקטע h[a:z]: [(התחלה, סוף, תגית פתיחה)]"""
+    out, dep, st, tag = [], 0, 0, ''
+    for m in _TAG.finditer(h, a, z):
+        if not m[2]: continue
+        if m[1]:
+            dep -= 1
+            if dep < 0: break
+            if dep == 0: out.append((st, m.end(), tag))
+        elif not m[3] and m[2] not in _VOID:
+            if dep == 0: st, tag = m.start(), m[0]
+            dep += 1
+    return out
+
+
+def place(k, h, a, z, j):
+    """איפה בקטע h[a:z] להכניס את הנוסחה j: לפני השורה שמציבה בה, ואם לפניה יש משפט שמסתיים בנקודתיים - לפניו"""
+    import fs_marks
+    K = [c for c in kids(h, a, z) if not re.search(r'class="(ls-alt|dia|fs-use|sol-g)', c[2])]
+    calc = [n for n, c in enumerate(K) if re.search(r'class="[^"]*\b(formula|kv|flow|fl|sol-line|sol-bul)\b', c[2])]
+    f = re.sub('<[^>]+>', ' ', h[a:z])
+    def hit(n):
+        for _, w in fs_marks.find(k, fs_marks._flat(h[K[n][0]:K[n][1]])):
+            r = next((v for rx, v in RULE[k] if re.search(rx, w)), None) or []
+            if any(j in ids.split() for _, ids in r): return True
+        return False
+    n = next((n for n in calc if hit(n)), None)
+    if n is None: n = next((n for n in calc if '<math' in h[K[n][0]:K[n][1]]), calc[0] if calc else None)
+    if n is None: return a
+    while n > 0 and K[n - 1][2].startswith('<p') and re.search(r':\s*(</[^>]+>|<!--.*?-->|\s)*$', h[K[n - 1][0]:K[n - 1][1]]): n -= 1
+    return K[n][0]
 
 
 def F_inl(t):

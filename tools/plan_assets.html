@@ -1843,15 +1843,19 @@
     D.block([['סעיף ' + s[1] + ' · ' + s[2], 28, true, '#34445E'], [title, 34, true]].concat(src ? [['המקור: ' + src, 24, false, '#24384F']] : [], tell), im, 120);
     var fsBase = new URL(base || './', location.href).href.split('#')[0];
     var sum = sol.reduce(function(a, x){ return a + x[1]; }, 0);
+    var seen = {};
     // כל השלבים יחד, מיד אחרי השאלה. נוסחה מופיעה מתחת לשלב שמשתמש בה
     if(sol.length) D.text([['שלבי הפתרון', 26, true, '#34445E']], 2);
     sol.forEach(function(x, i){
-      var nt = x[4] || {}, fs = (x[2] || []).map(function(f){ return FM[f] && {im: FM[f].im, ex: FM[f].ex, nt: nt[f] && MathPdf.textImg(wrapLines('כאן: ' + nt[f], 24, true, '#7A5200'))}; }).filter(Boolean), fh = fs.reduce(function(a, f){ return a + (f.im.h + (f.nt ? f.nt.h : 0)) * D.k + 26; }, 0);
-      var im2 = MathPdf.textImg(wrapLines((i + 1) + '. ' + x[0], 26, false, '#1F2A47'));
+      // לכל נוסחה: למה, הנוסחה, ואיך מציבים. נוסחה שכבר הופיעה באותה שאלה - רק מה שמציבים בה הפעם
+      var nt = x[4] || {}, fs = (x[2] || []).filter(function(f){ return FM[f] && (!seen[f] || nt[f]); }).map(function(f){ var o = {f: f, im: !seen[f] && FM[f].im, ex: !seen[f] && FM[f].ex, nt: nt[f] ? MathPdf.textImg(wrapLines((seen[f] ? 'שוב אותה נוסחה. ' : '') + 'כאן: ' + nt[f], 27, false, '#46536A')) : FM[f].how}; return o; });
+      (x[2] || []).forEach(function(f){ seen[f] = 1; });
+      var fh = fs.reduce(function(a, f){ return a + ((f.im ? f.im.h : 0) + f.nt.h) * D.k + (f.ex ? 22 : 4); }, 0);
+      var im2 = MathPdf.textImg(wrapLines((i + 1) + '. ' + x[0], 26, true, '#1F2A47'));
       if(!D.fits(im2.h * D.k + fh + 4)) D.page();
-      D.put(im2, 4);
+      D.put(im2, 2);
       // בקובץ PDF אין כפתור שנפתח ונסגר, ולכן ההסבר של הנוסחה הוא קישור לאתר
-      fs.forEach(function(f){ D.put(f.im, 3); if(f.nt) D.put(f.nt, 2); if(f.ex) D.link([['💡 הסבר הנוסחה - לחיצה פותחת אותו באתר', 22, true, '#1E3A5F']], fsBase + '#fx:' + f.ex, 6); });
+      fs.forEach(function(f){ if(f.im) D.put(f.im, 0); D.put(f.nt, 1); if(f.ex) D.link([['💡 הסבר הנוסחה באתר', 20, false, '#1E3A5F']], fsBase + '#fx:' + f.ex, 4); });
     });
     D.gap(8);
     sol.forEach(function(x, i){ if(x[3]) D.axes(180); });
@@ -1894,7 +1898,7 @@
     Q.forEach(function(q){ if(q.t !== 'learn') return; var x = q.id.replace(/-sample$/, ''), sid = x.replace(/-q\d+$/, ''); q.ls = seenS[q.k + sid] || x === sid ? [] : [sid]; if(!seenS[q.k + sid] && x === sid) q.ls = [sid]; else if(x !== sid) q.ls.push(x); seenS[q.k + sid] = 1; });
     function lessonImgs(k){ var u = BASE[k] + 'lesson-img/'; return idx(u + 'index.json').then(function(inf){ return Promise.all(Q.filter(function(q){ return q.k === k && q.ls; }).map(function(q){ return Promise.all(q.ls.concat(q.sum || [], 'ans-' + q.id.replace(/-sample$/, '')).map(function(x){ return !inf.q[x] ? null
       : Promise.all(inf.q[x].map(function(sz, i){ return jpg(u + x + '-' + (i + 1) + '.jpg?' + inf.v, sz); })).then(function(a){ LS[k + x] = a; }); })); })); }, function(){}); }
-    function formula(a){ var u = BASE[a[0]] + '../fs-img/' + a[0] + '/'; return idx(u + 'index.json').then(function(inf){ var z = inf.q[a[1]]; if(!z) throw new Error('formula ' + a[1]); return jpg(u + a[1] + '.jpg?' + inf.v, z).then(function(im){ FM[a[0]][a[1]] = {im: im, ex: z[2]}; }); }); }
+    function formula(a){ var u = BASE[a[0]] + '../fs-img/' + a[0] + '/'; return idx(u + 'index.json').then(function(inf){ var z = inf.q[a[1]]; if(!z) throw new Error('formula ' + a[1]); return Promise.all([jpg(u + a[1] + '.jpg?' + inf.v, z), jpg(u + a[1] + '_h.jpg?' + inf.v, z.slice(3))]).then(function(m){ FM[a[0]][a[1]] = {im: m[0], how: m[1], ex: z[2]}; }); }); }
     // ביום שיש בו מעבר על דף הנוסחאות - הדף עצמו נכנס לסוף הקובץ
     var SI = {}, shp = []; SH.forEach(function(k){ SI[k] = []; for(var i = 1; i <= (DATA.fsPages[k] || 0); i++) shp.push([k, i]); });
     function sheet(a){ return new Promise(function(ok, no){ var im = new Image(); im.onerror = function(){ no(new Error('sheet')); };

@@ -96,7 +96,7 @@ def _solution(site, x, h):
     """פתרון של שאלה: הנוסחה עצמה בראש השלב שמשתמש בה (fs_use), והשורה שמשתמשת בה מודגשת"""
     import fs_use
     from bs4 import BeautifulSoup
-    k, out, i = 'C' if site == 'calculus-1' else 'A', [], -1
+    k, out, i, seen = 'C' if site == 'calculus-1' else 'A', [], -1, set()
     for st in re.split(r'(?=<div class="sol-step">)', h):
         if st.startswith('<div class="sol-step">'):
             i += 1
@@ -104,11 +104,18 @@ def _solution(site, x, h):
             if ids:
                 st = _EL.sub(lambda m: re.sub(r'class="([^"]*)"', r'class="\1 in-fs"', m.group(0), count=1) if find(k, _flat(m.group(0))) and not m.group(0).startswith('<span class="tline') else m.group(0), st)
                 us = fs_use.uses(site, x, i) or [(j, 0, '') for j in ids]
-                for sb in dict.fromkeys(u[1] for u in us):      # מתחת לכותרת השלב, או מתחת לכותרת של תת-השלב שמשתמש בנוסחה
-                    a = r'(<div class="sol-title">.*?</div>)' if not sb else rf'(<div class="ls-sub"><span class="ls-sn">{i + 1}\.{sb}</span>.*?</div>)'
-                    g = [u for u in us if u[1] == sb]
-                    st, n = re.subn(a, lambda q: q.group(1) + fs_use.block(site, x, i, [u[0] for u in g], [(u[0], u[2]) for u in g]), st, count=1, flags=re.S)
-                    assert n, (site, x, i, sb)
+                T = re.search(r'<div class="sol-title">', st); t0 = next(c[1] for c in fs_use.kids(st, T.start(), len(st)))      # סוף כותרת השלב
+                D = re.match(r'(?:\s|<!--.*?-->)*<div class="ls-d">', st[t0:]); t0 += D.end() if D else 0
+                put = {}
+                for j, sb, note in us:      # ממש לפני השורה שמציבה בנוסחה, בתוך התת-שלב שמשתמש בה
+                    a, z = t0, len(st)
+                    if sb:
+                        S = [c for c in fs_use.kids(st, t0, len(st)) if 'class="ls-sub"' in c[2]]; assert sb <= len(S), (site, x, i, sb)
+                        a, z = S[sb - 1][1], S[sb][0] if sb < len(S) else len(st)
+                    put.setdefault(fs_use.place(k, st, a, z, j), []).append((j, note))
+                for p in sorted(put, reverse=True):
+                    st = st[:p] + fs_use.block(site, x, i, [u[0] for u in put[p]], put[p], seen) + st[p:]
+                seen |= {u[0] for u in us}
         out.append(st)
     return ''.join(out)
 
