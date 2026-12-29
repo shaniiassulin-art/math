@@ -292,9 +292,12 @@
   .sol-bul::before{ content:''; position:absolute; inset-inline-start:4px; top:.75em; width:6px; height:6px; border-radius:50%; background:#27816D; }
   .sol-step .sol-line{ line-height:1.75; }
   .pl-intro-d{ margin:4px 0 12px; } .pl-intro-d > summary{ cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:800; color:var(--pl); }
-  .pl-file-acts{ display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 2px; }
-  .pl-fa{ display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border-radius:100px; border:1.5px solid var(--pl); background:#fff; color:var(--pl); font:inherit; font-weight:800; font-size:.9rem; text-decoration:none; cursor:pointer; }
-  .pl-fa:first-child{ background:var(--pl); color:#fff; }
+  .pl-view{ position:fixed; inset:0; z-index:90; display:flex; flex-direction:column; background:#E6EAEF; direction:rtl; }
+  .pl-view-h{ flex:none; display:flex; align-items:center; gap:10px; padding:calc(8px + env(safe-area-inset-top)) 14px 8px; background:#fff; border-bottom:1px solid #D3DAE2; } .pl-view-h b{ flex:1; min-width:0; font-size:1rem; overflow-wrap:anywhere; }
+  .pl-view-h button{ flex:none; min-height:44px; padding:0 18px; border:1.5px solid #1E3A5F; border-radius:10px; background:#1E3A5F; color:#fff; font:inherit; font-weight:700; cursor:pointer; } .pl-view-h .pl-view-x{ width:44px; padding:0; border-color:#CBD5DF; background:#fff; color:#1F2A3A; }
+  .pl-view-m{ margin:0; padding:10px 14px; background:#FFF8D6; font-size:.95rem; } .pl-view-m[hidden]{ display:none; }
+  .pl-view-b{ flex:1; min-height:0; overflow:auto; -webkit-overflow-scrolling:touch; padding:12px; } .pl-view-p{ position:relative; width:100%; max-width:860px; aspect-ratio:595/842; margin:0 auto 12px; background:#fff; box-shadow:0 1px 4px rgba(20,35,55,.18); direction:ltr; }
+  .pl-view-p > *{ position:absolute; display:block; margin:0; padding:0; max-width:none; } .pl-view-p > i{ border-top:1px solid #9E9E9E; } .pl-view-p > i.is-dash{ border-top-style:dashed; } .pl-view-p > i.is-up{ border-top:0; border-inline-start:1px solid #9E9E9E; }
   .pl-cal{ margin:10px 0 14px; padding:10px; border:1.5px solid #E4DCCB; border-radius:16px; background:#fff; }
   .pl-cal-h, .pl-cal-g{ display:grid; grid-template-columns:repeat(5, 1fr) .6fr .6fr; gap:4px; }
   .pl-cal-h span{ text-align:center; font-size:.78rem; font-weight:800; color:#5B5F6B; padding-bottom:4px; }
@@ -1777,7 +1780,7 @@
         T.forEach(function(t, i){ var r = tocLine(t[0], t[1], t[2] + 1), h = r.h * k, it = {img: r, x: X, y: at + i * h, w: CW, h: h}; pages[0].push(it, {to: t[2], x: X, y: it.y, w: CW, h: h}); });
         pages.forEach(function(p, i){ var c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 700; c.height = 40; g.fillStyle = '#fff'; g.fillRect(0, 0, 700, 40); g.textBaseline = 'top'; g.font = "400 22px Assistant, 'Arial Hebrew', Arial, sans-serif"; g.fillStyle = '#7B8794';
           var s = foot + ' · עמוד ' + (i + 1), w = P.drawRtl(g, s, 690, 90); P.drawRtl(g, s, 350 + w / 2, 8); p.push({img: canvImg(c), x: X + (CW - 700 * k) / 2, y: 812, w: 700 * k, h: 40 * k}); });
-        return P.makePdf(pages, T.map(function(t){ return [t[0] + (t[1] ? ' · ' + t[1] : ''), t[2]]; })); }
+        var bl = P.makePdf(pages, T.map(function(t){ return [t[0] + (t[1] ? ' · ' + t[1] : ''), t[2]]; })); bl._pages = pages; return bl; }
     };
   }
   function canvImg(c){ var b = atob(c.toDataURL('image/jpeg', .9).split(',')[1]), u = new Uint8Array(b.length); for(var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return {bytes: u, w: c.width, h: c.height}; }
@@ -1927,39 +1930,50 @@
       return {blob: D.book(day, [], 0), name: DATA.name + ' - ' + t.title + ' - ' + day + '.pdf'};
     });
   }
-  // הקובץ מוכן: כפתורים ברורים לפתוח / להוריד / לשתף (שיתוף חייב לחיצה ישירה, אז לא משתפים אוטומטית)
-  function fileDeliver(btn, msg){
-    var f = btn._file;
-    if(!btn._url) btn._url = URL.createObjectURL(f);
-    var row = btn.parentElement.querySelector('.pl-file-acts');
-    if(!row){ row = document.createElement('div'); row.className = 'pl-file-acts'; btn.insertAdjacentElement('afterend', row); }
-    var canShare = f instanceof File && navigator.canShare && navigator.canShare({files: [f]});
-    row.innerHTML = '<a class="pl-fa" target="_blank" rel="noopener">📖 לפתוח את הקובץ</a><a class="pl-fa">⬇️ להוריד</a>'
-      + (canShare ? '<button type="button" class="pl-fa">📤 לשתף</button>' : '');
-    var as = row.querySelectorAll('a'); as[0].href = btn._url; as[1].href = btn._url; as[1].download = btn._name;
-    var sb = row.querySelector('button');
-    if(sb) sb.addEventListener('click', function(){
-      navigator.share({files: [f], title: btn._name}).then(function(){ msg.textContent = ''; }).catch(function(e){
-        if(e && e.name === 'AbortError') return; msg.textContent = 'השיתוף לא עבד במכשיר הזה - אפשר להוריד את הקובץ ולשלוח אותו משם.'; });
+  // הקובץ נפתח כאן בתוך האתר, עם כפתור אחד: שיתוף (שיתוף חייב לחיצה ישירה). בדפדפן שלא יודע לשתף קבצים - הורדה במקומו
+  function fileView(btn){
+    var f = btn._file, pages = btn._pages, back = document.activeElement, v = document.createElement('div'), urls = new Map();
+    v.className = 'pl-view'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', btn._name.replace(/\.pdf$/, ''));
+    v.innerHTML = '<div class="pl-view-h"><b></b><button type="button" class="pl-view-s"></button><button type="button" class="pl-view-x" aria-label="סגירה">✕</button></div><p class="pl-view-m" role="status" hidden></p><div class="pl-view-b"></div>';
+    v.querySelector('b').textContent = btn._name.replace(/\.pdf$/, '');
+    var body = v.querySelector('.pl-view-b'), sb = v.querySelector('.pl-view-s'), m = v.querySelector('.pl-view-m'), can = false;
+    try { can = f instanceof File && !!navigator.canShare && navigator.canShare({files: [f]}); } catch(e){}
+    function label(){ sb.textContent = can ? '📤 שיתוף' : '⬇️ הורדה'; } label();
+    sb.addEventListener('click', function(){
+      if(!can){ var a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = btn._name; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); URL.revokeObjectURL(u); }, 60000); return; }
+      navigator.share({files: [f], title: btn._name}).catch(function(e){ if(e && e.name === 'AbortError') return; can = false; label(); m.hidden = false; m.textContent = 'השיתוף לא עבד במכשיר הזה. אפשר להוריד את הקובץ ולשלוח אותו משם.'; });
     });
-    msg.textContent = '';
+    var pc = function(x, t){ return (100 * x / t).toFixed(3) + '%'; };
+    function draw(d, i){
+      if(d.firstChild) return; var us = [];
+      pages[i].forEach(function(it){ var e;
+        if(it.img){ e = document.createElement('img'); e.alt = ''; var u = URL.createObjectURL(new Blob([it.img.bytes], {type: 'image/jpeg'})); us.push(u); e.src = u; e.style.height = pc(it.h, 842); }
+        else if(it.line){ var L = it.line, up = L[0] === L[2]; e = document.createElement('i'); e.className = (it.dash ? 'is-dash' : '') + (up ? ' is-up' : ''); it = {x: L[0], y: L[1], w: L[2] - L[0]}; if(up) e.style.height = pc(L[3] - L[1], 842); }
+        else { e = document.createElement('a'); e.style.height = pc(it.h, 842); if(it.to != null){ e.href = '#'; e.setAttribute('aria-label', 'לעמוד ' + (it.to + 1)); e.addEventListener('click', function(ev){ ev.preventDefault(); body.children[it.to].scrollIntoView({block: 'start'}); }); } else { e.href = it.link; e.target = '_blank'; e.rel = 'noopener'; e.setAttribute('aria-label', 'פתיחת הקישור'); } }
+        e.style.left = pc(it.x, 595); e.style.top = pc(it.y, 842); if(it.w) e.style.width = pc(it.w, 595); d.appendChild(e); });
+      urls.set(d, us);
+    }
+    function clear(d){ (urls.get(d) || []).forEach(function(u){ URL.revokeObjectURL(u); }); urls.delete(d); d.textContent = ''; }
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting) draw(e.target, +e.target.dataset.i); else clear(e.target); }); }, {root: body, rootMargin: '150% 0px'});      // רק העמודים שקרובים למסך נטענים
+    pages.forEach(function(_, i){ var d = document.createElement('div'); d.className = 'pl-view-p'; d.dataset.i = i; body.appendChild(d); io.observe(d); });
+    function close(){ io.disconnect(); [].forEach.call(body.children, clear); document.removeEventListener('keydown', key); v.remove(); document.body.classList.remove('plt-open'); if(back && back.focus) back.focus({preventScroll: true}); }
+    function key(e){ if(e.key === 'Escape') close(); }
+    v.querySelector('.pl-view-x').addEventListener('click', close); document.addEventListener('keydown', key);
+    document.body.appendChild(v); document.body.classList.add('plt-open'); sb.focus({preventScroll: true});
   }
   sec.addEventListener('click', function(e){
     var btn = e.target.closest && e.target.closest('button.pl-file'); if(!btn) return;
     var msg = btn.parentElement.querySelector('.pl-file-msg');
     if(!msg){ msg = document.createElement('span'); msg.className = 'pl-file-msg'; msg.setAttribute('aria-live', 'polite'); btn.parentElement.appendChild(msg); }
-    var sg = JSON.stringify([done, Object.keys(res)]);      // סימנת עוד משהו - הקובץ מוכן מחדש, בלי מה שסומן
-    if(btn._file && btn._sg !== sg){ btn._file = null; btn.textContent = btn._lb; var ro = btn.parentElement.querySelector('.pl-file-acts'); if(ro) ro.remove(); }
-    if(btn._file){ fileDeliver(btn, msg); return; }
+    var sg = JSON.stringify([done, Object.keys(res).map(function(k){ return k + res[k].at; })]);      // סימנת עוד משהו - הקובץ מוכן מחדש, בלי מה שסומן
+    if(btn._file && btn._sg === sg){ msg.textContent = ''; fileView(btn); return; }
     if(!window.MathPdf){ msg.textContent = 'לא הצלחתי להכין את הקובץ. נסי לרענן את הדף.'; return; }
-    var label = btn.textContent; btn._sg = sg; btn._lb = label; btn.disabled = true; btn.textContent = '⏳ מכינה את הקובץ...'; msg.textContent = '';
+    var label = btn.textContent; btn._sg = sg; btn.disabled = true; btn.textContent = '⏳ מכינה את הקובץ...'; msg.textContent = '';
     var isTest = btn.getAttribute('data-file') === 'test';
     (isTest ? testPdf(btn.getAttribute('data-key')) : dayPdf(btn)).then(function(r){
       var file = null; try { file = new File([r.blob], r.name, {type: 'application/pdf'}); } catch(x){}
-      btn._file = file || r.blob; btn._name = r.name; btn._url = null; btn.disabled = false; btn.textContent = '✅ הקובץ מוכן';
-      // המבחן משתנה עם הציונים (שאלות שחוזרות) - לא שומרים את הקובץ לפעם הבאה
-      if(r.mist || isTest) setTimeout(function(){ btn._file = null; btn.textContent = label; var rw = btn.parentElement.querySelector('.pl-file-acts'); if(rw) rw.remove(); }, 120000);
-      fileDeliver(btn, msg);
+      btn._file = file || r.blob; btn._name = r.name; btn._pages = r.blob._pages; btn.disabled = false; btn.textContent = label;
+      if(sec.offsetParent !== null || sec.offsetHeight) fileView(btn);      // עברה בינתיים לעמוד אחר - לא קופץ עליה
     }).catch(function(err){
       btn.disabled = false; btn.textContent = label;
       msg.textContent = err && err.msg ? err.msg : 'לא הצלחתי להכין את הקובץ. בדקי שיש חיבור לאינטרנט ונסי שוב.';
