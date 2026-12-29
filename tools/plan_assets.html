@@ -73,6 +73,8 @@
   .pl-qd > a.pl-qc{ border-radius:0 6px 6px 0 !important; }
   .pl-tqrow label.pl-qd{ cursor:pointer; } .pl-tqrow[hidden]{ display:none !important; } .pl-tqn{ min-width:30px; padding:0 8px; box-sizing:border-box; text-align:center; font-weight:600; } .pl-tqrow .pl-qd.on .pl-tqn{ color:var(--ok-t); }
   .plt-solh .plt-score{ flex:1 0 100%; box-sizing:border-box; margin:0; } a.pl-donebtn{ text-decoration:none; }
+  .plt-fb.xa-ai{ white-space:normal; margin-top:10px; padding:12px 14px; border-radius:10px; background:#F6F8FB; overflow-wrap:anywhere; } .plt-fb.xa-ai > p{ margin:0 0 8px; } .plt-more{ margin-top:10px; }
+  .plt-det{ display:block; margin-top:6px; font-weight:400; opacity:.8; }
   .plt-links a{ display:inline-block; margin-inline-end:14px; } .pl-qs .pl-ef{ display:block; width:fit-content; margin-top:4px; }
   .plt-part{ align-items:center; margin:0 0 14px; } .plt-part p{ flex:1 0 100%; margin:0; }
   .pl-why > summary{ list-style:none; display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:#FBF3E2; border:1px solid #EFDDB4;
@@ -1277,7 +1279,7 @@
   var cur = null;   // {key, test, items, photos:[], ctrl}
   function close(){ if(cur && cur.ctrl) cur.ctrl.abort(); modal.hidden = true; document.body.classList.remove('plt-open'); cur = null; }
   modal.querySelector('.plt-x').addEventListener('click', close);
-  modal.addEventListener('click', function(e){ if(e.target === modal) close(); });
+  modal.addEventListener('click', function(e){ if(e.target === modal && !(cur && cur.busy)) close(); });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !modal.hidden) close(); });
   sec.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('button[data-test]'); if(b) openTest(b.getAttribute('data-test')); });
 
@@ -1313,7 +1315,7 @@
     mBody.appendChild(hd); var bk = hd.querySelector('[data-back]'); if(bk) bk.addEventListener('click', function(){ openTest(key); });
     show.forEach(function(id){
       var i = cur.items.indexOf(id), x0 = gi[id], it = DATA.items[id], src = document.getElementById('rv-' + id + '-sample'), q = document.createElement('div'), s;
-      q.className = 'plt-q plt-solq'; q.innerHTML = '<div class="plt-qh"><span class="plt-qn">' + (i + 1) + '</span><span>' + esc(it.label) + '</span>' + (x0 ? '<span class="plt-v ' + x0.v + '">' + VN[x0.v] + ' · ' + x0.s + '</span>' : '') + '</div>' + (x0 && x0.fb ? '<p class="plt-fb">' + esc(x0.fb) + '</p>' : '') + (it.ef ? '<div class="plt-guide">' + examLink(it) + '</div>' : ''); mBody.appendChild(q);
+      q.className = 'plt-q plt-solq'; q.innerHTML = '<div class="plt-qh"><span class="plt-qn">' + (i + 1) + '</span><span>' + esc(it.label) + '</span>' + (x0 ? '<span class="plt-v ' + x0.v + '">' + VN[x0.v] + ' · ' + x0.s + '</span>' : '') + '</div>' + (it.ef ? '<div class="plt-guide">' + examLink(it) + '</div>' : ''); mBody.appendChild(q); if(x0 && x0.fb) fbBox(q, id, x0);
       if(!src){ q.insertAdjacentHTML('beforeend', '<a href="files/' + esc(it.f) + '-solution.pdf" target="_blank" rel="noopener">הפתרון הרשמי ↗</a>'); return; }
       s = src.cloneNode(true);
       var o = src.querySelectorAll('.am-br'); [].forEach.call(s.querySelectorAll('.am-br'), function(x, n){ if(o[n] && o[n]._math) x.replaceWith(o[n]._math.cloneNode(true)); });
@@ -1366,7 +1368,7 @@
     note.textContent = (t.kind === 'exam' ? 'מבחן מלא, בתנאי מבחן: בלי המדריך ובלי פתרונות. ' : 'פותרים לבד, בלי לפתוח את המדריך או את הפתרונות. ')
       + 'מותר רק דף הנוסחאות, כמו במבחן - הכפתור "📄 דף הנוסחאות" למעלה. '
       + (hasOpen ? 'כותבים על דף, ומסמנים ליד כל תשובה את מספר השאלה כאן (1, 2, 3...). בסוף מצלמים את כל הדפים ומעלים למטה. ' : '')
-      + (items.some(function(id){ return DATA.items[id].mc; }) ? 'בשאלות האמריקאיות בוחרים תשובה כאן בדף. ' : '')
+      + (items.some(function(id){ return DATA.items[id].mc; }) ? 'בשאלות האמריקאיות בוחרים תשובה כאן, או כותבים את האות על הדף שמצלמים. ' : '')
       + 'הבדיקה היא מול הפתרון הרשמי. אפשר להגיש גם רק חלק מהשאלות: מה שלא ענית עליו נשאר פתוח.';
     mBody.appendChild(note);
     items.forEach(function(id){
@@ -1394,9 +1396,9 @@
       }
       mBody.appendChild(q);
     });
-    if(hasOpen){
+    {
       var up = document.createElement('div'); up.className = 'plt-up';
-      up.innerHTML = '<b>📷 דפי הפתרון שלך</b><label class="plt-upbtn"><input type="file" accept="image/*,application/pdf" multiple>צילום / העלאת דפים</label>'
+      up.innerHTML = '<b>📷 דפי הפתרון שלך' + (hasOpen ? '' : ' (לא חובה)') + '</b><label class="plt-upbtn"><input type="file" accept="image/*,application/pdf" multiple>צילום / העלאת דפים</label>'
         + '<div class="plt-thumbs"></div><span class="pl-how">אפשר כמה תמונות. כדאי צילום ישר, באור טוב, שכל הדף בתוך התמונה.</span>';
       mBody.appendChild(up);
       var inp = up.querySelector('input'), th = up.querySelector('.plt-thumbs');
@@ -1421,44 +1423,57 @@
 
   // ---------- שליחה ובדיקה ----------
   function say(st, txt, err){ st.textContent = txt; st.classList.toggle('err', !!err); }
+  function mcHead(it, v){ return v === it.ans ? 'סימנת **' + v + '** - נכון.\n\n' : 'סימנת **' + v + '**. התשובה הנכונה היא **' + it.ans + '**.\n\n'; }
+  function errTxt(c){
+    return c === 'bad_key' ? 'Google לא קיבל את המפתח. אפשר לבדוק אותו ב"✨ חיפוש חכם".' :
+        c === 'cancelled' ? '' : c === 'limit' ? 'Google עמוס כרגע או שנגמרה המכסה להיום. אפשר לנסות שוב בעוד כמה דקות.' :
+        c === 'too_big' ? 'הקבצים גדולים מדי לשליחה. אם העלית PDF ארוך, כדאי להעלות רק את הדפים של המבחן, או לצלם אותם.' :
+        c === 'busy' ? 'יש עכשיו עומס אצל Google. התמונות עדיין כאן - אפשר ללחוץ שוב בעוד כמה דקות.' : c === 'time' ? 'Google לא ענה בזמן. התמונות עדיין כאן - אפשר ללחוץ שוב.' :
+        c === 'network' ? 'לא הצלחתי להתחבר ל-Google. התמונות עדיין כאן - אפשר ללחוץ שוב.' : c === 'image' ? 'אחת התמונות לא נפתחה בדפדפן הזה (אולי היא בפורמט HEIC של אייפון). אפשר להעלות מהטלפון עצמו, או צילום מסך של הדף.' :
+        'הבדיקה לא הצליחה (' + (c || 'שגיאה') + '). התמונות עדיין כאן - אפשר ללחוץ שוב.';
+  }
   function submit(btn, st){
-    var items = cur.ask || cur.items, out = {}, open = [];
+    var items = cur.ask || cur.items, out = {}, open = [], ch = {};
     items.forEach(function(id){
       var it = DATA.items[id];
       if(it.k === 'ex' && it.mc){
-        var ch = mBody.querySelector('input[name="mc-' + CSS.escape(id) + '"]:checked'), v = ch ? ch.value : '';
+        var pk = mBody.querySelector('input[name="mc-' + CSS.escape(id) + '"]:checked'), v = pk ? pk.value : ''; if(!v && cur.photos.length){ open.push(id); return; } if(v) ch[id] = v;      // לא נבחרה כאן תשובה - אולי היא כתובה בדף
         out[id] = v === it.ans ? {v: 'correct', s: 100, fb: 'נכון - התשובה היא ' + it.ans + '.'}
           : {v: v ? 'wrong' : 'missing', s: 0, fb: (v ? 'סימנת ' + v + '. ' : 'לא סומנה תשובה. ') + 'התשובה הנכונה היא ' + it.ans + '. כדאי לעבור על הפתרון המלא.'};
       } else open.push(id);
     });
+    function mcRes(it, v){ return v === it.ans ? {v: 'correct', s: 100, fb: 'נכון - התשובה היא ' + it.ans + '.'} : {v: 'wrong', s: 0, fb: 'סימנת ' + v + '. התשובה הנכונה היא ' + it.ans + '.'}; }
     var chose = Object.keys(out).some(function(id){ return out[id].v !== 'missing'; });
     if(!cur.photos.length && !chose){ say(st, open.length ? 'צריך להעלות לפחות תמונה אחת של הפתרון, או לבחור תשובה.' : 'עוד לא נבחרה אף תשובה.', true); return; }
     if(open.length && !cur.photos.length){ open.forEach(function(id){ out[id] = {v: 'missing', s: 0, fb: 'לא הוגש פתרון לשאלה הזאת.'}; }); open = []; }
-    if(!open.length){ finish(out, ''); return; }
+    // אמריקאית שנענתה: הציון ידוע כבר, ו-Gemini מסביר איפה הטעות (ואם יש צילום - גם לפי הדרך שכתבה)
+    var more = Object.keys(ch).filter(function(id){ return ch[id] !== DATA.items[id].ans || cur.photos.length; });
+    if(!open.length && !more.length){ finish(out, ''); return; }
     var key = ''; try { key = localStorage.getItem('mathGeminiKey_v1') || ''; } catch(e){}
+    if(!key && !open.length){ finish(out, ''); return; }
     if(!key){
       say(st, 'לבדיקה צריך את המפתח של Google שמוגדר ב"✨ חיפוש חכם". ', true);
       var k = document.createElement('button'); k.type = 'button'; k.className = 'plt-sec'; k.textContent = 'להגדרת המפתח';
       k.addEventListener('click', function(){ close(); var a = document.querySelector('[data-ai-open]'); if(a) a.click(); });
       st.appendChild(k); return;
     }
-    btn.disabled = true; cur.ctrl = new AbortController();
+    btn.disabled = true; cur.ctrl = new AbortController(); cur.busy = true;
     say(st, 'מכינה את הקבצים לבדיקה…');
-    grade(open, cur.photos, key, cur.ctrl.signal, function(t){ say(st, t); }).then(function(r){
+    grade(cur.items.filter(function(id){ return open.indexOf(id) >= 0 || more.indexOf(id) >= 0; }), cur.photos, key, cur.ctrl.signal, function(t){ say(st, t); }, ch).then(function(r){
       var got = {}; (r.items || []).forEach(function(x){ if(x && x.id) got[String(x.id)] = x; });
+      more.forEach(function(id){ if(got[id] && got[id].feedback){ out[id].fb = mcHead(DATA.items[id], ch[id]) + got[id].feedback; out[id].d = 1; } });
       open.forEach(function(id){
-        var x = got[id];
-        out[id] = x ? {v: ({correct: 1, partial: 1, wrong: 1, missing: 1}[x.verdict] ? x.verdict : 'partial'), s: Math.max(0, Math.min(100, Math.round(+x.score || 0))), fb: String(x.feedback || '')}
+        var x = got[id], it = DATA.items[id];
+        if(it.mc && x){ var l = (String(x.chosen || '').match(/[א-ח]/) || [''])[0]; out[id] = l ? mcRes(it, l) : {v: 'missing', s: 0, fb: ''}; if(l && x.feedback){ out[id].fb = mcHead(it, l) + x.feedback; out[id].d = 1; } return; }
+        out[id] = x ? {v: ({correct: 1, partial: 1, wrong: 1, missing: 1}[x.verdict] ? x.verdict : 'partial'), s: Math.max(0, Math.min(100, Math.round(+x.score || 0))), fb: String(x.feedback || ''), d: 1}
           : {v: 'missing', s: 0, fb: 'הבדיקה לא החזירה תוצאה לשאלה הזו. אם פתרת אותה, אפשר להגיש שוב.'};
       });
-      finish(out, String(r.summary || ''));
+      cur.busy = false; finish(out, String(r.summary || ''));
     }).catch(function(e){
-      btn.disabled = false;
+      if(e && e.code !== 'cancelled' && !open.length && cur){ cur.busy = false; finish(out, ''); return; }      // רק אמריקאיות: הציון לא תלוי ב-Gemini, וההסבר זמין אחר כך בכפתור
+      btn.disabled = false; if(cur) cur.busy = false;
       var c = e && e.code;
-      say(st, c === 'bad_key' ? 'Google לא קיבל את המפתח. אפשר לבדוק אותו ב"✨ חיפוש חכם".' :
-        c === 'cancelled' ? '' : c === 'limit' ? 'Google עמוס כרגע או שנגמרה המכסה להיום. אפשר לנסות שוב בעוד כמה דקות.' :
-        c === 'too_big' ? 'הקבצים גדולים מדי לשליחה. אפשר לצלם פחות דפים או באיכות נמוכה יותר.' :
-        'הבדיקה לא הצליחה (' + (c || 'שגיאה') + '). התמונות עדיין כאן - אפשר ללחוץ שוב.', c !== 'cancelled');
+      say(st, errTxt(c), c !== 'cancelled'); if(e && e.d) st.insertAdjacentHTML('beforeend', '<small class="plt-det" dir="ltr">' + esc(e.d) + '</small>');
     });
   }
   function finish(out, summary){
@@ -1481,6 +1496,25 @@
   }
   function save(r){ var was = res[cur.key]; r.at = Date.now(); r.first = was ? was.first || was.at : r.at; res[cur.key] = r; if(!store(RES, res)) alert('לא הצלחתי לשמור בדפדפן. כדאי לצלם את המשוב.'); rebuild(); }
 
+  // המשוב לשאלה. d = משוב מפורט, עם נוסחאות; משוב ישן הוא משפט אחד בלי עיצוב
+  function fbBox(q, id, x){
+    var b = document.createElement('div'), it = DATA.items[id]; b.className = 'plt-fb'; q.appendChild(b);
+    if(x.d && window.amRich){ b.className += ' xa-ai'; window.amRich(b, x.fb); return; }
+    b.textContent = x.fb; if(x.v === 'correct') return;
+    var l = it.mc && (/סימנת ([א-ח])/.exec(x.fb) || [])[1], bt = document.createElement('button'), st = document.createElement('p'); if(it.mc && !l) return;
+    bt.type = 'button'; bt.className = 'plt-sec plt-more'; bt.textContent = l ? '✨ להסביר לי איפה הטעות' : '📷 להעלות שוב את הדף ולקבל הסבר מפורט'; st.className = 'plt-status'; st.setAttribute('aria-live', 'polite');
+    q.appendChild(bt); q.appendChild(st);
+    bt.addEventListener('click', function(){
+      if(!l){ cur.only = [id]; cur.photos = []; showForm(); modal.scrollTop = 0; return; }
+      var key = ''; try { key = localStorage.getItem('mathGeminiKey_v1') || ''; } catch(e){} if(!key){ say(st, 'צריך את המפתח של Google שמוגדר ב"✨ חיפוש חכם".', true); return; }
+      var C = cur, rk = res[C.key] ? C.key : 'p:' + C.key, ch = {}; ch[id] = l; bt.disabled = true; C.ctrl = new AbortController(); C.busy = true;
+      grade([id], [], key, C.ctrl.signal, function(t){ say(st, t); }, ch).then(function(g){
+        C.busy = false; var y = g.items.filter(function(z){ return z.id === id; })[0]; if(!y || !y.feedback) throw {code: 'empty'};
+        x.fb = mcHead(it, l) + y.feedback; x.d = 1; if(res[rk] && res[rk].items[id]){ res[rk].items[id] = x; res[rk].at = Math.max(Date.now(), res[rk].at + 1); store(RES, res); }
+        bt.remove(); st.remove(); b.className = 'plt-fb xa-ai'; window.amRich(b, x.fb);
+      }).catch(function(e){ C.busy = false; bt.disabled = false; say(st, e && e.code === 'cancelled' ? '' : errTxt(e && e.code), true); });
+    });
+  }
   function showResult(){
     var full = res[cur.key], r = full || res['p:' + cur.key], items = full ? r.order || Object.keys(r.items || {}) : cur.items, ps = !full && partScore(cur.key), left = full ? 0 : cur.items.filter(function(id){ return !done[amTq(cur.key, id)]; }).length;
     mBody.innerHTML = '';
@@ -1496,8 +1530,8 @@
           + (it.guide || []).map(function(g){ return '<a href="#hl:' + esc(g[1]) + '~' + esc(id) + '" data-close>📖 במדריך: ' + esc(g[0] + ' ' + g[2]) + '</a>'; }).join('');
       q.innerHTML = '<div class="plt-qh"><span class="plt-qn">' + (i + 1) + '</span><span>' + esc(it.label) + '</span>'
         + (it.subs ? '<span class="plt-subs">' + esc(subsTxt(it)) + '</span>' : '') + '<span class="plt-v ' + x.v + '">' + VN[x.v] + ' · ' + x.s + '</span></div>'
-        + '<p class="plt-fb">' + esc(x.fb) + '</p><div class="plt-links">' + links + '</div>';
-      mBody.appendChild(q);
+        ; mBody.appendChild(q); fbBox(q, id, x);
+      var ld = document.createElement('div'); ld.className = 'plt-links'; ld.innerHTML = links; q.appendChild(ld);
     });
     var row = document.createElement('div'); row.className = 'plt-row';
     if(left) mBody.insertAdjacentHTML('beforeend', '<p class="plt-note">' + (left === 1 ? 'נשארה עוד שאלה אחת' : 'נשארו עוד ' + left + ' שאלות') + '. אם לא תספיקי היום, רק מה שנשאר יעבור ליום הלמידה הבא.</p>');
@@ -1522,28 +1556,36 @@
       im.src = u;
     });
   }
-  function prompt(open){
+  function prompt(open, ch, pages){
     var lines = open.map(function(id){
       var it = DATA.items[id];
       var no = 'test item #' + (cur.items.indexOf(id) + 1) + ', ';
       if(it.k === 'hw') return '- ' + no + 'id "' + id + '": questions file "' + it.fl + '", ' + (it.part === 'extra' ? 'in the section titled "תרגול נוסף" (extra practice) of that file, ' : '')
         + 'question ' + it.n + (it.subs ? ', ONLY sub-parts ' + it.subs : ' (all of its sub-parts)') + '. Grade against the OFFICIAL SOLUTION FILE of "' + it.fl + '".';
-      return '- ' + no + 'id "' + id + '": exam question "' + it.label + '" (its text and official solution are given below).';
+      return '- ' + no + 'id "' + id + '": ' + (it.mc ? 'MULTIPLE CHOICE ' : '') + 'exam question "' + it.label + '" (its text and official solution are given below)' + (ch[id] ? '. She already chose option ' + ch[id] + ' on screen, the correct option is ' + it.ans : '') + '.';
     });
     return 'You are a strict but fair teaching assistant grading a university student\'s handwritten answers in ' + DATA.name + ' (Hebrew-language course).\n'
-      + 'The student labeled each answer with its test item number (#1..#' + cur.items.length + '), and may also use the original exam question numbers. Multiple-choice items were answered on screen and are not part of this grading.\n'
+      + 'The student labeled each answer with its test item number (#1..#' + cur.items.length + '), and may also use the original exam question numbers. Items marked MULTIPLE CHOICE may be answered by a letter (א, ב, ג, ד, ה) written or circled on the pages: return that letter in "chosen" exactly as the student marked it (empty string if you cannot find it - never guess, and never copy it from the official solution).\n'
       + 'Grade ONLY these items, and ONLY against the official solution provided for each:\n' + lines.join('\n') + '\n\n'
       + 'Rules:\n- Find the student\'s answer to each item in the attached answer pages. If there is no answer for an item, verdict "missing", score 0.\n'
       + '- Correct = the final result matches the official solution and the reasoning is valid. A different valid method is fine.\n'
       + '- Partial credit for a correct method with calculation errors, missing cases or missing justification.\n'
       + '- score: integer 0-100 per item.\n'
-      + '- feedback: in Hebrew, addressing the student in feminine form, 1-3 short sentences: what is right, the exact mistake (which step), and what the official solution does at that step. '
-      + 'Plain text only: no LaTeX, no markdown. Write math with Unicode (x², √, ≤, ≠, →, π, ∫).\n'
-      + '- summary: 1-2 Hebrew sentences on what to review.\n'
-      + 'Return JSON only: {"items":[{"id":"<exact id>","verdict":"correct|partial|wrong|missing","score":0,"feedback":"..."}],"summary":"..."}';
+      + '- The feedback is the most important part: it must teach her, not only judge. Only describe what is really written on her pages; never invent lines. If something is unreadable say where.\n'
+      + '- For a multiple-choice item: verdict/score follow the letter. ' + (pages ? 'If her working for it appears on the pages, find the exact line where it went wrong. If it does not, ' : 'You do not see her working, so ') + 'explain why the option she chose does not hold (check it with a concrete computation or counter-example), which mistake typically leads to it (say "ייתכן ש..."), and how to reach the correct option.\n\n'
+      + 'FEEDBACK FORMAT - Hebrew, simple words, addressing her in feminine form, Markdown with these bold headings, each on its own line:\n'
+      + '**מה עשית נכון** - one or two specific sentences (skip the heading if nothing).\n'
+      + '**איפה הטעות** - a numbered list in the order of her solution. For every mistake or missing step: which step it is, the line she wrote (as a formula), why it is wrong or not enough, and how many points it cost.\n'
+      + '**מה היה צריך לעשות** - continue from the exact place of the first mistake, step by step, to the final answer, with the notation of the official solution.\n'
+      + '**לפעם הבאה** - one concrete tip that prevents this mistake.\n'
+      + 'If the answer is fully correct: only one or two sentences saying what was done well, no other headings and no invented remarks. About 100-250 words for an item with mistakes. If verdict is missing: leave the feedback empty.\n'
+      + 'Math: every expression, even short, in LaTeX between $...$ inside a sentence; every computation or equation on its own line between $$...$$, one step per line. Never put Hebrew words inside formulas.\n\n'
+      + 'OUTPUT FORMAT - plain text, exactly these markers, one block per item, no JSON and no code fences:\n'
+      + '###ITEM <exact id>\nVERDICT: correct|partial|wrong|missing\nSCORE: <0-100>\nCHOSEN: <letter, only for multiple choice>\nFEEDBACK:\n<the feedback>\n'
+      + 'and after the last item:\n###SUMMARY\n<1-2 Hebrew sentences on what to review, no LaTeX>\n###END';
   }
-  function grade(open, photos, key, signal, prog){
-    var parts = [{text: prompt(open)}], jobs = [], seen = {};
+  function grade(open, photos, key, signal, prog, ch){
+    var parts = [{text: prompt(open, ch || {}, photos.length)}], jobs = [], seen = {};
     open.forEach(function(id){
       var it = DATA.items[id];
       if(it.k === 'hw' && !seen[it.f]){ seen[it.f] = 1;
@@ -1556,50 +1598,68 @@
       prog('מכינה את התמונות…');
       return Promise.all(photos.map(photo));
     }).then(function(ims){
-      parts.push({text: 'THE STUDENT\'S ANSWER PAGES (' + ims.length + '):'});
+      if(ims.length) parts.push({text: 'THE STUDENT\'S ANSWER PAGES (' + ims.length + '):'});
       parts = parts.concat(ims);
       var size = parts.reduce(function(a, p){ return a + (p.inline_data ? p.inline_data.data.length : p.text.length); }, 0);
       if(size > 18e6) throw {code: 'too_big'};
-      return ask(parts, key, signal, prog);
+      return ask(parts, key, signal, prog, open.length);
     });
   }
-  function ask(parts, key, signal, prog){
-    var MODELS = ['gemini-3.8-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite'], CFG = [{thinkingLevel: 'low'}, null];
-    var pref = load(AIPREF, {}), mi = 0, lvl = pref[MODELS[0]] || 0, tries = 0, last = {code: 'upstream'};
-    function body(){ return JSON.stringify({contents: [{role: 'user', parts: parts}], generationConfig: Object.assign({responseMimeType: 'application/json'}, CFG[lvl] ? {thinkingConfig: CFG[lvl]} : {})}); }
-    function parse(t){ try { return JSON.parse(t); } catch(e){} var a = t.indexOf('{'), b = t.lastIndexOf('}'); if(a >= 0 && b > a) return JSON.parse(t.slice(a, b + 1)); throw {code: 'json'}; }
-    function next(){
-      if(mi >= MODELS.length || tries > 6) return Promise.reject(last);
-      if(signal.aborted) return Promise.reject({code: 'cancelled'});
-      tries++; var model = MODELS[mi];
-      prog(tries === 1 ? 'Google בודק את הפתרון מול הפתרון הרשמי… (בערך דקה)' : 'מנסה שוב (ניסיון ' + tries + ')…');
-      var one = new AbortController(), tm = setTimeout(function(){ one.abort(); }, 170000), fw = function(){ one.abort(); };
-      signal.addEventListener('abort', fw, {once: true});
-      return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {method: 'POST', signal: one.signal,
-        headers: {'content-type': 'application/json', 'x-goog-api-key': key}, body: body()})
-      .then(function(r){
-        clearTimeout(tm); signal.removeEventListener('abort', fw);
-        if(r.ok) return r.json().then(function(d){
-          var c = (d.candidates || [])[0]; if(!c){ last = {code: 'refused'}; mi++; return next(); }
-          var t = ((c.content && c.content.parts) || []).filter(function(p){ return !p.thought; }).map(function(p){ return p.text || ''; }).join('');
-          pref[model] = lvl; store(AIPREF, pref);
-          try { return parse(t); } catch(e){ last = {code: 'json'}; return next(); }
-        });
-        return r.text().then(function(m){
-          if(r.status === 400 && /API_KEY|api key/i.test(m)) throw {code: 'bad_key'};
-          if(r.status === 400 && CFG[lvl]){ lvl++; return next(); }
-          if(r.status === 413) throw {code: 'too_big'};
-          if(r.status === 429 || r.status >= 500){ last = {code: r.status === 429 ? 'limit' : 'upstream'};
-            return new Promise(function(ok){ setTimeout(ok, 2500); }).then(function(){ if(tries % 2 === 0){ mi++; lvl = pref[MODELS[mi]] || 0; } return next(); }); }
-          last = {code: 'http ' + r.status}; mi++; lvl = pref[MODELS[mi]] || 0; return next();
-        });
-      }, function(e){
-        clearTimeout(tm); signal.removeEventListener('abort', fw);
-        if(signal.aborted) throw {code: 'cancelled'};
-        last = {code: 'network'}; return next();
-      });
-    }
-    return next();
+  // לא מחכים למודל תקוע: אם אין תשובה אחרי כמה שניות שולחים גם למודל אחר, והתשובה התקינה הראשונה קובעת. מודל שנכשל - הבא מתחיל מיד
+  function parseOut(t){
+    var it = [], sm = ''; t.split(/^\s*#{2,4}\s*(?=ITEM\b|SUMMARY\b|END\b)/m).forEach(function(b){
+      var m = /^ITEM\s+[<"'`]?([\w.:-]+)/.exec(b); if(/^SUMMARY/.test(b)) sm = b.replace(/^SUMMARY:?/, '').trim(); if(!m) return;
+      var g = function(k){ var x = new RegExp('^\\s*\\**' + k + ':?\\**:?[ \\t]*(.*)$', 'm').exec(b); return x ? x[1].trim() : ''; }, f = /^\s*\**FEEDBACK:?\**:?[ \t]*/m.exec(b);
+      it.push({id: m[1], verdict: (/correct|partial|wrong|missing/.exec(g('VERDICT').toLowerCase()) || ['partial'])[0], score: parseInt(g('SCORE'), 10) || 0, chosen: g('CHOSEN'), feedback: f ? b.slice(f.index + f[0].length).trim() : ''}); });
+    return {items: it, summary: sm};
+  }
+  function ask(parts, key, signal, prog, want){
+    var MODELS = [['gemini-3.8-flash', 'low'], ['gemini-3.6-flash', 'low'], ['gemini-3.5-flash-lite', 'medium'], ['gemini-flash-latest', 'low'], ['gemini-flash-lite-latest', 'low']], WAIT = [12000, 14000, 14000, 14000], MAX = 240000;
+    var pref = load(AIPREF, {}); if(pref.win && Date.now() - pref.at < 864e5) MODELS.sort(function(a, b){ return (b[0] === pref.win) - (a[0] === pref.win); });
+    return new Promise(function(ok, no){
+      var t0 = Date.now(), over = false, live = [], fails = [], n = 0, round = 0, tm = 0, lead = null, wrote = 0, cap = setTimeout(function(){ end(no, {code: 'time', d: det()}); }, MAX);
+      var tick = setInterval(function(){ say(); }, 5000);
+      function det(){ return fails.map(function(f){ return f[0].replace('gemini-', '') + ': ' + f[1]; }).join(' · '); }
+      function say(){ var s = Math.round((Date.now() - t0) / 1000); prog((lead ? 'Google כותב את ההסבר…' + (wrote && want > 1 ? ' שאלה ' + Math.min(wrote, want) + ' מתוך ' + want : '') + ' ' : 'Google בודק את הפתרון שלך… ') + (s ? s + ' שנ׳' : '') + (!lead && (n > 1 || round) ? ' (שלחתי גם למודל נוסף)' : '')); }
+      function end(f, x){ if(over) return; over = true; clearTimeout(cap); clearTimeout(tm); clearInterval(tick); signal.removeEventListener('abort', stop); live.forEach(function(c){ c.abort(); }); f(x); }
+      function stop(){ end(no, {code: 'cancelled'}); }
+      signal.addEventListener('abort', stop); if(signal.aborted) return stop();
+      function start(){
+        clearTimeout(tm); if(over || lead) return;
+        if(n >= MODELS.length){ if(!live.length) finishBad(); return; }
+        var m = MODELS[n++]; run(m, true); say(); if(n < MODELS.length) tm = setTimeout(start, WAIT[n - 1]);
+      }
+      function finishBad(){
+        var st = fails.map(function(f){ return f[1]; }), has = function(f){ return st.some(f); };
+        if(!round && has(function(x){ return x >= 500 || x === 'net'; })){ round = 1; n = 0; tm = setTimeout(start, 4000); return; }      // עומס רגעי: סיבוב אחד נוסף
+        end(no, {code: has(function(x){ return x === 429; }) ? 'limit' : has(function(x){ return x >= 500; }) ? 'busy' : has(function(x){ return x === 403; }) ? 'bad_key' : has(function(x){ return x === 413; }) ? 'too_big' : has(function(x){ return x === 'net'; }) ? 'network' : 'upstream', d: det()});
+      }
+      function bad(c, m, why){ if(live.indexOf(c) < 0) return; live.splice(live.indexOf(c), 1); if(over) return; fails.push([m[0], why]); if(lead === c){ lead = null; wrote = 0; } start(); }
+      function run(m, think){
+        var c = new AbortController(), acc = '', idle = 0; live.push(c);
+        fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m[0] + ':streamGenerateContent?alt=sse', {method: 'POST', signal: c.signal, headers: {'content-type': 'application/json', 'x-goog-api-key': key},
+          body: JSON.stringify({contents: [{role: 'user', parts: parts}], generationConfig: Object.assign({maxOutputTokens: 32768}, think ? {thinkingConfig: {thinkingLevel: m[1]}} : {})})})
+        .then(function(r){
+          if(!r.ok) return r.text().then(function(x){ if(over) return;
+            if(r.status === 400 && /API_KEY|api key/i.test(x)) return end(no, {code: 'bad_key'});
+            if(r.status === 400 && think){ live.splice(live.indexOf(c), 1); run(m, false); return; }
+            bad(c, m, r.status); });
+          var rd = r.body.getReader(), dec = new TextDecoder(), buf = '';
+          return (function pump(){ return rd.read().then(function(x){
+            if(over || (lead && lead !== c)) return;
+            buf += x.done ? dec.decode() + '\n' : dec.decode(x.value, {stream: true}); var ls = buf.split('\n'); buf = ls.pop();
+            ls.forEach(function(l){ if(l.indexOf('data:') !== 0) return; try { var k = (JSON.parse(l.slice(5)).candidates || [])[0]; if(k && k.content) acc += (k.content.parts || []).filter(function(p){ return !p.thought; }).map(function(p){ return p.text || ''; }).join(''); } catch(e){} });
+            if(acc && !lead){ lead = c; clearTimeout(tm); live.slice().forEach(function(o){ if(o !== c){ live.splice(live.indexOf(o), 1); o.abort(); } }); }
+            clearTimeout(idle); if(!x.done && acc) idle = setTimeout(function(){ bad(c, m, 'time'); c.abort(); }, 30000);      // התחיל לכתוב ונתקע
+            var w = (acc.match(/###\s*ITEM/g) || []).length; if(w !== wrote){ wrote = w; say(); }
+            if(!x.done) return pump();
+            var j = parseOut(acc); if(!j.items.length) return bad(c, m, acc ? 'format' : 'empty');
+            store(AIPREF, {win: m[0], at: Date.now()}); end(ok, j);
+          }); })();
+        }).catch(function(){ clearTimeout(idle); if(!over) bad(c, m, 'net'); });
+      }
+      start();
+    });
   }
 
 
@@ -2196,6 +2256,7 @@
       });
       flush(); return out.join('');
     }
+    window.amRich = function(el, t){ show(el, t); loadTex().then(function(){ show(el, t); }); };      // גם למשוב של המבחנים
     function show(el, t, part){ el.innerHTML = fmt(t, part); if(window.amFit) window.amFit(el); }
     function bubble(cls, html){ var d = document.createElement('div'); d.className = 'xa-msg ' + cls; d.innerHTML = html; chat.appendChild(d); d.scrollIntoView({block: 'nearest'}); return d; }
     var CHECK = 'את/ה מורה פרטי/ת סבלני/ת ומדויק/ת למתמטיקה. הסטודנטית פתרה לבד שאלה מהמדריך, ומצרפת צילום של הפתרון שכתבה ביד (או מקלידה אותו). קיבלת גם את השאלה ואת הפתרון המלא שבאתר. '
