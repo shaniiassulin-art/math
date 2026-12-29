@@ -9,7 +9,8 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const SITES = ['calculus-1', 'algebra-solutions', 'algebra-theory'];
-const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;      // רק חלק מהשאלות, למשל:  node tools/exam_images.js '^ex3-s[2-5]-' (בלי מבחני החזרה)
+const RV = process.argv[2] === 'rv';      // רק מבחני החזרה:  node tools/exam_images.js rv
+const ONLY = RV ? /^$/ : process.argv[2] ? new RegExp(process.argv[2]) : null;      // רק חלק מהשאלות, למשל:  node tools/exam_images.js '^ex3-s[2-5]-' (בלי מבחני החזרה)
 const WIDTH = 680;          // רוחב השאלה בפיקסלים של CSS (בקובץ: 515 נקודות - רוחב עמוד A4 פחות שוליים)
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2',
@@ -79,7 +80,7 @@ function serve() {
     console.log(`${site}: ${ids.length} question images`);
     // מבחני חזרה: תמונה לשאלה, ותמונה לכל שלב בפתרון (כדי שהפתרון יתחלק יפה בין עמודים)
     const rv = await page.evaluate(() => [...document.querySelectorAll('.review-section .rv-item')].map(e => e.dataset.id));
-    if (rv.length && !ONLY) {
+    if (rv.length && (RV || !ONLY)) {
       const rout = path.join(ROOT, site, 'review-img');
       fs.rmSync(rout, { recursive: true, force: true });
       fs.mkdirSync(rout, { recursive: true });
@@ -96,21 +97,26 @@ function serve() {
           c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
           c.querySelectorAll('.box-title, .sample-btn, .xa-chk, .sample-hint, .sample-sol, .sample-src, .sx, .xm-badges, .qg').forEach(x => x.remove());
           const xr = document.getElementById('xr'); xr.innerHTML = ''; xr.appendChild(c); window.scrollTo(0, 0);
-          return src.querySelectorAll('.sample-sol > .sol-step, .sample-sol > .sol-ans').length;
+          // שלב שמפורק לתתי שלבים: תמונה לכל תת-שלב, כדי שהפתרון יתחלק יפה בין העמודים
+          return [...src.querySelectorAll('.sample-sol > .sol-step, .sample-sol > .sol-ans')].flatMap((p, i) => { const m = p.querySelectorAll('.ls-d > .ls-sub').length; return m ? Array.from({ length: m }, (_, j) => [i, j]) : [[i, -1]]; });
         }, id);
         R.q[id] = await shot(id + '-q');
         R.s[id] = [];
-        for (let k = 0; k < n; k++) {
-          await page.evaluate(([id, k]) => {
+        for (let q = 0; q < n.length; q++) {
+          await page.evaluate(([id, k, j]) => {
             const src = document.querySelector('.rv-item[data-id="' + id + '"] .sample-sol');
             const sol = src.cloneNode(false); sol.removeAttribute('id'); sol.hidden = false; sol.style.display = 'flex';
             const part = src.querySelectorAll(':scope > .sol-step, :scope > .sol-ans')[k].cloneNode(true);
             part.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
             part.querySelectorAll('.tip-row, .tip-panel, .fx-btn, .fs-use-a').forEach(x => x.remove());
+            if (j >= 0) {
+              const d = part.querySelector('.ls-d'); let g = -1; [...d.children].forEach(x => { if (x.classList.contains('ls-sub')) g++; if (Math.max(g, 0) !== j) x.remove(); });
+              if (j) part.querySelectorAll('.sol-title, .sol-n').forEach(x => x.style.display = 'none');
+            }
             sol.appendChild(part);
             const xr = document.getElementById('xr'); xr.innerHTML = ''; xr.appendChild(sol); window.scrollTo(0, 0);
-          }, [id, k]);
-          R.s[id].push(await shot(id + '-s' + (k + 1)));
+          }, [id, ...n[q]]);
+          R.s[id].push(await shot(id + '-s' + (q + 1)));
         }
       }
       fs.writeFileSync(path.join(rout, 'index.json'), JSON.stringify(R));

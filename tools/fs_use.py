@@ -157,7 +157,7 @@ def step_ids(site, x, i, st):
         if BASE_FS is None:
             import json, os
             BASE_FS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lessons', 'fs_base.json'), encoding='utf-8'))
-        v = BASE_FS[GRP[site]].get(f'{x}#{i + 1}')
+        v = BASE_FS['S' if x.startswith('rv-') and GRP[site] == 'T' else GRP[site]].get(f'{x}#{i + 1}')
         if v is not None: return v.split()
     if st.select_one('.fs-use, .ls-alt'):
         import copy
@@ -233,12 +233,24 @@ def kids(h, a, z):
     return out
 
 
+# המילים שמסגירות איפה בשלב משתמשים בנוסחה, כשהשורה עצמה לא מזוהה
+KEYW = {'lhop': 'לופיטל', 'parts': 'בחלקים|תפקידים', 'ivt': 'ערך הביניים|הקצה', 'weier': 'ויירשטראס', 'rolle': 'רול', 'lagr': "לגרנז", 'mono': 'הסימן|עולה', 'conv': 'קעורה|קמורה|הסימן', 'infl': 'פיתול', 'dq': 'כלל המנה', 'dp': 'כלל המכפלה', 'chain': 'שרשרת',
+        'tang': 'המשיק', 'nl': 'מציבים$|החלק הראשון', 'subst': 'מציבים|בוחרים', 'i_ln': 'לוגריתם|כל שבר|החלק הראשון|כל חלק', 'i_atan': 'arctan|השני|כל שבר|כל חלק', 'cmp1': 'משווים|חוסמים', 'cmp2': 'הגבול של המנה', 'pint': r'\bp=|מתכנס', 'sin': 'sin|הגבול המיוחד', 'det_thm': 'הפיכה', 'dg': 'ניתנת ללכסון',
+        'roots': 'נוסחת השורשים', 'pol': 'קוטבית', 'moivre': 'בחזקת', 'adj': 'מציבים בנוסחה', 'tr_ab': 'העקבה', 'vl': 'λ=', 'sin2': 'פעם ראשונה', 'cos2': 'פעם שנייה', 'i_pow': 'קדומה|אינטגרל', 'dsin': 'sin2x', 'det_prod': 'מכפלה', 'det_t': 'משחלפים', 'det_lam': 'המינוס|מוציאים'}
+
+
 def place(k, h, a, z, j):
     """איפה בקטע h[a:z] להכניס את הנוסחה j: לפני השורה שמציבה בה, ואם לפניה יש משפט שמסתיים בנקודתיים - לפניו"""
     import fs_marks
     K = [c for c in kids(h, a, z) if not re.search(r'class="(ls-alt|dia|fs-use|sol-g)', c[2])]
     calc = [n for n, c in enumerate(K) if re.search(r'class="[^"]*\b(formula|kv|flow|fl|sol-line|sol-bul)\b', c[2])]
-    f = re.sub('<[^>]+>', ' ', h[a:z])
+    import fs_marks as _m
+    if 'class="ls-sub"' in h[a:z] and j in KEYW:      # שלב שלם שמפורק לתתי שלבים: קודם מוצאים את התת-שלב שמשתמש בה
+        sb = [n for n, c in enumerate(K) if 'class="ls-sub"' in c[2]] + [len(K)]
+        for p, q in zip(sb, sb[1:]):
+            if any(re.search(KEYW[j], _m._flat(h[c[0]:c[1]]).strip()) for c in K[p:q]):
+                if p > sb[0]: return place(k, h, K[p][1], K[q][0] if q < len(K) else z, j)
+                z = K[q][0] if q < len(K) else z; K = K[:q]; calc = [n for n in calc if n < q]; break
     def hit(n):
         for _, w in fs_marks.find(k, fs_marks._flat(h[K[n][0]:K[n][1]])):
             r = next((v for rx, v in RULE[k] if re.search(rx, w)), None) or []

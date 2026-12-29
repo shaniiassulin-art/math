@@ -27,7 +27,7 @@
   function idOf(e){ var a = e.parentElement.closest('[id]'); if(!a) return ''; var old = e.matches(ROW); return 'mk:' + SITE + ':' + a.id + ':' + (old ? '' : 'b') + [].indexOf.call(a.querySelectorAll(old ? ROW : ROW2), e); }
   function lead(e){ var p = pair(e); return p.length > 1 && e.classList.contains('kv-v') ? p[1] : e; }
   // הסימון נשמר עם תחילת הטקסט של השורה: אם נוספו שורות להסבר, הסימון נשאר על אותה שורה ולא על אותו מספר
-  function txt(e){ return e.textContent.replace(/\s+/g, '').slice(0, 28); }
+  function txt(e){ return e.textContent.replace(/[\s\u2060]+/g, '').slice(0, 28); }
   var KEYS = new Map(), OLD = null;      // KEYS: שורה מסומנת -> המפתח השמור שלה. OLD: הטקסטים של השורות לפני 29.12, לסימונים שנשמרו בלי טקסט
   function find(k, v, pre){
     var m = /^(.+):(b?)(\d+)$/.exec(k.slice(pre.length)), a = m && document.getElementById(m[1]); if(!a) return null;

@@ -1099,7 +1099,7 @@ def put_detail(site, page):
     if not any(s == site for s, _ in DET): return page
     import lessons
     for s, x in DET:      # התשובה הסופית של שאלה מפורקת: משפט רגיל, בלי לפצל נוסחאות לשורות (הפיצול ערבב את הסדר)
-        if s != site: continue
+        if s != site or (s, x) not in ANS: continue
         a = page.index(f'<div class="sample-sol" id="{x}-sol"'); a = page.index('<div class="sol-ans', a); z = div_end(page, a)
         if not page[a:].startswith('<div class="sol-ans ans-f'):
             page = page[:a] + f'<div class="sol-ans"><span class="sol-ans-lbl">✅ התשובה</span> <div class="ls-ans">{mathify(ANS[site, x])}</div></div>' + page[z:]
@@ -1122,8 +1122,7 @@ def detail(site, data):
                 assert (x, ln) not in seen, (x, ln); seen.add((x, ln))
                 S = m.D[x][int(h[1])]; ix = [i for i, y in enumerate(S) if y[0] != 'alt'][int(h[2]) - 1]; sub = []; S[ix] = (S[ix][0], sub)
             elif ln.strip():
-                mat = lambda q: r'\begin{%smatrix}' % q[1].lower() + r'\\'.join('&'.join(r.split()) for r in q[2].split(';')) + r'\end{%smatrix}' % q[1].lower()
-                sub.append(re.sub(r'@([BV])\(((?:[^()]|\([^()]*\))*)\)', mat, ln))
+                sub.append(mats(ln))
     for x, steps in m.D.items():
         a = re.fullmatch(r'(ex\d+-s\d+)(?:-q(\d+))?', x); L = data[a[1]] if isinstance(data[a[1]], list) else [data[a[1]]]; n = int(a[2] or 1) - 1
         assert sorted(steps) == list(range(1, len(L[n]['steps']) + 1)), (x, 'מספר השלבים')
@@ -1131,6 +1130,29 @@ def detail(site, data):
         DET[site, x] = steps; ANS[site, x] = L[n]['ans']
         data[a[1]] = L if isinstance(data[a[1]], list) else L[0]
     return data
+
+
+def mats(ln):
+    """@B(1 2;3 4) = מטריצה, @V(...) = דטרמיננטה"""
+    mat = lambda q: r'\begin{%smatrix}' % q[1].lower() + r'\\'.join('&'.join(r.split()) for r in q[2].split(';')) + r'\end{%smatrix}' % q[1].lower()
+    return re.sub(r'@([BV])\(((?:[^()]|\([^()]*\))*)\)', mat, ln)
+
+
+def rv_detail(site, mod):
+    """פתרונות של שאלות המבחן, מפורקים לתתי שלבים (tools/lessons/detail_rv*.txt): "#שאלה", מספר השלב, "> כותרת תת-שלב", ושורות. כותרות השלבים, המספר שלהם והתשובה נשארים מהקובץ של המבחנים"""
+    import review
+    review.STEPS.clear(); m = review.data(mod); Q = {q['id']: q for q in m.Q}
+    p = os.path.join(HERE, 'lessons', {'calculus-1': 'detail_rvc'}.get(site, 'detail_rva') + '.txt'); x = n = None
+    for ln in open(p, encoding='utf-8').read().split('\n'):
+        if ln.startswith('#'): x = ln[1:]; assert x in Q and ('rv-' + x) not in [k for s, k in DET if s == site], x; DET[site, 'rv-' + x] = {}
+        elif re.fullmatch(r'\d+', ln): n = int(ln); DET[site, 'rv-' + x][n] = []
+        elif ln.startswith('> '): DET[site, 'rv-' + x][n].append((ln[2:], []))
+        elif ln.strip(): DET[site, 'rv-' + x][n][-1][1].append(mats(ln))
+    for q in Q.values():
+        D = DET.get((site, 'rv-' + q['id']))
+        if not D: continue
+        assert sorted(D) == list(range(1, len(q['steps']) + 1)), (q['id'], 'מספר השלבים', len(q['steps']), sorted(D))
+        review.STEPS[q['id']] = [(t, [f'§§rv-{q["id"]}#{i}']) for i, (t, _) in enumerate(q['steps'], 1)]
 
 
 def apply(site, page):
@@ -1170,6 +1192,7 @@ def apply(site, page):
         import review
         page = re.sub(r'\n?\s*<!-- review:start -->.*?<!-- review:end -->\n?', '', page, flags=re.S)
         i = page.index('<section class="files-section"')
+        rv_detail(site, RV[site])
         rv_html, rv_repl = review.section(render_one, mathify, RV[site])
         page = page[:i] + rv_html.lstrip('\n') + '\n    ' + page[i:]
         a = page.find('<!-- review-assets:start -->')

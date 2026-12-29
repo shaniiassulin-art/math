@@ -39,6 +39,11 @@ def kv(rows):
     return f'<div class="kv">{out}</div><!--/kv-->'
 
 
+def glue(h):
+    """סימן פיסוק אחרי נוסחה לא יורד לבד לשורה הבאה"""
+    return re.sub(r'(</math>(?:</[a-z]+>)*)(?=[.,;:?!])', '\\1&#8288;', h)
+
+
 def lines(ls, no=''):
     """no = מספר השלב: פריט שהוא (כותרת, שורות) הוא תת-שלב ממוספר - 2.1, 2.2"""
     out, i, k = '', 0, 0
@@ -53,7 +58,7 @@ def lines(ls, no=''):
             out += kv(ls[i:j]) if x[0] == '=' else S.render_lines(ls[i:j]); i = j; continue
         if x.startswith('svg:'): out += S.special_line(x)
         elif x.startswith('$$'): out += '<div class="formula">' + R.mwrap(x[2:-2], True) + '</div>'
-        else: out += f'<p>{mt(x)}</p>'
+        else: out += f'<p>{glue(mt(x))}</p>'
         i += 1
     return out
 
