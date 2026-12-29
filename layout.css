@@ -605,22 +605,17 @@ bdi[dir="ltr"]{ unicode-bidi:isolate; }
 /* ===== שלבי הפתרון: כללים קבועים =====
    1. כותרת והסבר במילים - צמוד לימין.  2. כל נוסחה וכל שורת חישוב - במרכז, על אותו ציר, בלי מסגרות.
    3. תווית ("הבסיס") - מימין, והנוסחה שלה במרכז.  4. שורה שמופיעה בדף הנוסחאות - רקע צהוב ותגית. */
-body.am .content :is(.sample-sol,.steps) :is(.sol-title,.sol-line,.sol-bul,.sol-sub,.tline,.tip-t,.kv-k,.sol-ans-lbl){ text-align:right!important; direction:rtl; }
-body.am .content :is(.sample-sol,.steps) :is(.formula,.sol-formula,.tip-f,.mline,.mjoin,.fl-f,.fl-n,.kv-v,.kv-v.heb){ text-align:center!important; }
+body.am .content :is(.sample-sol,.steps) :is(.sol-title,.sol-line,.sol-bul,.sol-sub,.tline,.tip-t,.sol-ans-lbl){ text-align:right!important; direction:rtl; }
+body.am .content :is(.sample-sol,.steps) :is(.formula,.sol-formula,.tip-f,.mline,.mjoin,.fl-f,.fl-n){ text-align:center!important; }
 body.am .content :is(.sample-sol,.steps) :is(.formula,.sol-formula,.tip-f,.mline,.fl-f){ display:block; width:auto; margin:8px 0!important; padding:4px 0!important; background:transparent!important; border:0!important; box-shadow:none!important; }
 body.am .content :is(.sample-sol,.steps) :is(.flow){ display:block; margin:8px 0!important; }
 body.am .content :is(.sample-sol,.steps) .fl-step{ background:transparent!important; border:0!important; padding:0!important; margin:0!important; overflow:visible; }
 body.am .content :is(.sample-sol,.steps) .fl-f{ overflow-x:auto; overflow-y:hidden; }
 body.am .content :is(.sample-sol,.steps) .fl-arr{ text-align:center!important; margin:0!important; line-height:1.2; }
-body.am .content :is(.sample-sol,.steps) .kv{ display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:4px 12px; align-items:center; margin:8px 0!important; padding:4px 0!important; background:transparent!important; border:0!important; }
-body.am .content :is(.sample-sol,.steps) .kv > .kv-k{ grid-column:1; margin:0!important; }
-body.am .content :is(.sample-sol,.steps) .kv > .kv-v{ grid-column:2; border:0!important; padding:4px 0!important; min-width:0; }
-body.am .content :is(.sample-sol,.steps) .kv > .wide{ grid-column:1 / -1; }
 body.am .content .steps > li :is(.formula,.sol-formula,.tip-wrap,.mline,.mjoin,.kv,.flow,.dia,.ex-tag-row){ margin-right:0!important; margin-left:0!important; }
 body.am .content .sample-sol .dia, body.am .content .steps > li .dia, body.am .content .steps > li .step-learn .dia, body.am .content .steps > li .step-more .dia{ width:auto; max-width:560px; margin:14px auto!important; }
 body.am .content .sol-ans .sol-ans-lbl{ display:block; margin:0 0 4px!important; }
 body.am .content .sol-ans.ans-f .tline{ text-align:center!important; }
-@media (max-width:640px){ body.am .content :is(.sample-sol,.steps) .kv{ display:block; } }
 /* שורה שמופיעה בדף הנוסחאות של המבחן */
 body.am .content :is(.sample-sol,.steps) .in-fs{ background:#FFF4CF!important; border-radius:8px; padding:8px 12px!important; box-sizing:border-box; }
 body.am .content .sol-title .in-fs, body.am .content .steps > li > .in-fs{ margin-inline-end:0; }
@@ -724,3 +719,17 @@ body.am .content .sol-g .dia-cap{ line-height:1.8; text-align:right; }
 /* גרף בתשובה של Gemini */
 .xa-g{ margin:14px 0; padding:12px; border:1px solid #E2E7EE; border-radius:12px; background:#fff; } .xa-g svg{ display:block; width:100%; max-width:420px; height:auto; margin:0 auto; } .xa-g figcaption{ margin-top:8px; font-size:.92rem; line-height:1.7; color:#56616F; text-align:right; }
 .xa-gl{ display:flex; flex-wrap:wrap; gap:4px 16px; justify-content:center; font-size:.9rem; } .xa-gl i{ display:inline-block; width:14px; height:3px; margin-inline-end:6px; vertical-align:middle; border-radius:2px; }
+
+/* ---------- טבלת "תווית | ערך" (kv): כל הערכים באותו קו. את הסוג (kv-stack / kv-mid / kv-solo) קובע layout.js ---------- */
+body.am .kv.kv{ display:grid; grid-template-columns:fit-content(45%) minmax(0,1fr); gap:6px 16px; align-items:center; }
+body.am .kv.kv > .kv-k.kv-k{ grid-column:1; margin:0!important; max-width:none; text-align:right!important; direction:rtl; }
+body.am .kv.kv > .kv-v.kv-v{ grid-column:2; justify-self:start; max-width:100%; margin:0; padding:4px 0!important; border:0!important; text-align:right!important; }
+body.am .kv.kv > .kv-v.kv-v math{ font-size:1em; }
+body.am .kv.kv > .kv-v.kv-v.solo, body.am .kv.kv.kv-stack > .kv-k.kv-k, body.am .kv.kv.kv-stack > .kv-v.kv-v{ grid-column:1 / -1; }
+body.am .kv.kv.kv-stack{ grid-template-columns:minmax(0,1fr); row-gap:2px; }
+body.am .kv.kv.kv-stack > .kv-v.kv-v:not(:last-child){ margin-bottom:8px; }
+body.am .kv.kv.kv-solo > .kv-v.kv-v{ justify-self:center; text-align:center!important; }
+body.am .kv.kv.kv-mid{ grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:4px 12px; margin:8px 0!important; padding:4px 0!important; background:transparent!important; border:0!important; }
+body.am .kv.kv.kv-mid.kv-stack{ grid-template-columns:minmax(0,1fr); }
+body.am .kv.kv.kv-mid > .kv-v.kv-v{ justify-self:center; text-align:center!important; }
+body.am .content .am-mid.am-mid, body.am .content .am-mid.am-mid .tline{ text-align:center!important; }

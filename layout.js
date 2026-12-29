@@ -371,18 +371,46 @@ try { amBars(document); } catch(e){}
   // קווי הדטרמיננטה: בגובה המטריצה, משני הצדדים
   [].forEach.call(document.querySelectorAll('mtable'), function(t){ [['previousElementSibling', 'prefix'], ['nextElementSibling', 'postfix']].forEach(function(x){
     var o = t[x[0]]; if(o && o.localName === 'mo' && /^[|∣]$/.test(o.textContent.trim())){ o.textContent = '|'; o.setAttribute('stretchy', 'true'); o.setAttribute('fence', 'true'); o.setAttribute('form', x[1]); } }); });
+  /* טבלת "תווית | ערך": כל השורות באותה טבלה נראות אותו דבר - או כולן זו ליד זו, או (כשאין מקום) כולן תווית ומתחתיה הערך.
+     בהסברים הערכים מתחילים באותו קו; בתוך פתרון (kv-mid) הם באמצע, כמו שאר הנוסחאות שם. */
+  function len(n){
+    if(n.nodeType === 3) return n.nodeValue.trim().length; if(n.nodeType !== 1 || n.localName === 'annotation') return 0;
+    var c = [].map.call(n.childNodes, len), sum = c.reduce(function(a, x){ return a + x; }, 0);
+    if(n.localName === 'mfrac') return Math.max.apply(null, c); if(/^(msup|msub|munderover|munder|mover|msubsup)$/.test(n.localName)) return c[0] + (sum - c[0]) * .6;
+    if(n.localName === 'mtable'){ var w = []; [].forEach.call(n.children, function(r){ [].forEach.call(r.children, function(d, i){ w[i] = Math.max(w[i] || 0, len(d) + 1.5); }); }); return w.reduce(function(a, x){ return a + x; }, 0); }
+    return sum;
+  }
+  function kvs(root){
+    var est = Math.min(window.innerWidth * .9 - 40, 740);
+    [].forEach.call(root.querySelectorAll('.kv'), function(k){
+      var K = 0, V = 0, n = 0, w = (k.clientWidth || est) - 28, mid = !!k.closest('.sample-sol, .steps') && !k.closest('.ls-d');
+      [].forEach.call(k.children, function(x){ var l = len(x) * (x.querySelector('math') ? 10.5 : 8.5); if(x.classList.contains('kv-k')){ n++; K = Math.max(K, l); } else if(!x.classList.contains('solo')) V = Math.max(V, l); });
+      K = Math.min(K, w * .45);
+      k.classList.toggle('kv-mid', mid); k.classList.toggle('kv-solo', !n); k.classList.toggle('kv-stack', n > 0 && (mid ? 2 * K : K) + 16 + V > w);
+    });
+  }
+  window.amKv = kvs; kvs(document);
+  // שורה שיש בה רק נוסחה (בלי מילים) - באמצע, כמו הנוסחאות שמעליה ומתחתיה
+  function words(n){ return n.nodeType === 3 ? n.nodeValue : n.nodeType !== 1 || n.localName === 'math' ? '' : [].map.call(n.childNodes, words).join(''); }
+  var WORD = /[\u0590-\u05FFa-zA-Z0-9]/;
+  [].forEach.call(document.querySelectorAll('.ls-d > p, .ls-p > p, .sol-line, .summary-sheet > p, .callout-check > p'), function(e){ if(e.querySelector('math') && !WORD.test(words(e))) e.classList.add('am-mid'); });
+  window.amMid = function(root){ [].forEach.call(root.querySelectorAll('.us-f, .fs-use-f'), function(f){
+    var m = [].filter.call(f.children, function(x){ return x.classList.contains('fs-use-m'); }).pop(), t = [], n = m && m.nextSibling; for(; n; n = n.nextSibling){ if(n.nodeType === 1 && n.localName !== 'math' && !/^(span|bdi)$/.test(n.localName)) return; t.push(n); }
+    if(!t.length || !t.some(function(x){ return x.localName === 'math' || (x.querySelector && x.querySelector('math')); }) || WORD.test(t.map(words).join(''))) return;
+    var d = document.createElement('div'); d.className = 'fs-use-m'; f.appendChild(d); t.forEach(function(x){ d.appendChild(x); });
+  }); }; window.amMid(document);
   function boxes(root){ var S = new Set(); [].forEach.call(root.querySelectorAll('math'), function(m){ S.add(blockOf(m)); }); return S; }
   var io = window.IntersectionObserver ? new IntersectionObserver(function(es){
     var G = new Set(); es.forEach(function(e){ if(e.isIntersecting) G.add(e.target._amG); });
     G.forEach(function(g){ g.forEach(function(b){ if(b.isConnected && b.offsetWidth) fit(b); }); });
   }, {rootMargin: '300px'}) : null;
-  window.amFit = function(root){ boxes(root).forEach(function(b){ b._amW = 0; fit(b); }); };
+  window.amFit = function(root){ kvs(root); boxes(root).forEach(function(b){ b._amW = 0; fit(b); }); };
   function watch(){
     if(!io) return; io.disconnect(); var M = new Map();
     boxes(document.body).forEach(function(b){ var r = b.closest('.sample, h3.q, section, article') || document.body; if(!M.has(r)) M.set(r, []); M.get(r).push(b); });
     M.forEach(function(g){ g.forEach(function(b){ b._amG = g; io.observe(b); }); });
   }
   var W = window.innerWidth, t = 0;
-  window.addEventListener('resize', function(){ if(window.innerWidth === W) return; W = window.innerWidth; clearTimeout(t); t = setTimeout(watch, 200); });
+  window.addEventListener('resize', function(){ if(window.innerWidth === W) return; W = window.innerWidth; clearTimeout(t); t = setTimeout(function(){ kvs(document); watch(); }, 200); });
   watch(); if(document.fonts && document.fonts.ready) document.fonts.ready.then(watch);
 })();

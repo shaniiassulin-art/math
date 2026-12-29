@@ -20,7 +20,7 @@ const FONT = [[400, 400], [600, 700], [700, 700]].map(([w, f]) => [['hebrew', HE
     const q = {};
     for (const [j, [name, html, ex]] of Object.entries(cat[k])) {
       await p.evaluate(async ([name, html]) => { const x = document.getElementById('xr');
-        x.innerHTML = `<div class="fs-use" style="margin:0"><div class="fs-use-h">📄 <b>בשלב הזה משתמשים בנוסחה מדף הנוסחאות</b> · ${name}</div><div class="fs-use-f" style="margin:0">${html}</div></div>`; if (window.amBars) amBars(x); window.scrollTo(0, 0); await document.fonts.ready; }, [name, html]);
+        x.innerHTML = `<div class="fs-use" style="margin:0"><div class="fs-use-h">📄 <b>בשלב הזה משתמשים בנוסחה מדף הנוסחאות</b> · ${name}</div><div class="fs-use-f" style="margin:0">${html}</div></div>`; if (window.amBars) amBars(x); if (window.amMid) amMid(x); window.scrollTo(0, 0); await document.fonts.ready; }, [name, html]);
       const el = await p.$('#xr'), bb = await el.boundingBox();
       await el.screenshot({ path: path.join(out, j + '.jpg'), type: 'jpeg', quality: 82 }); q[j] = [Math.round(bb.width * 2), Math.round(bb.height * 2), ex];
     }
