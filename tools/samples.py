@@ -1111,6 +1111,19 @@ def detail(site, data):
     p = os.path.join(HERE, 'lessons', {'calculus-1': 'solve_c', 'algebra-solutions': 'solve_a'}.get(site, '-') + '.py')
     if not os.path.exists(p): return data
     sp = importlib.util.spec_from_file_location('solve_' + site, p); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+    # הפירוט המלא של החישובים (detail_*.txt): "#שאלה", "שלב.תת-שלב", ואחריו השורות של תת-השלב. מחליף רק את השורות, הכותרות והמספרים נשארים
+    dp = p.replace('solve_', 'detail_').replace('.py', '.txt')
+    if os.path.exists(dp):
+        x = sub = None; seen = set()
+        for ln in open(dp, encoding='utf-8').read().split('\n'):
+            h = re.fullmatch(r'(\d+)\.(\d+)', ln)
+            if ln.startswith('#'): x, sub = ln[1:], None; assert x in m.D, x
+            elif h:
+                assert (x, ln) not in seen, (x, ln); seen.add((x, ln))
+                S = m.D[x][int(h[1])]; ix = [i for i, y in enumerate(S) if y[0] != 'alt'][int(h[2]) - 1]; sub = []; S[ix] = (S[ix][0], sub)
+            elif ln.strip():
+                mat = lambda q: r'\begin{%smatrix}' % q[1].lower() + r'\\'.join('&'.join(r.split()) for r in q[2].split(';')) + r'\end{%smatrix}' % q[1].lower()
+                sub.append(re.sub(r'@([BV])\(((?:[^()]|\([^()]*\))*)\)', mat, ln))
     for x, steps in m.D.items():
         a = re.fullmatch(r'(ex\d+-s\d+)(?:-q(\d+))?', x); L = data[a[1]] if isinstance(data[a[1]], list) else [data[a[1]]]; n = int(a[2] or 1) - 1
         assert sorted(steps) == list(range(1, len(L[n]['steps']) + 1)), (x, 'מספר השלבים')

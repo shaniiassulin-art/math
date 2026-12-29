@@ -205,8 +205,8 @@ def item(k, j, note='', again=False):
     tail = f'<b>כאן:</b> {F._inl(dot(note))} ' if note else '' if again else f'<b>איך מציבים?</b> {F._inl(dot(how))} '
     if again: return f'<div class="fs-use-i" data-fs-id="{j}"><div class="fs-use-w">{lead}</div><div class="fs-use-f">{text_html(t)}</div>' + (f'<div class="fs-use-w">{tail}</div>' if tail else '') + '</div>'
     return (f'<div class="fs-use-i" data-fs-id="{j}"><div class="fs-use-w">{lead}</div><div class="fs-use-f">{text_html(t)}</div><div class="fs-use-w">{tail}'
-            f'<span class="fs-use-l"><a class="fs-use-a" href="files/formulas.pdf#page={p}" target="_blank" rel="noopener" aria-label="דף הנוסחאות, עמוד {p}, {re.sub("<[^>]+>|[$]", "", name)}">📄 דף הנוסחאות, עמ׳ {p}</a>'
-            + (f'<button type="button" class="fx-btn" data-fx="k:{ex}" aria-expanded="false">💡 הסבר הנוסחה</button>' if ex else '') + '</span></div></div>')
+            f'<span class="fs-use-l"><a class="fs-use-a" href="files/formulas.pdf#page={p}" target="_blank" rel="noopener" aria-label="דף הנוסחאות, עמוד {p}, {re.sub("<[^>]+>|[$]", "", name)}">📄 דף נוסחאות, עמ׳ {p}</a>'
+            + (f'<button type="button" class="fx-btn" data-fx="k:{ex}" aria-expanded="false" aria-label="הסבר הנוסחה">💡 הסבר</button>' if ex else '') + '</span></div></div>')
 
 
 def block(site, x, i, ids, notes=(), seen=()):

@@ -26,13 +26,24 @@
   // מזהה קבוע: האלמנט הקרוב שיש לו id, והמספר של השורה בתוכו
   function idOf(e){ var a = e.parentElement.closest('[id]'); if(!a) return ''; var old = e.matches(ROW); return 'mk:' + SITE + ':' + a.id + ':' + (old ? '' : 'b') + [].indexOf.call(a.querySelectorAll(old ? ROW : ROW2), e); }
   function lead(e){ var p = pair(e); return p.length > 1 && e.classList.contains('kv-v') ? p[1] : e; }
+  // הסימון נשמר עם תחילת הטקסט של השורה: אם נוספו שורות להסבר, הסימון נשאר על אותה שורה ולא על אותו מספר
+  function txt(e){ return e.textContent.replace(/\s+/g, '').slice(0, 28); }
+  var KEYS = new Map(), OLD = null;      // KEYS: שורה מסומנת -> המפתח השמור שלה. OLD: הטקסטים של השורות לפני 29.12, לסימונים שנשמרו בלי טקסט
+  function find(k, v, pre){
+    var m = /^(.+):(b?)(\d+)$/.exec(k.slice(pre.length)), a = m && document.getElementById(m[1]); if(!a) return null;
+    var R = a.querySelectorAll(m[2] ? ROW2 : ROW), n = +m[3], s = typeof v === 'string' ? v : !m[2] && OLD && OLD[m[1]] ? OLD[m[1]][n] : '', best = -1;
+    if(!s || (R[n] && txt(R[n]) === s)) return R[n] || null;
+    [].forEach.call(R, function(x, i){ if(txt(x) === s && (best < 0 || Math.abs(i - n) < Math.abs(best - n))) best = i; }); return best < 0 ? null : R[best];
+  }
   function paint(){
-    var L = load(), pre = 'mk:' + SITE + ':'; [].forEach.call(document.querySelectorAll('.mk-row'), function(x){ x.classList.remove('mk-row'); });
-    Object.keys(L).forEach(function(k){ if(k.indexOf(pre) !== 0 || !L[k]) return; var m = /^(.+):(b?)(\d+)$/.exec(k.slice(pre.length)), a = m && document.getElementById(m[1]), e = a && a.querySelectorAll(m[2] ? ROW2 : ROW)[+m[3]]; if(e) pair(e).forEach(function(x){ x.classList.add('mk-row'); }); });
+    var L = load(), pre = 'mk:' + SITE + ':', ks = Object.keys(L).filter(function(k){ return k.indexOf(pre) === 0 && L[k]; });
+    if(!OLD && ks.some(function(k){ return typeof L[k] !== 'string'; })){ OLD = {}; fetch('mk-old.json').then(function(r){ return r.ok ? r.json() : {}; }).then(function(o){ OLD = o; paint(); }, function(){}); }
+    [].forEach.call(document.querySelectorAll('.mk-row'), function(x){ x.classList.remove('mk-row'); }); KEYS.clear();
+    ks.forEach(function(k){ var e = find(k, L[k], pre); if(e){ KEYS.set(e, k); pair(e).forEach(function(x){ x.classList.add('mk-row'); }); } });
   }
   function toggle(t){
-    var e = row(t); if(!e) return false; e = lead(e); var id = idOf(e); if(!id) return false;
-    var L = load(); if(L[id]) delete L[id]; else L[id] = 1;
+    var e = row(t); if(!e) return false; e = lead(e); var id = KEYS.get(e) || idOf(e); if(!id) return false;
+    var L = load(); if(KEYS.has(e)) delete L[id]; else { while(L[id]) id = id.replace(/\d+$/, function(n){ return +n + 1000; }); L[id] = txt(e) || 1; }
     try { localStorage.setItem(KEY, JSON.stringify(L)); } catch(x){ return false; }
     try { window.getSelection().removeAllRanges(); } catch(x){}
     var ev; try { ev = new StorageEvent('storage', {key: KEY}); } catch(x){ ev = new Event('storage'); } window.dispatchEvent(ev);
