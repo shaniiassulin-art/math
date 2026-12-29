@@ -1546,14 +1546,30 @@
   // ---------- Gemini ----------
   function b64(buf){ var s = '', u = new Uint8Array(buf), n = 0x8000; for(var i = 0; i < u.length; i += n) s += String.fromCharCode.apply(null, u.subarray(i, i + n)); return btoa(s); }
   function pdf(url){ return fetch(url).then(function(r){ if(!r.ok) throw {code: 'file'}; return r.arrayBuffer(); }).then(function(b){ return {inline_data: {mime_type: 'application/pdf', data: b64(b)}}; }); }
+  // ---------- הצילום עולה ל-Google פעם אחת (Files API), וכל בקשה - גם שאלות המשך ומודלים מקבילים - רק מצביעה עליו ----------
+  // אם ההעלאה לא אפשרית, הצילום נשלח בתוך הבקשה כמו קודם
+  function sizeOf(p){ return p.inline_data ? p.inline_data.data.length : 0; }
+  function upl(p, key){
+    if(sizeOf(p) < 120000 || +(sessionStorage.getItem('amNoUp') || 0)) return Promise.resolve(p); if(p._up) return p._up;
+    var ac = new AbortController(), tm = setTimeout(function(){ ac.abort(); }, 60000), mt = p.inline_data.mime_type, B = 'am' + Date.now().toString(36) + Math.random().toString(36).slice(2), H = {'x-goog-api-key': key}, API = 'https://generativelanguage.googleapis.com/';
+    var bin = atob(p.inline_data.data), u8 = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    var up = fetch(API + 'upload/v1beta/files?uploadType=multipart', {method: 'POST', signal: ac.signal, headers: Object.assign({'content-type': 'multipart/related; boundary=' + B}, H),
+      body: new Blob(['--' + B + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{"file":{"displayName":"page"}}\r\n--' + B + '\r\nContent-Type: ' + mt + '\r\n\r\n', u8, '\r\n--' + B + '--\r\n'])})
+    .then(function(r){ if(!r.ok) throw r.status; return r.json(); }).then(function wait(d, n){ var f = d.file || d; n = n || 0; if(!f.uri) throw 'uri'; if(f.state !== 'PROCESSING') return f; if(n > 5) throw 'slow';
+      return new Promise(function(ok){ setTimeout(ok, 1200); }).then(function(){ return fetch(API + 'v1beta/' + f.name, {headers: H, signal: ac.signal}); }).then(function(r){ return r.json(); }).then(function(x){ return wait(x, n + 1); }); })
+    .then(function(f){ clearTimeout(tm); if(f.state === 'FAILED') throw 'failed'; var q = {file_data: {mime_type: mt, file_uri: f.uri}}; Object.defineProperty(q, '_in', {value: p}); return q; })
+    .catch(function(){ clearTimeout(tm); try { sessionStorage.setItem('amNoUp', '1'); } catch(e){} return p; });
+    Object.defineProperty(p, '_up', {value: up, configurable: true, writable: true}); return up;
+  }
+  function inl(ps){ return ps.map(function(p){ return p._in || p; }); }
   function photo(f){
     if(f.type === 'application/pdf') return f.arrayBuffer().then(function(b){ return {inline_data: {mime_type: 'application/pdf', data: b64(b)}}; });
     return new Promise(function(ok, no){
       var im = new Image(), u = URL.createObjectURL(f);
-      im.onload = function(){ var M = 1800, w = im.naturalWidth, h = im.naturalHeight, s = Math.min(1, M / Math.max(w, h));
+      im.onload = function(){ var M = 1600, w = im.naturalWidth, h = im.naturalHeight, s = Math.min(1, M / Math.max(w, h));
         var c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
         var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(u); ok({inline_data: {mime_type: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.85).split(',')[1]}}); };
+        URL.revokeObjectURL(u); ok({inline_data: {mime_type: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.78).split(',')[1]}}); };
       im.onerror = function(){ URL.revokeObjectURL(u); no({code: 'image'}); };
       im.src = u;
     });
@@ -1599,10 +1615,11 @@
       ps.forEach(function(p){ parts = parts.concat(p); });
       prog('מכינה את התמונות…');
       return Promise.all(photos.map(photo));
+    }).then(function(ims){ if(ims.length) prog('מעלה את התמונות…'); return Promise.all(ims.map(function(p){ return upl(p, key); }));
     }).then(function(ims){
       if(ims.length) parts.push({text: 'THE STUDENT\'S ANSWER PAGES (' + ims.length + '):'});
       parts = parts.concat(ims);
-      var size = parts.reduce(function(a, p){ return a + (p.inline_data ? p.inline_data.data.length : p.text.length); }, 0);
+      var size = parts.reduce(function(a, p){ return a + (sizeOf(p) || (p.text || '').length); }, 0);
       if(size > 18e6) throw {code: 'too_big'};
       return ask(parts, key, signal, prog, open.length);
     });
@@ -1619,7 +1636,7 @@
     var MODELS = [['gemini-3.8-flash', 'low'], ['gemini-3.6-flash', 'low'], ['gemini-3.5-flash-lite', 'medium'], ['gemini-flash-latest', 'low'], ['gemini-flash-lite-latest', 'low']], WAIT = [12000, 14000, 14000, 14000], MAX = 240000;
     var pref = load(AIPREF, {}); if(pref.win && Date.now() - pref.at < 864e5) MODELS.sort(function(a, b){ return (b[0] === pref.win) - (a[0] === pref.win); });
     return new Promise(function(ok, no){
-      var t0 = Date.now(), over = false, live = [], fails = [], n = 0, round = 0, tm = 0, lead = null, wrote = 0, cap = setTimeout(function(){ end(no, {code: 'time', d: det()}); }, MAX);
+      var t0 = Date.now(), over = false, live = [], fails = [], nof = !parts.some(function(p){ return p._in; }), n = 0, round = 0, tm = 0, lead = null, wrote = 0, cap = setTimeout(function(){ end(no, {code: 'time', d: det()}); }, MAX);
       var tick = setInterval(function(){ say(); }, 5000);
       function det(){ return fails.map(function(f){ return f[0].replace('gemini-', '') + ': ' + f[1]; }).join(' · '); }
       function say(){ var s = Math.round((Date.now() - t0) / 1000); prog((lead ? 'Google כותב את ההסבר…' + (wrote && want > 1 ? ' שאלה ' + Math.min(wrote, want) + ' מתוך ' + want : '') + ' ' : 'Google בודק את הפתרון שלך… ') + (s ? s + ' שנ׳' : '') + (!lead && (n > 1 || round) ? ' (שלחתי גם למודל נוסף)' : '')); }
@@ -1640,10 +1657,11 @@
       function run(m, think){
         var c = new AbortController(), acc = '', idle = 0; live.push(c);
         fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m[0] + ':streamGenerateContent?alt=sse', {method: 'POST', signal: c.signal, headers: {'content-type': 'application/json', 'x-goog-api-key': key},
-          body: JSON.stringify({contents: [{role: 'user', parts: parts}], generationConfig: Object.assign({maxOutputTokens: 32768}, think ? {thinkingConfig: {thinkingLevel: m[1]}} : {})})})
+          body: JSON.stringify({contents: [{role: 'user', parts: nof ? inl(parts) : parts}], generationConfig: Object.assign({maxOutputTokens: 32768}, think ? {thinkingConfig: {thinkingLevel: m[1]}} : {})})})
         .then(function(r){
           if(!r.ok) return r.text().then(function(x){ if(over) return;
             if(r.status === 400 && /API_KEY|api key/i.test(x)) return end(no, {code: 'bad_key'});
+            if(!nof && /^40[034]$/.test(r.status)){ nof = true; live.splice(live.indexOf(c), 1); run(m, think); return; }
             if(r.status === 400 && think){ live.splice(live.indexOf(c), 1); run(m, false); return; }
             bad(c, m, r.status); });
           var rd = r.body.getReader(), dec = new TextDecoder(), buf = '';
@@ -2323,9 +2341,11 @@
       }
       var good = ''; try { good = C.check ? '' : localStorage.getItem('mathExplainModel_v1') || ''; } catch(e){}
       TRY.sort(function(a, b){ return (b.id === good) - (a.id === good); });
+      var UP = new Map(), nof = false, upT = 0, run = [];      // הצילומים שעלו; אילו מודלים עובדים עכשיו (מוצג אם זה מתארך)
       var ti = 0, fails = [], again = {}, listed = false, limited = false, FIRST = C.check ? 45000 : hist.some(function(m){ return m.parts.length > 1; }) ? 30000 : 12000, t0 = Date.now(), clock = setInterval(function(){
         if(!wait.classList.contains('xa-wait')) return; var s = Math.round((Date.now() - t0) / 1000);
-        wait.innerHTML = '<p>' + doing + ' (' + s + ' שנ׳' + (ti ? ', עברתי למודל אחר' : '') + ')</p>'; }, 1000);
+        wait.innerHTML = '<p>' + (upT < 0 ? '⏳ מעלה את הצילומים…' : doing) + ' (' + s + ' שנ׳' + (ti || run.length > 1 ? ', מנסה כמה מודלים' : '') + ')</p>'
+          + (s > 20 ? '<p class="xa-det" dir="ltr">' + esc([upT ? 'upload ' + (upT < 0 ? '…' : (upT / 1000).toFixed(1) + 's') : nof || !UP.size ? 'inline' : ''].concat(run.map(function(x){ return x[0].replace('gemini-', '') + ' ' + Math.round((Date.now() - x[1]) / 1000) + 's'; }), fails.map(function(f){ return f[0].replace('gemini-', '') + ': ' + f[1]; })).filter(Boolean).join(' · ')) + '</p>' : ''); }, 1000);
       function skip(sameModel){ var m = TRY[ti].m; ti++; if(!sameModel) while(ti < TRY.length && TRY[ti].m === m) ti++; return ti < TRY.length; }
       // תשובה שנקטעה (Google הפסיק באמצע, החיבור נתקע או נגמר המקום): ממשיכים אותה לבד מהשורה השלמה האחרונה
       var IDLE = 15000, base = '', before = '', conts = 0, cut = false;
@@ -2342,9 +2362,9 @@
         if(why !== 'STOP' && why !== 'MAX_TOKENS') skip(false) || (ti = TRY.length - 1);
         return go().then(null, function(e){ if(e && e.name === 'AbortError') throw e; cut = !before; return full; });
       }
-      function msgs(){ var h = H.map(function(m){ return {role: m.role, parts: m.parts}; }); return base ? h.concat([{role: 'model', parts: [{text: base}]}, {role: 'user', parts: [{text: 'התשובה שלך נקטעה באמצע. המשיכי אותה מיד אחרי השורה האחרונה שכתבת: בלי פתיחה, בלי לחזור על מה שכבר נכתב, באותו מספור ובאותם כללי כתיבה, עד הסוף. אם התשובה כבר שלמה ואין מה להוסיף - כתבי רק <END>.'}]}]) : h; }
+      function msgs(){ var h = H.map(function(m){ return {role: m.role, parts: m.parts.map(function(p){ return !nof && UP.get(p) || p; })}; }); return base ? h.concat([{role: 'model', parts: [{text: base}]}, {role: 'user', parts: [{text: 'התשובה שלך נקטעה באמצע. המשיכי אותה מיד אחרי השורה האחרונה שכתבת: בלי פתיחה, בלי לחזור על מה שכבר נכתב, באותו מספור ובאותם כללי כתיבה, עד הסוף. אם התשובה כבר שלמה ואין מה להוסיף - כתבי רק <END>.'}]}]) : h; }
       // לא מחכים למודל איטי: אם אין תשובה אחרי כמה שניות שולחים במקביל גם למודל אחר, ומי שמתחיל לענות ראשון - עונה
-      var SIDE = C.check ? [[6000, 'gemini-3.6-flash'], [12000, 'gemini-3.5-flash-lite'], [22000, 'gemini-flash-lite-latest']] : [[6000, 'gemini-flash-lite-latest'], [14000, 'gemini-3.5-flash-lite']];
+      var SIDE = C.check ? [[5000, 'gemini-3.6-flash'], [10000, 'gemini-3.5-flash-lite'], [16000, 'gemini-flash-lite-latest']] : [[6000, 'gemini-flash-lite-latest'], [14000, 'gemini-3.5-flash-lite']];
       // מי שענה ראשון בפעם הקודמת נשלח הפעם כמעט מיד
       if(C.check) try { var w0 = JSON.parse(localStorage.getItem('mathCheckModel_v1') || 'null'); if(w0 && Date.now() - w0.t < 864e5) SIDE.forEach(function(x){ if(x[1] === w0.m) x[0] = 2000; }); } catch(e){}
       function fast(){
@@ -2361,9 +2381,10 @@
       function go(h, S){
         var M = S || TRY[ti], acc = '', why = '', one = new AbortController(), late = false, stopAll = function(){ one.abort(); };
         if(h){ if(h.win) return Promise.reject({lost: 1}); h.all.push(one); }
+        var rn = [M.m, Date.now()]; run.push(rn);
         my.signal.addEventListener('abort', stopAll, {once: true});
         var tm = setTimeout(function(){ late = true; one.abort(); }, ti === TRY.length - 1 ? 60000 : FIRST);   // לא התחיל לענות - עוברים למודל הבא
-        var fin = function(){ clearTimeout(tm); my.signal.removeEventListener('abort', stopAll); };
+        var fin = function(){ run.splice(run.indexOf(rn), 1); clearTimeout(tm); my.signal.removeEventListener('abort', stopAll); };
         return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + M.m + ':streamGenerateContent?alt=sse', {method: 'POST', signal: one.signal,
           headers: {'content-type': 'application/json', 'x-goog-api-key': key},
           body: JSON.stringify({systemInstruction: {parts: [{text: SYS(C)}]}, contents: msgs(), generationConfig: M.g})})
@@ -2389,6 +2410,7 @@
           }
           return r.text().then(function(m){
             if(r.status === 400 && /API_KEY|api key/i.test(m)) throw {m: 'המפתח של Google לא תקין. אפשר לעדכן אותו ב"✨ חיפוש חכם".'};
+            if(!nof && UP.size && /^40[034]$/.test(r.status)){ nof = true; throw {inl: 1}; }
             if(r.status === 429) limited = true;
             throw {next: 1, same: r.status === 400, st: r.status};
           });
@@ -2396,6 +2418,7 @@
           fin();
           if(my.signal.aborted) throw {name: 'AbortError'};
           if(h && h.win && h.win !== one) throw {lost: 1};
+          if(e && e.inl) return go(h, S);      // Google לא קיבל את הקובץ שעלה - שולחים את הצילום עצמו
           if(e && e.m) throw e;
           if(acc) return check(acc, why);                       // נקטע באמצע - ממשיכים מהמקום שנעצר
           if(!late && !(e && e.next) && navigator.onLine === false) throw {m: 'אין חיבור לאינטרנט. נסי שוב.'};
@@ -2426,7 +2449,9 @@
         if(has(function(x){ return x === 'net'; })) return 'לא הצלחתי להתחבר ל-Google. נסי שוב.';
         return 'Google לא קיבל את הבקשה. שלחי צילום מסך של ההודעה הזאת כדי שאפשר יהיה לתקן.';
       }
-      fast().then(function(t){
+      var IM = []; H.forEach(function(m){ m.parts.forEach(function(p){ if(sizeOf(p)) IM.push(p); }); });
+      var u0 = Date.now(); if(IM.length) upT = -1;
+      (IM.length ? Promise.all(IM.map(function(p){ return upl(p, key).then(function(q){ if(q !== p) UP.set(p, q); }); })) : Promise.resolve()).then(function(){ upT = IM.length ? Math.max(1, Date.now() - u0) : 0; if(my.signal.aborted) throw {name: 'AbortError'}; return fast(); }).then(function(t){
         var A = {role: 'model', parts: [{text: t}]}; if(cut) A.cut = 1;
         H.push(A); keep(C); wait.classList.remove('xa-wait'); answer(wait, A, C); loadTex().then(function(){ if(!refs.length) answer(wait, A, C); if(rec === C) tip(); });
       }, function(e){
@@ -2572,7 +2597,7 @@
     file.addEventListener('change', function(){
       var fs = [].slice.call(file.files || []), over = pics.length + fs.length > MAXP, C0 = rec; file.value = ''; fs = fs.slice(0, MAXP - pics.length); if(!fs.length) return over ? note('אפשר לצרף עד ' + MAXP + ' תמונות.') : 0;
       var n0 = chat.querySelector('.xa-note'); if(n0) n0.remove(); reading++; sub.disabled = true;
-      Promise.all(fs.map(function(f){ return photo(f).then(function(p){ return {part: p}; }, function(){ return null; }); })).then(function(ps){
+      Promise.all(fs.map(function(f){ return photo(f).then(function(p){ var k = ''; try { k = localStorage.getItem('mathGeminiKey_v1') || ''; } catch(e){} if(k) upl(p, k); return {part: p}; }, function(){ return null; }); })).then(function(ps){
         reading--; if(!busy) sub.disabled = false; if(rec !== C0) return;
         var ok = ps.filter(Boolean); pics = pics.concat(ok); paintPics();
         if(ok.length < ps.length) note('תמונה אחת או יותר לא נפתחה. אפשר לנסות צילום מסך שלה.'); else if(over) note('אפשר לצרף עד ' + MAXP + ' תמונות.'); });
