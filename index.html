@@ -417,6 +417,10 @@ function amBackMin(t, back, mc){ return !t || t.kind === 'old' ? 0 : (back || []
 function amBackTxt(n, only){ return n === 1 ? (only ? 'שאלה אחת שחזרה ממבחן קודם' : 'ועוד שאלה אחת שחזרה') : (only ? '' : 'ועוד ') + n + ' שאלות שחזרו' + (only ? ' ממבחנים קודמים' : ''); }
 // המפתח של הסימון "לא בוצע, להעביר": C-move-<סעיף>, ובמבחן / שיעורי בית mv:<מזהה>
 function amMoveKey(id){ return /-sec-/.test(id) ? id.replace('-sec-', '-move-') : 'mv:' + id; }
+// שאלת רשות היא "כבר תרגלת" רק אם סומנה שאלה דומה לה. refs = "a,b|c": בכל קבוצה צריך שאלה אחת שסומנה, או שהסעיף שלה סומן
+function amDup(refs, k, done){ return !!refs && refs.split('|').every(function(g){ return g.split(',').some(function(x){ return done[k + '-q-' + x] || done[k + '-sec-' + x.replace(/(-q\d+)?-sample$/, '')]; }); }); }
+// הזמן של סעיף: 10 דקות להסבר + per לכל שאלה (n), בלי שאלות רשות שכבר תורגלו
+function amSecMin(per, n, refs, k, done){ n -= refs.filter(function(r){ return amDup(r, k, done); }).length; return n ? 10 + per * n : 0; }
 // הזמן של סעיף שחלק משאלות החובה בו כבר נפתרו
 function amPlanMin(s, done){
   var q = s.q || [], n = q.filter(function(x){ return done[x]; }).length;
@@ -486,7 +490,7 @@ function amTestAfter(need, ids, done, nv){
     // אותו חישוב כמו בלוח: כל הימים מסתיימים בערך באותה שעה
     var Ls = {}, ts = [];
     ['C', 'A'].forEach(function(k){ days.forEach(function(d){ d[k].tasks.forEach(function(t){
-      if(t.secs){ (Ls[k] = Ls[k] || []).push({date: d.date, secs: t.secs}); return; }
+      if(t.secs){ t.secs.forEach(function(x){ if(x.per) x.min = amSecMin(x.per, x.nq, x.refs, k, done); }); (Ls[k] = Ls[k] || []).push({date: d.date, secs: t.secs}); return; }
       if(t.m) ts.push({id: t.id, m: t.m, test: t.test, need: t.need, r: t.test && res[t.id]}); }); }); });
     both = amPlanAll(Ls, ts, done, dates, today, cut, load('studyPlan_v2:days', {}));
     ['C', 'A'].forEach(function(k){

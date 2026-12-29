@@ -154,6 +154,10 @@ function amBackMin(t, back, mc){ return !t || t.kind === 'old' ? 0 : (back || []
 function amBackTxt(n, only){ return n === 1 ? (only ? 'שאלה אחת שחזרה ממבחן קודם' : 'ועוד שאלה אחת שחזרה') : (only ? '' : 'ועוד ') + n + ' שאלות שחזרו' + (only ? ' ממבחנים קודמים' : ''); }
 // המפתח של הסימון "לא בוצע, להעביר": C-move-<סעיף>, ובמבחן / שיעורי בית mv:<מזהה>
 function amMoveKey(id){ return /-sec-/.test(id) ? id.replace('-sec-', '-move-') : 'mv:' + id; }
+// שאלת רשות היא "כבר תרגלת" רק אם סומנה שאלה דומה לה. refs = "a,b|c": בכל קבוצה צריך שאלה אחת שסומנה, או שהסעיף שלה סומן
+function amDup(refs, k, done){ return !!refs && refs.split('|').every(function(g){ return g.split(',').some(function(x){ return done[k + '-q-' + x] || done[k + '-sec-' + x.replace(/(-q\d+)?-sample$/, '')]; }); }); }
+// הזמן של סעיף: 10 דקות להסבר + per לכל שאלה (n), בלי שאלות רשות שכבר תורגלו
+function amSecMin(per, n, refs, k, done){ n -= refs.filter(function(r){ return amDup(r, k, done); }).length; return n ? 10 + per * n : 0; }
 // הזמן של סעיף שחלק משאלות החובה בו כבר נפתרו
 function amPlanMin(s, done){
   var q = s.q || [], n = q.filter(function(x){ return done[x]; }).length;

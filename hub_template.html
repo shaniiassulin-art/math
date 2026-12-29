@@ -256,7 +256,7 @@
     // אותו חישוב כמו בלוח: כל הימים מסתיימים בערך באותה שעה
     var Ls = {}, ts = [];
     ['C', 'A'].forEach(function(k){ days.forEach(function(d){ d[k].tasks.forEach(function(t){
-      if(t.secs){ (Ls[k] = Ls[k] || []).push({date: d.date, secs: t.secs}); return; }
+      if(t.secs){ t.secs.forEach(function(x){ if(x.per) x.min = amSecMin(x.per, x.nq, x.refs, k, done); }); (Ls[k] = Ls[k] || []).push({date: d.date, secs: t.secs}); return; }
       if(t.m) ts.push({id: t.id, m: t.m, test: t.test, need: t.need, r: t.test && res[t.id]}); }); }); });
     both = amPlanAll(Ls, ts, done, dates, today, cut, load('studyPlan_v2:days', {}));
     ['C', 'A'].forEach(function(k){

@@ -100,5 +100,10 @@ OPTIONAL = {
 }
 
 
+# לאילו שאלות כל שאלת רשות דומה. ברירת מחדל: השאלה הראשונה בסעיף. סעיף = השאלה הראשונה שבו; רשימה = אחת מהשאלות האלה
+REFS = {'C': {'ex1-s5-q2-sample': ['ex1-s5', 'ex1-s3'], 'ex1-s6-q2-sample': ['ex1-s6', 'ex1-s4', 'ex1-s5'], 'ex1-s7-q2-sample': ['ex1-s8']},
+        'A': {'ex1-s10-q2-sample': [['ex1-s8-q2-sample']], 'ex2-s8-sample': ['ex2-s1', 'ex1-s8']}}
+
+
 def reason(k, qid):
     return OPTIONAL.get(k, {}).get(qid)
