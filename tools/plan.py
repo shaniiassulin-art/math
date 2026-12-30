@@ -989,7 +989,7 @@ def build(site, data):
         else:
             what = ('שאלה אחת ממבחנים קודמים' if n_ex == 1 else f'{n_ex} שאלות ממבחנים קודמים') + (
                 (' (אמריקאית)' if n_ex == 1 else f' ({n_mc} אמריקאיות)') if n_mc else '') + ' על מה שכבר למדת'
-        btn = (f'<button type="button" class="pl-test-btn" data-test="{key}">להתחלת המבחן</button>'
+        btn = (f'<button type="button" class="pl-test-btn" data-test="{key}">לפתוח את המבחן ולהגיש</button>'
                f'<button type="button" class="pl-file" data-sol="{key}">📖 הפתרונות המלאים</button>' if k == here else
                f'<a class="pl-test-btn" href="{base(k)}?test={key}#plan-{key[:10]}">למבחן {SUBJ[k]["other"]} ↗</a>'
                f'<a class="pl-file" href="{base(k)}?sol={key}#plan-{key[:10]}">📖 הפתרונות המלאים ↗</a>')
@@ -1262,7 +1262,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261230D"
+THEME_V = "20261230E"
 
 
 def theme(page):

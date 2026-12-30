@@ -406,6 +406,21 @@
   .plt-sec{ min-height:44px; padding:0 16px; border-radius:100px; border:1.5px solid var(--pl); background:#fff; color:var(--pl); font-family:inherit; font-weight:800; cursor:pointer; }
   @media (max-width:560px){ .plt{ padding:0; } .plt-box{ border-radius:0; min-height:100%; } }
 
+  /* המבחן: כל שאלה ברווח נקי, מספר בצד, טקסט באמצע, והתשובות עצמן הן הכפתורים */
+  body.am .plt-body{ padding:8px 28px 28px; }
+  .plt-intro{ padding:14px 0 18px; text-align:center; color:#56616F; } .plt-intro p{ margin:0; } .plt-intro summary, .plt-lk summary{ display:inline-block; padding:8px 4px; list-style:none; font-size:.9rem; color:#2B4C78; text-decoration:underline; text-underline-offset:3px; cursor:pointer; } .plt-intro summary::-webkit-details-marker, .plt-lk summary::-webkit-details-marker{ display:none; }
+  .plt-intro ol{ width:fit-content; max-width:100%; margin:4px auto 0; padding:0 22px 0 0; text-align:right; line-height:1.8; }
+  body.am .plt-q.plt-ask{ margin:0; padding:28px 0; border:0 !important; border-top:1px solid #E3E8EE !important; border-radius:0 !important; background:none !important; text-align:center; }
+  .plt-ask .plt-qh{ position:relative; justify-content:center; align-items:center; min-height:30px; margin:0 0 14px; padding:0 38px; } .plt-ask .plt-qn{ position:absolute; right:0; top:0; } .plt-src{ font-size:.86rem; font-weight:500; color:#6B7A8C; }
+  body.am .plt-ask .plt-ex, body.am .plt-ask .plt-ex :is(.sample-q,.tline,.rv-opt){ text-align:center !important; font-weight:500 !important; } .plt-ask .plt-ex{ font-size:1.08rem; line-height:1.9; }
+  .plt-ask .has-sl{ position:relative; padding-inline:34px; } .plt-ask .am-sl{ position:absolute; right:0; font-weight:600; color:#5B6B7C; }
+  .plt-ask math{ math-style:normal; } .plt-up{ text-align:center; margin-top:8px !important; } .plt-up .plt-thumbs{ justify-content:center; }
+  .plt-mc.plt-opts{ display:grid; gap:8px; margin:18px 0 0; }
+  body.am .plt-mc.plt-opts label{ position:relative; display:flex; align-items:center; justify-content:center; min-height:52px; padding:8px 52px; box-sizing:border-box; border:1px solid #DCE3EA; border-radius:10px; background:#fff; color:#1F2A3A; font-weight:500; line-height:1.7; transition:background .15s, border-color .15s; } .plt-opts label > b{ position:absolute; right:16px; font-weight:600; color:#6B7A8C; }
+  body.am .plt-mc.plt-opts label:hover{ background:#F6F9FC; } body.am .plt-mc.plt-opts label:has(input:checked){ border-color:#1E3A5F; background:#E8F0F8; color:#1F2A3A; } .plt-opts label:has(input:checked) > b{ color:#1E3A5F; font-weight:800; }
+  .plt-ask .plt-mc:not(.plt-opts){ justify-content:center; } .plt-lk{ margin-top:12px; } .plt-lk .plt-guide{ margin:4px 0; }
+  @media (max-width:560px){ body.am .plt-body{ padding:4px 16px 24px; } body.am .plt-mc.plt-opts label{ padding:8px 40px; } .plt-opts label > b{ right:12px; } }
+
   /* ===== דף הנוסחאות ===== */
   .fs-row{ display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 10px; }
   .fs-chip{ display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:4px 12px; border-radius:100px; border:1.5px solid #C9B27A; background:#FBF3DF;
@@ -1214,7 +1229,7 @@
         var r = res[li.dataset.test], box = li.querySelector('.pl-res'), btn = li.querySelector('button.pl-test-btn');
         var sf = !r && RX[li.dataset.test], pt = !r && partScore(li.dataset.test), some = anyTestItems(li.dataset.test).some(function(id){ return done[amTq(li.dataset.test, id)]; });
         box.textContent = r ? '✅ נבדק · ציון ' + r.score + ' · ' + fmtDate(r.at) : (sf ? '✅ כל השאלות סומנו' : '') + (pt ? (sf ? ' · ' : '') + 'נבדקו ' + pt.n + ' שאלות · ציון ' + pt.s + ' עליהן' : '');
-        if(btn) btn.textContent = r ? 'משוב / הגשה מחדש' : sf ? 'הגשה לבדיקה' : some ? 'להמשך המבחן' : 'להתחלת המבחן';
+        if(btn) btn.textContent = r ? 'משוב / הגשה מחדש' : sf ? 'הגשה לבדיקה' : some ? 'להמשך פתרון המבחן' : 'לפתוח את המבחן ולהגיש';
       }
     });
     [].forEach.call(sec.querySelectorAll('li.pl-gsec'), function(g){ g._paint(); });
@@ -1387,18 +1402,16 @@
     }
     if(!items.length){ mBody.innerHTML = '<div class="plt-score"><p>אין כרגע שאלות במבחן הזה.</p></div>'; return; }
     var hasOpen = items.some(function(id){ var it = DATA.items[id]; return !(it.k === 'ex' && it.mc); });
-    var note = document.createElement('p'); note.className = 'plt-note';
-    note.textContent = (t.kind === 'exam' ? 'מבחן מלא, בתנאי מבחן: בלי המדריך ובלי פתרונות. ' : 'פותרים לבד, בלי לפתוח את המדריך או את הפתרונות. ')
-      + 'מותר רק דף הנוסחאות, כמו במבחן - הכפתור "📄 דף הנוסחאות" למעלה. '
-      + (hasOpen ? 'כותבים על דף, ומסמנים ליד כל תשובה את מספר השאלה כאן (1, 2, 3...). בסוף מצלמים את כל הדפים ומעלים למטה. ' : '')
-      + (items.some(function(id){ return DATA.items[id].mc; }) ? 'בשאלות האמריקאיות בוחרים תשובה כאן, או כותבים את האות על הדף שמצלמים. ' : '')
-      + 'הבדיקה היא מול הפתרון הרשמי. אפשר להגיש גם רק חלק מהשאלות: מה שלא ענית עליו נשאר פתוח.';
+    var note = document.createElement('div'); note.className = 'plt-intro';
+    note.innerHTML = '<p>' + items.length + (items.length === 1 ? ' שאלה' : ' שאלות') + ' · פותרים לבד, ומותר רק דף הנוסחאות.</p><details><summary>איך זה עובד?</summary><ol>'
+      + (items.some(function(id){ return DATA.items[id].mc; }) ? '<li>בשאלה אמריקאית לוחצים על התשובה הנכונה.</li>' : '')
+      + (hasOpen ? '<li>שאלה פתוחה פותרים על דף, וכותבים ליד הפתרון את מספר השאלה.</li><li>בסוף מצלמים את הדפים ומעלים למטה.</li>' : '')
+      + '<li>לוחצים "הגשה לבדיקה". התשובות נבדקות מול הפתרון הרשמי, ומקבלים ציון והסבר.</li><li>אפשר להגיש רק חלק מהשאלות. השאר נשארות פתוחות.</li></ol></details>';
     mBody.appendChild(note);
     items.forEach(function(id){
       var i = cur.items.indexOf(id), it = DATA.items[id], q = document.createElement('div'); q.className = 'plt-q';
-      q.innerHTML = '<div class="plt-qh"><span class="plt-qn">' + (i + 1) + '</span><span>' + esc(it.label) + '</span>'
-        + (it.subs ? '<span class="plt-subs">' + esc(subsTxt(it)) + ' בלבד</span>' : '') + (backTxt(cur.key, id) ? '<span class="plt-subs">' + backTxt(cur.key, id) + '</span>' : '') + '</div>'
-        + ((it.guide || []).length ? '<div class="plt-guide">📖 במדריך: ' + it.guide.map(function(g){ return '<a href="' + esc(location.pathname) + '#hl:' + esc(g[1]) + '~' + esc(id) + '" target="_blank" rel="noopener">' + esc(g[0] + ' ' + g[2]) + ' ↗</a>'; }).join(' · ') + '</div>' : '') + (it.ef ? '<div class="plt-guide">' + examLink(it) + '</div>' : '');
+      q.classList.add('plt-ask'); q.innerHTML = '<div class="plt-qh"><span class="plt-qn">' + (i + 1) + '</span><span class="plt-src">' + esc(it.label.replace(/ \(אמריקאית\)/, '')) + (it.subs ? ' · ' + esc(subsTxt(it)) + ' בלבד' : '') + (backTxt(cur.key, id) ? ' · ' + backTxt(cur.key, id) : '') + '</span></div>';
+      var lk = ((it.guide || []).length ? '<div class="plt-guide">📖 במדריך: ' + it.guide.map(function(g){ return '<a href="' + esc(location.pathname) + '#hl:' + esc(g[1]) + '~' + esc(id) + '" target="_blank" rel="noopener">' + esc(g[0] + ' ' + g[2]) + ' ↗</a>'; }).join(' · ') + '</div>' : '') + (it.ef ? '<div class="plt-guide">' + examLink(it) + '</div>' : '');
       if(it.k === 'hw'){
         if(it.crop){ var bx = document.createElement('div'); bx.className = 'plt-img'; q.appendChild(bx); drawCrop(it, bx); }
         var a = document.createElement('a'); a.className = 'plt-open'; a.target = '_blank'; a.rel = 'noopener';
@@ -1410,13 +1423,20 @@
         if(src){ var p = src.querySelector('.sample-q'); if(p) ex.appendChild(p.cloneNode(true)); var o = src.querySelector('.rv-opts'); if(o) ex.appendChild(o.cloneNode(true)); }
         else ex.textContent = it.text;
         q.appendChild(ex);
+        if(window.amLetters) amLetters(ex);
         if(it.mc){
-          var mc = document.createElement('div'); mc.className = 'plt-mc'; mc.setAttribute('role', 'radiogroup'); mc.setAttribute('aria-label', 'התשובה לשאלה ' + (i + 1));
-          'אבגדהוזח'.slice(0, it.nopts || 5).split('').forEach(function(l){
-            var lb = document.createElement('label'); lb.innerHTML = '<input type="radio" name="mc-' + esc(id) + '" value="' + l + '">' + l; mc.appendChild(lb); });
+          // התשובות עצמן הן הכפתורים: לוחצים על השורה, ולחיצה נוספת מבטלת. בלי שורת אותיות נפרדת
+          var mc = document.createElement('div'), op = [].slice.call(ex.querySelectorAll('.rv-opt')), L = 'אבגדהוזח'.slice(0, it.nopts || 5).split(''), own = op.length === L.length;
+          mc.className = 'plt-mc' + (own ? ' plt-opts' : ''); mc.setAttribute('role', 'radiogroup'); mc.setAttribute('aria-label', 'התשובה לשאלה ' + (i + 1));
+          L.forEach(function(l, n){ var lb = document.createElement('label'), ox = own && op[n].querySelector('.rv-ox');
+            lb.innerHTML = '<input type="radio" name="mc-' + esc(id) + '" value="' + l + '"><b>' + l + '</b>'; if(ox) lb.appendChild(ox); mc.appendChild(lb); });
+          mc.addEventListener('pointerdown', function(e){ var lb = e.target.closest('label'), r = lb && lb.querySelector('input'); if(r) r._was = r.checked; });
+          mc.addEventListener('click', function(e){ var r = e.target; if(r.localName === 'input' && r._was){ r.checked = false; r._was = false; } });
+          if(own) [].forEach.call(ex.querySelectorAll('.rv-opts'), function(x){ x.remove(); });
           q.appendChild(mc);
         }
       }
+      if(lk) q.insertAdjacentHTML('beforeend', '<details class="plt-lk"><summary>קישורים לשאלה הזאת</summary>' + lk + '</details>');
       mBody.appendChild(q);
     });
     {
@@ -1978,7 +1998,7 @@
       var D = Doc(), nmc = ids.filter(function(id){ return DATA.items[id].mc; }).length;
       D.text([[DATA.name + ' · ' + t.title + ' · ' + day, 40, true],
               [ids.length + ' שאלות' + (nmc ? ' (' + nmc + ' אמריקאיות)' : '') + ' · בתנאי מבחן, עם דף הנוסחאות בלבד', 26, false, '#555'],
-              ['אחרי הפתרון: לצלם את הדפים ולהגיש באתר בכפתור "להתחלת המבחן" - שם הם נבדקים.', 24, false, '#555']], 4);
+              ['אחרי הפתרון: לצלם את הדפים ולהעלות באתר, בלוח הלמידה: בשורה של המבחן לוחצים "לפתוח את המבחן ולהגיש", והתשובות נבדקות.', 24, false, '#555']], 4);
       D.rule();
       imgs.forEach(function(im, i){
         var it = DATA.items[ids[i]], room = (it.ln || 6) * 26; if(i) D.page();
