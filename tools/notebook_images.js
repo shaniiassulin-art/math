@@ -13,13 +13,17 @@ const CSS = `@font-face{font-family:Heb;src:url(${f('gveret-levin-hebrew-400-nor
 #ink .sec{margin-top:0}
 .m,.div{direction:ltr;text-align:left;unicode-bidi:isolate}
 math{font-size:23px;direction:ltr;math-style:normal} mi{font-family:Num;text-transform:none;font-style:normal;font-size:1.03em} mn{font-family:Num;font-size:1.03em}
-mi.up,mtext{font-family:Num;font-size:1em} mo{font-family:Num,"Latin Modern Math"} mo.big{font-family:"Latin Modern Math"}
+mi.up,mtext{font-family:Num;font-size:1em} mo{font-family:Num,"Latin Modern Math"} mover>mo:last-child{font-family:"Latin Modern Math"} mo.big{font-family:"Latin Modern Math"}
 .an{width:fit-content;max-width:100%;padding:4px 14px;margin-inline-start:auto;border:2px solid #3E4147;border-radius:5px 9px 6px 10px} .an p{line-height:1.5!important}
-.nw{white-space:nowrap} .gr{padding:${L}px 0 0;direction:ltr;text-align:center} .gr .dia{margin:0!important;border:0!important;background:none!important;box-shadow:none!important;padding:0!important} .gr img{max-width:340px;height:auto;filter:grayscale(1) contrast(1.1);mix-blend-mode:multiply} .gr svg{max-width:360px;height:auto;filter:grayscale(1)} .gr .dia-src,.gr .dia-cap{display:none}
+.nw{white-space:nowrap} .gr{padding:${L}px 0 0;direction:ltr;text-align:center} .gr .dia{margin:0!important;border:0!important;background:none!important;box-shadow:none!important;padding:0!important} .gr img{max-width:340px;height:auto;filter:grayscale(1) contrast(1.1);mix-blend-mode:multiply} .gr svg{max-width:360px;height:auto;filter:grayscale(1)} .gr .dia-src,.gr .dia-cap,.gr .dia-leg,.gr [class*=leg]{display:none!important}
 .div{width:fit-content;position:relative;padding-inline-start:30px} .dr{display:grid;position:relative;height:${L}px;align-items:baseline;width:fit-content} .dr span{white-space:nowrap} .dg{text-align:center} .dt{text-align:left}
 .dv{display:flex;align-items:stretch} .dv .dr{border-top:2px solid #3E4147;margin-top:-1px;padding-right:8px} .dv .by{height:${L - 4}px;border-left:2px solid #3E4147;border-bottom:2px solid #3E4147;padding:0 8px 0 10px;margin-top:1px}
 .dr.rem{top:4px} .dr .mn{position:absolute;left:-26px;top:2px;font-style:normal} .dr u{grid-row:1;align-self:end;height:2px;background:#3E4147;margin-bottom:-1px;margin-left:-2px}
 `;
+// השאלה בעיפרון על השורות של הקובץ היומי: אותו מרווח שורות (26 נקודות) ואותו קו מקווקו, כדי שההמשך יהיה רציף
+const QW = 680, QL = 26 / 515 * QW, QCSS = `#pg.q{width:${QW}px;padding:0 6px;background:#fff} #pg.q::before{background:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='7.92' height='${QL}'><rect y='${QL * 24 / 26 - .4}' width='3.96' height='.8' fill='#9e9e9e'/></svg>`)}")} #pg.q::after{display:none}
+#pg.q #ink{font-size:24px;line-height:${QL}px;padding-bottom:0} .qm{display:flex;justify-content:space-between;align-items:center;direction:rtl} .qm b{font-weight:400}
+.tx{width:${QW}px;padding:2px 0 4px;background:#fff;direction:rtl;font:600 13px/1.6 Assistant;color:#1F2A47} .tx.nt{font-weight:400;font-size:13.5px;color:#46536A} .tx math{font-size:1.12em} .tx :is(mi,mn,mo,mtext){font-family:"Latin Modern Math";font-size:1em} .tx mi{text-transform:math-auto;font-style:normal}`;
 (async () => {
   cp.execFileSync('python3', [path.join(__dirname, 'notebook.py')], { stdio: 'inherit' });
   const P = JSON.parse(fs.readFileSync(path.join(__dirname, 'notebook', 'pages.json'), 'utf8')), only = process.argv[2] && new RegExp(process.argv[2]);
@@ -59,5 +63,33 @@ mi.up,mtext{font-family:Num;font-size:1em} mo{font-family:Num,"Latin Modern Math
       const el = await p.$('#pg'), bb = await el.boundingBox(), png = path.join('/tmp', 'nb.png'); await el.screenshot({ path: png }); cp.execFileSync('convert', [png, '-quality', '62', file]); q[k] = [Math.round(bb.width * 2), Math.round(bb.height * 2), hash]; made++; }
     fs.writeFileSync(path.join(out, 'index.json'), JSON.stringify({ q })); console.log(site, Object.keys(q).length, 'חדשים', made);
   }
+  // השאלות בעיפרון
+  const ASK = JSON.parse(fs.readFileSync(path.join(__dirname, 'notebook', 'ask.json'), 'utf8'));
+  await p.evaluate(c => { const s = document.createElement('style'); s.textContent = c; document.head.appendChild(s); document.getElementById('pg').className = 'q'; }, QCSS); await p.setViewportSize({ width: QW, height: 900 });
+  for (const site of Object.keys(ASK)) {
+    const out = path.join(ROOT, site, 'nb-img', 'q'); fs.mkdirSync(out, { recursive: true }); let ix = { q: {} }; try { ix = JSON.parse(fs.readFileSync(path.join(out, 'index.json'), 'utf8')); } catch (e) {}
+    const q = {}; let made = 0;
+    for (const k of Object.keys(ASK[site])) { const hash = crypto.createHash('md5').update(CSS + QCSS + JSON.stringify(ASK[site][k])).digest('hex').slice(0, 8);
+      if ((ix.q[k] && ix.q[k][0] === hash) || (only && !only.test('q/' + site + '/' + k))) { if (ix.q[k]) q[k] = ix.q[k]; continue; }
+      const R = [];
+      for (const cand of ASK[site][k]) { let rows = 0, glue = 0;
+        for (const h of cand) { glue = h[0] === '+' ? 1 : 0; rows = await p.evaluate(([h, L]) => { const ink = document.getElementById('ink'); ink.innerHTML = h; const W = ink.getBoundingClientRect().width;
+            ink.querySelectorAll('mo').forEach(o => { const t = o.textContent.trim(); if (/^[∫∑∏(){}[\]|∣∥]$/.test(t) && o.getAttribute('stretchy') !== 'false') o.classList.add('big'); }); ink.querySelectorAll('mi').forEach(o => { if (o.textContent.trim().length > 1) o.classList.add('up'); });
+            ink.querySelectorAll('math').forEach(m => { const w = m.getBoundingClientRect().width, r = m.closest('.qm') ? W - 40 : W; if (w > r) m.style.fontSize = Math.floor(23 * r / w * 9.8) / 10 + 'px'; });
+            const e = ink.firstChild, H = e.getBoundingClientRect().height, n = Math.max(1, Math.ceil((H - 5) / L)), pad = n * L - H; ink.style.height = n * L + 'px'; e.style.marginTop = Math.max(0, pad / 2 - (n > 1 ? 0 : 2)) + 'px'; return n; }, [h.replace(/^\+/, ''), QL]);
+          if (rows <= 4) break; }
+        if (rows > 6) continue;
+        const f = `${k}-${R.length + 1}`, png = '/tmp/nbq.png'; await (await p.$('#pg')).screenshot({ path: png }); cp.execFileSync('convert', [png, '-resize', `${QW * 2}x${Math.round(rows * QL * 2)}!`, '-modulate', '100,0', '-type', 'TrueColor', '-quality', '62', path.join(out, f + '.jpg')]); R.push([QW * 2, Math.round(rows * QL * 2), rows, glue]); }
+      q[k] = [hash, ...R]; made++; }
+    fs.writeFileSync(path.join(out, 'index.json'), JSON.stringify({ q })); console.log(site, 'שאלות', Object.keys(q).length, 'חדשות', made);
+  }
+  // שורות טקסט של הקובץ היומי שיש בהן שבר, חזקה או שורש
+  const TX = JSON.parse(fs.readFileSync(path.join(__dirname, 'notebook', 'txt.json'), 'utf8')), tout = path.join(ROOT, 'fs-img', 'txt'), TI = {}; fs.mkdirSync(tout, { recursive: true });
+  const ff = n => fs.readFileSync(path.join(__dirname, 'fonts', n)).toString('base64');
+  await p.evaluate(c => { const s = document.createElement('style'); s.textContent = c; document.head.appendChild(s); document.body.insertAdjacentHTML('beforeend', '<div id="tx" class="tx"></div>'); }, [[400, 400], [600, 700]].map(([w, f]) => ['hebrew', 'latin'].map(s => `@font-face{font-family:Assistant;font-weight:${w};src:url(data:font/woff2;base64,${ff(`assistant-${s}-${f}-normal.woff2`)});unicode-range:${s === 'hebrew' ? 'U+0590-05FF' : 'U+0000-00FF,U+2000-206F,U+2212'}}`).join('')).join('')); await p.evaluate(() => document.fonts.ready);
+  for (const [key, h] of Object.entries(TX)) { const id = crypto.createHash('md5').update(key + h).digest('hex').slice(0, 10), file = path.join(tout, id + '.jpg');
+    await p.evaluate(async ([h, nt]) => { const e = document.getElementById('tx'); e.className = 'tx' + (nt ? ' nt' : ''); e.innerHTML = h; await document.fonts.ready; }, [h, /^(כאן|שוב)/.test(key)]);
+    const el = await p.$('#tx'), bb = await el.boundingBox(); if (!fs.existsSync(file)) { await el.screenshot({ path: '/tmp/tx.png' }); cp.execFileSync('convert', ['/tmp/tx.png', '-quality', '80', file]); } TI[key] = [id, Math.round(bb.width * 2), Math.round(bb.height * 2)]; }
+  fs.writeFileSync(path.join(tout, 'index.json'), JSON.stringify(TI)); console.log('טקסט', Object.keys(TI).length);
   await b.close();
 })();

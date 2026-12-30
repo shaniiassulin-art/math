@@ -80,6 +80,42 @@ def everything(site, S):
     return out
 
 
+CALC = re.compile(r'^(חשבו|מצאו את הגבול|מצאו את ערך|פשטו|פתחו|גזרו|מצאו את הנגזרות?|רשמו בהצגה|רשמו הצגה|פתרו)')
+
+
+def ask(q):
+    """השאלה בעיפרון בתחילת השורות הריקות של הקובץ היומי, חלק לכל סעיף: [[גרסה מלאה, גרסה קצרה], ...].
+    חישוב: הביטוי וסימן שוויון, וממשיכים משם. שאלה במילים: הנתון והמשימה"""
+    t = re.sub(r'\s+', ' ', re.sub(r'</?[a-z][^>]*>', ' ', q['q'].split('§§OPTS§§')[0])).replace('\\ ', ' ').strip()
+    ms = [m for m in re.finditer(r'(?:^|(?<=\s))([א-י])\. ', t)]; seq = []
+    for m in ms:
+        if not seq or 'אבגדהוזחטי'.find(m[1]) > 'אבגדהוזחטי'.find(seq[-1][1]): seq.append(m)
+    if len(seq) < 2: intro, parts = '', [('', t)]
+    else: intro, parts = t[:seq[0].start()].strip(), [(m[1], t[m.end():(seq[i + 1].start() if i + 1 < len(seq) else len(t))].strip()) for i, m in enumerate(seq)]
+    head = intro or t; calc = bool(CALC.match(head))
+    out = []
+    def one(let, x):
+        x = x.strip().rstrip('.,;'); pre = let + '. ' if let else ''
+        y = re.sub(r'^(חשבו|גזרו|פתרו|פשטו)?:?\s*(את\s+)?(?=\$)', '', x) if calc else x
+        m = re.fullmatch(r'\$([^$]+)\$(.{0,30})', y)
+        if m and (calc or let) and not re.search(r'[א-ת]{3}', m[2]):
+            f = m[1].strip(); eq = re.search(r'=|\\begin\{cases|\\leq?(?![a-z])|\\geq?(?![a-z])', re.sub(r'_\{[^{}]*\}', '', f))
+            return ['@' + pre + '|' + f + ('=' if calc and not eq else '')]
+        fs = re.findall(r'\$[^$]+\$', x)
+        return [pre + x] + ([pre + ' , '.join(fs[:6])] if fs else [])
+    if intro and '$' in intro and not calc: out.append([intro.rstrip(':') , ' , '.join(re.findall(r'\$[^$]+\$', intro)[:6])])
+    for let, x in parts: out.append(one(let, x))
+    if len(out) > 1 and not parts[0][0] == '' and intro and '$' in intro and not calc: out[0] = ['+' + z for z in out[0]]      # הנתון ומיד אחריו סעיף א, בלי מקום לפתרון ביניהם
+    return out
+
+
+def ask_html(x, mathify):
+    """'@א. |נוסחה' - האות מימין והביטוי משמאל, כדי שאפשר יהיה להמשיך לכתוב אחרי ה-="""
+    if x.startswith('@'):
+        a, f = x[1:].split('|', 1); return f'<div class="qm"><b>{a}</b><div class="m">{mathify("$" + chr(92) + "displaystyle " + f + "$")}</div></div>'
+    x = re.sub(r'(?<![\\w$])([א-ת]{1,2}-\$[^$]+\$[.,]?)', r'<span class="nw">\1</span>', re.sub(r'\$([^$]+)\$', r'$\\displaystyle \1$', x)); return f'<p>{mathify(x)}</p>'
+
+
 def longdiv(a, b):
     """חילוק ארוך כמו בפתרונות של הקורס: המנה למעלה, המחלק מימין לקו, וכל חזקה בעמודה שלה"""
     import sympy as sp
@@ -153,12 +189,19 @@ def put(site, page):
 
 if __name__ == '__main__':
     sys.path.insert(0, HERE); import samples as _S
-    P, bad = {}, 0
+    P, Q = {}, {}
     for s in SITE:
         P[s] = {}
         for k, v in everything(s, _S).items():
             _S.SITE[0] = s
             P[s][k] = html(v, _S.mathify)
+    for s in RV:
+        import review
+        keep, _S.detail = _S.detail, lambda a, d: d
+        data = _S.load(s); _S.detail = keep; _S.SITE[0] = s
+        L = [(sid if not i else f'{sid}-q{i + 1}', q) for sid, v in data.items() for i, q in enumerate(v if isinstance(v, list) else [v])] + [('rv-' + q['id'], q) for q in review.data(RV[s]).Q]
+        Q[s] = {k: [[('+' if z.startswith('+') else '') + ask_html(z.lstrip('+'), _S.mathify) for z in c] for c in ask(q)] for k, q in L}
+    json.dump(Q, open(os.path.join(HERE, 'notebook', 'ask.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     json.dump(P, open(os.path.join(HERE, 'notebook', 'pages.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     if '-t' in sys.argv:
         for s in SITE: print('\n'.join('#' + k + '\n' + '\n'.join(v) for k, v in everything(s, _S).items()))

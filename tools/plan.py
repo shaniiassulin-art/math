@@ -599,6 +599,7 @@ def inject_chips(k, page):
 _SUP = dict(zip('0123456789+-−()n′', '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁽⁾ⁿ′'))
 _SUB = dict(zip('0123456789', '₀₁₂₃₄₅₆₇₈₉'))
 _STEPS = {}
+RICH = {}      # שורות לקובץ היומי שיש בהן שבר, חזקה, שורש או אינדקס: {הטקסט: ה-HTML}. tools/notebook_images.js מצייר אותן
 
 
 def _lin(n):
@@ -660,7 +661,13 @@ def write_space(k, st, q, xid='', n=0):
     labels = fs_use.step_ids(SUBJ[k]['site'], xid, n, st)
     title = flat(t) if t else ''
     m = _SPOIL.match(title)
+    if t and not m and t.find(['mfrac', 'msup', 'msub', 'msubsup', 'msqrt', 'mroot', 'mtable', 'munderover', 'munder']): RICH[f'{n + 1}. {title}'] = f'{n + 1}. ' + (t.select_one('.tline') or t).decode_contents()
     if m: title = f'סעיף {m.group(1)}: בודקים ומנמקים' if m.group(1) else 'בודקים ומנמקים'
+    for _, _, w_ in fs_use.uses(SUBJ[k]['site'], xid, n) or []:
+        if not w_: continue
+        s_ = BeautifulSoup(fs_use.F_inl(w_), 'html.parser')
+        if s_.find(['mfrac', 'msup', 'msub', 'msubsup', 'msqrt', 'mroot', 'mtable', 'munderover', 'munder']):
+            for a_ in ('', 'שוב אותה נוסחה. '): RICH[f'{a_}כאן: {flat(s_)}'] = f'{a_}כאן: {s_}'
     return [title, min(5 if det else 9, int(-(-w // 1)) or int(det)), labels, int(bool(body.select_one('svg')) and bool(re.search('שרטט|סקיצ|ציירו', q))),
             {j: flat(BeautifulSoup(fs_use.F_inl(w), 'html.parser')) for j, _, w in fs_use.uses(SUBJ[k]['site'], xid, n) or [] if w}]
 
@@ -1300,6 +1307,12 @@ def main():
         print(f'{site}: study plan {len(DAYS)} days, {sum(1 for t in data[2].values() if t["subj"] == [k for k in SUBJ if SUBJ[k]["site"] == site][0])} tests')
         if site == SITES[0]:
             write_hub_data(build(site, data), data)
+    write_rich()
+
+
+def write_rich():
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'notebook', 'txt.json')
+    json.dump(RICH, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=0, sort_keys=True)
 
 
 def write_hub_data(section, pdata):
