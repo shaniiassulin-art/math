@@ -746,20 +746,20 @@ body.am .am-top .am-sep::before{ content:""; position:absolute; inset-inline:6px
 @media (max-width:880px){ body.am .am-top :is(.am-gem .am-drop-menu,.am-tools-menu){ position:fixed; top:calc(var(--top-h) + 6px); inset-inline:auto 12px; width:min(280px,calc(100vw - 24px)); } }
 body.am .xa-quote{ padding:12px 16px!important; border:0!important; border-radius:10px!important; background:#F1F4F8!important; color:var(--ink)!important; font-size:1rem!important; line-height:1.8; white-space:normal; overflow:visible!important; }
 
-/* ---------- תרגילים: כל הטקסט באמצע, ורק מספר השלב ואות הסעיף בצד ---------- */
-body.am .content .sample.sample :is(.box-title,.sample-src,.sample-from,.sample-sib,.sx,.sx-r,.qg,.qg-h,.qg-r,.sample-q,.sample-q .tline,.sol-body,.sol-title,.sol-line,.sol-bul,.sol-sub,.ls-sub,.ls-h,.ls-ans,.ls-alt,.ls-d p,.tline,.sol-ans,.sol-ans-lbl,.sol-gh,.dia-cap,.dia-src,.dia-legend,.fs-use,.fs-use-w,.fs-use-f,.rv-ox,.nb figcaption,.sample-nosol,.kv-k,.kv-v,.fl-n){ text-align:center!important; }
-body.am .content .sample.sample :is(.sample-top,.xm-badges,.sample-sib,.qg-r .tline,.dia-legend){ justify-content:center!important; }
-body.am .content .sample.sample :is(.sample-src,.box-title){ align-items:center; justify-content:center; }
-body.am .content .sample.sample{ text-align:center!important; }
-body.am .content .sample.sample .sx-like{ width:fit-content; margin-inline:auto; }
-body.am .content .sample.sample > .sample-hint{ display:block; text-align:center; margin-inline:auto; }
+/* ---------- תרגילים: בפתרון כל הטקסט באמצע, ורק מספר השלב ואות הסעיף בצד. החלק שלפני הפתרון צמוד לימין ---------- */
+body.am .content .sample.sample .sample-sol :is(.sol-body,.sol-title,.sol-line,.sol-bul,.sol-sub,.ls-sub,.ls-h,.ls-ans,.ls-alt,.ls-d p,.tline,.sol-ans,.sol-ans-lbl,.sol-gh,.dia-cap,.dia-src,.dia-legend,.fs-use,.fs-use-w,.fs-use-f,.nb figcaption,.kv-k,.kv-v,.fl-n){ text-align:center!important; }
 body.am .content .sample.sample :is(.ls-sub,.has-sl){ position:relative; padding-inline:34px; }
 body.am .content .sample.sample .ls-sub > .ls-sn{ position:absolute; right:0; top:0; margin:0; }
 body.am .content .sample.sample .am-sl{ position:absolute; right:0; font-weight:600; color:#5B6B7C; }
-body.am .content .sample.sample .rv-opt .rv-ox{ flex:1 1 auto; }
 body.am .content .sample.sample .fs-tag{ margin-inline:auto; text-align:center; }
 body.am .content .sample.sample .sol-bul{ padding-inline-start:0; } body.am .content .sample.sample .sol-bul::before{ content:none; }
 body.am .content .sample.sample .kv.kv{ grid-template-columns:fit-content(45%) fit-content(100%); justify-content:center; }
 body.am .content .sample.sample .kv.kv.kv-stack{ grid-template-columns:minmax(0,1fr); } body.am .content .sample.sample .kv.kv.kv-stack > :is(.kv-k,.kv-v){ justify-self:center; }
 /* שורה שסומנה בלחיצה כפולה: אותו צהוב על כל רקע, גם על התשובה הירוקה */
 body.am .mk-row.mk-row.mk-row.mk-row.mk-row{ background:#FFF4CF!important; box-shadow:0 0 0 4px #FFF4CF!important; border-radius:4px; }
+body.am .content .sample.sample .sample-sol .dia-legend{ justify-content:center!important; }
+/* השאלה עצמה בולטת מתוך הפרטים שסביבה */
+body.am .content .sample.sample > .sample-q{ margin:24px 0!important; padding:18px 20px!important; border:1px solid #C9D6E4!important; border-radius:12px; background:#fff!important; color:#1A2B40; font-size:1.14rem!important; line-height:1.9; }
+/* הכותרת של דף המחברת: אותו רווח מעליה ומתחתיה */
+body.am .content .sample.sample .nb.nb{ margin:0!important; padding:0!important; } body.am .content .sample.sample .nb.nb > figcaption{ margin:0!important; padding:23px 0 21.5px!important; line-height:1.4; }
+body.am .content .sample.sample > .sample-q + .sample-btn, body.am .content .sample.sample > .sample-q ~ .xa-chk{ margin-top:0!important; } body.am .content .sample.sample > .rv-opts{ margin-bottom:24px!important; }

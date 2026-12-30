@@ -423,7 +423,7 @@ try { amBars(document); } catch(e){}
   var WORD = /[\u0590-\u05FFa-zA-Z0-9]/;
   function mids(root){ [].forEach.call(root.querySelectorAll('.ls-d > p, .ls-p > p, .sol-line, .summary-sheet > p, .callout-check > p'), function(e){ if(e.querySelector('math') && !WORD.test(words(e))) e.classList.add('am-mid'); }); }
   // אות הסעיף בתרגיל (א. ב. ג.) בצד, והטקסט שלה באמצע
-  function letters(root){ [].forEach.call(root.querySelectorAll('.sample-q .tline, .plt-ex .sample-q, .sol-ans .tline, .sample-sol .sol-line, .sample .ls-d > p'), function(b){
+  function letters(root){ [].forEach.call(root.querySelectorAll('.plt-ex .sample-q, .plt-ex .tline, .sol-ans .tline, .sample-sol .sol-line, .sample .ls-d > p'), function(b){
     [].slice.call(b.childNodes).forEach(function(n){ var pv = n.previousSibling; if(n.nodeType !== 3 || (pv && pv.nodeName !== 'BR' && !(pv.nodeType === 3 && !pv.nodeValue.trim() && !pv.previousSibling))) return;
       var m = /^\s*(\((?:[א-י]|[ivx]{1,4}|\d)\)|[א-י]\.)(?=\s|$)/.exec(n.nodeValue); if(!m) return;
       var x = document.createElement('span'); x.className = 'am-sl'; x.textContent = m[1]; n.nodeValue = n.nodeValue.slice(m[0].length); b.insertBefore(x, n); b.classList.add('has-sl'); }); }); }
