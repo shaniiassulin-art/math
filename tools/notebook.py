@@ -107,7 +107,7 @@ def ask(q):
             f = m[1].strip(); eq = re.search(r'=|\\begin\{cases|\\leq?(?![a-z])|\\geq?(?![a-z])', re.sub(r'_\{[^{}]*\}', '', f))
             return ['@' + pre + '|' + f + ('=' if calc and not eq else '')]
         fs = re.findall(r'\$[^$]+\$', x)
-        return [pre + x] + ([pre + ' , '.join(fs[:6])] if fs else [])
+        return [pre + x] + ([pre + ' , '.join(fs)] if fs else [])
     if intro and '$' in intro and not calc: out.append([intro.rstrip(':') , ' , '.join(re.findall(r'\$[^$]+\$', intro)[:6])])
     for let, x in parts: out.append(one(let, x))
     if len(out) > 1 and not parts[0][0] == '' and intro and '$' in intro and not calc: out[0] = ['+' + z for z in out[0]]      # הנתון ומיד אחריו סעיף א, בלי מקום לפתרון ביניהם

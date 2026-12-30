@@ -1519,7 +1519,21 @@
       say(st, errTxt(c), c !== 'cancelled'); if(e && e.d) st.insertAdjacentHTML('beforeend', '<small class="plt-det" dir="ltr">' + esc(e.d) + '</small>');
     });
   }
+  // ההגשה נשמרת גם ב"שיחות קודמות": הדפים שהועלו, השאלות והמשוב. אפשר להמשיך משם לשאול
+  function logTest(out, summary, ph){
+    var ids = cur.items.filter(function(id){ return out[id] && out[id].v !== 'missing'; }), t = cur.test, sec = 'plan-' + cur.key.slice(0, 10);
+    if(!window.amKeepChat || !ids.length || !(ph.length || ids.some(function(id){ return out[id].d; }))) return;
+    var no = function(id){ return 'שאלה ' + (cur.items.indexOf(id) + 1) + ': ' + DATA.items[id].label.replace(/ \(אמריקאית\)/, ''); }, nm = t.title + ' · ' + dayTxt(cur.key.slice(0, 10)), items = cur.items.slice();
+    var ctx = 'הקורס: ' + DATA.name + '\nהסטודנטית הגישה לבדיקה תשובות ל"' + t.title + '". אלה השאלות והפתרונות הרשמיים:\n\n' + ids.map(function(id){ var it = DATA.items[id];
+      return no(id) + '\n' + (it.k === 'ex' ? it.text + '\nהפתרון הרשמי:\n' + it.sol : 'שאלה ' + it.n + ' מתוך הקובץ "' + it.fl + '"' + (it.subs ? ', סעיפים ' + it.subs : '')); }).join('\n\n').slice(0, 60000) + (ph.length ? '\n\nצילומי הדפים שלה מצורפים.' : '');
+    var fb = (summary ? summary + '\n\n' : '') + ids.map(function(id){ var x = out[id]; return '## ' + no(id) + '\n' + VN[x.v] + ', ציון ' + x.s + '\n\n' + x.fb; }).join('\n\n');
+    Promise.all(ph.map(function(f){ return photo(f).catch(function(){ return null; }); })).then(function(ims){
+      window.amKeepChat({course: DATA.name || '', check: 1, sec: sec, title: nm, text: ids.map(no).join(' | '), html: '',
+        h: [{role: 'user', q: 'הגשתי לבדיקה: ' + nm + ' (' + (ids.length === 1 ? 'שאלה אחת' : ids.length + ' שאלות') + ')', parts: [{text: ctx}].concat(ims.filter(Boolean))}, {role: 'model', parts: [{text: fb}]}]});
+    });
+  }
   function finish(out, summary){
+    var sent = {}, ph = cur.photos.slice(); Object.keys(out).forEach(function(id){ sent[id] = out[id]; });
     // מה שלא נענה: בהגשה מחדש נשאר הציון הקודם. בהגשה רגילה השאלה נשארת פתוחה, והמבחן לא נסגר
     var was = res[cur.key], pk = 'p:' + cur.key, p = (res[pk] || {}).items || {}, miss = [];
     if(was) Object.keys(was.items || {}).forEach(function(id){ if(!out[id] || out[id].v === 'missing') out[id] = was.items[id]; });
@@ -1530,10 +1544,12 @@
       cur.items.forEach(function(id){ if(!out[id] && p[id]) out[id] = p[id]; }); saveDone();
       if(cur.items.some(function(id){ return !done[amTq(cur.key, id)]; }) || miss.length){
         res[pk] = {at: Date.now(), items: out, summary: summary}; if(!store(RES, res)) alert('לא הצלחתי לשמור בדפדפן. כדאי לצלם את המשוב.');
+        logTest(sent, summary, ph);
         cur.photos = []; cur.all = false; cur.only = null; rebuild(); showResult(); modal.scrollTop = 0; return;
       }
     }
     var ids = Object.keys(out), tot = ids.reduce(function(a, id){ return a + out[id].s; }, 0);
+    logTest(sent, summary, ph);
     save({score: ids.length ? Math.round(tot / ids.length) : 0, items: out, summary: summary, order: cur.items});
     showResult();
   }
@@ -1790,8 +1806,12 @@
 
   // ---------- קובץ PDF להדפסה: שאלות הלמידה של היום / המבחן, עם שורות לפתרון ----------
   var IDX = {};
-  function idx(url){ return IDX[url] || (IDX[url] = fetch(url, {cache: 'no-cache'}).then(function(r){ if(!r.ok) throw new Error(url); return r.json(); })); }
-  function jpg(url, sz){ return fetch(url).then(function(r){ if(!r.ok) throw new Error(url); return r.arrayBuffer(); }).then(function(b){ return {bytes: new Uint8Array(b), w: sz[0], h: sz[1]}; }); }
+  // כל הורדה לקובץ: עד 8 במקביל, ושלושה ניסיונות. נכשלה גם אז - יש הודעה, ולא קובץ שחסר בו משהו
+  var FQ = [], FN = 0;
+  function pull(url, o){ return new Promise(function(ok, no){ FQ.push([url, o, ok, no]); pump(); }); }
+  function pump(){ while(FN < 8 && FQ.length) (function(a){ FN++; var n = 0; (function go(){ fetch(a[0], a[1]).then(function(r){ if(!r.ok) throw new Error(a[0]); return a[1] ? r.json() : r.arrayBuffer(); }).then(function(v){ FN--; a[2](v); pump(); }, function(e){ if(++n < 3) return setTimeout(go, 500 * n); FN--; a[3](e); pump(); }); })(); })(FQ.shift()); }
+  function idx(url){ return IDX[url] || (IDX[url] = pull(url, {cache: 'no-cache'}).catch(function(e){ delete IDX[url]; throw e; })); }
+  function jpg(url, sz){ return pull(url).then(function(b){ return {bytes: new Uint8Array(b), w: sz[0], h: sz[1]}; }); }
   function dayTxt(iso){ var d = new Date(iso + 'T12:00'); return 'יום ' + ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'][d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth() + 1); }
   function Doc(){
     var P = window.MathPdf, X = 40, CW = 515, TOP = 40, BOT = 802, k = CW / 1360;
@@ -1874,7 +1894,7 @@
   function loadRich(keys){ return idx(BASE.C + '../fs-img/txt/index.json').then(function(inf){ return Promise.all(keys.filter(function(k){ return inf[k] && !TXM[k]; }).map(function(k){ var z = inf[k]; return jpg(BASE.C + '../fs-img/txt/' + z[0] + '.jpg', [z[1], z[2]]).then(function(m){ TXM[k] = m; }); })); }).catch(function(){}); }
   // השאלה בעיפרון, חלק לכל סעיף (tools/notebook.py ask)
   function nbKey(id){ return /^ex\d/.test(id) ? id.replace(/-sample$/, '') : 'rv-' + id; }
-  function loadAsk(k, id){ var u = BASE[k] + 'nb-img/q/'; return idx(u + 'index.json').then(function(inf){ var z = inf.q[nbKey(id)]; if(!z) return []; return Promise.all(z.slice(1).map(function(s, i){ return jpg(u + nbKey(id) + '-' + (i + 1) + '.jpg?' + z[0], s).then(function(m){ m.rows = s[2]; m.glue = s[3]; return m; }); })); }).catch(function(){ return []; }); }
+  function loadAsk(k, id){ var u = BASE[k] + 'nb-img/q/'; return idx(u + 'index.json').then(function(inf){ var z = inf.q[nbKey(id)]; if(!z) return []; return Promise.all(z.slice(1).map(function(s, i){ return jpg(u + nbKey(id) + '-' + (i + 1) + '.jpg?' + z[0], s).then(function(m){ m.rows = s[2]; m.glue = s[3]; return m; }); })); }); }
   function drawQ(D, s, base, id, im, title, FM, same, ask){
     var src = (s[10] || {})[id], LN = 26;
     var sol = ((s[6] || {})[String(qNo(id))] || []).filter(function(x){ return !/^ה?תשובה/.test(x[0]); });
@@ -1908,7 +1928,7 @@
   function solveRoom(D, min, label, name, ask){
     var LN = 26, END = 60, A = ask || [], need = A.reduce(function(a, m){ return a + m.rows + (m.glue ? 0 : 4); }, 0); min = Math.max(min, need);
     var n = function(){ return Math.floor((D.room() - END) / LN); }, a = n();
-    if(a < (A.length ? A[0].rows + 2 : 2)){ D.page(); a = n(); }
+    if(A.length ? Math.floor((D.room() - 4) / LN) < A[0].rows + 1 : a < 2){ D.page(); a = n(); }
     var more = a < min, first = more ? Math.floor((D.room() - 4) / LN) : a, left = first, next = function(){ D.page(); if(name) D.text([['המשך ' + name, 24, true, '#5B6B7C']], 0); more = false; left = n(); };
     // כל סעיף מתחיל בשורה משלו, והמקום מתחלק ביניהם שווה
     var parts = A.filter(function(m){ return !m.glue; }).length || 1, total = first + (more ? Math.floor((D.full - END - 20) / LN) : 0), gap = Math.max(4, Math.floor((total - A.reduce(function(a, m){ return a + m.rows; }, 0)) / parts));
@@ -1993,8 +2013,9 @@
     var t = DATA.tests[key], ids = testItems(key), day = dayTxt(key.slice(0, 10));
     if(!ids.length) return Promise.reject({msg: 'אין שאלות במבחן הזה.'});
     return idx('review-img/index.json').then(function(inf){
-      return Promise.all(ids.map(function(id){ if(!inf.q[id]) throw new Error('img ' + id); return jpg('review-img/' + id + '-q.jpg', inf.q[id]); }));
-    }).then(function(imgs){
+      return Promise.all(ids.map(function(id){ if(!inf.q[id]) throw new Error('img ' + id); return Promise.all([jpg('review-img/' + id + '-q.jpg', inf.q[id]), loadAsk(key.slice(-1), id)]); }));
+    }).then(function(both){
+      var imgs = both.map(function(x){ return x[0]; });
       var D = Doc(), nmc = ids.filter(function(id){ return DATA.items[id].mc; }).length;
       D.text([[DATA.name + ' · ' + t.title + ' · ' + day, 40, true],
               [ids.length + ' שאלות' + (nmc ? ' (' + nmc + ' אמריקאיות)' : '') + ' · בתנאי מבחן, עם דף הנוסחאות בלבד', 26, false, '#555'],
@@ -2005,8 +2026,7 @@
         var gl = (it.guide || []).map(function(g){ return g[0] + ' ' + g[2]; });
         D.block([['שאלה ' + (i + 1) + '  ·  ' + it.label + (it.subs ? '  ·  ' + subsTxt(it) : '') + (backTxt(key, ids[i]) ? '  ·  ' + backTxt(key, ids[i]) : ''), 28, true]]
           .concat(gl.length ? [['איך פותרים - במדריך: ' + gl.join('  ·  '), 24, false, '#2B4C8C']] : []), im, room);
-        if(it.mc) D.text([['התשובה שבחרתי: ______', 24, true, '#555']], 2);
-        D.lines(room);
+        solveRoom(D, it.ln || 6, it.mc ? 'התשובה שבחרתי: ______' : '', 'שאלה ' + (i + 1), both[i][1]);
       });
       return {blob: D.book(day, [], 0), name: DATA.name + ' - ' + t.title + ' - ' + day + '.pdf'};
     });
@@ -2042,6 +2062,9 @@
     v.querySelector('.pl-view-x').addEventListener('click', close); document.addEventListener('keydown', key);
     document.body.appendChild(v); document.body.classList.add('plt-open'); sb.focus({preventScroll: true});
   }
+  function newer(){ var my = (document.querySelector('meta[name="am-v"]') || {}).content; if(!my || sessionStorage.amDay) { sessionStorage.removeItem('amDay'); return Promise.resolve(false); }
+    return fetch(BASE.C + '../ver.json', {cache: 'no-cache'}).then(function(r){ return r.json(); }).then(function(j){ return j.v !== my; }, function(){ return false; }); }
+  (function(){ var d = sessionStorage.amDay; if(!d) return; setTimeout(function(){ var b = sec.querySelector('.pl-day[data-date="' + d + '"] button.pl-file[data-file="day"]'); if(b) b.click(); else sessionStorage.removeItem('amDay'); }, 1200); })();
   sec.addEventListener('click', function(e){
     var btn = e.target.closest && e.target.closest('button.pl-file'); if(!btn) return;
     var msg = btn.parentElement.querySelector('.pl-file-msg');
@@ -2051,7 +2074,10 @@
     if(!window.MathPdf){ msg.textContent = 'לא הצלחתי להכין את הקובץ. נסי לרענן את הדף.'; return; }
     var label = btn.textContent; btn._sg = sg; btn.disabled = true; btn.textContent = '⏳ מכינה את הקובץ...'; msg.textContent = '';
     var isTest = btn.getAttribute('data-file') === 'test';
-    (isTest ? testPdf(btn.getAttribute('data-key')) : dayPdf(btn)).then(function(r){
+    newer().then(function(old){
+      // הלשונית פתוחה מלפני עדכון של האתר: מרעננים, והקובץ מוכן לבד אחרי הרענון
+      if(old){ msg.textContent = 'יש גרסה חדשה של האתר. מרעננת ומכינה את הקובץ...'; var dy = btn.closest('.pl-day'); if(dy) sessionStorage.amDay = dy.dataset.date; location.reload(); return new Promise(function(){}); }
+      return isTest ? testPdf(btn.getAttribute('data-key')) : dayPdf(btn); }).then(function(r){
       var file = null; try { file = new File([r.blob], r.name, {type: 'application/pdf'}); } catch(x){}
       btn._file = file || r.blob; btn._name = r.name; btn._pages = r.blob._pages; btn.disabled = false; btn.textContent = label;
       if(sec.offsetParent !== null || sec.offsetHeight) fileView(btn);      // עברה בינתיים לעמוד אחר - לא קופץ עליה
@@ -2542,6 +2568,7 @@
     function tx(mode, f){ return db().then(function(d){ return new Promise(function(ok, no){ var t = d.transaction('c', mode), r = f(t.objectStore('c')); t.oncomplete = function(){ ok(r && r.result); }; t.onerror = t.onabort = function(){ no(t.error); }; }); }); }
     function keep(C){ if(!C || C.gone) return; C.t = Date.now();
       tx('readwrite', function(o){ return o.put(JSON.parse(JSON.stringify(C))); }).catch(function(){ info.classList.add('is-bad'); info.textContent = '⚠️ הדפדפן לא הצליח לשמור את השיחה הזאת (חלון פרטי, או שאין מקום).'; }); }
+    window.amKeepChat = function(C){ C.id = Date.now() + '-' + Math.random().toString(36).slice(2, 7); C.site = HERE; keep(C); };
     function drop(id){ if(rec && rec.id === id){ rec.gone = 1; if(ctl && busy) ctl.abort(); } return tx('readwrite', function(o){ return o.delete(id); }); }
     var box = modal.querySelector('.xa-hist'), info = modal.querySelector('.xa-info'), qd = modal.querySelector('.xa-quote'), old = modal.querySelector('.xa-old'), H1 = modal.querySelector('#xaH');
     // מחיקה בשתי לחיצות, כדי שלא יימחק בטעות

@@ -1262,15 +1262,23 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261230F"
+THEME_V = "20261230G"
+
+
+def ver():
+    """חתימה של קוד האתר. לשונית שנפתחה לפני עדכון מזהה לפיה שהיא ישנה (ver.json) ומתרעננת לפני הכנת קובץ"""
+    import hashlib
+    v = hashlib.md5((THEME_V + ASSETS + ''.join(open(os.path.join(os.path.dirname(HERE), f), encoding='utf-8').read() for f in ('layout.js', 'layout.css', 'site-fixes.js'))).encode()).hexdigest()[:10]
+    open(os.path.join(os.path.dirname(HERE), 'ver.json'), 'w').write('{"v": "%s"}' % v); return v
 
 
 def theme(page):
     """שכבת העיצוב החדשה + תיקונים משותפים - בכל שלושת האתרים"""
     page = re.sub(r'\s*<link rel="stylesheet" href="\.\./(?:redesign|site-fixes)\.css[^"]*">', '', page)
+    page = re.sub(r'\s*<meta name="am-v"[^>]*>', '', page)
     page = re.sub(r'\s*<script src="\.\./site-fixes\.js[^"]*"(?: defer)?></script>', '', page)
     return page.replace('</head>', f'  <link rel="stylesheet" href="../redesign.css?v={THEME_V}">\n  <link rel="stylesheet" href="../site-fixes.css?v={THEME_V}">\n'
-                        f'  <script src="../site-fixes.js?v={THEME_V}" defer></script>\n</head>', 1)
+                        f'  <script src="../site-fixes.js?v={THEME_V}" defer></script>\n  <meta name="am-v" content="{ver()}">\n</head>', 1)
 
 
 def apply(site, page, data):

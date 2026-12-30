@@ -69,6 +69,8 @@ function serve() {
         c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
         c.querySelectorAll('.box-title, .sample-btn, .xa-chk, .sample-hint, .sample-sol, .sample-src, .sx, .xm-badges, .qg[hidden]').forEach(x => x.remove());
         xr.innerHTML = ''; xr.appendChild(c);
+        // נוסחה רחבה מהעמוד מוקטנת, ולא נחתכת
+        xr.querySelectorAll('math').forEach(m => { const w = m.getBoundingClientRect().width, W = xr.clientWidth; if (w > W) { m.style.fontSize = Math.floor(W / w * 97) + '%'; (window.__fit = window.__fit || []).push(id); } });
         window.scrollTo(0, 0);
       }, id);
       const el = await page.$('#xr');
@@ -77,7 +79,7 @@ function serve() {
       sizes[id] = [Math.round(bb.width * 2), Math.round(bb.height * 2)];
     }
     fs.writeFileSync(path.join(out, 'index.json'), JSON.stringify({ w: WIDTH, q: sizes }));
-    console.log(`${site}: ${ids.length} question images`);
+    console.log(`${site}: ${ids.length} question images`, 'הוקטנו', JSON.stringify(await page.evaluate(() => window.__fit || [])));
     // מבחני חזרה: תמונה לשאלה, ותמונה לכל שלב בפתרון (כדי שהפתרון יתחלק יפה בין עמודים)
     const rv = await page.evaluate(() => [...document.querySelectorAll('.review-section .rv-item')].map(e => e.dataset.id));
     if (rv.length && (RV || !ONLY)) {
@@ -96,7 +98,7 @@ function serve() {
           const c = src.cloneNode(true);
           c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
           c.querySelectorAll('.box-title, .sample-btn, .xa-chk, .sample-hint, .sample-sol, .sample-src, .sx, .xm-badges, .qg').forEach(x => x.remove());
-          const xr = document.getElementById('xr'); xr.innerHTML = ''; xr.appendChild(c); window.scrollTo(0, 0);
+          const xr = document.getElementById('xr'); xr.innerHTML = ''; xr.appendChild(c); xr.querySelectorAll('math').forEach(m => { const w = m.getBoundingClientRect().width, W = xr.clientWidth; if (w > W) { m.style.fontSize = Math.floor(W / w * 97) + '%'; (window.__fit = window.__fit || []).push(id); } }); window.scrollTo(0, 0);
           // שלב שמפורק לתתי שלבים: תמונה לכל תת-שלב, כדי שהפתרון יתחלק יפה בין העמודים
           return [...src.querySelectorAll('.sample-sol > .sol-step, .sample-sol > .sol-ans')].flatMap((p, i) => { const m = p.querySelectorAll('.ls-d > .ls-sub').length; return m ? Array.from({ length: m }, (_, j) => [i, j]) : [[i, -1]]; });
         }, id);
