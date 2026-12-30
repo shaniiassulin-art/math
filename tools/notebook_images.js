@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), cp = require('child_process'), crypto = require('crypto');
 const ROOT = path.resolve(__dirname, '..'), W = 480, L = 34;
 const f = n => 'data:font/woff2;base64,' + fs.readFileSync(path.join(__dirname, 'fonts', n)).toString('base64');
-const CSS = `@font-face{font-family:Heb;src:url(${f('gveret-levin-hebrew-400-normal.woff2')})}
+const CSS = `/*6*/@font-face{font-family:Heb;src:url(${f('gveret-levin-hebrew-400-normal.woff2')})}
 @font-face{font-family:Num;src:url(${f('patrick-hand-latin-400-normal.woff2')})}
 *{box-sizing:border-box} body{margin:0;background:#fff}
 #pg{width:${W}px;padding:${L}px 52px ${L}px 20px;direction:rtl;position:relative;background:#FDFCF7;overflow:hidden}
@@ -42,18 +42,29 @@ const QW = 680, QL = 26 / 515 * QW, QCSS = `#pg.q{width:${QW}px;padding:0 6px;ba
         // הפעולות הגדולות נשארות בגופן מתמטי, והפונקציות בכתב רגיל
         ink.querySelectorAll('mo').forEach(o => { const t = o.textContent.trim(); if (/^[∫∑∏(){}[\]|∣∥]$/.test(t) && o.getAttribute('stretchy') !== 'false') o.classList.add('big'); });
         ink.querySelectorAll('mi').forEach(o => { if (o.textContent.trim().length > 1) o.classList.add('up'); });
+        ink.querySelectorAll('mi.up').forEach(o => { if (!/^(sin|cos|tan|cot|ln|log|arc\w+|dim|det|rank|Span|span)$/.test(o.textContent.trim())) return; let e = /^(msub|msup|msubsup)$/.test(o.parentElement.localName) && !o.previousElementSibling ? o.parentElement : o, n = e.nextElementSibling; const pv = e.previousElementSibling; if (pv && pv.localName !== 'mo') e.style.marginLeft = '.18em'; while (n && /^[\u2061\s]*$/.test(n.textContent) && n.localName !== 'mfrac') n = n.nextElementSibling; if (n && n.localName !== 'mo' && !/^[(|]/.test(n.textContent)) e.style.marginRight = '.18em'; });
+        // קווי הדטרמיננטה בגובה המטריצה, וקווי ערך מוחלט צמודים לתוכן
+        ink.querySelectorAll('mtable').forEach(t => [['previousElementSibling', 'prefix'], ['nextElementSibling', 'postfix']].forEach(([w, f]) => { const o = t[w]; if (o && o.localName === 'mo' && /^[|∣]$/.test(o.textContent.trim())) { o.textContent = '|'; o.setAttribute('stretchy', 'true'); o.setAttribute('symmetric', 'true'); o.setAttribute('fence', 'true'); o.setAttribute('form', f); } }));
+        ink.querySelectorAll('mo').forEach(o => { if (/^[|∣]$/.test(o.textContent.trim()) && !/mtable/.test([o.previousElementSibling, o.nextElementSibling].map(z => z ? z.localName : '').join())) { o.setAttribute('lspace', '.06em'); o.setAttribute('rspace', '.06em'); } });
+        // מינוס של מספר שלילי ואינסוף נצמדים למה שלידם
+        ink.querySelectorAll('mo').forEach(o => { const t = o.textContent.trim(), pr = o.previousElementSibling, un = !pr || (pr.localName === 'mo' && !/^[)\]|}!′∞]$/.test(pr.textContent.trim())) || pr.localName === 'mspace';
+          if (t === '∞' || (/^[-−+±]$/.test(t) && un)) { o.setAttribute('lspace', '0'); o.setAttribute('rspace', '0'); o.setAttribute('form', 'prefix'); } });
         // כל עמודה בחילוק הארוך ברוחב אחיד בכל השורות
         ink.querySelectorAll('.div').forEach(d => { const R = [...d.querySelectorAll('.dr')], n = R[0].children.length, w = []; R.forEach(r => [...r.querySelectorAll('.dg,.dt')].forEach((c, i) => { const m = c.querySelector('math'); w[i] = Math.max(w[i] || 0, m ? m.getBoundingClientRect().width : 0); }));
           const g = w.map(x => (x ? Math.ceil(x) + 4 : 0) + 'px').join(' '); R.forEach(r => { r.style.gridTemplateColumns = g; r.querySelectorAll('.dg,.dt').forEach((c, i) => { c.style.gridArea = '1/' + (i + 1); }); }); });
         ink.querySelectorAll('.div').forEach(d => { const k = ink.getBoundingClientRect().width / d.getBoundingClientRect().width; if (k < 1) d.style.zoom = Math.floor(k * 100) / 100; });
         // נוסחה רחבה: יורדים שורה לפני סימן שוויון, כמו שעושים בדף. רק אם אין איפה - מקטינים
         const REL = /^(=|≤|≥|<|>|≠|≈|→|⇒|⟹|⇔|⟺|⟸|∈)$/, max = () => ink.getBoundingClientRect().width;
-        ink.querySelectorAll('.m').forEach(e => { const m = e.querySelector('math'); if (!m || m.getBoundingClientRect().width <= max()) return;
+        const brk = e => { const m = e.querySelector('math'); if (!m || m.getBoundingClientRect().width <= max()) return;
           let row = m; while (row.children.length === 1 && /^(mrow|mstyle|semantics)$/.test(row.children[0].localName)) row = row.children[0]; if (row.localName === 'semantics') row = row.children[0].localName === 'mrow' ? row.children[0] : row;
           let ks = [...row.children]; if (ks.length === 2 && ks[0].localName === 'mrow') ks = ks.flatMap(x => x.localName === 'mrow' ? [...x.children] : [x]);
+          // כמה נוסחאות באותה שורה: כל אחת עוברת שלמה לשורה משלה
+          const seg = [0], end = []; let dep = 0; ks.forEach((x, i) => { const t = x.textContent.trim(); if (x.localName === 'mo' && /^[(\[{]$/.test(t)) dep++; if (x.localName === 'mo' && /^[)\]}]$/.test(t)) dep--;
+            if (dep === 0 && /^,$/.test(t) && ks[i + 1] && /^(mspace|mtext)$/.test(ks[i + 1].localName) && ks.slice(i + 1).some(y => y.localName === 'mo' && REL.test(y.textContent.trim())) && ks.slice(seg[seg.length - 1], i).some(y => y.localName === 'mo' && REL.test(y.textContent.trim()))) { let j = i + 1; while (ks[j] && /^(mspace|mtext)$/.test(ks[j].localName)) j++; const nx = ks.slice(j).findIndex(y => y.textContent.trim() === ','), sg = ks.slice(j, nx < 0 ? undefined : j + nx); if (sg.some(y => y.localName === 'mo' && REL.test(y.textContent.trim()))) { end.push(i); seg.push(j); } } });
+          if (seg.length > 1) { end.push(ks.length); const parts = seg.map((a, n) => { const d = e.cloneNode(false), mm = m.cloneNode(false), r = document.createElementNS('http://www.w3.org/1998/Math/MathML', 'mrow'); ks.slice(a, end[n]).forEach(x => r.appendChild(x.cloneNode(true))); mm.appendChild(r); d.appendChild(mm); return d; }); e.replaceWith(...parts); parts.forEach(brk); return; }
           const rc = ks.map(x => x.getBoundingClientRect()), cut = [0]; let at = 0;
           for (let i = 1; i < ks.length; i++) { if (rc[ks.length - 1].right - rc[at].left <= max()) break; let best = 0; for (let j = at + 1; j < ks.length; j++) if (ks[j].localName === 'mo' && REL.test(ks[j].textContent.trim()) && rc[j - 1].right - rc[at].left <= max()) best = j; if (!best || best === at) break; cut.push(best); at = best; }
-          if (cut.length > 1) { const parts = cut.map((a, n) => { const d = e.cloneNode(false), mm = m.cloneNode(false), r = document.createElementNS('http://www.w3.org/1998/Math/MathML', 'mrow'); ks.slice(a, cut[n + 1]).forEach(x => r.appendChild(x.cloneNode(true))); mm.appendChild(r); d.appendChild(mm); return d; }); e.replaceWith(...parts); } });
+          if (cut.length > 1) { const parts = cut.map((a, n) => { const d = e.cloneNode(false), mm = m.cloneNode(false), r = document.createElementNS('http://www.w3.org/1998/Math/MathML', 'mrow'); ks.slice(a, cut[n + 1]).forEach(x => r.appendChild(x.cloneNode(true))); mm.appendChild(r); d.appendChild(mm); return d; }); e.replaceWith(...parts); } }; ink.querySelectorAll('.m').forEach(brk);
         ink.querySelectorAll('math').forEach(m => { const w = m.getBoundingClientRect().width, r = m.closest('.an') ? max() - 32 : max(); if (w > r && !m.closest('.div')) m.style.fontSize = Math.max(11, Math.floor(23 * r / w * 0.985 * 10) / 10) + 'px'; });
         // כל שורה תופסת מספר שלם של שורות בדף
         const bad = []; [...ink.children].forEach(e => { e.style.minHeight = ''; e.style.paddingBlock = ''; const H = e.getBoundingClientRect().height, n = Math.max(1, Math.ceil((H - 4) / L)), pad = n * L - H; if (Math.abs(pad) > .1) { if (pad > 0) { e.style.marginTop = pad / 2 + 'px'; e.style.marginBottom = pad / 2 + 'px'; } else { e.style.marginTop = pad + 'px'; } }
@@ -75,6 +86,7 @@ const QW = 680, QL = 26 / 515 * QW, QCSS = `#pg.q{width:${QW}px;padding:0 6px;ba
       for (const cand of ASK[site][k]) { let rows = 0, glue = 0;
         for (const h of cand) { glue = h[0] === '+' ? 1 : 0; rows = await p.evaluate(([h, L]) => { const ink = document.getElementById('ink'); ink.innerHTML = h; const W = ink.getBoundingClientRect().width;
             ink.querySelectorAll('mo').forEach(o => { const t = o.textContent.trim(); if (/^[∫∑∏(){}[\]|∣∥]$/.test(t) && o.getAttribute('stretchy') !== 'false') o.classList.add('big'); }); ink.querySelectorAll('mi').forEach(o => { if (o.textContent.trim().length > 1) o.classList.add('up'); });
+        ink.querySelectorAll('mi.up').forEach(o => { if (!/^(sin|cos|tan|cot|ln|log|arc\w+|dim|det|rank|Span|span)$/.test(o.textContent.trim())) return; let e = /^(msub|msup|msubsup)$/.test(o.parentElement.localName) && !o.previousElementSibling ? o.parentElement : o, n = e.nextElementSibling; while (n && /^[\u2061\s]*$/.test(n.textContent) && n.localName !== 'mfrac') n = n.nextElementSibling; if (n && n.localName !== 'mo' && !/^[(|]/.test(n.textContent)) e.style.marginRight = '.18em'; });
             ink.querySelectorAll('math').forEach(m => { const w = m.getBoundingClientRect().width, r = m.closest('.qm') ? W - 40 : W; if (w > r) m.style.fontSize = Math.floor(23 * r / w * 9.8) / 10 + 'px'; });
             const e = ink.firstChild, H = e.getBoundingClientRect().height, n = Math.max(1, Math.ceil((H - 5) / L)), pad = n * L - H; ink.style.height = n * L + 'px'; e.style.marginTop = Math.max(0, pad / 2 - (n > 1 ? 0 : 2)) + 'px'; return n; }, [h.replace(/^\+/, ''), QL]);
           if (rows <= 4) break; }

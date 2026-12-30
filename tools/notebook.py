@@ -9,9 +9,14 @@ SITE = {'calculus-1': 'c', 'algebra-solutions': 'a', 'algebra-theory': 't'}
 RV = {'calculus-1': 'review_calculus', 'algebra-solutions': 'review_algebra'}      # שאלות ממבחנים; באתר החומר אותן שאלות כמו בתרגול
 
 
+def glue(x):
+    """סימן פיסוק נצמד לנוסחה שלפניו ולא יורד לבד לשורה הבאה"""
+    x = re.sub(r'(\$[^$]+\$)\s+([.,:;])(?=\s|$)', r'\1\2', x)
+    return re.sub(r'(?<![\w$])((?:[א-ת]{1,2}-)?\(?\$[^$]+\$\)?[.,:;]?)', lambda m: '<span class="nw">' + m[1] + '</span>' if not re.fullmatch(r'\$[^$]+\$', m[1]) else m[1], x)
+
 def parse(site):
-    out, k, p = {}, None, os.path.join(HERE, 'notebook', SITE[site] + '.txt')
-    for ln in (open(p, encoding='utf-8').read() if os.path.exists(p) else '').split('\n'):
+    out, k, ps = {}, None, [os.path.join(HERE, 'notebook', SITE[site] + n + '.txt') for n in ('', '2')]
+    for ln in '\n'.join(open(p, encoding='utf-8').read() for p in ps if os.path.exists(p)).split('\n'):
         if ln.startswith('#'):
             k = ln[1:].strip(); assert k not in out, k; out[k] = []
         elif ln.strip(): out[k].append(ln.strip())
@@ -113,12 +118,13 @@ def ask_html(x, mathify):
     """'@א. |נוסחה' - האות מימין והביטוי משמאל, כדי שאפשר יהיה להמשיך לכתוב אחרי ה-="""
     if x.startswith('@'):
         a, f = x[1:].split('|', 1); return f'<div class="qm"><b>{a}</b><div class="m">{mathify("$" + chr(92) + "displaystyle " + f + "$")}</div></div>'
-    x = re.sub(r'(?<![\\w$])([א-ת]{1,2}-\$[^$]+\$[.,]?)', r'<span class="nw">\1</span>', re.sub(r'\$([^$]+)\$', r'$\\displaystyle \1$', x)); return f'<p>{mathify(x)}</p>'
+    x = glue(re.sub(r'\$([^$]+)\$', r'$\\displaystyle \1$', x)); return f'<p>{mathify(x)}</p>'
 
 
 def longdiv(a, b):
     """חילוק ארוך כמו בפתרונות של הקורס: המנה למעלה, המחלק מימין לקו, וכל חזקה בעמודה שלה"""
     import sympy as sp
+    a, b = (re.sub(r'(?<=\d)(?=[a-z(])', '*', z) for z in (a, b))
     A, B = sp.sympify(a), sp.sympify(b); x = sorted((A + B).free_symbols, key=str)[0]
     A, B = sp.Poly(A, x), sp.Poly(B, x); n = A.degree(); cols = n + 1
     def term(c, d, first):
@@ -154,13 +160,13 @@ def html(lines, mathify):
         nonlocal h, ans
         if ans: h += '<div class="an">' + ''.join(f'<p>{mathify(x)}</p>' for x in ans) + '</div>'; ans = []
     for x in lines:
-        if x.startswith('!'): ans.append(re.sub(r'\$([^$]+)\$', r'$\\displaystyle \1$', x[1:].strip())); continue
+        if x.startswith('!'): ans.append(re.sub(r'\$([^$]+)\$', r'$\\displaystyle \1$', glue(x[1:].strip()))); continue
         flush()
         if x.startswith('~'): h += '<div class="gr">' + _S.special_line(x[1:]) + '</div>'
         elif x.startswith('÷'): h += re.sub(r'\$[^$]+\$', lambda m: mathify(m[0]), longdiv(*x[1:].split(';')))
         elif re.fullmatch(r'\$\$.+\$\$', x): h += f'<div class="m">{mathify("$" + chr(92) + "displaystyle " + x[2:-2] + "$")}</div>'
         else:
-            x = re.sub(r'(?<![\w$])([א-ת]{1,2}-\$[^$]+\$[.,]?)', r'<span class="nw">\1</span>', x)
+            x = glue(x)
             x = re.sub(r'\$\$([^$]+)\$\$', r'$\1$', x)
             m = re.match(r'([א-ת])\.\s*(.*)$', x)
             h += f'<p class="sec"><b>{m[1]}.</b> {mathify(m[2])}</p>' if m else f'<p>{mathify(x)}</p>'

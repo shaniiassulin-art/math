@@ -1,0 +1,2876 @@
+#ex1-s1
+$z_1=1+(-5)i$: $\operatorname{Re}=1$, $\ \operatorname{Im}=-5$
+$z_2=3+4i$: $\operatorname{Re}=3$, $\ \operatorname{Im}=4$
+$$\overline{z_1}=1+5i$$
+$$\overline{z_2}=3-4i$$
+$$|z_1|=\sqrt{1+25}=\sqrt{26}$$
+$$|z_2|=\sqrt{9+16}=5$$
+$$z_2\overline{z_2}=(3+4i)(3-4i)=9+16=25$$
+! $|z_1|=\sqrt{26}$ , $\overline{z_1}=1+5i$
+! $|z_2|=5$ , $\overline{z_2}=3-4i$
+
+#ex1-s2
+$$(4-6i)^2=16-48i+36i^2$$
+$$=16-48i-36=-20-48i$$
+$$(1+2i)(-20-48i)=-20-48i-40i-96i^2$$
+$$=-20+96-88i=76-88i$$
+! $(1+2i)(4-6i)^2=76-88i$
+
+#ex1-s2-q2
+$$(3-2i)^2=9-12i+(2i)^2=9-12i+4i^2$$
+$$=9-12i-4=5-12i$$
+$|3-2i|^2$: $9+4=13$
+! $(3-2i)^2=5-12i$
+
+#ex1-s2-q3
+$$\frac{i}{1+i}=\frac{i(1-i)}{(1+i)(1-i)}=\frac{i-i^2}{2}=\frac{1+i}{2}$$
+$$(2-i)^2=4-4i+i^2=3-4i$$
+$$\frac{1+i}2+3-4i=\frac72-\frac72i$$
+! $\frac{i}{1+i}+(2-i)^2=\frac72-\frac72i$
+
+#ex1-s3
+כופלים מונה ומכנה בצמוד:
+$$\frac{2+3i}{7-3i}=\frac{(2+3i)(7+3i)}{(7-3i)(7+3i)}$$
+$$=\frac{14+6i+21i+9i^2}{49+9}=\frac{5+27i}{58}$$
+! $\frac{2+3i}{7-3i}=\frac{5}{58}+\frac{27}{58}i$
+
+#ex1-s3-q2
+$$\frac{1}{2i}=\frac{i}{2i^2}=\frac{i}{-2}$$
+ממשי: $0$
+! $\frac1{2i}=-\frac12i$
+
+#ex1-s3-q3
+$$\left(\frac1{3-i}\right)^2=\frac1{(3-i)^2}$$
+$$(3-i)^2=9-6i+i^2=8-6i$$
+כופלים מונה ומכנה בצמוד $8+6i$:
+$$\frac1{8-6i}=\frac{8+6i}{(8-6i)(8+6i)}=\frac{8+6i}{100}$$
+$$=\frac{2}{25}+\frac{3}{50}i$$
+! $\frac{2}{25}+\frac{3}{50}i$
+
+#ex1-s3-q4
+כופלים בצמוד $1+5i$:
+$$\frac1{z_1}=\frac1{1-5i}=\frac{1+5i}{(1-5i)(1+5i)}$$
+$$=\frac{1+5i}{1+25}=\frac1{26}+\frac5{26}i$$
+! $\frac1{z_1}=\frac1{26}+\frac5{26}i$
+
+#ex1-s3-q5
+כופלים בצמוד של המכנה $3-4i$:
+$$\frac{z_1}{z_2}=\frac{1-5i}{3+4i}=\frac{(1-5i)(3-4i)}{(3+4i)(3-4i)}$$
+$$=\frac{3-4i-15i+20i^2}{25}=\frac{-17-19i}{25}$$
+! $\frac{z_1}{z_2}=-\frac{17}{25}-\frac{19}{25}i$
+
+#ex1-s3-q6
+$$\frac{z_1}{z_2}=\frac{1-5i}{3+4i}=\frac{(1-5i)(3-4i)}{(3+4i)(3-4i)}=\frac{(1-5i)(3-4i)}{25}$$
+$$3-4i-15i+20i^2=3-20-19i=-17-19i$$
+$$\frac{z_1}{z_2}=-\frac{17}{25}-\frac{19}{25}i$$
+הצמוד:
+$$\overline{\left(\frac{z_1}{z_2}\right)}=-\frac{17}{25}+\frac{19}{25}i$$
+! $-\frac{17}{25}+\frac{19}{25}i$
+
+#ex1-s3-q7
+כופלים בצמוד $4+7i$:
+$$\frac1{4-7i}=\frac{4+7i}{(4-7i)(4+7i)}=\frac{4+7i}{65}$$
+$$=\frac4{65}+\frac7{65}i$$
+! $\frac1{4-7i}=\frac4{65}+\frac7{65}i$
+
+#ex1-s3-q8
+כופלים בצמוד $3+5i$:
+$$\frac{9+2i}{3-5i}=\frac{(9+2i)(3+5i)}{(3-5i)(3+5i)}$$
+$$=\frac{27+45i+6i+10i^2}{34}=\frac{17+51i}{34}$$
+! $\frac{9+2i}{3-5i}=\frac12+\frac32i$
+
+#ex1-s3-q9
+$$(1+3i)^2=1+6i+9i^2=-8+6i$$
+כופלים בצמוד של המכנה $1+i$:
+$$z=\frac{-8+6i}{1-i}=\frac{(-8+6i)(1+i)}2=\frac{-14-2i}2=-7-i$$
+$$\overline z=-7+i$$
+! $\overline z=-7+i$
+
+#ex1-s4
+סכום של ארבע חזקות רצופות של $i$ הוא 0:
+$$i+(-1)+(-i)+1=0$$
+$102=4\cdot25+2$ , ולכן נשארים רק $i^{101}$ ו-$i^{102}$ :
+$$i^{101}=i^{4\cdot25+1}=i\;,\;i^{102}=i^{4\cdot25+2}=-1$$
+$$i+i^2+\dots+i^{102}=0+i-1=-1+i$$
+$$(-1+i)^2=1-2i+i^2=-2i$$
+! $(i+i^2+\dots+i^{102})^2=-2i$
+
+#ex1-s4-q2
+$$i^n=\begin{cases}1&n=4k\\i&n=4k+1\\-1&n=4k+2\\-i&n=4k+3\end{cases}$$
+$$i^{-1}=\frac1i=\frac{i}{i^2}=-i$$
+$$2005=4\cdot501+1\;\Rightarrow \; i^{2005}=i$$
+~svg:euler
+! $i^{2005}=i$ , $i^{-1}=-i$
+
+#ex1-s4-q3
+$$1+i+i^2+i^3=1+i-1-i=0$$
+$$(1+i+i^2+i^3)^{100}=0^{100}=0$$
+! $(1+i+i^2+i^3)^{100}=0$
+
+#ex1-s5
+כופלים את שני הצדדים במכנה:
+$$5-i=(1-i)(a+bi)$$
+$$a+bi-ai-bi^2=(a+b)+(b-a)i$$
+משווים חלקים:
+$$\begin{cases}a+b=5\\b-a=-1\end{cases}\;\Rightarrow\;a=3,\ b=2$$
+$$a^3+b^3=27+8=35$$
+! $a^3+b^3=35$
+
+#ex1-s6-q2
+מציבים $z=a+bi$:
+$$a+bi+i=i(a-bi-i)$$
+שמאל: $a+(b+1)i$
+ימין: $ai-bi^2-i^2=(b+1)+ai$
+משווים חלקים:
+ממשי: $a=b+1$
+מדומה: $b+1=a$
+שתי המשוואות זהות, ולכן יש אינסוף פתרונות.
+כותבים את כל הפתרונות עם פרמטר:
+$$z=(b+1)+bi,\quad b\in\mathbb{R}$$
+~svg:points:1:0:b=0:2:1:b=1:0:-1:b=−1
+! $z=(b+1)+bi$ לכל $b$ ממשי
+
+#ex1-s7
+$$\frac{|z|^2\cdot|\overline{z}|}{|11+2i|^2}=|1+i|$$
+$|\overline z|=|z|$ , ולכן המונה הוא $|z|^3$ .
+$$|11+2i|^2=121+4=125$$
+$$|1+i|=\sqrt2$$
+$$\frac{|z|^3}{125}=\sqrt{2}$$
+פותרים:
+$$|z|^3=125\sqrt{2}\;\Rightarrow\;|z|=5\cdot\sqrt[6]{2}$$
+! $|z|=5\sqrt[6]{2}$
+
+#ex1-s7-q3
+גם $\overline z=a-bi$, ולכן:
+$$2(a+bi)+(a-bi)=3+2i$$
+$$3a+bi=3+2i$$
+משווים חלקים:
+ממשי: $3a=3\Rightarrow a=1$
+מדומה: $b=2$
+$$z=1+2i$$
+מציבים בביטוי:
+$$z-1=2i$$
+מפרקים את הערך המוחלט:
+$$\frac{|2i|^3\cdot|2+3i|}{|1+i|}=\frac{8\sqrt{13}}{\sqrt2}$$
+$$=8\sqrt{\frac{13}2}=8\cdot\frac{\sqrt{26}}2=4\sqrt{26}$$
+! $4\sqrt{26}$
+
+#ex1-s7-q4
+$$4i-a=(1+ib)(1+2i)$$
+$$1+2i+ib+2bi^2=(1-2b)+(2+b)i$$
+$$-a+4i=(1-2b)+(2+b)i$$
+משווים חלקים:
+מדומה: $4=2+b\Rightarrow b=2$
+ממשי: $-a=1-2b=-3\Rightarrow a=3$
+$$z=3+2i$$
+מפרקים את הערך המוחלט:
+$$\frac{|z|^2\cdot|2+i|}{|1+5i|}$$
+$$|z|^2=9+4=13$$
+$$|2+i|=\sqrt5$$
+$$|1+5i|=\sqrt{26}$$
+$$=\frac{13\sqrt5}{\sqrt{26}}=\sqrt{\frac{65}2}=\frac{\sqrt{130}}2$$
+! $\frac{\sqrt{130}}{2}$
+
+#ex1-s7-q5
+$$(a-i)^2=a^2-2ai+i^2=(a^2-1)-2ai$$
+$$(a^2-1)-2ai=3+ib$$
+משווים חלקים:
+ממשי: $a^2-1=3\Rightarrow a=\pm2$
+מדומה: $b=-2a$
+$$|z|^2=a^2+b^2=a^2+4a^2=5a^2=20$$
+$$|z|=2\sqrt5$$
+! $|z|=2\sqrt5$
+
+#ex1-s8
+$$\overline{\omega}=\frac{\overline{z}}{\overline{z}+2}$$
+מחברים במכנה משותף:
+$$\omega+\overline{\omega}=\frac{z(\overline{z}+2)+\overline{z}(z+2)}{(z+2)(\overline{z}+2)}=\frac{2z\overline{z}+2z+2\overline{z}}{(z+2)(\overline{z}+2)}$$
+$$=\frac{2(z\overline z+z+\overline z)}{(z+2)(\overline z+2)}=0$$
+כי נתון $z\overline z+z+\overline z=0$ .
+! $\omega+\overline{\omega}=0$, ולכן $\omega$ מדומה טהור. מ.ש.ל.
+
+#ex1-s8-q3
+$$\overline\omega=\frac{1-i\overline z}{\overline z-i}\quad(\overline i=-i)$$
+$$\omega-\overline\omega=\frac{(1+iz)(\overline z-i)-(1-i\overline z)(z+i)}{(z+i)(\overline z-i)}$$
+$$(1+iz)(\overline z-i)=\overline z-i+iz\overline z+z$$
+$$(1-i\overline z)(z+i)=z+i-iz\overline z+\overline z$$
+המונה הוא:
+$$-2i+2iz\overline z=2i(z\overline z-1)$$
+מציבים $z\overline z=|z|^2=1$:
+$$2i(1-1)=0\;\Rightarrow \;\omega=\overline\omega$$
+! $\omega$ ממשי. מ.ש.ל.
+
+#ex1-s8-q4
+נתון $\operatorname{Re}(z)=\operatorname{Im}(z)=a$ , כלומר:
+$z=a(1+i)$, $\ a\in\mathbb{R}$
+$$\frac{iz}{1-i}=\frac{ia(1+i)}{1-i}=a\cdot\frac{i-1}{1-i}=-a\in\mathbb{R}$$
+! $\frac{iz}{1-i}=-a$ ממשי. מ.ש.ל.
+
+#ex1-s8-q5
+$$|z-i|^2=(z-i)(\overline z+i)=1$$
+$$z\overline z+iz-i\overline z-i^2=1$$
+$$|z|^2+i(z-\overline z)+1=1$$
+מציבים $z-\overline z=2i\operatorname{Im}(z)$ בנתון:
+$$|z|^2+i\cdot2i\operatorname{Im}(z)=0$$
+$$|z|^2=2\operatorname{Im}(z)$$
+$$\overline{\left(\frac{z-2i}{iz}\right)}=\frac{\overline z+2i}{-i\overline z}=-\frac{\overline z+2i}{i\overline z}$$
+מספר הוא ממשי בדיוק כשהוא שווה לצמוד שלו, כלומר כשההפרש 0.
+$$\frac{z-2i}{iz}-\overline{\left(\frac{z-2i}{iz}\right)}$$
+$$=\frac{(z-2i)\overline z+(\overline z+2i)z}{iz\overline z}=\frac{2z\overline z+2i(z-\overline z)}{iz\overline z}$$
+מציבים $z-\overline z=2i\operatorname{Im}(z)$:
+$$=\frac{2|z|^2-4\operatorname{Im}(z)}{i|z|^2}=0$$
+כי $|z|^2=2\operatorname{Im}(z)$ .
+! $\frac{z-2i}{iz}$ ממשי. מ.ש.ל.
+
+#ex1-s8-q6
+מחברים במכנה משותף:
+$$\omega+\overline\omega=\frac{(z+1+i)(\overline z-1+i)+(\overline z+1-i)(z-1-i)}{(z-1-i)(\overline z-1+i)}$$
+ראשון: $z\overline z-z+iz+\overline z+i\overline z-2$
+שני: $z\overline z-\overline z-i\overline z+z-iz-2$
+$$\omega+\overline\omega=\frac{2z\overline z-4}{(z-1-i)(\overline z-1+i)}$$
+מציבים $z\overline z=2$:
+$$\omega+\overline\omega=\frac{2\cdot2-4}{(z-1-i)(\overline z-1+i)}=0$$
+! $\omega$ מדומה טהור. מ.ש.ל.
+
+#ex1-s9
+$|z+1|=|z-1|$ , מעלים בריבוע:
+$$(z+1)(\overline{z}+1)=(z-1)(\overline{z}-1)$$
+$$z\overline{z}+z+\overline{z}+1=z\overline{z}-z-\overline{z}+1$$
+$$2(z+\overline{z})=0$$
+$z+\overline{z}=2\operatorname{Re}(z)=0$ - $z$ מדומה טהור.
+$i$ כפול מספר מדומה טהור נותן מספר ממשי, ולכן $iz\in\mathbb{R}$.
+! $z$ מדומה טהור, ולכן $iz$ ממשי. מ.ש.ל.
+
+#ex1-s9-q2
+$|1+iz|=|1-iz|$ , מעלים בריבוע:
+$$(1+iz)(1-i\overline z)=(1-iz)(1+i\overline z)$$
+שמאל: $1-i\overline z+iz+z\overline z$
+ימין: $1+i\overline z-iz+z\overline z$
+$$2iz-2i\overline z=0\;\Rightarrow\;z=\overline z$$
+מספר ששווה לצמוד שלו - החלק המדומה שלו 0, ולכן הוא ממשי.
+! $z\in\mathbb{R}$. מ.ש.ל.
+
+#ex1-s9-q3
+נתון $\operatorname{Re}(z)=\operatorname{Im}(z)=a$ , כלומר $z=a+ai$ .
+$|z-1|$: $\sqrt{(a-1)^2+a^2}$
+$|z-i|$: $\sqrt{a^2+(a-1)^2}$
+~svg:points:1:0:1:0:1:i:1.5:1.5:z
+! $|z-1|=|z-i|$. מ.ש.ל.
+
+#ex1-s9-q4
+$|z-i|=1$ , מעלים בריבוע:
+$$(z-i)(\overline z+i)=1$$
+$$z\overline z+iz-i\overline z-i^2=1\;\Rightarrow\;|z|^2+i(z-\overline z)+1=1$$
+מציבים $z-\overline z=2i\operatorname{Im}(z)$:
+$$|z|^2+i\cdot2i\operatorname{Im}(z)=0\;\Rightarrow\;|z|^2=2\operatorname{Im}(z)$$
+~svg:points:0:1:i:1:1:z
+! $|z|^2=2\operatorname{Im}(z)$. מ.ש.ל.
+
+#ex1-s10
+$$|z|^{11}=|1|=1\;\Rightarrow\;|z|=1$$
+$|z|=1$, ולכן אפשר לכתוב $z=e^{i\alpha}$. ואז $\frac1z=e^{-i\alpha}$.
+מחשבים:
+$$e^{i\alpha}+e^{-i\alpha}=(\cos\alpha+i\sin\alpha)+(\cos\alpha-i\sin\alpha)=2\cos\alpha$$
+! $z+\frac1z=2\cos\alpha\in\mathbb{R}$. מ.ש.ל.
+
+#ex1-s10-q2
+$$|z|^{5785}=1\;\Rightarrow\;|z|=1$$
+מציבים $z=e^{i\alpha}$ :
+מחלקים מונה ומכנה ב-$e^{i\frac\alpha2}$:
+$$\frac{e^{i\alpha}-1}{e^{i\alpha}+1}=\frac{e^{i\frac\alpha2}-e^{-i\frac\alpha2}}{e^{i\frac\alpha2}+e^{-i\frac\alpha2}}$$
+מונה: $2i\sin\frac\alpha2$
+מכנה: $2\cos\frac\alpha2$
+$$\frac{z-1}{z+1}=i\tan\frac\alpha2$$
+! $\frac{z-1}{z+1}=i\tan\frac\alpha2$ - מדומה טהור. מ.ש.ל.
+
+#ex1-s10-q3
+מחשבים את $\overline\omega$ ומציבים:
+$$\overline\omega=\frac{1-i\overline z}{\overline z-i}=\frac{1-\frac iz}{\frac1z-i}=\frac{z-i}{1-iz}$$
+משווים ל-$\omega$:
+כופלים מונה ומכנה ב-$i$:
+$$\frac{i(z-i)}{i-i^2z}=\frac{iz+1}{i+z}=\omega$$
+$\overline\omega=\omega$ - ממשי.
+! $\omega$ ממשי. מ.ש.ל.
+
+#ex1-s11
+כותבים את $z$ עם פרמטר אחד:
+$$z=a+ai=a(1+i),\quad a\in\mathbb{R}$$
+מציבים:
+$$\frac{iz}{1-i}=\frac{ia(1+i)}{1-i}=a\cdot\frac{-1+i}{1-i}$$
+מצמצמים:
+$-1+i=-(1-i)$ , ולכן:
+$$\frac{iz}{1-i}=-a$$
+! $\frac{iz}{1-i}=-a\in\mathbb{R}$. מ.ש.ל.
+
+#ex1-s12
+שני החלקים, $-3$ ו-$-3$, שליליים: $z$ ברביע השלישי.
+$$|z|=\sqrt{9+9}=\sqrt{18}=3\sqrt{2}$$
+$$\tan\theta=\frac{-3}{-3}=1\;\Rightarrow\;\arctan1=\frac{\pi}{4}$$
+$z$ ברביע השלישי, ולכן מחסירים $\pi$:
+$$\theta=\frac{\pi}{4}-\pi=-\frac{3\pi}{4}$$
+כותבים ובודקים:
+$$-3-3i=3\sqrt{2}e^{-i\frac{3\pi}{4}}$$
+~svg:polar:-3:-3:−3−3i:r = 3√2:θ = −3π/4:a = −3:b = −3
+! $-3-3i=3\sqrt2e^{-i\frac{3\pi}{4}}$
+
+#ex1-s12-q6
+רביע ראשון.
+$$|z|=\sqrt{16+9}=5$$
+$\frac34$ אינו טנגנס של זווית מוכרת:
+$$\theta=\arctan\frac34\approx0.64$$
+כותבים:
+$$4+3i=5e^{i\arctan\frac34}\approx5e^{0.64i}$$
+~svg:polar:4:3:4+3i:r = 5:θ ≈ 0.64:a = 4:b = 3
+! $5e^{i\arctan\frac34}$
+
+#ex1-s13
+$$\sqrt3+i=2e^{i\frac\pi6}$$
+$$(\sqrt{3}+i)^7=2^7e^{i\frac{7\pi}{6}}=128e^{i\frac{7\pi}{6}}$$
+$$\cos\frac{7\pi}{6}=-\frac{\sqrt3}{2}$$
+$$\sin\frac{7\pi}{6}=-\frac12$$
+$$=128\left(-\frac{\sqrt3}{2}-\frac12i\right)=-64\sqrt{3}-64i$$
+~svg:polar:sqrt(3):1:√3+i:r = 2:θ = π/6:a = √3:b = 1
+! $(\sqrt3+i)^7=-64\sqrt3-64i$
+
+#ex1-s13-q2
+$$1+i=\sqrt2e^{i\frac\pi4}$$
+$$(1+i)^{12}=(\sqrt2)^{12}e^{i\frac{12\pi}4}=64e^{3\pi i}$$
+מחסירים סיבוב שלם, $2\pi$:
+$$3\pi-2\pi=\pi\;\Rightarrow\;64e^{i\pi}=-64$$
+~svg:polar:1:1:1+i:r = √2:θ = π/4:a = 1:b = 1
+! $(1+i)^{12}=-64$
+
+#ex1-s13-q3
+$$\left|\frac1{\sqrt2}+\frac1{\sqrt2}i\right|=\sqrt{\frac12+\frac12}=1$$
+$$\theta=\frac\pi4$$
+$$\left(e^{i\frac\pi4}\right)^{-6}=e^{-i\frac{3\pi}2}$$
+$$-\frac{3\pi}2+2\pi=\frac\pi2\;\Rightarrow\;e^{i\frac\pi2}=i$$
+! $i$
+
+#ex1-s13-q4
+כופלים בצמוד $1-i$:
+$$\frac{1-i}{1+i}=\frac{(1-i)^2}{(1+i)(1-i)}=\frac{-2i}{2}=-i=e^{-i\frac\pi2}$$
+$$\left(\frac{1-i}{1+i}\right)^8=e^{-i\frac{8\pi}2}=e^{-4\pi i}=1$$
+! $1$
+
+#ex1-s14
+לפי דה-מואבר $(\cos\alpha+i\sin\alpha)^3=\cos3\alpha+i\sin3\alpha$ . פותחים סוגריים:
+$$\cos^3\alpha+3i\cos^2\alpha\sin\alpha-3\cos\alpha\sin^2\alpha-i\sin^3\alpha$$
+משווים חלקים ממשיים:
+$$\cos3\alpha=\cos^3\alpha-3\cos\alpha\sin^2\alpha$$
+$$\cos3\alpha=\cos^3\alpha-3\cos\alpha(1-\cos^2\alpha)=4\cos^3\alpha-3\cos\alpha$$
+! $\cos3\alpha=4\cos^3\alpha-3\cos\alpha$ . מ.ש.ל.
+
+#ex1-s14-q2
+לפי דה-מואבר $(\cos\alpha+i\sin\alpha)^3=\cos3\alpha+i\sin3\alpha$ . פותחים סוגריים:
+$$\cos^3\alpha+3i\cos^2\alpha\sin\alpha-3\cos\alpha\sin^2\alpha-i\sin^3\alpha$$
+משווים חלקים מדומים:
+$$\sin3\alpha=3\cos^2\alpha\sin\alpha-\sin^3\alpha$$
+מציבים $\cos^2\alpha=1-\sin^2\alpha$:
+$$\sin3\alpha=3(1-\sin^2\alpha)\sin\alpha-\sin^3\alpha=3\sin\alpha-4\sin^3\alpha$$
+! $\sin3\alpha=3\sin\alpha-4\sin^3\alpha$. מ.ש.ל.
+
+#ex2-s1
+$i=e^{i\frac{\pi}{2}}$ , ולכן:
+$$z^4=16ie^{i\frac{\pi}{14}}=16e^{i\left(\frac{\pi}{2}+\frac{\pi}{14}\right)}=16e^{i\frac{4\pi}{7}}$$
+משווים מרחקים וזוויות:
+$$r^4=16\;\Rightarrow\;r=2$$
+$$4\theta=\frac{4\pi}{7}+2\pi k\;\Rightarrow\;\theta=\frac{\pi}{7}+\frac{\pi k}{2}$$
+מציבים $k=0,1,2,3$:
+$$z_0=2e^{i\frac{\pi}{7}},\ \ z_1=2e^{i\frac{9\pi}{14}},\ \ z_2=2e^{i\frac{8\pi}{7}},\ \ z_3=2e^{i\frac{23\pi}{14}}$$
+~svg:roots:4:2:4*pi/7
+! $z_k=2e^{i\left(\frac\pi7+\frac{\pi k}2\right)}$ , $k=0,1,2,3$
+
+#ex2-s1-q2
+$-i$ על הציר המדומה השלילי:
+$$-i=e^{-i\frac\pi2}$$
+משווים:
+מרחק: $r=1$
+$$2\theta=-\frac\pi2+2\pi k\;\Rightarrow\;\theta=-\frac\pi4+\pi k$$
+$k=0$: $e^{-i\frac\pi4}=\frac{\sqrt2}2-\frac{\sqrt2}2i$
+$k=1$: $e^{i\frac{3\pi}4}=-\frac{\sqrt2}2+\frac{\sqrt2}2i$
+~svg:roots:2:1:-pi/2
+! $z=\pm\left(\frac{\sqrt2}2-\frac{\sqrt2}2i\right)$
+
+#ex2-s3-q3
+$$1-i\sqrt3=2e^{-i\frac\pi3}\;\Rightarrow\;(1-i\sqrt3)^5=32e^{-i\frac{5\pi}3}=32e^{i\frac\pi3}$$
+משווים:
+$$r=\sqrt[3]{32}=2\sqrt[3]4$$
+$$\theta=\frac\pi9+\frac{2\pi k}3$$
+$$2\sqrt[3]4\,e^{i\frac\pi9},\quad2\sqrt[3]4\,e^{i\frac{7\pi}9},\quad2\sqrt[3]4\,e^{i\frac{13\pi}9}$$
+~img:class-2-004¦בקובץ המספור מתחיל מ-$z_0$ בזווית $-\frac{5\pi}9$. זו אותה נקודה כמו $\frac{13\pi}9$, הפתרון השלישי כאן.¦הגרף מקובץ הפתרון
+! $z_k=2\sqrt[3]4\,e^{i\left(\frac\pi9+\frac{2\pi k}3\right)}$
+
+#ex2-s4
+מסמנים $\omega=\frac{z+2i}{z-i}$, ופותרים קודם $\omega^3=-1=e^{i\pi}$:
+$$\omega_0=e^{i\frac{\pi}{3}},\ \ \omega_1=e^{i\pi}=-1,\ \ \omega_2=e^{i\frac{5\pi}{3}}$$
+$$\omega(z-i)=z+2i\;\Rightarrow\;z(\omega-1)=2i+i\omega\;\Rightarrow\;z=\frac{2i+i\omega}{\omega-1}$$
+אף $\omega$ אינו 1, אז לכל אחד יש $z$ מתאים.
+מציבים כל $\omega$:
+$\omega_1=-1$: $z_1=\frac{2i-i}{-2}=-\frac{i}{2}$
+$\omega_0=\frac12+\frac{\sqrt3}{2}i$: אחרי כפל בצמוד: $z_0=\frac{3\sqrt3}{2}-\frac{i}{2}$
+$\omega_2=\frac12-\frac{\sqrt3}{2}i$: באותה דרך: $z_2=-\frac{3\sqrt3}{2}-\frac{i}{2}$
+~svg:roots:3:1:pi
+! $z_0=\frac{3\sqrt3}{2}-\frac i2$, $\ z_1=-\frac i2$, $\ z_2=-\frac{3\sqrt3}{2}-\frac i2$
+
+#ex2-s5
+א.
+החלק הממשי של ריבוע המונה: $(2+\sqrt2)-(2-\sqrt2)=2\sqrt2$
+המקדם של $i$: $2\sqrt{(2+\sqrt2)(2-\sqrt2)}=2\sqrt{4-2}=2\sqrt2$
+$$z_0^2=\frac{2\sqrt2+2\sqrt2\,i}{4}=\frac{\sqrt2}{2}+\frac{\sqrt2}{2}i$$
+מרחק 1, רביע ראשון, $\tan\theta=1$:
+$$z_0^2=e^{i\frac{\pi}{4}}$$
+ב.
+$$z_0=e^{i\frac{\pi}{8}}\quad\text{או}\quad z_0=e^{i\left(\frac{\pi}{8}+\pi\right)}=-e^{i\frac{\pi}{8}}$$
+גם החלק הממשי וגם המדומה של $z_0$ חיוביים - רביע ראשון. לכן $z_0=e^{i\frac{\pi}{8}}$.
+! $z_0^2=e^{i\frac{\pi}{4}}$, $\ z_0=e^{i\frac{\pi}{8}}$
+
+#ex2-s5-q2
+א. $r=2$, רביע רביעי:
+$$1-i\sqrt3=2e^{-i\frac\pi3}$$
+$$32e^{-i\frac{5\pi}3}=32e^{i\frac\pi3}$$
+ב. $|\overline z|=|z|$ , והזווית של $\overline z$ הפוכה:
+$$\frac{\overline z}z=e^{-2i\cdot\frac\pi7}=e^{-i\frac{2\pi}7}$$
+מחברים זוויות:
+$$w=32e^{i\left(\frac\pi3-\frac{2\pi}7\right)}=32e^{i\frac\pi{21}}$$
+~svg:polar:1:-sqrt(3):1−i√3:r = 2:θ = −π/3:a = 1:b = −√3
+! $(1-i\sqrt3)^5=32e^{i\frac\pi3}$, $\ w=32e^{i\frac\pi{21}}$
+
+#ex2-s6
+מחשבים את הדיסקרימיננטה:
+$$\Delta=4-8=-4$$
+$$\sqrt{-4}=2i$$
+מציבים בנוסחה:
+$$z_{1,2}=\frac{-2\pm2i}{2}=-1\pm i$$
+! $z_1=-1+i$, $\ z_2=-1-i$ - שני פתרונות צמודים.
+
+#ex2-s8
+א.
+$$z^4=\frac{16e^{i\frac{\pi}{5}}}{i}=16e^{i\left(\frac{\pi}{5}-\frac{\pi}{2}\right)}=16e^{-i\frac{3\pi}{10}}$$
+$$z_k=2e^{i\left(-\frac{3\pi}{40}+\frac{\pi k}{2}\right)},\quad k=0,1,2,3$$
+ב. לכל הפתרונות $|z|=2$ , כלומר $z\overline{z}=4$ .
+$$\frac{z-2}{z+2}+\overline{\left(\frac{z-2}{z+2}\right)}=\frac{(z-2)(\overline{z}+2)+(\overline{z}-2)(z+2)}{(z+2)(\overline{z}+2)}=\frac{2z\overline{z}-8}{(z+2)(\overline{z}+2)}$$
+מציבים $z\overline{z}=4$:
+$$2\cdot4-8=0\;\Rightarrow \;\frac{z-2}{z+2}+\overline{\left(\frac{z-2}{z+2}\right)}=0$$
+! $\frac{z-2}{z+2}$ מדומה טהור לכל אחד מהפתרונות. מ.ש.ל.
+
+#ex4-s1
+מציבים שורה אחרי שורה:
+שורה 1: $a_{1,1}=5,\ a_{1,2}=7,\ a_{1,3}=9$
+שורה 2: $a_{2,1}=7,\ a_{2,2}=11,\ a_{2,3}=15$
+שורה 3: $a_{3,1}=9,\ a_{3,2}=15,\ a_{3,3}=21$
+! $A=\begin{bmatrix}5&7&9\\7&11&15\\9&15&21\end{bmatrix}$
+
+#ex4-s1-q2
+$AB^t$: $(2\times3)(2\times3)$ , לא מוגדר
+$BD+AE$: $3\times2$ ועוד $2\times3$ , לא מוגדר
+$FC$: $(3\times2)(3\times3)$ , ולכן $FC+D$ לא מוגדר
+$$AB=\begin{bmatrix}14&8\\16&9\end{bmatrix},\qquad BA=\begin{bmatrix}1&2&3\\4&5&10\\7&8&17\end{bmatrix}$$
+$$A^t=\begin{bmatrix}1&2\\2&1\\3&4\end{bmatrix},\qquad B^t=\begin{bmatrix}1&2&3\\0&1&2\end{bmatrix}$$
+$$(AB)^t=B^tA^t=\begin{bmatrix}14&16\\8&9\end{bmatrix}$$
+$$A^tB^t=(BA)^t=\begin{bmatrix}1&4&7\\2&5&8\\3&10&17\end{bmatrix}$$
+$$C+E=\begin{bmatrix}5&-5&8\\4&2&9\\5&3&4\end{bmatrix}$$
+$$EB=\begin{bmatrix}9&6\\14&9\\10&4\end{bmatrix}$$
+$$EB+F=\begin{bmatrix}8&8\\14&13\\13&9\end{bmatrix}$$
+$$FD=\begin{bmatrix}1&12\\8&20\\19&19\end{bmatrix}$$
+$$FD+3B=\begin{bmatrix}4&12\\14&23\\28&25\end{bmatrix}$$
+$$3(2A)=6A=\begin{bmatrix}6&12&18\\12&6&24\end{bmatrix}$$
+! לא מוגדרות: $AB^t$ , $BD+AE$ , $FC+D$ . השאר מחושבות למעלה.
+
+#ex4-s1-q3
+בודקים סדרים:
+$$AB^t:\ (1\times3)(3\times1)=1\times1$$
+$$B^tA:\ (3\times1)(1\times3)=3\times3$$
+כל ארבע המכפלות מוגדרות.
+$$AB^t=\begin{bmatrix}1&2&3\end{bmatrix}\begin{bmatrix}-1\\4\\2\end{bmatrix}=-1+8+6=13$$
+$$BA^t=(AB^t)^t=13$$
+$$B^tA=\begin{bmatrix}-1\\4\\2\end{bmatrix}\begin{bmatrix}1&2&3\end{bmatrix}=\begin{bmatrix}-1&-2&-3\\4&8&12\\2&4&6\end{bmatrix}$$
+$$A^tB=(B^tA)^t=\begin{bmatrix}-1&4&2\\-2&8&4\\-3&12&6\end{bmatrix}$$
+! $AB^t=BA^t=13$ , $B^tA$ ו-$A^tB$ מחושבות למעלה.
+
+#ex4-s2
+$$aB+bC=\begin{bmatrix}a+b&0\\0&a\end{bmatrix}$$
+$$aB+bC=\begin{bmatrix}a+b&0\\0&a\end{bmatrix}$$
+א. משווים איבר איבר:
+איבר $(2,2)$: $a=4$
+איבר $(1,1)$: $a+b=2\;\Rightarrow \; b=-2$
+שאר האיברים: $0=0$
+ב. משווים:
+איבר $(2,1)$: $0=2$ , סתירה
+אין $a,b$ מתאימים.
+! א. $A=4B-2C$
+! ב. לא, אין $a,b$ מתאימים
+
+#ex4-s2-q2
+$$aB+bC=A$$
+איבר $(1,3)$: $a=4$
+איבר $(2,3)$: $b=-2$
+בודקים את שאר האיברים:
+$(1,1)$: $a+b=2$
+$(1,2)$: $2a+b=6$
+$(2,1)$: $a+b=2$
+$(2,2)$: $-a+2b=-8$
+$(3,1)$: $a=4$
+$(3,2)$: $b=-2$
+$(3,3)$: $a+3b=-2$
+אין סתירה באף מקום.
+! כן: $A=4B-2C$.
+
+#ex4-s3
+$$A^2=\begin{bmatrix}1&0&2\\0&4&0\\0&0&1\end{bmatrix}$$
+$$A^3=\begin{bmatrix}1&0&3\\0&8&0\\0&0&1\end{bmatrix}$$
+$$A^4=\begin{bmatrix}1&0&4\\0&16&0\\0&0&1\end{bmatrix}$$
+האיבר $(1,3)$ גדל ב-$1$ בכל חזקה, ולכן הוא $n$ .
+האיבר $(2,2)$ מוכפל ב-$2$ בכל חזקה, ולכן הוא $2^n$ .
+! $A^n=\begin{bmatrix}1&0&n\\0&2^n&0\\0&0&1\end{bmatrix}$
+
+#ex4-s3-q2
+א.
+$$A^2=\begin{bmatrix}1&0&0\\0&4&0\\0&0&9\end{bmatrix},\qquad A^3=\begin{bmatrix}1&0&0\\0&8&0\\0&0&27\end{bmatrix},\qquad A^4=\begin{bmatrix}1&0&0\\0&16&0\\0&0&81\end{bmatrix}$$
+$$A^n=\begin{bmatrix}1^n&0&0\\0&2^n&0\\0&0&3^n\end{bmatrix}$$
+ב. מחשבים $A^2$:
+$$A^2=\begin{bmatrix}-1&0\\2&1\end{bmatrix}\begin{bmatrix}-1&0\\2&1\end{bmatrix}=\begin{bmatrix}1&0\\0&1\end{bmatrix}=I$$
+$$A^3=A^2A=A$$
+$$A^4=A^2A^2=I$$
+$n$ זוגי: $A^n=I$
+$n$ אי-זוגי: $A^n=A$
+ג. מחשבים כמה חזקות:
+$$A^2=\begin{bmatrix}1&4\\0&1\end{bmatrix},\qquad A^3=\begin{bmatrix}1&6\\0&1\end{bmatrix},\qquad A^4=\begin{bmatrix}1&8\\0&1\end{bmatrix}$$
+האיבר $(1,2)$ גדל ב-$2$ בכל חזקה:
+$$A^n=\begin{bmatrix}1&2n\\0&1\end{bmatrix}$$
+! א. $A^n=\begin{bmatrix}1&0&0\\0&2^n&0\\0&0&3^n\end{bmatrix}$.
+! ב. $I$ כש-$n$ זוגי, $A$ כש-$n$ אי-זוגי.
+! ג. $A^n=\begin{bmatrix}1&2n\\0&1\end{bmatrix}$.
+
+#ex4-s5
+א: $A=\begin{bmatrix}2&0\\0&-2\end{bmatrix}$: $\ A^2=4I$
+ב: $A=\begin{bmatrix}1&0\\0&0\end{bmatrix}$: $\ A^2=A$
+ג. $A=B=I_2$: $\operatorname{tr}(AB)=2$, אבל $\operatorname{tr}A\cdot\operatorname{tr}B=4$
+ד. הנוסחה $(A+B)^2=A^2+2AB+B^2$ דורשת $AB=BA$. בוחרים זוג שלא מקיים את זה:
+$A=\begin{bmatrix}1&1\\0&1\end{bmatrix}$, $\ B=\begin{bmatrix}0&0\\0&1\end{bmatrix}$
+$AB=\begin{bmatrix}0&1\\0&1\end{bmatrix}$, $\ BA=\begin{bmatrix}0&0\\0&1\end{bmatrix}$
+$$(A+B)^2=\begin{bmatrix}1&3\\0&4\end{bmatrix}\neq\begin{bmatrix}1&4\\0&4\end{bmatrix}=A^2+2AB+B^2$$
+ה.
+$$(A+kI)(A+kI)=A^2+kAI+kIA+k^2I^2$$
+$$=A^2+kA+kA+k^2I=A^2+2kA+k^2I$$
+! א. $A=\begin{bmatrix}2&0\\0&-2\end{bmatrix}$.
+! ב. $A=\begin{bmatrix}1&0\\0&0\end{bmatrix}$.
+! ג. $A=B=I$.
+! ד. $A=\begin{bmatrix}1&1\\0&1\end{bmatrix}$, $B=\begin{bmatrix}0&0\\0&1\end{bmatrix}$
+
+#ex4-s6
+א.
+$$(A^2)^t=A^tA^t=AA=A^2$$
+$$B^t=5(A^2)^t+3A^t-2I^t=5A^2+3A-2I=B$$
+$$(P^tAP)^t=P^tA^t(P^t)^t=P^tAP$$
+ב.
+$$(A^2)^t=A^tA^t=(-A)(-A)=A^2$$
+$$(P^tAP)^t=P^tA^tP=-P^tAP$$
+ג.
+$$(AA^t)^t=(A^t)^tA^t=AA^t$$
+! כל הטענות נכונות. מ.ש.ל.
+
+#ex4-s6-q2
+מסמנים:
+$$A_1=\frac12(A+A^t)$$
+$$A_2=\frac12(A-A^t)$$
+א. $A_1$ סימטרית:
+$$A_1^t=\frac12(A+A^t)^t=\frac12(A^t+(A^t)^t)=\frac12(A^t+A)=A_1$$
+ב. $A_2$ אנטי-סימטרית:
+$$A_2^t=\frac12(A-A^t)^t=\frac12(A^t-A)=-A_2$$
+ג. סכום המטריצות:
+$$A_1+A_2=\frac12(A+A^t)+\frac12(A-A^t)=A$$
+$A_1$ סימטרית ו-$A_2$ אנטי-סימטרית - זה הסכום המבוקש.
+! $A=\frac12(A+A^t)+\frac12(A-A^t)$. מ.ש.ל.
+
+#ex4-s6-q3
+בוחרים שתי מטריצות סימטריות:
+$$A=\begin{bmatrix}1&2\\2&3\end{bmatrix},\qquad B=\begin{bmatrix}0&4\\4&3\end{bmatrix}$$
+כופלים:
+$$AB=\begin{bmatrix}8&10\\12&17\end{bmatrix}$$
+בודקים סימטריה:
+האיברים $10$ ו-$12$ שונים, ולכן $(AB)^t\neq AB$.
+! למשל $A=\begin{bmatrix}1&2\\2&3\end{bmatrix}$, $\ B=\begin{bmatrix}0&4\\4&3\end{bmatrix}$.
+
+#ex4-s7
+א.
+$$(A+I)^3=(A+I)(A^2+2A+I)$$
+$$=A^3+2A^2+A+A^2+2A+I=A^3+3A^2+3A+I$$
+ב.
+$$N^2=\begin{bmatrix}0&0&1\\0&0&0\\0&0&0\end{bmatrix}$$
+$$N^3=N^2N=0\;\Rightarrow \;N^k=0\ (k\ge3)$$
+ג. בוחרים $B=N+I$ . לפי א:
+$$B^3=N^3+3N^2+3N+I=3N^2+3N+I=\begin{bmatrix}1&3&3\\0&1&3\\0&0&1\end{bmatrix}$$
+! $B=N+I=\begin{bmatrix}1&1&0\\0&1&1\\0&0&1\end{bmatrix}$
+
+#ex5-s1
+א.
+$$A=\begin{bmatrix}1&0&1\\0&1&1\\0&0&0\end{bmatrix}$$
+מדורגת קנונית, אין עמודת אפסים, ו-$A\neq I$ .
+ב.
+$$A=\begin{bmatrix}0&1&0\\0&0&1\\0&0&0\end{bmatrix}$$
+מדורגת קנונית, $A\neq0$ , ו-$\operatorname{tr}(A)=0+0+0=0$ .
+! א. $\begin{bmatrix}1&0&1\\0&1&1\\0&0&0\end{bmatrix}$
+! ב. $\begin{bmatrix}0&1&0\\0&0&1\\0&0&0\end{bmatrix}$
+
+#ex5-s1-q2
+א. מטריצה אלכסונית לא משתנה בשחלוף:
+$$A=\begin{bmatrix}1&0&0\\0&1&0\\0&0&0\end{bmatrix}=A^t$$
+ב.
+$$A=\begin{bmatrix}1&0\\0&0\end{bmatrix},\qquad B=\begin{bmatrix}0&1\\0&0\end{bmatrix},\qquad A+B=\begin{bmatrix}1&1\\0&0\end{bmatrix}$$
+בסכום יש איבר מוביל אחד, 1, ושורת אפסים למטה - מדורגת קנונית.
+ג.
+$$A=\begin{bmatrix}1&5\\0&0\end{bmatrix}$$
+ד. מניחים שאין שורת אפסים:
+אז בכל אחת מ-3 השורות יש איבר מוביל, כלומר יש 3 מובילים.
+במדורגת קנונית אין שני מובילים באותה עמודה, ולכן גם בכל אחת מ-3 העמודות יש מוביל.
+כל מוביל נמצא מימין למוביל של השורה שמעליו, ולכן המובילים הם בדיוק על האלכסון. כל מוביל הוא 1 ושאר העמודה אפסים, כלומר $A=I$.
+לכן אם $A\neq I$, יש בה שורת אפסים. מ.ש.ל.
+ה.
+$$A=\begin{bmatrix}0&0&1\\0&0&1\\0&0&0\end{bmatrix}$$
+מתחת לאלכסון הכול 0, אבל המוביל של שורה 2 לא נמצא מימין למוביל של שורה 1 - לא מדורגת.
+! א. $\begin{bmatrix}1&0&0\\0&1&0\\0&0&0\end{bmatrix}$.
+! ב. $\begin{bmatrix}1&0\\0&0\end{bmatrix}$ ו-$\begin{bmatrix}0&1\\0&0\end{bmatrix}$.
+! ג. $\begin{bmatrix}1&5\\0&0\end{bmatrix}$.
+! ד. הוכח.
+! ה. $\begin{bmatrix}0&0&1\\0&0&1\\0&0&0\end{bmatrix}$.
+
+#ex5-s2
+$$\begin{bmatrix}1&2&3&4\\0&1&-2&5\\0&0&1&2\\0&0&0&0\end{bmatrix}$$
+$L_2\to L_2+2L_3$ , $L_1\to L_1-3L_3$:
+$$\begin{bmatrix}1&2&0&-2\\0&1&0&9\\0&0&1&2\\0&0&0&0\end{bmatrix}$$
+$L_1\to L_1-2L_2$:
+$$\begin{bmatrix}1&0&0&-20\\0&1&0&9\\0&0&1&2\\0&0&0&0\end{bmatrix}$$
+! $\begin{bmatrix}1&0&0&-20\\0&1&0&9\\0&0&1&2\\0&0&0&0\end{bmatrix}$
+
+#ex5-s2-q2
+מטריצה $A$. $L_2\leftrightarrow L_3$:
+$$\begin{bmatrix}1&2&0&4\\0&0&1&-3\\0&0&0&0\end{bmatrix}$$
+זו כבר מדורגת קנונית.
+מטריצה $B$. $L_3\to L_3-L_1$:
+$$\begin{bmatrix}1&0&3&4\\0&2&-2&5\\0&0&-2&-2\end{bmatrix}$$
+$L_2\to\frac12L_2$, $\ L_3\to-\frac12L_3$:
+$$\begin{bmatrix}1&0&3&4\\0&1&-1&\frac52\\0&0&1&1\end{bmatrix}$$
+$L_1\to L_1-3L_3$, $\ L_2\to L_2+L_3$:
+$$\begin{bmatrix}1&0&0&1\\0&1&0&\frac72\\0&0&1&1\end{bmatrix}$$
+! $A\to\begin{bmatrix}1&2&0&4\\0&0&1&-3\\0&0&0&0\end{bmatrix}$, $\ B\to\begin{bmatrix}1&0&0&1\\0&1&0&\frac72\\0&0&1&1\end{bmatrix}$
+
+#ex5-s2-q3
+$L_3\to L_3-L_2$:
+$$\begin{bmatrix}1&0&3&4\\0&1&-2&5\\0&0&4&-3\\0&0&0&0\end{bmatrix}$$
+$L_3\to\frac14L_3$:
+$$\begin{bmatrix}1&0&3&4\\0&1&-2&5\\0&0&1&-\frac34\\0&0&0&0\end{bmatrix}$$
+$L_1\to L_1-3L_3$, $\ L_2\to L_2+2L_3$:
+$$\begin{bmatrix}1&0&0&\frac{25}4\\0&1&0&\frac72\\0&0&1&-\frac34\\0&0&0&0\end{bmatrix}$$
+! $\begin{bmatrix}1&0&0&\frac{25}4\\0&1&0&\frac72\\0&0&1&-\frac34\\0&0&0&0\end{bmatrix}$
+
+#ex5-s3
+כותבים מטריצה מורחבת:
+$$\left[\begin{array}{ccc|c}1&2&-1&-4\\0&3&2&5\\1&5&1&2\end{array}\right]$$
+$L_3\to L_3-L_1$:
+$$\left[\begin{array}{ccc|c}1&2&-1&-4\\0&3&2&5\\0&3&2&6\end{array}\right]$$
+$L_3\to L_3-L_2$:
+$$\left[\begin{array}{ccc|c}1&2&-1&-4\\0&3&2&5\\0&0&0&1\end{array}\right]$$
+השורה האחרונה היא $0=1$ , סתירה.
+! אין פתרון
+
+#ex5-s3-q2
+$$\left[\begin{array}{ccccc|c}3&3&2&5&2&2\\0&0&2&2&4&4\\1&1&0&1&-1&-1\\3&3&4&7&6&6\end{array}\right]$$
+$L_1\leftrightarrow L_3$ , ואז $L_3\to L_3-3L_1$ , $L_4\to L_4-3L_1$:
+$$\left[\begin{array}{ccccc|c}1&1&0&1&-1&-1\\0&0&2&2&4&4\\0&0&2&2&5&5\\0&0&4&4&9&9\end{array}\right]$$
+$L_3\to L_3-L_2$ , $L_4\to L_4-2L_2$ , $L_4\to L_4-L_3$ , $L_2\to\frac12L_2$:
+$$\left[\begin{array}{ccccc|c}1&1&0&1&-1&-1\\0&0&1&1&2&2\\0&0&0&0&1&1\\0&0&0&0&0&0\end{array}\right]$$
+מובילים (קשורים): $x_1,x_3,x_5$
+חופשיים: $x_2=\beta,\ x_4=\alpha$
+מציבים מלמטה למעלה:
+$$x_5=1$$
+$$x_3=2-\alpha-2\cdot1=-\alpha$$
+$$x_1=-1-\beta-\alpha+1=-\alpha-\beta$$
+! אינסוף פתרונות: $S=\{(-\alpha-\beta,\ \beta,\ -\alpha,\ \alpha,\ 1)\mid\alpha,\beta\in\mathbb{R}\}$
+
+#ex5-s3-q3
+כותבים מטריצה מורחבת:
+$$\begin{bmatrix}1&2&-1&-4\\1&5&1&1\\0&3&2&5\\3&-1&-1&3\\1&1&0&1\end{bmatrix}$$
+מאפסים את העמודה הראשונה:
+$L_2\to L_2-L_1$, $\ L_4\to L_4-3L_1$, $\ L_5\to L_5-L_1$:
+$$\begin{bmatrix}1&2&-1&-4\\0&3&2&5\\0&3&2&5\\0&-7&2&15\\0&-1&1&5\end{bmatrix}$$
+$L_3\to L_3-L_2$ נותן שורת אפסים. מעבירים את $(0,-1,1,5)$ לשורה השנייה:
+$$\begin{bmatrix}1&2&-1&-4\\0&-1&1&5\\0&3&2&5\\0&-7&2&15\\0&0&0&0\end{bmatrix}$$
+מאפסים את העמודה השנייה:
+$L_3\to L_3+3L_2$, $\ L_4\to L_4-7L_2$, ואז $L_4\to L_4+L_3$:
+$$\begin{bmatrix}1&2&-1&-4\\0&-1&1&5\\0&0&5&20\\0&0&0&0\\0&0&0&0\end{bmatrix}$$
+מציבים מלמטה למעלה:
+$$5x_3=20\Rightarrow x_3=4$$
+$$-x_2+4=5\Rightarrow x_2=-1$$
+$$x_1-2-4=-4\Rightarrow x_1=2$$
+! פתרון יחיד: $S=\{(2,-1,4)\}$
+
+#ex5-s4
+א. שתי משוואות שסותרות זו את זו:
+$$\begin{cases}x_1+x_2+x_3+x_4=1\\x_1+x_2+x_3+x_4=2\end{cases}$$
+ב.
+$$\begin{cases}x_1+x_2=1\\2x_1+2x_2=2\\3x_1+3x_2=3\\2x_1+x_2=5\end{cases}$$
+הפתרון היחיד: $x_1=4$, $x_2=-3$.
+ג. בפתרון יש פרמטר אחד ($a$), כלומר משתנה חופשי אחד ו-3 קשורים.
+אבל ב-2 משוואות יש לכל היותר 2 מובילים - כלומר לפחות 2 משתנים חופשיים. סתירה.
+ד. בפתרון 3 פרמטרים: $x_2=c,\ x_3=b,\ x_4=a$ חופשיים, ורק $x_1$ קשור. לכן מספיקה משוואה אחת:
+$$x_1=2x_3+x_4+x_2-4\;\Rightarrow\;x_1-x_2-2x_3-x_4=-4$$
+המשוואה השנייה יכולה להיות כפולה שלה:
+$$\begin{cases}x_1-x_2-2x_3-x_4=-4\\2x_1-2x_2-4x_3-2x_4=-8\end{cases}$$
+! א. כן.
+! ב. כן.
+! ג. לא.
+! ד. כן.
+
+#ex5-s4-q2
+אם $m<n$ : מספר המובילים הוא לכל היותר $m$ , ולכן יש משתנה חופשי ואין פתרון יחיד. אפשרי: אין פתרון או אינסוף.
+אם $m=n$ : אפשר $n$ מובילים (פתרון יחיד) או פחות. אפשרי: אין פתרון, יחיד או אינסוף.
+אם $m>n$ : אפשרי אין פתרון, יחיד או אינסוף.
+! אם $m<n$ לא יכול להיות פתרון יחיד. כל שאר המצבים אפשריים.
+
+#ex5-s5
+$$\left[\begin{array}{ccc|c}1&0&-3&-3\\2&k&-1&-2\\1&2&k&1\end{array}\right]$$
+$$\det=k^2+2-3(4-k)=k^2+3k-10=(k-2)(k+5)$$
+אם $k\neq2,-5$ הדטרמיננטה שונה מ-0, ולכן יש פתרון יחיד.
+אם $k=2$ : $L_2\to L_2-2L_1$ , $L_3\to L_3-L_1$ , $L_3\to L_3-L_2$ , $L_2\to\frac12L_2$:
+$$\to\left[\begin{array}{ccc|c}1&0&-3&-3\\0&1&\frac52&2\\0&0&0&0\end{array}\right]$$
+אינסוף פתרונות: $x_3=\alpha$ , $x_2=2-\frac52\alpha$ , $x_1=3\alpha-3$ .
+אם $k=-5$ : אותן פעולות נותנות
+$$\left[\begin{array}{ccc|c}1&0&-3&-3\\0&-5&5&4\\0&2&-2&4\end{array}\right]$$
+$L_3\to5L_3+2L_2$ : $(0,0,0\mid28)$ , סתירה, אין פתרון.
+! $k\neq2,-5$: פתרון יחיד
+! $k=2$: אינסוף, $(3\alpha-3,\ 2-\frac52\alpha,\ \alpha)$
+! $k=-5$: אין פתרון
+
+#ex5-s5-q2
+$L_2-L_1$ , $L_3-L_1$ , $L_4-L_1$ , ואז $L_3\to L_3-L_2$:
+$$\begin{bmatrix}1&1&0&2&1\\0&1&2&0&2\\0&0&2&-k&0\\0&0&0&k+1&k^2-1\end{bmatrix}$$
+אם $k\neq-1$ : $\ (k+1)x_4=(k-1)(k+1)$ , ולכן
+$$x_4=k-1$$
+$$x_3=\frac{k(k-1)}2$$
+$$x_2=2-2x_3=2+k-k^2$$
+$$x_1=1-x_2-2x_4=k^2-3k+1$$
+אם $k=-1$ : השורה האחרונה היא $0=0$ , ו-$x_4=\alpha$ חופשי.
+$$x_3=-\frac\alpha2$$
+$$x_2=2+\alpha$$
+$$x_1=-1-3\alpha$$
+! $k\neq-1$: יחיד, $\left(k^2-3k+1,\ 2+k-k^2,\ \frac{k^2-k}2,\ k-1\right)$
+! $k=-1$: אינסוף, $\left(-1-3\alpha,\ 2+\alpha,\ -\frac\alpha2,\ \alpha\right)$
+! אין $k$ בלי פתרון.
+
+#ex5-s5-q3
+$L_3\to L_3-L_1$, $\ L_4\to L_4-L_1$, ואז מחסירים מהן את שורה 2:
+$$\begin{bmatrix}k&1&k+1&1\\0&k+1&k+2&0\\0&0&k+2&k+3\\0&0&0&k+4\end{bmatrix}$$
+אם $k\neq-4$ : השורה האחרונה היא $0=k+4\neq0$ , סתירה.
+אם $k=-4$ :
+$$\begin{bmatrix}-4&1&-3&1\\0&-3&-2&0\\0&0&-2&-1\\0&0&0&0\end{bmatrix}$$
+שלושה מובילים ושלושה נעלמים - פתרון יחיד.
+$$z=\frac12$$
+$$-3y-1=0\Rightarrow y=-\frac13$$
+$$-4x-\frac13-\frac32=1\Rightarrow x=-\frac{17}{24}$$
+! $k=-4$: פתרון יחיד, $\left(-\frac{17}{24},\ -\frac13,\ \frac12\right)$
+! $k\neq-4$: אין פתרון
+
+#ex5-s5-q4
+$L_1\leftrightarrow L_3$ , ואז $L_2\to L_2-L_1$ , $L_3\to L_3-kL_1$ , $L_3\to L_3+L_2$:
+$$\begin{bmatrix}1&1&k&1&k+1\\0&k-1&1-k&0&-1\\0&0&(2+k)(1-k)&1-k&-k(k+1)\end{bmatrix}$$
+יש 4 נעלמים ו-3 משוואות, ולכן אין פתרון יחיד לאף $k$ .
+אם $k=1$ : שורה 2 היא $(0,0,0,0\mid-1)$ , סתירה.
+אם $k=-2$ :
+$$\begin{bmatrix}1&1&-2&1&-1\\0&-3&3&0&-1\\0&0&0&3&-2\end{bmatrix}$$
+$x_3=\alpha$ חופשי:
+$$x_4=-\frac23$$
+$$x_2=\alpha+\frac13$$
+$$x_1=-1-x_2+2\alpha-x_4=\alpha-\frac23$$
+אם $k\neq1$ יש 3 מובילים, אין סתירה, ומשתנה אחד חופשי: אינסוף פתרונות.
+! $k=1$: אין פתרון
+! $k\neq1$: אינסוף פתרונות
+! $k=-2$: $\left(\alpha-\frac23,\ \alpha+\frac13,\ \alpha,\ -\frac23\right)$
+
+#ex5-s5-q5
+$L_2\to L_2-2L_1$, $\ L_3\to L_3-L_1$, ואז $L_3\to L_3-L_2$:
+$$\begin{bmatrix}k&1&k&2\\0&k+1&1&1\\0&0&k&0\end{bmatrix}$$
+אם $k\neq0,-1$ יש 3 מובילים, פתרון יחיד:
+$$z=0$$
+$$y=\frac1{k+1}$$
+$$x=\frac{2k+1}{k(k+1)}$$
+אם $k=-1$ : משורה 2 $z=1$ , ומשורה 3 $-z=0$ . סתירה.
+אם $k=0$ : משורה 1 $y=2$ , ומשורה 2 $z=1-y=-1$ . שורה 3 היא $0=0$ .
+$x=t$ לא מופיע באף משוואה ולכן הוא חופשי.
+! $k\neq0,-1$: פתרון יחיד
+! $k=-1$: אין פתרון
+! $k=0$: אינסוף, $(t,2,-1)$
+
+#ex5-s5-q6
+(i) $L_2\to L_2-L_1$, $\ L_3\to L_3-2L_1$:
+$$\begin{bmatrix}k&0&0&k\\0&k&1&-3k\\0&0&1&1-2k\end{bmatrix}$$
+אם $k\neq0$ : 3 מובילים, פתרון יחיד.
+אם $k=0$ : משורה 2 $z=0$ , ומשורה 3 $z=1$ . סתירה, אין פתרון.
+(ii) $L_2\to L_2-2L_1$:
+$$\begin{bmatrix}k&1&1&0&2\\0&k-2&0&-1&k-4\end{bmatrix}$$
+לכל $k$ : יש $-1$ בעמודה של $x_4$ (שורה 2) ו-$1$ בעמודה של $x_3$ (שורה 1), ולכן יש שני מובילים ואין סתירה.
+4 נעלמים פחות 2 מובילים: 2 משתנים חופשיים, אינסוף פתרונות.
+! (i) $k\neq0$: פתרון יחיד. $k=0$: אין פתרון
+! (ii) אינסוף פתרונות לכל $k$
+
+#ex6-s1
+$$A^2-3A=-I$$
+$$A(A-3I)=-I\;\Rightarrow\;A(3I-A)=I$$
+לכן $A$ הפיכה.
+! $A^{-1}=3I-A$
+
+#ex6-s1-q2
+א. נתון $AA^tA=8I$ , ולכן:
+$$A\cdot\left(\tfrac18A^tA\right)=I\;\Rightarrow \;A^{-1}=\tfrac18A^tA$$
+ב.
+$$(A^{-1})^t=\tfrac18(A^tA)^t=\tfrac18A^t(A^t)^t=\tfrac18A^tA=A^{-1}$$
+לכן $A^{-1}$ סימטרית, וגם $A$ סימטרית כהופכית של מטריצה סימטרית.
+! $A^{-1}=\frac18A^tA$, ושתיהן סימטריות
+
+#ex6-s1-q3
+א.
+$$AA^t+A^2=-3I$$
+מוציאים $A$ משמאל:
+$$A\left[-\frac13(A^t+A)\right]=I$$
+לכן $A$ רגולרית ו-$A^{-1}=-\frac13(A^t+A)$.
+ב. משחלפים את $A^{-1}$:
+$$(A^{-1})^t=-\frac13(A^t+A)^t=-\frac13(A+A^t)=A^{-1}$$
+כלומר $(A^t)^{-1}=(A^{-1})^t=A^{-1}$.
+למטריצות $A^t$ ו-$A$ יש אותה הופכית, ולכן $A^t=A$ .
+! א. $A^{-1}=-\frac13(A^t+A)$
+! ב. $A^t=A$ . מ.ש.ל.
+
+#ex6-s1-q4
+א.
+$$A^t(A^t+2I)=I$$
+משחלפים את שני הצדדים (הסדר מתהפך):
+$$(A+2I)A=I$$
+לכן $A$ רגולרית ו-$A^{-1}=A+2I$.
+ב. $A^{-1}-A=2I$ , ולכן לכל $B$:
+$$B(A^{-1}-A)=2B=(A^{-1}-A)B$$
+$$BA^{-1}-BA=A^{-1}B-AB$$
+$$AB+BA^{-1}=BA+A^{-1}B$$
+! א. $A^{-1}=A+2I$.
+! ב. מ.ש.ל.
+
+#ex6-s2
+א. דוגמה נגדית:
+$$A=\begin{bmatrix}1&0\\0&0\end{bmatrix}$$
+$A^2=A$ וגם $A\neq I$ , אבל $A\neq0$ .
+ב. נניח ש-$A$ הפיכה. כופלים את $A^2=A$ ב-$A^{-1}$:
+$$A^{-1}A^2=A^{-1}A\;\Rightarrow\;A=I$$
+סתירה לנתון $A\neq I$. לכן $A$ לא הפיכה.
+! א - לא נכון; ב - נכון
+
+#ex6-s3
+א.
+$$(A-I)(B-I)=AB-A-B+I$$
+נתון $AB=A+B$ , ולכן $(A-I)(B-I)=I$ .
+לכן $A-I$ הפיכה ו-$(A-I)^{-1}=B-I$ .
+ב. $B-I$ היא ההופכית של $A-I$, ולכן גם המכפלה בסדר ההפוך היא $I$:
+$$(B-I)(A-I)=I\;\Rightarrow\;BA-B-A+I=I$$
+$$BA=A+B=AB$$
+! $(A-I)^{-1}=B-I$, ו-$AB=BA$
+
+#ex6-s3-q2
+א. כופלים ב-$B^{-1}$ משמאל וב-$B$ מימין:
+$$BXB^{-1}=A\;\Rightarrow \;X=B^{-1}AB$$
+ב. כופלים ב-$C$ משמאל וב-$B$ מימין:
+$$A+X=CB\;\Rightarrow\;X=CB-A$$
+! א. $X=B^{-1}AB$
+! ב. $X=CB-A$
+
+#ex6-s4
+$$\left[\begin{array}{ccc|ccc}1&1&1&1&0&0\\0&1&1&0&1&0\\1&1&2&0&0&1\end{array}\right]$$
+$L_3\to L_3-L_1$:
+$$\left[\begin{array}{ccc|ccc}1&1&1&1&0&0\\0&1&1&0&1&0\\0&0&1&-1&0&1\end{array}\right]$$
+$L_2\to L_2-L_3$ , $L_1\to L_1-L_3$:
+$$\left[\begin{array}{ccc|ccc}1&1&0&2&0&-1\\0&1&0&1&1&-1\\0&0&1&-1&0&1\end{array}\right]$$
+$L_1\to L_1-L_2$:
+$$\left[\begin{array}{ccc|ccc}1&0&0&1&-1&0\\0&1&0&1&1&-1\\0&0&1&-1&0&1\end{array}\right]$$
+! $A^{-1}=\begin{bmatrix}1&-1&0\\1&1&-1\\-1&0&1\end{bmatrix}$
+
+#ex6-s4-q2
+$$\left[\begin{array}{cccc|cccc}0&0&0&1&1&0&0&0\\0&0&2&0&0&1&0&0\\0&3&0&0&0&0&1&0\\4&0&0&0&0&0&0&1\end{array}\right]$$
+$L_1\leftrightarrow L_4$ , $L_2\leftrightarrow L_3$:
+$$\left[\begin{array}{cccc|cccc}4&0&0&0&0&0&0&1\\0&3&0&0&0&0&1&0\\0&0&2&0&0&1&0&0\\0&0&0&1&1&0&0&0\end{array}\right]$$
+$L_1\to\frac14L_1$ , $L_2\to\frac13L_2$ , $L_3\to\frac12L_3$:
+$$\left[\begin{array}{cccc|cccc}1&0&0&0&0&0&0&\frac14\\0&1&0&0&0&0&\frac13&0\\0&0&1&0&0&\frac12&0&0\\0&0&0&1&1&0&0&0\end{array}\right]$$
+! $A^{-1}=\begin{bmatrix}0&0&0&\frac14\\0&0&\frac13&0\\0&\frac12&0&0\\1&0&0&0\end{bmatrix}$
+
+#ex6-s4-q3
+א.
+$$\left[\begin{matrix}1&1&1&1\\1&1&-1&-1\\1&-1&0&0\\0&0&1&-1\end{matrix}\ \middle|\ \begin{matrix}1&0&0&0\\0&1&0&0\\0&0&1&0\\0&0&0&1\end{matrix}\right]$$
+פעולות: $L_2\to L_2-L_1,\ L_3\to L_3-L_1,\ L_2\leftrightarrow L_3$
+ואז: $L_4\to2L_4+L_3$
+$$\left[\begin{matrix}1&1&1&1\\0&-2&-1&-1\\0&0&-2&-2\\0&0&0&-4\end{matrix}\ \middle|\ \begin{matrix}1&0&0&0\\-1&0&1&0\\-1&1&0&0\\-1&1&0&2\end{matrix}\right]$$
+פעולות: $L_1\to4L_1+L_4,\ L_2\to-4L_2+L_4,\ L_3\to-2L_3+L_4$
+ואז: $L_1\to L_1-L_3,\ L_2\to L_2-L_3,\ L_1\to2L_1-L_2$
+$$\left[\begin{matrix}8&0&0&0\\0&8&0&0\\0&0&4&0\\0&0&0&-4\end{matrix}\ \middle|\ \begin{matrix}2&2&4&0\\2&2&-4&0\\1&-1&0&2\\-1&1&0&2\end{matrix}\right]$$
+מחלקים כל שורה:
+$$A^{-1}=\frac14\begin{bmatrix}1&1&2&0\\1&1&-2&0\\1&-1&0&2\\1&-1&0&-2\end{bmatrix}$$
+ב.
+$$\left[\begin{matrix}1&1&1\\0&2&3\\-1&1&2\end{matrix}\ \middle|\ \begin{matrix}1&0&0\\0&1&0\\0&0&1\end{matrix}\right]$$
+פעולות: $L_3\to L_3+L_1,\ L_3\to L_3-L_2$
+$$\left[\begin{matrix}1&1&1\\0&2&3\\0&0&0\end{matrix}\ \middle|\ \begin{matrix}1&0&0\\0&1&0\\1&-1&1\end{matrix}\right]$$
+התקבלה שורת אפסים משמאל - $A$ סינגולרית, אין הופכית.
+! א. $A^{-1}=\frac14\begin{bmatrix}1&1&2&0\\1&1&-2&0\\1&-1&0&2\\1&-1&0&-2\end{bmatrix}$.
+! ב. אין הופכית.
+
+#ex6-s5
+מדרגים $[B\mid I]$ ומקבלים:
+$$B^{-1}=\frac12\begin{bmatrix}1&0&1\\1&2&-1\\-1&0&1\end{bmatrix}$$
+א. $BX=A$ , כופלים ב-$B^{-1}$ משמאל:
+$$X=B^{-1}A=\begin{bmatrix}-\frac32&\frac32&-1\\-\frac12&-\frac52&3\\\frac12&\frac32&-2\end{bmatrix}$$
+ב. $XB=A$ , כופלים ב-$B^{-1}$ מימין:
+$$X=AB^{-1}=\begin{bmatrix}-\frac32&0&-\frac12\\-1&-1&1\\\frac52&3&-\frac72\end{bmatrix}$$
+! א. $X=\begin{bmatrix}-\frac32&\frac32&-1\\-\frac12&-\frac52&3\\\frac12&\frac32&-2\end{bmatrix}$
+! ב. $X=\begin{bmatrix}-\frac32&0&-\frac12\\-1&-1&1\\\frac52&3&-\frac72\end{bmatrix}$
+
+#ex6-s5-q2
+ג. כופלים מימין ב-$B^{-1}$:
+$$B^{-1}=\frac12\begin{bmatrix}1&0&1\\1&2&-1\\-1&0&1\end{bmatrix}$$
+$$X=CB^{-1}=\frac12\begin{bmatrix}1&0&1\\3&2&-3\\-2&0&0\\3&4&-1\end{bmatrix}$$
+ד. $B$ מסדר $3\times3$ , ולכן ל-$BX$ יש 3 שורות. ל-$C$ יש 4 שורות, ולכן אין פתרון.
+ה.
+$$X=\begin{bmatrix}a_1&a_2&a_3\\b_1&b_2&b_3\\c_1&c_2&c_3\end{bmatrix}$$
+$$XD=\begin{bmatrix}a_1&0&a_3\\b_1&0&b_3\\c_1&0&c_3\end{bmatrix}=\begin{bmatrix}1&0&1\\1&0&0\\0&0&0\end{bmatrix}$$
+$$a_1=1,\ a_3=1$$
+$$b_1=1,\ b_3=0$$
+$$c_1=c_3=0$$
+$a_2,b_2,c_2$ לא מופיעים במשוואות - חופשיים. אינסוף פתרונות.
+! ג. $X=\frac12\begin{bmatrix}1&0&1\\3&2&-3\\-2&0&0\\3&4&-1\end{bmatrix}$. ד. אין פתרון. ה. $X=\begin{bmatrix}1&a_2&1\\1&b_2&0\\0&c_2&0\end{bmatrix}$, $\ a_2,b_2,c_2\in\mathbb{R}$.
+
+#ex6-s5-q3
+נסמן $A=\begin{bmatrix}1&0&4\\1&0&-1\\1&6&0\end{bmatrix}$ ומדרגים את $[A\mid I]$:
+פעולות: $R_2\to R_2-R_1,\ R_3\to R_3-R_1,\ R_2\leftrightarrow R_3$
+$$\left[\begin{matrix}1&0&4\\0&6&-4\\0&0&-5\end{matrix}\ \middle|\ \begin{matrix}1&0&0\\-1&0&1\\-1&1&0\end{matrix}\right]$$
+פעולות: $R_3\to-\frac15R_3,\ R_1\to R_1-4R_3,\ R_2\to R_2+4R_3,\ R_2\to\frac16R_2$
+$$A^{-1}=\frac1{30}\begin{bmatrix}6&24&0\\-1&-4&5\\6&-6&0\end{bmatrix}$$
+כופלים מימין ב-$A^{-1}$:
+$$C=\begin{bmatrix}1&1&1\\2&2&2\\0&0&0\end{bmatrix}A^{-1}=\frac1{30}\begin{bmatrix}11&14&5\\22&28&10\\0&0&0\end{bmatrix}$$
+$A$ הפיכה, ולכן זו המטריצה היחידה.
+! $C=\frac1{30}\begin{bmatrix}11&14&5\\22&28&10\\0&0&0\end{bmatrix}$
+
+#ex6-s5-q4
+א.
+$$XA+2X=C\;\Rightarrow\;X(A+2I)=C$$
+$A+2I$ הפיכה, ולכן $X=C(A+2I)^{-1}$ .
+$$A+2I=\begin{bmatrix}0&0&1\\0&1&1\\-1&3&-1\end{bmatrix}$$
+$$(A+2I)^{-1}=\begin{bmatrix}-4&3&-1\\-1&1&0\\1&0&0\end{bmatrix}$$
+$$X=C(A+2I)^{-1}=\begin{bmatrix}-4&3&-1\\-3&1&0\\5&-3&1\\-6&5&-1\end{bmatrix}$$
+ב. $A$ מסדר $3\times3$ , ולכן ל-$XA$ יש 3 עמודות. ל-$C^t$ יש 4 עמודות, ולכן אין פתרון.
+! א. $X=\begin{bmatrix}-4&3&-1\\-3&1&0\\5&-3&1\\-6&5&-1\end{bmatrix}$.
+! ב. אין פתרון.
+
+#ex6-s6
+א.
+$$\vec x=A^{-1}\begin{pmatrix}1\\0\\1\\-2\end{pmatrix}=\begin{pmatrix}4\\-3\\1\\-2\end{pmatrix}$$
+ב. כופלים ב-$A^{-1}$ פעמיים:
+$\vec y=(A^{-1})^2(1,0,0,0)^t$ . קודם:
+$$A^{-1}(1,0,0,0)^t=(-3,-3,0,1)^t$$
+$$\vec y=A^{-1}(-3,-3,0,1)^t=(7,12,6,-2)^t$$
+! א. $\vec x=(4,-3,1,-2)^t$
+! ב. $\vec y=(7,12,6,-2)^t$
+
+#ex6-s6-q2
+א. כותבים את $C$ בעזרת $D$:
+$$D^T=(AB^T)^T=BA^T$$
+$$C=DS^{-1}D^T$$
+$D:\ (3\times6)(6\times3)=3\times3$, ולכן גם $C$ מסדר $3\times3$.
+ב.
+$$C^T=(DS^{-1}D^T)^T=D(S^{-1})^TD^T$$
+$S$ סימטרית: $(S^{-1})^T=(S^T)^{-1}=S^{-1}$. לכן $C^T=DS^{-1}D^T=C$.
+$C$ היא מכפלה של שלוש רגולריות, ולכן רגולרית:
+$$C^{-1}=(D^T)^{-1}SD^{-1}$$
+ג.
+$$D^{-1}C(D^T)^{-1}=S^{-1}$$
+הופכים את שני הצדדים:
+$$S=D^TC^{-1}D$$
+! א. שתיהן $3\times3$.
+! ב. $C^{-1}=(D^T)^{-1}SD^{-1}$.
+! ג. $S=D^TC^{-1}D$.
+
+#ex7-s1
+$R_3\to R_3-R_2$ , $R_2\to R_2-R_1$ (לא משנות את הדטרמיננטה):
+$$\begin{vmatrix}101&201&301\\102&202&302\\103&203&303\end{vmatrix}=\begin{vmatrix}101&201&301\\1&1&1\\1&1&1\end{vmatrix}=0$$
+כי שורות 2 ו-3 שוות.
+! $\det A=0$
+
+#ex7-s1-q2
+מפתחים לפי עמודה 3:
+$$\det=3\cdot\begin{vmatrix}2&6&1\\-1&0&3\\0&2&7\end{vmatrix}-6\cdot\begin{vmatrix}1&2&0\\-1&0&3\\0&2&7\end{vmatrix}$$
+$$\begin{vmatrix}2&6&1\\-1&0&3\\0&2&7\end{vmatrix}=2(0-6)-6(-7-0)+1(-2)=28$$
+$$\begin{vmatrix}1&2&0\\-1&0&3\\0&2&7\end{vmatrix}=1(0-6)-2(-7-0)=8$$
+$$\det=3\cdot28-6\cdot8=84-48=36$$
+! $\det A=36$
+
+#ex7-s1-q3
+$$\det A=-2\begin{vmatrix}-4&1&3\\3&0&-3\\2&-2&3\end{vmatrix}+1\cdot\begin{vmatrix}1&-3&0\\-4&1&3\\3&0&-3\end{vmatrix}$$
+הראשונה:
+$$-1\begin{vmatrix}3&-3\\2&3\end{vmatrix}+2\begin{vmatrix}-4&3\\3&-3\end{vmatrix}=-15+2\cdot3=-9$$
+השנייה:
+$$3\begin{vmatrix}-4&3\\3&-3\end{vmatrix}+1\cdot\begin{vmatrix}1&0\\3&-3\end{vmatrix}=3\cdot3-3=6$$
+$$\det A=-2\cdot(-9)+6=24$$
+! $24$
+
+#ex7-s1-q4
+$R_2\to R_2-R_1$ , $R_3\to R_3-R_1$ , ואז פיתוח לפי עמודה 1:
+$$\begin{vmatrix}1&a&a^2\\0&a^2-a&a^4-a^2\\0&3-a&9-a^2\end{vmatrix}=\begin{vmatrix}a(a-1)&a^2(a-1)(a+1)\\3-a&(3-a)(3+a)\end{vmatrix}$$
+מוציאים גורמים משותפים מהשורות:
+$$=a(a-1)(3-a)\begin{vmatrix}1&a(a+1)\\1&3+a\end{vmatrix}=a(a-1)(3-a)(3-a^2)$$
+משווים לנתון:
+$$a(a-1)(3-a)(3-a^2)=a(a-1)(a-3)$$
+מעבירים אגפים:
+$$a(a-1)(3-a)(4-a^2)=0$$
+! $a=0,\ 1,\ 3,\ 2,\ -2$
+
+#ex7-s2
+מוציאים גורם מכל שורה: $2$ , $-1$ , $3$ . ומעמודה 1: $5$ .
+$$\begin{vmatrix}10d&2g&2a\\-5e&-h&-b\\15f&3i&3c\end{vmatrix}=2\cdot(-1)\cdot3\cdot5\begin{vmatrix}d&g&a\\e&h&b\\f&i&c\end{vmatrix}$$
+שתי החלפות עמודות (הסימן לא משתנה):
+$$=-30\begin{vmatrix}a&d&g\\b&e&h\\c&f&i\end{vmatrix}=-30\det(A^t)$$
+$$=-30\cdot3=-90$$
+! $-90$
+
+#ex7-s2-q2
+מוציאים מהעמודות $5,\ 7,\ 3$:
+$$5\cdot7\cdot3\begin{vmatrix}2d&2g&2a\\-e&-h&-b\\4f&4i&4c\end{vmatrix}$$
+מוציאים מהשורות $2,\ -1,\ 4$:
+$$=105\cdot(-8)\begin{vmatrix}d&g&a\\e&h&b\\f&i&c\end{vmatrix}$$
+שתי החלפות עמודות (הסימן לא משתנה):
+$$=-840\begin{vmatrix}a&d&g\\b&e&h\\c&f&i\end{vmatrix}=-840\det(A^t)$$
+$$=-840\cdot3=-2520$$
+! $-2520$
+
+#ex7-s2-q3
+$R_2\to R_2+R_3$ , ואז $R_1\to R_1+R_2$ (לא משנות את הדטרמיננטה):
+$$\begin{vmatrix}2c_1&2c_2&2c_3\\a_1&a_2&a_3\\b_1&b_2&b_3\end{vmatrix}=2\begin{vmatrix}c_1&c_2&c_3\\a_1&a_2&a_3\\b_1&b_2&b_3\end{vmatrix}$$
+שתי החלפות שורות (הסימן לא משתנה):
+$$=2\begin{vmatrix}a_1&a_2&a_3\\b_1&b_2&b_3\\c_1&c_2&c_3\end{vmatrix}$$
+זו הדטרמיננטה של המשוחלפת של הנתונה, כלומר $4$ :
+$$=2\cdot4=8$$
+! $8$
+
+#ex7-s3
+$$|A^3|=|A|^3$$
+$$|2A|=2^3|A|=8|A|$$
+$$|A^{-1}|=\frac1{|A|}$$
+$$8|A|^3=8|A|+\frac{16}{|A|}$$
+כופלים ב-$|A|$ ומחלקים ב-8:
+$$|A|^4-|A|^2-2=0\;\Rightarrow\;(|A|^2-2)(|A|^2+1)=0$$
+$$|A|^2=2\;\Rightarrow\;|A|=\pm\sqrt2$$
+נתון $|A|<0$ , ולכן:
+$$|A|=-\sqrt2$$
+! $\det A=-\sqrt2$
+
+#ex7-s3-q2
+כופלים ב-$A$:
+$$A^2-4I=0\;\Rightarrow\;A^2=4I$$
+$$\det(A^2)=\det(4I)=4^n$$
+$$(\det A)^2=4^n\;\Rightarrow\;256=4^n\;\Rightarrow\;n=4$$
+! $n=4$
+
+#ex7-s3-q3
+$\det A=-27\neq0$, ולכן קיימת $A^{-1}$. כופלים בה את $A^2=kA$:
+$$A^2=kA\;\Rightarrow \;A=kI$$
+$$-27=\det(kI)=k^3\;\Rightarrow\;k=-3$$
+$$A=-3I$$
+$$A^{-1}=-\frac13I$$
+! $k=-3$, $\ A=-3I$, $\ A^{-1}=-\frac13I$
+
+#ex7-s3-q4
+נתון $2A^2A^t=-A$ , ו-$A$ מסדר 7. לוקחים דטרמיננטה:
+$$\det(2A^2A^t)=2^7\det(A)^2\det(A^t)=2^7\det(A)^3$$
+$$\det(-A)=(-1)^7\det(A)=-\det(A)$$
+מעבירים אגפים:
+$$\det(A)\left(2^7\det(A)^2+1\right)=0$$
+הסוגריים חיוביים תמיד, ולכן $\det(A)=0$ , כלומר $A$ סינגולרית.
+! מ.ש.ל.
+
+#ex7-s3-q6
+$$\det(2A)=2^3\det(A)=8\det(A)$$
+$$\det(Adj(A))=\det(A)^{3-1}=\det^2(A)$$
+נסמן $x=\det(A)$:
+$$8x-x^2=16\;\Rightarrow\;(x-4)^2=0\;\Rightarrow\;x=4$$
+! $\det(A)=4$
+
+#ex7-s3-q7
+נתון $ABA=-B$ . לוקחים דטרמיננטה (סדר 5):
+$$\det(A)^2\det(B)=(-1)^5\det(B)=-\det(B)$$
+מעבירים אגפים:
+$$\left(\det(A)^2+1\right)\det(B)=0$$
+הסוגריים חיוביים תמיד, ולכן $\det(B)=0$ , כלומר $B$ לא הפיכה.
+! מ.ש.ל.
+
+#ex7-s3-q8
+$$B^4=-2B^{-1}B^tA^3B$$
+$$\det(B)^4=(-2)^3\cdot\frac1{\det(B)}\cdot\det(B)\cdot3^3\cdot\det(B)$$
+$$\det(B)^4=-216\det(B)$$
+$\det(B)\neq0$, ולכן $\det(B)^3=-216$:
+$$\det(B)=-6$$
+! $\det(B)=-6$
+
+#ex7-s3-q9
+$$A^{-1}=\frac1{\det A}adjA=\frac13B$$
+לוקחים דטרמיננטה:
+$$\frac1{\det A}=\left(\frac13\right)^n\det B\;\Rightarrow \;\frac13=\left(\frac13\right)^n\cdot81$$
+$$3^{n-1}=81=3^4\;\Rightarrow \;n=5$$
+! $n=5$
+
+#ex7-s3-q10
+נסמן $x=\det(A)$:
+$$\det(Adj(A))=\det(xA^{-1})=x^3\cdot\frac1x=x^2$$
+$$\det(2A^t)=2^3\det(A^t)=8x$$
+מציבים בנתון:
+$$x^2+8x-20=0\;\Rightarrow\;(x+10)(x-2)=0$$
+נתון $x<0$, ולכן $x=-10$.
+! $\det(A)=-10$
+
+#ex7-s4
+א.
+$$\det A=2(k^2+12)-(k+18)+k(2-3k)=-k^2+k+6=-(k-3)(k+2)$$
+ב. $\det B=2k^2$, ולכן $B$ הפיכה כש-$k\neq0$. $A$ הפיכה כש-$k\neq3,-2$.
+אם שתיהן הפיכות, שתיהן שקולות שורה ל-$I$ ולכן גם זו לזו.
+אם רק אחת הפיכה ($k=0,3,-2$), הן לא שקולות.
+ג. פתרון יחיד כש-$\det A\neq0$ , כלומר $k\neq3,-2$ .
+אם $k=-2$ :
+$$\to\left[\begin{array}{ccc|c}1&0&-2&1\\0&1&2&0\\0&0&0&0\end{array}\right]\;\Rightarrow \;(1+2t,\ -2t,\ t)$$
+אם $k=3$ :
+$$\to\left[\begin{array}{ccc|c}1&0&3&1\\0&1&-3&0\\0&0&0&0\end{array}\right]\;\Rightarrow \;(1-3t,\ 3t,\ t)$$
+! א. $\det A=-(k-3)(k+2)$
+! ב. כן, לכל $k\neq-2,3,0$
+! ג. יחיד: $k\neq3,-2$ . אינסוף: $k=3$ , $k=-2$
+
+#ex7-s4-q2
+$$\det A=2k$$
+$$\det B=1-k^2$$
+א. $\det(A^2)=\det(B)$:
+$$(2k)^2=1-k^2\;\Rightarrow\;5k^2=1\;\Rightarrow\;k=\pm\frac1{\sqrt5}$$
+ב. אם $k=0$ : $A$ לא הפיכה ו-$B$ הפיכה, לא שקולות.
+אם $k=\pm1$ : $A$ הפיכה ו-$B$ לא, לא שקולות.
+לכל $k$ אחר שתיהן הפיכות, ולכן שתיהן שקולות שורה ל-$I$ וגם זו לזו.
+! א. $k=\pm\frac1{\sqrt5}$.
+! ב. $k\neq0,1,-1$.
+
+#ex7-s4-q3
+א.
+$$\det A=k(k-2)-(2k+2)-3=k^2-4k-5=(k+1)(k-5)$$
+פתרון יחיד אם ורק אם $\det A\neq0$: $\ k\neq-1,5$.
+ב. אם $k=-1$ :
+$$\left[\begin{matrix}-1&2&-1\\1&1&1\\-1&2&-1\end{matrix}\ \middle|\ \begin{matrix}1\\0\\1\end{matrix}\right]\to\left[\begin{matrix}-1&2&-1\\0&3&0\\0&0&0\end{matrix}\ \middle|\ \begin{matrix}1\\1\\0\end{matrix}\right]$$
+$y=\frac13$ , $\ z=t$ חופשי, $\ x=-\frac13-t$ : אינסוף פתרונות.
+אם $k=5$ :
+$$\left[\begin{matrix}5&2&-1\\1&1&1\\-1&2&5\end{matrix}\ \middle|\ \begin{matrix}1\\0\\1\end{matrix}\right]\to\left[\begin{matrix}-1&2&5\\0&3&6\\0&0&0\end{matrix}\ \middle|\ \begin{matrix}1\\1\\2\end{matrix}\right]$$
+השורה האחרונה היא $0=2$ , אין פתרון.
+ג. $A$ הפיכה כש-$k\neq-1,5$. $\ B$ הפיכה כש-$k\neq0$.
+אם $k=-1,5$ : $A$ לא הפיכה ו-$B$ כן, לא שקולות.
+אם $k=0$ : $A$ הפיכה ו-$B$ לא, לא שקולות.
+לכל $k$ אחר שתיהן שקולות שורה ל-$I$ .
+! א. $k\neq-1,5$
+! ב. $k=-1$: $\ \begin{bmatrix}-\frac13-t\\\frac13\\t\end{bmatrix}$
+! ג. $k\neq-1,5,0$
+
+#ex7-s4-q4
+א. לפי השורה הראשונה:
+$$\det A=2(k-2)-k(-2k+k)+(4-k)=k^2+k$$
+ב. $B^2=I$ , ולכן $B$ הפיכה. $A$ שקולת שורה ל-$B$ אם ורק אם גם $A$ הפיכה:
+$$k(k+1)\neq0\;\Rightarrow\;k\neq0,-1$$
+ג. פתרון יחיד כש-$\det A\neq0$ , כלומר $k\neq0,-1$ .
+אם $k=0$ : $2x+z=0$ ו-$-2x+y-z=0$ , ולכן $y=0$ . אבל $-2y=1$ , סתירה.
+אם $k=-1$ :
+$$\left[\begin{matrix}2&-1&1\\-2&1&-1\\-1&-2&-1\end{matrix}\ \middle|\ \begin{matrix}0\\0\\1\end{matrix}\right]\to\left[\begin{matrix}1&2&1\\0&5&1\\0&0&0\end{matrix}\ \middle|\ \begin{matrix}-1\\-2\\0\end{matrix}\right]$$
+$z=t$ חופשי:
+$$y=\frac{-2-t}5$$
+$$x=\frac{-1-3t}5$$
+! א. $k^2+k$
+! ב. $k\neq0,-1$
+! ג. יחיד: $k\neq0,-1$ . אינסוף: $k=-1$, $\ \begin{bmatrix}\frac{-1-3t}5\\\frac{-2-t}5\\t\end{bmatrix}$
+
+#ex7-s4-q5
+סינגולרית כשהדטרמיננטה 0:
+$$z^3+27=0\;\Rightarrow\;z^3=-27=27e^{i\pi}$$
+$$z_k=3e^{i\left(\frac\pi3+\frac{2\pi k}3\right)}$$
+$$k=0,1,2$$
+$$3e^{i\frac\pi3},\quad3e^{i\pi}=-3,\quad3e^{i\frac{5\pi}3}$$
+! $3e^{i\frac\pi3},\ -3,\ 3e^{i\frac{5\pi}3}$
+
+#ex7-s4-q6
+א. פיתוח לפי השורה השלישית:
+$$\det A=2\begin{vmatrix}-2&k\\5&-2\end{vmatrix}-2\begin{vmatrix}k&k\\2&-2\end{vmatrix}=2(4-5k)-2(-4k)=8-2k$$
+ב. הדטרמיננטה של הנתונה: $1\cdot4\cdot6=24\neq0$ , הפיכה. לכן צריך שגם $A$ הפיכה: $8-2k\neq0$ , כלומר $k\neq4$ .
+ג. זו $A$ עם $k=1$ , $\det=6\neq0$ , ולכן הפתרון יחיד.
+מהשורה השלישית: $x+y=1$ . שורה 2 ועוד פעמיים שורה 1: $4x+y=1$ .
+$$x=0,\ y=1,\ z=2$$
+ד. נסמן $v=\begin{bmatrix}0\\1\\2\end{bmatrix}$ . לפי ג: $Pv=v$ , ולכן גם $P^{11}v=v$ .
+$P^{11}$ הפיכה, ולכן $v$ הוא הפתרון היחיד.
+! א. $\det A=8-2k$
+! ב. $k\neq4$
+! ג. ד. $\begin{bmatrix}x\\y\\z\end{bmatrix}=\begin{bmatrix}0\\1\\2\end{bmatrix}$
+
+#ex7-s5
+$$\det A=6(-5-3)+2(1-6)+0=-48-10=-58$$
+מחשבים 9 מינורים עם סימנים ומשחלפים:
+$$\operatorname{adj}A=\begin{bmatrix}-8&2&-6\\5&6&-18\\11&-10&-28\end{bmatrix}$$
+$$A^{-1}=\frac1{\det A}\operatorname{adj}A=-\frac1{58}\operatorname{adj}A$$
+! $\det A=-58$, $\ A^{-1}=-\frac1{58}\begin{bmatrix}-8&2&-6\\5&6&-18\\11&-10&-28\end{bmatrix}$
+
+#ex7-s5-q3
+א.
+$$\det A=3\begin{vmatrix}2&1\\-9&-6\end{vmatrix}-1\begin{vmatrix}-1&-2\\-9&-6\end{vmatrix}+(-1)\begin{vmatrix}-1&-2\\2&1\end{vmatrix}$$
+$$=-9+12-3=0$$
+$A$ סינגולרית, אין הופכית.
+$$(adjA)^T=\begin{bmatrix}-3&5&-7\\12&-20&28\\3&-5&7\end{bmatrix}$$
+$$adjA=\begin{bmatrix}-3&12&3\\5&-20&-5\\-7&28&7\end{bmatrix}$$
+ב.
+$$\det A=2\begin{vmatrix}0&0&8\\-3&0&2\\1&2&0\end{vmatrix}-5\begin{vmatrix}0&-1&0\\-3&0&2\\1&2&0\end{vmatrix}=2(-48)-5(-2)=-86$$
+$$adjA=\begin{bmatrix}-48&2&-8&-24\\20&-8&32&10\\-10&4&-16&-48\\30&-12&5&15\end{bmatrix}$$
+$$A^{-1}=-\frac1{86}adjA$$
+! א. $\det A=0$ , אין הופכית
+! ב. $\det A=-86$ , $\ A^{-1}=-\frac1{86}adjA$
+
+#ex7-s5-q4
+$$\det A=2k$$
+$$\det B=1-k^2$$
+(i) $\det(A^2)=\det(B)$:
+$$4k^2=1-k^2\;\Rightarrow \;k=\pm\frac1{\sqrt5}$$
+(ii) אם שתיהן הפיכות ($k\neq0,\pm1$), שתיהן שקולות שורה ל-$I$ .
+אם רק אחת הפיכה ($k=0,\pm1$), הן לא שקולות.
+(iii) אם $k\neq0$ :
+$$Adj(A)=\begin{bmatrix}1&k+2&-1\\-1&k-2&1\\k-2&-k^2-4&k+2\end{bmatrix}$$
+$$A^{-1}=\frac1{2k}\begin{bmatrix}1&k+2&-1\\-1&k-2&1\\k-2&-k^2-4&k+2\end{bmatrix}$$
+! (i) $k=\pm\frac1{\sqrt5}$
+! (ii) $k\neq0,1,-1$
+! (iii) $k\neq0$ , ההופכית רשומה למעלה
+
+#ex7-s6
+$$D=\begin{vmatrix}1&1&-2\\2&-1&1\\1&-2&-4\end{vmatrix}=1(4+2)-1(-8-1)-2(-4+1)=21\neq0$$
+$$x=\frac{\begin{vmatrix}1&1&-2\\2&-1&1\\-4&-2&-4\end{vmatrix}}{21}=\frac{26}{21}$$
+$$y=\frac{\begin{vmatrix}1&1&-2\\2&2&1\\1&-4&-4\end{vmatrix}}{21}=\frac{25}{21}$$
+$$z=\frac{\begin{vmatrix}1&1&1\\2&-1&2\\1&-2&-4\end{vmatrix}}{21}=\frac{15}{21}=\frac57$$
+! $\left(\frac{26}{21},\ \frac{25}{21},\ \frac57\right)$
+
+#ex7-s6-q3
+$$A=\begin{bmatrix}2&0&-4\\6&3&6\\3&1&0\end{bmatrix}$$
+$$\det A=2\begin{vmatrix}3&6\\1&0\end{vmatrix}-4\begin{vmatrix}6&3\\3&1\end{vmatrix}=-12+12=0$$
+$A$ סינגולרית, ולכן כלל קרמר לא מתאים. מדרגים:
+פעולות: $L_2\to L_2-3L_1,\ L_3\to2L_3-3L_1$
+$$\left[\begin{matrix}2&0&-4\\0&3&18\\0&2&12\end{matrix}\ \middle|\ \begin{matrix}2\\-3\\-2\end{matrix}\right]\to\left[\begin{matrix}2&0&-4\\0&1&6\\0&0&0\end{matrix}\ \middle|\ \begin{matrix}2\\-1\\0\end{matrix}\right]$$
+$z=\alpha$ חופשי:
+$$x=1+2\alpha$$
+$$y=-1-6\alpha$$
+! אינסוף פתרונות: $\begin{bmatrix}1+2\alpha\\-1-6\alpha\\\alpha\end{bmatrix}$, $\ \alpha\in\mathbb{R}$
+
+#ex7-s6-q4
+$$\det A=k(k-2)-(2k+2)-3=(k+1)(k-5)$$
+פתרון יחיד כש-$\det A\neq0$ , כלומר $k\neq-1,5$ . לפי קרמר:
+$$x=\frac{\begin{vmatrix}1&2&-1\\0&1&1\\1&2&k\end{vmatrix}}{(k+1)(k-5)}=\frac{k+1}{(k+1)(k-5)}=\frac1{k-5}$$
+$$y=\frac{\begin{vmatrix}k&1&-1\\1&0&1\\-1&1&k\end{vmatrix}}{(k+1)(k-5)}=\frac{-2k-2}{(k+1)(k-5)}=\frac{-2}{k-5}$$
+$$z=\frac{\begin{vmatrix}k&2&1\\1&1&0\\-1&2&1\end{vmatrix}}{(k+1)(k-5)}=\frac{k+1}{(k+1)(k-5)}=\frac1{k-5}$$
+! $k\neq-1,5$: $\ x=\frac1{k-5},\ y=\frac{-2}{k-5},\ z=\frac1{k-5}$
+
+#ex7-s6-q5
+א. $\det(A^2)=\det(A)^2$, ולכן $A^2$ סינגולרית אם ורק אם $\det A=0$.
+פעולות: $L_2\to L_2-kL_1,\ L_3\to L_3-k^2L_1,\ L_2\leftrightarrow L_3$
+$$\det A=-\begin{vmatrix}1&k&k^2\\0&1-k^3&k(1-k^3)\\0&0&1-k^3\end{vmatrix}=-(1-k^3)^2$$
+מתאפסת רק ב-$k=1$ . לכן כן, $A^2$ סינגולרית ב-$k=1$ .
+ב. פתרון יחיד כש-$\det A\neq0$ , כלומר $k\neq1$ . לפי קרמר:
+$$D_x=\begin{vmatrix}0&k&k^2\\1&k^2&1\\0&1&k\end{vmatrix}=0\;\Rightarrow \;x=0$$
+$$D_y=\begin{vmatrix}1&0&k^2\\k&1&1\\k^2&0&k\end{vmatrix}=k-k^4=k(1-k^3)$$
+$$D_z=\begin{vmatrix}1&k&0\\k&k^2&1\\k^2&1&0\end{vmatrix}=-(1-k^3)$$
+$$y=\frac{k(1-k^3)}{-(1-k^3)^2}=\frac k{k^3-1}$$
+$$z=\frac{-(1-k^3)}{-(1-k^3)^2}=\frac1{1-k^3}$$
+! א. כן, $k=1$
+! ב. $k\neq1$: $\ x=0,\ y=\frac k{k^3-1},\ z=\frac1{1-k^3}$
+
+#ex7-s6-q6
+$$D=(1+2i)(2-3i)-4i=2-3i+4i+6-4i=8-3i\neq0$$
+$$z_1=\frac{\begin{vmatrix}i&2\\1&2-3i\end{vmatrix}}{8-3i}=\frac{1+2i}{8-3i}$$
+$$z_1=\frac{(1+2i)(8+3i)}{73}=\frac{2+19i}{73}$$
+$$z_2=\frac{\begin{vmatrix}1+2i&i\\2i&1\end{vmatrix}}{8-3i}=\frac{3+2i}{8-3i}$$
+$$z_2=\frac{(3+2i)(8+3i)}{73}=\frac{18+25i}{73}$$
+! $z_1=\frac{2+19i}{73},\ z_2=\frac{18+25i}{73}$
+
+#ex8-s1
+א. $0(1)=0$ , ולכן פולינום האפס ב-$U$ . יהיו $p_1,p_2\in U$ ו-$a,b\in\mathbb{R}$:
+$$(ap_1+bp_2)(1)=a\cdot p_1(1)+b\cdot p_2(1)=a\cdot0+b\cdot0=0$$
+לכן $U$ תת-מרחב של $\mathbb{R}_3[x]$ .
+$U\subseteq\mathbb{R}_4[x]$ והסגירות אותה סגירות, ולכן גם תת-מרחב של $\mathbb{R}_4[x]$ .
+ב. $P(X)=X-1$ ו-$Q(X)=X-2$ שייכים ל-$U$ .
+$$P(X)+Q(X)=2X-3$$
+הסכום ב-$1$ הוא $-1$ וב-$2$ הוא $1$ . המכפלה $-1\neq0$ .
+הסכום לא ב-$U$ , אין סגירות לחיבור.
+ג. פולינום האפס: $0(0)=0\neq1$ , ולכן הוא לא ב-$U$ .
+! א. כן (בשני המרחבים)
+! ב. לא
+! ג. לא
+
+#ex8-s1-q2
+א. פולינום האפס ב-$U$ . יהיו $p_1,p_2\in U$ עם מקדמים $a_i,b_i$ , ו-$\gamma,\delta\in\mathbb{R}$ . נתון $a_2+a_3=a_0$ , $b_2+b_3=b_0$ .
+המקדמים של $\gamma p_1+\delta p_2$ הם $\gamma a_i+\delta b_i$:
+$$(\gamma a_2+\delta b_2)+(\gamma a_3+\delta b_3)=\gamma a_0+\delta b_0$$
+לכן $\gamma p_1+\delta p_2\in U$ , ו-$U$ תת-מרחב.
+ב. פולינום האפס לא ב-$U$ , כי הדרגה שלו אינה 3.
+! א. כן
+! ב. לא
+
+#ex8-s1-q3
+$P_1(X)=X-1$: $P_1(1)=0$, ולכן ב-$V$
+$P_2(X)=2$: $P_2'(1)=0$, ולכן ב-$V$
+$$R(X)=P_1(X)+P_2(X)=X+1$$
+$R(1)=2$ ו-$R'(1)=1$ , ולכן $R(1)R'(1)=2\neq0$ , כלומר $R\notin V$ .
+! לא. אין סגירות לחיבור
+
+#ex8-s2
+א. פונקציית האפס ב-$U$ . יהיו $f,g\in U$ ו-$a,b\in\mathbb{R}$:
+$$(af+bg)\left(\tfrac12\right)-(af+bg)(1)$$
+$$=a\left(f\left(\tfrac12\right)-f(1)\right)+b\left(g\left(\tfrac12\right)-g(1)\right)=0$$
+ב. $f(x)=x^4$ : $\ f(x^2)=x^8=(f(x))^2$ , ולכן $f\in U$ .
+$g(x)=-2x^4$ : $\ g(x^2)=-2x^8$ , אבל $(g(x))^2=4x^8$ .
+$-2f\notin U$ , אין סגירות לכפל בסקלר.
+ג. פונקציית האפס ב-$U$ . יהיו $f,g\in U$ ו-$a,b\in\mathbb{R}$:
+$$(af+bg)(-x)=af(-x)+bg(-x)=af(x)+bg(x)=(af+bg)(x)$$
+! א. כן
+! ב. לא
+! ג. כן
+
+#ex8-s2-q2
+א. פונקציית האפס ב-$U$ . יהיו $f,g\in U$ ו-$a,b\in\mathbb{R}$:
+$$(af+bg)(1)=af(1)+bg(1)=a\cdot0+b\cdot0=0$$
+לכן $af+bg\in U$.
+ב. פונקציית האפס ב-$U$ . יהיו $f,g\in U$ ו-$a,b\in\mathbb{R}$:
+$$(af+bg)(-x)=af(-x)+bg(-x)=-af(x)-bg(x)=-(af+bg)(x)$$
+לכן $af+bg\in U$.
+! א. כן
+! ב. כן
+
+#ex8-s3
+שאלה 3 א. $\operatorname{tr}0=0$ , ולכן $0\in U$ . יהיו $A_1,A_2\in U$ ו-$a,b\in\mathbb{R}$:
+$$\operatorname{tr}(aA_1+bA_2)=a\operatorname{tr}(A_1)+b\operatorname{tr}(A_2)=0$$
+שאלה 3 ב. $\operatorname{tr}0=0\neq2$ , ולכן $0\notin U$ .
+שאלה 4. $A=\begin{bmatrix}2&0\\0&2\end{bmatrix}$ : $\operatorname{tr}A=4=\det A$ , ולכן $A\in U$ .
+$3A=\begin{bmatrix}6&0\\0&6\end{bmatrix}$ : $\operatorname{tr}=12$ , $\det=36$ , ולכן $3A\notin U$ .
+! שאלה 3: א. כן. ב. לא
+! שאלה 4: לא
+
+#ex8-s3-q2
+שאלה 3. $0\in U$ . יהיו $X,Y\in U$ , כלומר $x_1=-x_2$ ו-$y_1=-y_2$ , ו-$a,b\in\mathbb{R}$ . בשורה הראשונה של $aX+bY$:
+$$ax_1+by_1=-(ax_2+by_2)$$
+לכן $aX+bY\in U$ .
+שאלה 4. דוגמה נגדית:
+$$A=\begin{bmatrix}0&1\\0&0\end{bmatrix}\in U,\quad B=\begin{bmatrix}0&0\\1&0\end{bmatrix}\in U$$
+$$A+B=\begin{bmatrix}0&1\\1&0\end{bmatrix},\qquad(A+B)^2=I\neq0$$
+אין סגירות לחיבור.
+שאלה 5. $0\in U$ . יהיו $A,B\in U$ ו-$\lambda\in\mathbb{R}$:
+$$(\lambda A+B)\begin{bmatrix}1\\2\end{bmatrix}-(\lambda A+B)\begin{bmatrix}3\\5\end{bmatrix}$$
+$$=\lambda\left(A\begin{bmatrix}1\\2\end{bmatrix}-A\begin{bmatrix}3\\5\end{bmatrix}\right)+\left(B\begin{bmatrix}1\\2\end{bmatrix}-B\begin{bmatrix}3\\5\end{bmatrix}\right)=\begin{bmatrix}0\\0\end{bmatrix}$$
+לכן $\lambda A+B\in U$ .
+! שאלה 3: כן
+! שאלה 4: לא
+! שאלה 5: כן
+
+#ex9-s1
+א. $\vec v=\alpha\vec v_1+\beta\vec v_2+\gamma\vec v_3$:
+$$\left[\begin{array}{ccc|c}1&1&2&3\\0&2&1&4\\1&3&3&1\end{array}\right]\to\left[\begin{array}{ccc|c}1&1&2&3\\0&2&1&4\\0&0&0&-6\end{array}\right]$$
+השורה האחרונה היא $0=-6$ , סתירה.
+ב.
+$$\left[\begin{array}{ccc|c}1&1&2&2\\0&2&1&k\\1&3&3&5\end{array}\right]\to\left[\begin{array}{ccc|c}1&1&2&2\\0&2&1&k\\0&0&0&3-k\end{array}\right]$$
+אין סתירה אם ורק אם $3-k=0$ .
+! א. לא
+! ב. $k=3$
+
+#ex9-s1-q2
+$$w=-4u-v+4u+2v=v$$
+A. $w=v$ , ולכן נכון.
+B. לא בהכרח: אם $u,v$ בת"ל אז $u\notin\mathrm{Span}\{w\}$ .
+C. $\mathrm{Span}\{u,z\}=\mathrm{Span}\{u,v\}$ , אבל $\mathrm{Span}\{v,w\}=\mathrm{Span}\{v\}$ . לא בהכרח.
+D. $\mathrm{Span}\{u,w,z\}=\mathrm{Span}\{u,v,4u+2v\}=\mathrm{Span}\{u,v\}$ , נכון.
+! A ו-D
+
+#ex9-s1-q3
+א. $\vec v=\lambda_1\vec{v_1}+\lambda_2\vec{v_2}+\lambda_3\vec{v_3}$:
+$$\left[\begin{matrix}1&2&3\\1&5&2\\1&-1&4\end{matrix}\ \middle|\ \begin{matrix}1\\0\\2\end{matrix}\right]\to\left[\begin{matrix}1&2&3\\0&3&-1\\0&0&0\end{matrix}\ \middle|\ \begin{matrix}1\\-1\\0\end{matrix}\right]$$
+אין סתירה, ולכן יש פתרון.
+ב.
+$$\left[\begin{matrix}1&2&3\\1&5&2\\1&-1&4\end{matrix}\ \middle|\ \begin{matrix}3\\k\\2\end{matrix}\right]\to\left[\begin{matrix}1&2&3\\0&3&-1\\0&-3&1\end{matrix}\ \middle|\ \begin{matrix}3\\k-3\\-1\end{matrix}\right]\to\left[\begin{matrix}1&2&3\\0&3&-1\\0&0&0\end{matrix}\ \middle|\ \begin{matrix}3\\k-3\\k-4\end{matrix}\right]$$
+יש פתרון אם ורק אם $k-4=0$.
+! א. כן
+! ב. $k=4$
+
+#ex9-s1-q4
+$$\lambda_1\vec{v_1}+\lambda_2\vec{v_2}+\lambda_3\vec{v_3}=(4,2,-6)^t$$
+$$\begin{cases}4\lambda_1+2\lambda_2-2\lambda_3=4\\2\lambda_1+\lambda_2-\lambda_3=2\\-3\lambda_1-2\lambda_2=-6\end{cases}$$
+השורה הראשונה היא פעמיים השנייה, ולכן נשארות שתי משוואות.
+$\lambda_3=t$ חופשי:
+$$\lambda_1=2(t-1)$$
+$$\lambda_2=3(2-t)$$
+למשל $t=1$ : $\ 3\vec{v_2}+\vec{v_3}=(4,2,-6)^t$ .
+! כן
+
+#ex9-s1-q5
+$$\left[\begin{matrix}1&2\\3&1\\1&3\end{matrix}\ \middle|\ \begin{matrix}3\\k\\5\end{matrix}\right]\to\left[\begin{matrix}1&2\\0&-5\\0&1\end{matrix}\ \middle|\ \begin{matrix}3\\k-9\\2\end{matrix}\right]\to\left[\begin{matrix}1&2\\0&1\\0&0\end{matrix}\ \middle|\ \begin{matrix}3\\2\\k+1\end{matrix}\right]$$
+יש פתרון אם ורק אם $k+1=0$ .
+! $k=-1$
+
+#ex9-s1-q6
+$$\begin{cases}\alpha+\beta+\gamma=1\\2\alpha-\beta+2\gamma=5\\\beta+\gamma=4\\3\alpha+2\gamma=1\end{cases}$$
+מהראשונה והשלישית: $\alpha=1-4=-3$.
+מהרביעית: $2\gamma=1+9$, $\ \gamma=5$. מהשלישית: $\beta=-1$.
+בדיקה בשנייה: $-6+1+10=5$ , מתקיים.
+! כן: $\alpha=-3,\ \beta=-1,\ \gamma=5$.
+
+#ex9-s2
+כותבים את המקדמים של $1,X,X^2$ בעמודות.
+א.
+$$\left[\begin{array}{ccc|c}1&1&5&5\\3&1&-1&3\\2&1&2&4\end{array}\right]\to\left[\begin{array}{ccc|c}1&0&-3&-1\\0&1&8&6\\0&0&0&0\end{array}\right]$$
+אין סתירה, ולכן $P$ צירוף לינארי.
+ב.
+$$\left[\begin{array}{ccc|c}1&1&5&1\\3&1&-1&k\\2&1&2&5\end{array}\right]\to\left[\begin{array}{ccc|c}1&1&5&1\\0&-2&-16&k-3\\0&0&0&k-9\end{array}\right]$$
+אין סתירה אם ורק אם $k-9=0$ .
+! א. כן
+! ב. $k=9$
+
+#ex9-s2-q2
+שאלה 4. $c_1p_1+c_2p_2+c_3p_3+c_4p_4=0$ . משווים מקדמים:
+$$\begin{bmatrix}1&-4&-3&3\\3&-11&-7&10\\6&-26&-30&12\\5&-25&-5&20\end{bmatrix}\begin{bmatrix}c_1\\c_2\\c_3\\c_4\end{bmatrix}=0$$
+מדרגים, ו-$c_4$ חופשי:
+$$c_1=-\tfrac92c_4,\quad c_2=0,\quad c_3=-\tfrac12c_4$$
+יש פתרון שאינו אפס, ולכן הקבוצה תלויה.
+למשל $c_4=-2$:
+$$9p_1+p_3-2p_4=0$$
+שאלה 3. איברי $A_1,A_2,A_3,A_4$ הם המקדמים של $p_1,p_2,p_4,p_3$ , ולכן:
+$$9A_1-2A_3+A_4=0$$
+! שאלה 3: תלויה, $9A_1-2A_3+A_4=0$
+! שאלה 4: תלויה, $9p_1+p_3-2p_4=0$
+
+#ex9-s2-q3
+א. $\lambda_1M_1+\lambda_2M_2+\lambda_3M_3=A$ . משווים איבר איבר:
+$$\begin{cases}\lambda_1+\lambda_2+3\lambda_3=2\\\lambda_1+3\lambda_2+\lambda_3=0\\\lambda_2+2\lambda_3=2\\2\lambda_1+\lambda_3=-1\end{cases}$$
+מדרגים ומקבלים פתרון יחיד: $\lambda_1=-1,\ \lambda_2=0,\ \lambda_3=1$.
+ב.
+$$\left[\begin{matrix}1&1&3\\1&3&1\\0&1&2\\2&0&1\end{matrix}\ \middle|\ \begin{matrix}1\\k\\1\\1\end{matrix}\right]\to\left[\begin{matrix}1&1&3\\0&1&2\\0&0&-1\\0&0&0\end{matrix}\ \middle|\ \begin{matrix}1\\1\\1\\k-9\end{matrix}\right]$$
+יש פתרון אם ורק אם $k=9$.
+! א. כן, $A=-M_1+M_3$
+! ב. $k=9$
+
+#ex9-s2-q4
+משווים מקדמים:
+$$\lambda_1P_1+\lambda_2P_2+\lambda_3P_3=(\lambda_1+3\lambda_3)X^2+(2\lambda_1+\lambda_2+2\lambda_3)X+(\lambda_2-4\lambda_3)$$
+א.
+$$\left[\begin{matrix}1&0&3\\2&1&2\\0&1&-4\end{matrix}\ \middle|\ \begin{matrix}2\\1\\1\end{matrix}\right]\to\left[\begin{matrix}1&0&3\\0&1&-4\\0&0&0\end{matrix}\ \middle|\ \begin{matrix}2\\-3\\4\end{matrix}\right]$$
+השורה האחרונה היא $0=4$ , סתירה.
+ב.
+$$\left[\begin{matrix}1&0&3\\2&1&2\\0&1&-4\end{matrix}\ \middle|\ \begin{matrix}3\\k\\1\end{matrix}\right]\to\left[\begin{matrix}1&0&3\\0&1&-4\\0&0&0\end{matrix}\ \middle|\ \begin{matrix}3\\k-6\\7-k\end{matrix}\right]$$
+יש פתרון אם ורק אם $k=7$.
+! א. לא
+! ב. $k=7$
+
+#ex9-s2-q5
+משווים איבר איבר:
+$$\lambda_1M_1+\lambda_2M_2+\lambda_3M_3=\begin{bmatrix}\lambda_1+\lambda_2+3\lambda_3&\lambda_1+2\lambda_2+\lambda_3\\\lambda_1+3\lambda_2+2\lambda_3&\lambda_1+2\lambda_2+\lambda_3\end{bmatrix}$$
+א.
+$$\left[\begin{matrix}1&1&3\\1&2&1\\1&3&2\\1&2&1\end{matrix}\ \middle|\ \begin{matrix}-2\\1\\1\\1\end{matrix}\right]\to\left[\begin{matrix}1&1&3\\0&1&-2\\0&0&3\\0&0&0\end{matrix}\ \middle|\ \begin{matrix}-2\\3\\-3\\0\end{matrix}\right]$$
+פתרון יחיד: $\lambda_3=-1,\ \lambda_2=1,\ \lambda_1=0$ .
+ב. האיברים $(1,2)$ ו-$(2,2)$ הם אותו ביטוי, $\lambda_1+2\lambda_2+\lambda_3$ , ולכן חייב להיות $k=2$ .
+עם $k=2$ יש פתרון: $\lambda_1=-\frac13,\ \lambda_2=\frac43,\ \lambda_3=-\frac13$.
+! א. כן, $A=M_2-M_3$
+! ב. $k=2$
+
+#ex9-s2-q6
+משווים מקדמים:
+$$\lambda_1p_1+\lambda_2p_2=(3\lambda_1+2\lambda_2)x^2+(\lambda_1+\lambda_2)x+(-5\lambda_1+\lambda_2)$$
+שאלה 2. $x^2=\lambda_1p_1+\lambda_2p_2$:
+$$\begin{cases}3\lambda_1+2\lambda_2=1\\\lambda_1+\lambda_2=0\\-5\lambda_1+\lambda_2=0\end{cases}$$
+משתי הראשונות: $\lambda_1=1,\ \lambda_2=-1$ . בשלישית: $-6\neq0$ , סתירה.
+שאלה 3. $x+13=\lambda_1p_1+\lambda_2p_2$:
+$$\begin{cases}3\lambda_1+2\lambda_2=0\\\lambda_1+\lambda_2=1\\-5\lambda_1+\lambda_2=13\end{cases}$$
+משתי הראשונות: $\lambda_1=-2,\ \lambda_2=3$ . בשלישית: $10+3=13$ , מתקיים.
+! שאלה 2: לא
+! שאלה 3: כן, $x+13=-2p_1+3p_2$
+
+#ex9-s2-q7
+משווים איבר איבר:
+$$\lambda_1A_1+\lambda_2A_2+\lambda_3A_3=\begin{bmatrix}\lambda_1&3\lambda_2\\0&2\lambda_3\end{bmatrix}=\begin{bmatrix}-3&1\\0&2\end{bmatrix}$$
+$$\lambda_1=-3,\quad\lambda_2=\frac13,\quad\lambda_3=1$$
+! כן
+
+#ex9-s2-q8
+$$\alpha P_1+\beta P_2+\gamma P_3=3X^3+4X^2-6X+3$$
+משווים מקדמים:
+$$\begin{cases}\alpha+3\beta+\gamma=3\\2\beta+\gamma=4\\2\alpha-\gamma=-6\\-3\alpha-3\beta=3\end{cases}$$
+$\gamma=t$ חופשי:
+$$\alpha=\frac t2-3$$
+$$\beta=2-\frac t2$$
+הראשונה והרביעית מתקיימות גם הן. למשל $t=0$ : $\ -3P_1+2P_2$ .
+! כן
+
+#ex9-s3
+א. נניח בשלילה ש-$e^x=\lambda_1\cos x+\lambda_2\sin x$ לכל $x$ .
+$x=0$: $1=\lambda_1$
+$x=\pi$: $e^\pi=-\lambda_1=-1$ . סתירה, כי $e^\pi>0$ .
+ב.
+$$\cos\left(x+\tfrac\pi3\right)=\cos x\cos\tfrac\pi3-\sin x\sin\tfrac\pi3=\tfrac12f_1-\tfrac{\sqrt3}2f_2$$
+! א. לא
+! ב. כן
+
+#ex9-s4
+שאלה 9.
+$$\begin{bmatrix}a&b\\c&d\end{bmatrix}^t=-\begin{bmatrix}a&b\\c&d\end{bmatrix}\;\Rightarrow\;a=d=0,\ c=-b$$
+$$M=b\begin{bmatrix}0&1\\-1&0\end{bmatrix}$$
+$U$ הוא $\operatorname{Span}$ , ולכן תת-מרחב.
+שאלה 10. $P(X)=a+bX+cX^2+dX^3$:
+$P(1)=0$: $a+b+c+d=0$
+$P(-1)=0$: $a-b+c-d=0$
+מחברים ומחסירים: $a=-c$, $\ b=-d$.
+$$P(X)=-c-dX+cX^2+dX^3=c(X^2-1)+d(X^3-X)$$
+$U$ הוא $\operatorname{Span}$ , ולכן תת-מרחב.
+! שאלה 9: $\{\begin{bmatrix}0&1\\-1&0\end{bmatrix}\}$
+! שאלה 10: $\{X^2-1,\ X^3-X\}$
+
+#ex9-s4-q2
+שאלה 6. $y=s,\ z=t$ חופשיים, $x=-s-t$:
+$$\begin{bmatrix}-s-t\\s\\t\end{bmatrix}=s\begin{bmatrix}-1\\1\\0\end{bmatrix}+t\begin{bmatrix}-1\\0\\1\end{bmatrix}$$
+שאלה 7. מדרגים את מטריצת המקדמים:
+$$\begin{bmatrix}1&1&2&-3\\2&2&3&-1\\3&3&5&-4\\0&0&1&-5\end{bmatrix}\to\begin{bmatrix}1&1&0&7\\0&0&1&-5\\0&0&0&0\\0&0&0&0\end{bmatrix}$$
+$y=a,\ t=b$ חופשיים, $z=5b$ , $x=-a-7b$:
+$$\begin{bmatrix}-a-7b\\a\\5b\\b\end{bmatrix}=a\begin{bmatrix}-1\\1\\0\\0\end{bmatrix}+b\begin{bmatrix}-7\\0\\5\\1\end{bmatrix}$$
+$U$ הוא $\operatorname{Span}$ , ולכן תת-מרחב.
+! שאלה 6: $\{\begin{bmatrix}-1\\1\\0\end{bmatrix},\begin{bmatrix}-1\\0\\1\end{bmatrix}\}$
+! שאלה 7: $\{\begin{bmatrix}-1\\1\\0\\0\end{bmatrix},\begin{bmatrix}-7\\0\\5\\1\end{bmatrix}\}$
+
+#ex9-s4-q3
+שאלה 8. $P(X)=a+bX+cX^2+dX^3$:
+$$\begin{cases}a+b+c+d=0\\a+2b+4c+8d=0\end{cases}\;\Rightarrow\;\begin{cases}a=2c+6d\\b=-3c-7d\end{cases}$$
+$$P(X)=c(2-3X+X^2)+d(6-7X+X^3)$$
+$U$ הוא $\operatorname{Span}$ , ולכן תת-מרחב.
+שאלה 9. $p(x)=a+bx+cx^2$ , $\ p'(x)=b+2cx$:
+$$\begin{cases}a+b+c=0\\b+2c=0\end{cases}\;\Rightarrow\;c=t,\ b=-2t,\ a=t$$
+$$p(x)=t(1-2x+x^2)$$
+גם כאן $U$ הוא $\operatorname{Span}$ , ולכן תת-מרחב.
+! שאלה 8: $\{2-3X+X^2,\ 6-7X+X^3\}$
+! שאלה 9: $\{1-2x+x^2\}$
+
+#ex9-s4-q4
+$M=\begin{bmatrix}a&b\\c&d\end{bmatrix}$, $\ Tr(M)=a+d=0$, כלומר $d=-a$.
+$$M=a\begin{bmatrix}1&0\\0&-1\end{bmatrix}+b\begin{bmatrix}0&1\\0&0\end{bmatrix}+c\begin{bmatrix}0&0\\1&0\end{bmatrix}$$
+$U$ הוא $\operatorname{Span}$ , ולכן תת-מרחב.
+! $\left\{\begin{bmatrix}1&0\\0&-1\end{bmatrix},\begin{bmatrix}0&1\\0&0\end{bmatrix},\begin{bmatrix}0&0\\1&0\end{bmatrix}\right\}$
+
+#ex9-s4-q5
+$$\begin{bmatrix}1&2&0&3&-1\\2&2&1&-1&1\\3&2&2&-5&3\\1&0&1&-4&2\end{bmatrix}\to\begin{bmatrix}1&0&1&-4&2\\0&1&-\frac12&\frac72&-\frac32\\0&0&0&0&0\\0&0&0&0&0\end{bmatrix}$$
+$z=a,\ t=b,\ u=c$ חופשיים:
+$$x=-a+4b-2c$$
+$$y=\frac a2-\frac{7b}2+\frac{3c}2$$
+$$\begin{bmatrix}x\\y\\z\\t\\u\end{bmatrix}=a\begin{bmatrix}-1\\\frac12\\1\\0\\0\end{bmatrix}+b\begin{bmatrix}4\\-\frac72\\0\\1\\0\end{bmatrix}+c\begin{bmatrix}-2\\\frac32\\0\\0\\1\end{bmatrix}$$
+$U$ הוא $\operatorname{Span}$ , ולכן תת-מרחב.
+! $\left\{\begin{bmatrix}-1\\\frac12\\1\\0\\0\end{bmatrix},\begin{bmatrix}4\\-\frac72\\0\\1\\0\end{bmatrix},\begin{bmatrix}-2\\\frac32\\0\\0\\1\end{bmatrix}\right\}$
+
+#ex9-s4-q6
+שאלה 11. $P(X)=a+bX+cX^2+dX^3$ , $P(1)=P(-1)$:
+$$a+b+c+d=a-b+c-d\;\Rightarrow\;d=-b$$
+$$P(X)=a\cdot1+b(X-X^3)+cX^2$$
+שאלה 12. $p(x)=a+bx+cx^2$ , $\ p'(1)=b+2c$ , $p(1)=p'(1)$:
+$$a+b+c=b+2c\;\Rightarrow\;a=c$$
+$$p(x)=a(1+x^2)+bx$$
+$U$ ו-$W$ הם $\operatorname{Span}$ , ולכן תת-מרחבים.
+! שאלה 11: $\{1,\ X-X^3,\ X^2\}$
+! שאלה 12: $\{1+x^2,\ x\}$
+
+#ex9-s5
+$\dim\mathbb{R}_2[X]=3$ וב-$S$ יש 3 פולינומים, ולכן מספיק לבדוק דטרמיננטה.
+וקטורי המקדמים כעמודות:
+$$\det\begin{bmatrix}1&0&2\\1&1&0\\1&2&-1\end{bmatrix}=1(-1-0)-0+2(2-1)=1\neq0$$
+לכן $S$ בסיס, ובפרט פורשת.
+! כן
+
+#ex9-s5-q2
+שאלה 11. פולינום כללי $a+bX+cX^2$:
+$$\left[\begin{matrix}1&2&1\\2&4&2\\3&3&1\end{matrix}\ \middle|\ \begin{matrix}a\\b\\c\end{matrix}\right]\to\left[\begin{matrix}1&2&1\\0&0&0\\0&-3&-2\end{matrix}\ \middle|\ \begin{matrix}a\\b-2a\\c-3a\end{matrix}\right]$$
+יש פתרון רק כש-$b=2a$ , ולכן $S$ לא פורשת.
+שאלה 12. מטריצה כללית $\begin{bmatrix}a&b\\c&d\end{bmatrix}$:
+$$\left[\begin{matrix}1&0&1&6\\1&1&1&0\\1&1&0&2\\1&0&1&-3\end{matrix}\ \middle|\ \begin{matrix}a\\b\\c\\d\end{matrix}\right]\to\left[\begin{matrix}1&0&1&6\\0&1&0&-6\\0&0&-1&2\\0&0&0&-9\end{matrix}\ \middle|\ \begin{matrix}a\\b-a\\c-b\\d-a\end{matrix}\right]$$
+בכל שורה יש איבר מוביל, ולכן יש פתרון לכל $a,b,c,d$ .
+! שאלה 11: לא
+! שאלה 12: כן
+
+#ex9-s5-q3
+יהי $\vec{v_0}\in V$ . $S_1$ פורשת, ולכן:
+$$\vec{v_0}=\alpha_1\vec{v_1}+\alpha_2\vec{v_2}+\alpha_3\vec{v_3}$$
+$$=\alpha_1\vec{v_1}+\alpha_2\vec{v_2}+\alpha_3\vec{v_3}+0\cdot(\vec{v_1}+\vec{v_3})$$
+לכן $\vec{v_0}\in\operatorname{Span}(S_2)$ .
+! נכון.
+
+#ex9-s5-q4
+מטריצה כללית $\begin{bmatrix}a&b\\c&d\end{bmatrix}$:
+$$\left[\begin{matrix}1&2&1&3\\1&1&1&0\\1&1&0&2\\1&0&1&-3\end{matrix}\ \middle|\ \begin{matrix}a\\b\\c\\d\end{matrix}\right]\to\left[\begin{matrix}1&2&1&3\\0&-1&0&-3\\0&0&-1&2\\0&0&0&0\end{matrix}\ \middle|\ \begin{matrix}a\\b-a\\c-b\\a-2b+d\end{matrix}\right]$$
+יש פתרון רק כש-$a-2b+d=0$ , ולא לכל מטריצה.
+! לא
+
+#ex9-s5-q5
+א. דוגמה נגדית: $\{\begin{bmatrix}1\\0\end{bmatrix},\begin{bmatrix}0\\0\end{bmatrix},\begin{bmatrix}0\\1\end{bmatrix}\}$ פורשת את $\mathbb{R}^2$ , ויש בה $\vec0$ .
+ב. דוגמה נגדית: $\{\begin{bmatrix}1\\0\end{bmatrix},\begin{bmatrix}0\\0\end{bmatrix},\begin{bmatrix}0\\1\end{bmatrix}\}$ פורשת את $\mathbb{R}^2$ , אבל $\{\begin{bmatrix}1\\0\end{bmatrix},\begin{bmatrix}0\\0\end{bmatrix}\}$ לא.
+ג. לכל $\vec{v_0}=\alpha_1\vec{v_1}+\alpha_2\vec{v_2}+\alpha_3\vec{v_3}$:
+$$\vec{v_0}=(\alpha_1-\alpha_3)\vec{v_1}+\alpha_2\vec{v_2}+\alpha_3(\vec{v_1}+\vec{v_3})$$
+! א. לא נכון
+! ב. לא נכון
+! ג. נכון
+
+#ex9-s6-q2
+1. מטריצת המקדמים לפי $u,v,w$:
+$$\begin{vmatrix}1&1&0\\0&1&1\\1&0&1\end{vmatrix}=2\neq0$$
+2. אין יחס קבוע: $\frac5{-2}\neq\frac{10}4$ , ולכן בת"ל.
+3. השני הוא $-\frac52$ כפול הראשון, תלויה.
+4.
+$$\begin{vmatrix}1&2&-2\\1&-4&10\\1&-1&6\end{vmatrix}=-12\neq0$$
+5. $(u-v)+(v-w)+(w-u)=0$ , תלויה.
+6. 4 וקטורים ב-$\operatorname{Span}\{u,v,w\}$ שממדו 3, תלויה.
+! בת"ל: 1, 2, 4
+! תלויות: 3, 5, 6
+
+#ex9-s6-q3
+שאלה 14. $\alpha M_1+\beta M_2+\gamma M_3+\delta M_4=0$:
+$$\begin{bmatrix}2&0&1&0\\0&4&1&2\\0&3&1&0\\-1&0&0&-3\end{bmatrix}\to\begin{bmatrix}2&0&1&0\\0&4&1&2\\0&0&1&-6\\0&0&0&0\end{bmatrix}$$
+יש משתנה חופשי, ולכן תלויה. למשל: $-3M_1-2M_2+6M_3+M_4=0$ .
+שאלה 15.
+$$\begin{cases}\alpha+\gamma=0\\\alpha+\beta=0\\\alpha+\beta-\gamma=0\end{cases}$$
+מהשנייה והשלישית $\gamma=0$ , ואז $\alpha=\beta=0$ . בת"ל.
+שאלה 16.
+$$\begin{cases}-2\alpha+\beta=0\\-4\alpha-\beta-10\gamma=0\\9\alpha-8\beta+2\gamma=0\\5\alpha+2\beta+14\gamma=0\end{cases}$$
+מהראשונה $\beta=2\alpha$ . בשנייה $-6\alpha=10\gamma$ , בשלישית $-7\alpha+2\gamma=0$ . לכן $\alpha=\beta=\gamma=0$ . בת"ל.
+! שאלה 14: תלויה
+! שאלה 15: בלתי תלויה
+! שאלה 16: בלתי תלויה
+
+#ex9-s6-q4
+שאלה 17.
+$$\det\begin{bmatrix}2&1&1\\1&3&k\\5&1&k\end{bmatrix}=8k-14\neq0\;\Rightarrow\;k\neq\frac74$$
+שאלה 18.
+$$\begin{bmatrix}1&k&1\\0&1&k\\-2&k&1\\0&1&1\end{bmatrix}\to\begin{bmatrix}1&k&1\\0&1&k\\0&0&1-k^2\\0&0&1-k\end{bmatrix}$$
+בלתי תלויה כש-$1-k\neq0$ או $1-k^2\neq0$, כלומר $k\neq1$.
+שאלה 19.
+$$\begin{bmatrix}2&-3&3\\-3&4&k\\-3&4&k\\4&-6&k\end{bmatrix}\to\begin{bmatrix}2&-3&3\\0&-1&2k+9\\0&0&k-6\\0&0&0\end{bmatrix}$$
+בלתי תלויה כש-$k\neq6$.
+! שאלה 17: $k\neq\frac74$
+! שאלה 18: $k\neq1$
+! שאלה 19: $k\neq6$
+
+#ex9-s6-q6
+שאלה 16.
+$$\begin{cases}\alpha+2\gamma=0\\\alpha-\beta+5\gamma=0\\2\alpha+\beta+\gamma=0\\4\alpha+2\beta=0\end{cases}$$
+מהראשונה $\alpha=-2\gamma$ , מהרביעית $\beta=-2\alpha=4\gamma$ . בשנייה: $-2\gamma-4\gamma+5\gamma=-\gamma=0$ . לכן $\alpha=\beta=\gamma=0$ .
+שאלה 17.
+$$\begin{cases}\alpha+\beta+\gamma=0\\2\alpha-4\gamma=0\\\alpha+2\beta+4\gamma=0\end{cases}$$
+מהשנייה $\alpha=2\gamma$ , מהראשונה $\beta=-3\gamma$ . בשלישית: $2\gamma-6\gamma+4\gamma=0$ לכל $\gamma$ . יש אינסוף פתרונות.
+למשל $2P_1-3P_2+P_3=0$.
+! שאלה 16: בלתי תלויה
+! שאלה 17: תלויה
+
+#ex9-s6-q7
+שאלה 19. כותבים את הווקטורים בעמודות ומדרגים:
+$$\begin{bmatrix}1&1&k\\1&k&1\\k&1&1\\1&1&1\\k+1&k&1\end{bmatrix}\to\begin{bmatrix}1&1&k\\0&k-1&1-k\\0&1-k&1-k^2\\0&0&1-k\\0&-1&1-k-k^2\end{bmatrix}$$
+אם $k\neq1$ : משורה 4 $\gamma=0$ , משורה 5 $\beta=0$ , משורה 1 $\alpha=0$ . בת"ל.
+אם $k=1$ : שני הווקטורים האחרונים שווים, תלויה.
+שאלה 20.
+$$\begin{bmatrix}1&1&1\\2&-4&k\\2&-1&0\end{bmatrix}\to\begin{bmatrix}1&1&1\\0&-6&k-2\\0&0&-k-2\end{bmatrix}$$
+בלתי תלויה כש-$-k-2\neq0$, כלומר $k\neq-2$.
+! שאלה 19: $k\neq1$
+! שאלה 20: $k\neq-2$
+
+#ex9-s6-q8
+א. בסיס:
+$$A=\left\{\begin{bmatrix}1&0\\0&0\end{bmatrix},\begin{bmatrix}0&1\\0&0\end{bmatrix},\begin{bmatrix}0&0\\1&0\end{bmatrix},\begin{bmatrix}0&0\\0&1\end{bmatrix}\right\}$$
+ב.
+$$B=\left\{\begin{bmatrix}1&0\\0&0\end{bmatrix},\begin{bmatrix}0&1\\0&0\end{bmatrix}\right\}$$
+ג.
+$$C=\left\{\begin{bmatrix}1&0\\0&0\end{bmatrix},\begin{bmatrix}2&0\\0&0\end{bmatrix}\right\}$$
+ד. בסיס ועוד איבר:
+$$D=A\cup\left\{\begin{bmatrix}1&1\\2&3\end{bmatrix}\right\}$$
+חמישה איברים במרחב ממימד 4, ולכן תלויה. מכילה בסיס, ולכן פורשת.
+! הדוגמאות $A,B,C,D$ שלמעלה.
+
+#ex9-s7
+$$(v_2-v_3)+(v_1+v_2)=v_1+2v_2-v_3$$
+הראשון הוא סכום השניים האחרים, ולכן $S$ תלויה.
+! לא, $S$ תלויה לינארית
+
+#ex9-s7-q2
+1. לא נכון. $S=\{(1,0,0),(1,0,1),(0,1,0)\}$ בת"ל, אבל ב-$T$ הווקטור $(1,0)$ מופיע פעמיים.
+2, 6, 7. לא נכון. דוגמה נגדית:
+$$S=\{(1,0,0),\ (0,1,0),\ (1,1,0)\}$$
+אין בה $0$ , אין כפולות וכל זוג בת"ל, אבל השלישי הוא סכום השניים.
+3. לא נכון. $T=\{(1,0,0),(0,1,0),(0,0,1)\}$ בת"ל, אבל עם $a=e=t=0$ מקבלים $S=\{0\}$ , תלויה.
+4. לא נכון. $T=\{(1,0,1),(0,1,1),(0,0,1)\}$ בת"ל, אבל $S=\{(1,0,0),(0,1,0),(0,0,0)\}$ תלויה.
+5. נכון. אם $S$ תלויה, יש מקדם שונה מ-0, ואפשר לבודד את הווקטור שלו כצירוף של האחרים.
+! רק טענה 5 נכונה
+
+#ex9-s7-q3
+א. $S_1$ תלויה, ולכן יש $\alpha_1,\alpha_2,\alpha_3$ לא כולם 0 כך ש-$\alpha_1\vec{v_1}+\alpha_2\vec{v_2}+\alpha_3\vec{v_3}=\vec0$ . כופלים משמאל ב-$A$:
+$$\alpha_1A\vec{v_1}+\alpha_2A\vec{v_2}+\alpha_3A\vec{v_3}=\vec0$$
+המקדמים לא כולם 0, ולכן $S_2$ תלויה.
+ב. לא. $\vec{v_i}=\vec{e_i}$ ו-$A=\begin{bmatrix}1&0&0&0\\0&0&0&0\\0&0&0&0\\0&0&0&0\end{bmatrix}$ : $\ A\vec{e_2}=\vec0$ , ולכן $S_2$ תלויה.
+ג. נניח $\beta_1A\vec{v_1}+\beta_2A\vec{v_2}+\beta_3A\vec{v_3}=\vec0$ , כלומר:
+$$A(\beta_1\vec{v_1}+\beta_2\vec{v_2}+\beta_3\vec{v_3})=\vec0$$
+$A$ רגולרית, ולכן $\beta_1\vec{v_1}+\beta_2\vec{v_2}+\beta_3\vec{v_3}=\vec0$ . $S_1$ בת"ל, ולכן $\beta_1=\beta_2=\beta_3=0$ .
+! א. מ.ש.ל.
+! ב. לא בהכרח
+! ג. מ.ש.ל.
+
+#ex9-s7-q4
+א. נניח $\lambda\vec u+\mu\vec v=\vec0$:
+$$(\lambda-\mu)\vec u+\mu(\vec u+\vec v)=\vec0$$
+$\{\vec u,\vec u+\vec v\}$ בת"ל, ולכן $\mu=0$ ו-$\lambda-\mu=0$ , כלומר $\lambda=\mu=0$ .
+ב. השלישי הוא ההפרש של שני הראשונים, ולכן הקבוצה תלויה:
+$$(2\vec u+\vec v+\vec w)-(\vec u-\vec v+\vec w)=\vec u+2\vec v$$
+ג. דוגמה נגדית:
+$$\vec u=\begin{bmatrix}1\\0\\0\\0\end{bmatrix},\ \vec v=\begin{bmatrix}0\\1\\0\\0\end{bmatrix},\ \vec w=\begin{bmatrix}-1\\0\\0\\0\end{bmatrix}$$
+$\vec w=-\vec u$ , ולכן תלויה. $\operatorname{span}\{\vec u,\vec v\}$ ממימד 2.
+$\vec u+\vec w=\vec0$ , ולכן $\operatorname{span}\{\vec u+\vec w,\vec v+\vec w\}$ ממימד 1. לא שווים.
+! א. נכון
+! ב. לא נכון
+! ג. לא נכון
+
+#ex9-s7-q5
+א. דוגמה נגדית: $\vec u=\begin{bmatrix}1\\0\end{bmatrix}$, $\ \vec v=\begin{bmatrix}0\\1\end{bmatrix}$, $\ A=\begin{bmatrix}0&0\\1&1\end{bmatrix}\neq0$:
+$$A\vec u=A\vec v=\begin{bmatrix}0\\1\end{bmatrix}$$
+$A\vec u=A\vec v$ , ולכן תלויה.
+ב. דוגמה נגדית: $\vec u=\begin{bmatrix}1\\0\\0\end{bmatrix}$, $\ \vec v=\begin{bmatrix}0\\1\\0\end{bmatrix}$, $\ \vec w=\begin{bmatrix}1\\1\\0\end{bmatrix}$ . כל זוג בת"ל, אבל $\vec w=\vec u+\vec v$ .
+! שתי הטענות לא נכונות.
+
+#ex10-s1
+$$\det\begin{bmatrix}k&0&1\\0&-k&0\\1&2&1\end{bmatrix}=-k^2+k=-k(k-1)$$
+בסיס אם ורק אם הדטרמיננטה שונה מ-0:
+$$-k(k-1)\neq0\;\Rightarrow \;k\neq0,1$$
+! $k\neq0,1$
+
+#ex10-s1-q2
+שלושה וקטורים ב-$\mathbb{R}^3$ הם בסיס אם ורק אם הדטרמיננטה שונה מ-0.
+א.
+$$\begin{vmatrix}3&-2&1\\2&1&-3k+1\\k&-1&-2\end{vmatrix}=6k^2-12k-13$$
+$$k\neq\frac{12\pm\sqrt{456}}{12}$$
+ב. פעולות: $L_1\to L_1-2L_3,\ L_2\to L_2-L_3$
+$$\begin{vmatrix}2&1&-1\\1&k&3\\1&9&-11\end{vmatrix}=\begin{vmatrix}0&-17&21\\0&k-9&14\\1&9&-11\end{vmatrix}$$
+$$=-17\cdot14-21(k-9)=-7(3k+7)$$
+$$k\neq-\frac73$$
+! א. $k\neq\frac{12\pm\sqrt{456}}{12}$
+! ב. $k\neq-\frac73$
+
+#ex10-s1-q3
+א.
+$$\begin{bmatrix}x&-x\\z&y\end{bmatrix}=x\begin{bmatrix}1&-1\\0&0\end{bmatrix}+z\begin{bmatrix}0&0\\1&0\end{bmatrix}+y\begin{bmatrix}0&0\\0&1\end{bmatrix}$$
+לכן $U=Sp(S)$ . בודקים אי-תלות:
+$$a_1\begin{bmatrix}1&-1\\0&0\end{bmatrix}+a_2\begin{bmatrix}0&0\\1&0\end{bmatrix}+a_3\begin{bmatrix}0&0\\0&1\end{bmatrix}=\begin{bmatrix}a_1&-a_1\\a_2&a_3\end{bmatrix}=0$$
+לכן $a_1=a_2=a_3=0$ , ו-$S$ בסיס של $U$ .
+ב. משווים את $C$ לצירוף $\alpha,\beta,\gamma$ (לפי הסדר ב-$S$):
+$$\alpha=2,\quad\beta=\frac12,\quad\gamma=\frac13$$
+! א. $S$ בסיס של $U$
+! ב. $[C]_S=\begin{bmatrix}2\\\frac12\\\frac13\end{bmatrix}$
+
+#ex10-s2
+$$P(X)=a+bX+cX^2+dX^3$$
+$$P^{\prime}(X)=b+2cX+3dX^2$$
+$P(0)=0$: $a=0$
+$P^{\prime}(1)=0$: $b=-2c-3d$
+$c,d$ חופשיים:
+$$P(X)=c(X^2-2X)+d(X^3-3X)$$
+אף פולינום אינו כפולה של השני, ולכן הם בת"ל: בסיס.
+! $\{X^2-2X,\ X^3-3X\}$, $\ \dim V=2$
+
+#ex10-s2-q2
+מדרגים את מערכת התנאים:
+$$\begin{bmatrix}1&2&3&-1\\-1&1&0&-2\\2&-3&-1&5\end{bmatrix}\to\begin{bmatrix}1&0&1&1\\0&1&1&-1\\0&0&0&0\end{bmatrix}$$
+$x=-z-t$, $\ y=-z+t$
+$$(x,y,z,t)=z(-1,-1,1,0)+t(-1,1,0,1)$$
+שני הווקטורים פורשים ובת"ל, ולכן הם בסיס.
+! $\{(-1,-1,1,0),\ (-1,1,0,1)\}$, $\ \dim V=2$
+
+#ex10-s2-q3
+א. מהתנאים:
+$$a=-d$$
+$$b=\frac c2-\frac d2$$
+$$\begin{bmatrix}-d&\frac{c-d}2\\c&d\end{bmatrix}=c\begin{bmatrix}0&\frac12\\1&0\end{bmatrix}+d\begin{bmatrix}-1&-\frac12\\0&1\end{bmatrix}$$
+אף אחת אינה כפולה של השנייה, ולכן הן בת"ל: בסיס.
+ב. $A=\lambda(\text{הראשונה})+\mu(\text{השנייה})$, ולכן באלכסון נמצאים $-\mu$ ו-$\mu$:
+$$Tr(A)=-\mu+\mu=0$$
+! א. $\{\begin{bmatrix}0&\frac12\\1&0\end{bmatrix},\begin{bmatrix}-1&-\frac12\\0&1\end{bmatrix}\}$, $\ \dim(V)=2$
+! ב. $Tr(A)=0$ . מ.ש.ל.
+
+#ex10-s2-q4
+א.
+$$M=\begin{bmatrix}a&b\\c&d\end{bmatrix}:\quad\begin{bmatrix}2a+b\\2c+d\end{bmatrix}=\begin{bmatrix}a-c\\b-d\end{bmatrix}$$
+$$\begin{cases}a+b+c=0\\b-2c-2d=0\end{cases}\;\Rightarrow\;\begin{cases}a=-3c-2d\\b=2c+2d\end{cases}$$
+$$M=c\begin{bmatrix}-3&2\\1&0\end{bmatrix}+d\begin{bmatrix}-2&2\\0&1\end{bmatrix}$$
+$V$ הוא $\operatorname{Span}$ , ולכן תת-מרחב. שתי המטריצות בת"ל, ולכן הן בסיס.
+ב.
+$$A=\begin{bmatrix}-3\alpha-2\beta&2\alpha+2\beta\\\alpha&\beta\end{bmatrix}$$
+סימטרית: $2\alpha+2\beta=\alpha\Rightarrow\alpha+2\beta=0$
+$Tr(A)=5$: $-3\alpha-\beta=5$
+$$\alpha=-2,\quad\beta=1$$
+! א. $\{\begin{bmatrix}-3&2\\1&0\end{bmatrix},\begin{bmatrix}-2&2\\0&1\end{bmatrix}\}$
+! ב. $A=\begin{bmatrix}4&-2\\-2&1\end{bmatrix}$
+
+#ex10-s2-q5
+א. $P=a+bX+cX^2$: $\ P(1)=a+b+c$, $\ P'(1)=b+2c$, $\ P''(3)=2c$.
+$$2(a+b+c)+2(b+2c)+2c=0\;\Rightarrow\;a+2b+4c=0$$
+$a=-2b-4c$:
+$$P(X)=b(X-2)+c(X^2-4)$$
+$V$ הוא $\operatorname{Span}$ , ולכן תת-מרחב. המעלות שונות, ולכן הקבוצה בת"ל: בסיס.
+ב. לכל $P\in V$:
+$$P(2)=\alpha(2-2)+\beta(4-4)=0$$
+! א. $\{X-2,\ X^2-4\}$
+! ב. $P(2)=0$
+
+#ex10-s2-q6
+$A\vec{v_1}=A\vec{v_2}$ , ולכן:
+$$A(\vec{v_1}-\vec{v_2})=A\begin{bmatrix}-2\\3\end{bmatrix}=\begin{bmatrix}0\\0\end{bmatrix}$$
+$$A=\begin{bmatrix}a&b\\c&d\end{bmatrix}:\quad\begin{cases}-2a+3b=0\\-2c+3d=0\end{cases}\;\Rightarrow\;a=\frac{3b}2,\ c=\frac{3d}2$$
+$$A=b\begin{bmatrix}\frac32&1\\0&0\end{bmatrix}+d\begin{bmatrix}0&0\\\frac32&1\end{bmatrix}$$
+$U$ הוא $\operatorname{Span}$ , ולכן תת-מרחב. אף אחת אינה כפולה של השנייה, ולכן זה בסיס.
+! $\left\{\begin{bmatrix}\frac32&1\\0&0\end{bmatrix},\begin{bmatrix}0&0\\\frac32&1\end{bmatrix}\right\}$
+
+#ex10-s2-q7
+א.
+$$\begin{bmatrix}1&2\\3&-1\end{bmatrix}\begin{bmatrix}a&b\\c&d\end{bmatrix}=\begin{bmatrix}a+2c&b+2d\\3a-c&3b-d\end{bmatrix}$$
+$$a+2c+3b-d=0\;\Rightarrow\;a=-3b-2c+d$$
+$$M=b\begin{bmatrix}-3&1\\0&0\end{bmatrix}+c\begin{bmatrix}-2&0\\1&0\end{bmatrix}+d\begin{bmatrix}1&0\\0&1\end{bmatrix}$$
+$V$ הוא $\operatorname{Span}$ , ולכן תת-מרחב. לפי האיברים $(1,2),(2,1),(2,2)$ הקבוצה בת"ל: בסיס.
+ב. כופלים את הראשונה ב-$-\frac13$:
+$$A=\begin{bmatrix}1&-\frac13\\0&0\end{bmatrix}$$
+! א. $\{\begin{bmatrix}-3&1\\0&0\end{bmatrix},\begin{bmatrix}-2&0\\1&0\end{bmatrix},\begin{bmatrix}1&0\\0&1\end{bmatrix}\}$
+! ב. $\begin{bmatrix}1&-\frac13\\0&0\end{bmatrix}$
+
+#ex10-s3
+מקדמים בעמודות, ופעולות עמודה:
+$$\begin{bmatrix}1&3&0&5\\-1&1&1&-7\\1&7&1&3\end{bmatrix}\to\begin{bmatrix}1&0&0&0\\-1&4&1&-2\\1&4&1&-2\end{bmatrix}\to\begin{bmatrix}1&0&0&0\\-1&1&0&0\\1&1&0&0\end{bmatrix}$$
+נשארו שתי עמודות שונות מאפס, והן בסיס:
+$$Q_1(X)=1-X+X^2$$
+$$Q_2(X)=X+X^2$$
+! $\Gamma=\{1-X+X^2,\ X+X^2\}$, $\ \dim V=2$
+
+#ex10-s3-q2
+א. איברי המטריצות בעמודות, ופעולות עמודה:
+$$\begin{bmatrix}1&0&3&2\\1&1&2&-1\\0&1&-1&-3\\-1&0&-3&-2\end{bmatrix}\to\begin{bmatrix}1&0&0&0\\1&1&0&0\\0&1&0&0\\-1&0&0&0\end{bmatrix}$$
+$M_3=3M_1-M_2$, $\ M_4=2M_1-3M_2$
+בסיס: $\Gamma=\{M_1,M_2\}$, $\ \dim(V)=2$.
+ב.
+$$\alpha\begin{bmatrix}1&1\\0&-1\end{bmatrix}+\beta\begin{bmatrix}0&1\\1&0\end{bmatrix}=\begin{bmatrix}\alpha&\alpha+\beta\\\beta&-\alpha\end{bmatrix}=\begin{bmatrix}2&9\\7&-2\end{bmatrix}$$
+$\alpha=2,\ \beta=7$ (כל ארבעת האיברים מתאימים).
+! א. $\Gamma=\{M_1,M_2\}$ , $\ \dim(V)=2$
+! ב. $[M]_\Gamma=\begin{bmatrix}2\\7\end{bmatrix}$
+
+#ex10-s3-q3
+א. איברי המטריצות בעמודות, ופעולות עמודה:
+$$\begin{bmatrix}1&1&0&1\\1&4&3&10\\0&1&1&3\\0&1&1&3\end{bmatrix}\to\begin{bmatrix}1&0&0&0\\1&3&0&0\\0&1&0&0\\0&1&0&0\end{bmatrix}$$
+$A_2=A_1+A_3$, $\ A_4=A_1+3A_3$
+בסיס: $\Gamma=\{A_1,A_3\}$, $\ \dim(V)=2$.
+ב.
+$$\alpha A_1+\beta A_3=\begin{bmatrix}\alpha&\alpha+3\beta\\\beta&\beta\end{bmatrix}=\begin{bmatrix}-3&3\\2&2\end{bmatrix}$$
+$\alpha=-3,\ \beta=2$ (בדיקה: $-3+6=3$ )
+! א. $\Gamma=\{A_1,A_3\}$ , $\ \dim(V)=2$
+! ב. $[M]_\Gamma=\begin{bmatrix}-3\\2\end{bmatrix}$
+
+#ex10-s3-q4
+א. איברי המטריצות בעמודות, ופעולות עמודה:
+$$\begin{bmatrix}1&-4&-1&1\\2&-3&-7&-3\\-1&3&2&0\\-1&2&3&1\end{bmatrix}\to\begin{bmatrix}1&0&0&0\\2&5&0&0\\-1&-1&0&0\\-1&-2&0&0\end{bmatrix}$$
+בסיס: $\Gamma=\left\{A_1=\begin{bmatrix}1&2\\-1&-1\end{bmatrix},\ A_2=\begin{bmatrix}0&5\\-1&-2\end{bmatrix}\right\}$, $\ \dim(V)=2$.
+ב.
+$$A=\alpha A_1+\beta A_2=\begin{bmatrix}\alpha&2\alpha+5\beta\\-\alpha-\beta&-\alpha-2\beta\end{bmatrix}$$
+סימטרית: $2\alpha+5\beta=-\alpha-\beta\Rightarrow3\alpha+6\beta=0$
+$Tr(A)=6$: $-2\beta=6\Rightarrow\beta=-3$
+$$\alpha=6,\quad\beta=-3$$
+! א. $\Gamma=\{A_1,A_2\}$ , $\ \dim(V)=2$
+! ב. $A=\begin{bmatrix}6&-3\\-3&0\end{bmatrix}$, $\ [A]_\Gamma=\begin{bmatrix}6\\-3\end{bmatrix}$
+
+#ex10-s3-q5
+א. מחסרים כפולות של $A_1$:
+$$A_2-2A_1=\begin{bmatrix}0&1\\-1&0\end{bmatrix}$$
+$$A_3-4A_1=\begin{bmatrix}0&1\\-1&0\end{bmatrix}$$
+$$A_4-5A_1=\begin{bmatrix}0&-3\\3&0\end{bmatrix}$$
+שלוש התוצאות הן כפולות של $\begin{bmatrix}0&1\\-1&0\end{bmatrix}$ , ולכן $\dim(V)=2$ .
+ב. $M\in V$ , ולכן:
+$$M=\lambda\begin{bmatrix}1&1\\1&1\end{bmatrix}+\mu\begin{bmatrix}0&1\\-1&0\end{bmatrix}=\begin{bmatrix}\lambda&\lambda+\mu\\\lambda-\mu&\lambda\end{bmatrix}$$
+$$tr(M)=2\lambda$$
+$$M+M^t=\begin{bmatrix}2\lambda&2\lambda\\2\lambda&2\lambda\end{bmatrix}=2\lambda\begin{bmatrix}1&1\\1&1\end{bmatrix}=tr(M)\begin{bmatrix}1&1\\1&1\end{bmatrix}$$
+! א. $\{\begin{bmatrix}1&1\\1&1\end{bmatrix},\begin{bmatrix}0&1\\-1&0\end{bmatrix}\}$ , $\ \dim(V)=2$
+! ב. מ.ש.ל.
+
+#ex10-s3-q6
+א. מקדמים בעמודות, ופעולות עמודה:
+$$\begin{bmatrix}1&5&3&5&2\\1&-1&0&2&-1\\1&1&1&3&0\end{bmatrix}\to\begin{bmatrix}1&0&0&0&0\\1&3&0&0&0\\1&2&0&0&0\end{bmatrix}$$
+בסיס: $Q_1=1+X+X^2$, $\ Q_2=3X+2X^2$, $\ \dim(V)=2$.
+ג. $P=\alpha Q_1+\beta Q_2$:
+$P(1)=1$: $3\alpha+5\beta=1$
+$P(-1)=2$: $\alpha-\beta=2$
+$$\alpha=\frac{11}8,\quad\beta=-\frac58$$
+$$P(X)=\frac{11}8-\frac12X+\frac18X^2$$
+! א. $\Gamma=\{1+X+X^2,\ 3X+2X^2\}$ , $\ \dim(V)=2$
+! ג. $P=\frac{11}8-\frac12X+\frac18X^2$, $\ [P]_\Gamma=\begin{bmatrix}\frac{11}8\\-\frac58\end{bmatrix}$
+
+#ex10-s4
+$$X^2=\alpha(X^2-2X)+\beta(X^2-X+1)+\gamma(X+2)$$
+משווים מקדמים:
+$X^2$: $\alpha+\beta=1$
+$X$: $-2\alpha-\beta+\gamma=0$
+קבוע: $\beta+2\gamma=0$
+$$\alpha=-3,\ \beta=4,\ \gamma=-2$$
+$$-3(X^2-2X)+4(X^2-X+1)-2(X+2)=X^2$$
+! $[X^2]_S=(-3,\ 4,\ -2)^t$
+
+#ex10-s4-q2
+$P=\alpha Q_1+\beta Q_2$ . משווים מקדמים:
+קבוע: $\alpha=3$
+$X$: $\beta-\alpha=2\Rightarrow\beta=5$
+$X^2$: $\beta+\alpha=5+3=8$ , מתקיים.
+! $[P]_\Gamma=(3,\ 5)^t$
+
+#ex10-s4-q3
+א. $\dim\mathbb{R}_3[X]=4$ וב-$S$ יש 4 פולינומים, ולכן מספיק להראות אי-תלות:
+$$a_1+a_2(x-2)+a_3(x^2-4x+4)+a_4(x^3-6x^2+12x-8)=0$$
+מקדם $x^3$: $a_4=0$. ואז מקדם $x^2$: $a_3=0$, מקדם $x$: $a_2=0$, ולבסוף $a_1=0$.
+ב. משווים מקדמים:
+$g=\alpha+\beta(x-2)+\gamma(x-2)^2+\delta(x-2)^3$:
+$x^3$: $\delta=-1$
+$x^2$: $\gamma-6\delta=6\Rightarrow\gamma=0$
+$x$: $\beta-4\gamma+12\delta=-5\Rightarrow\beta=7$
+קבוע: $\alpha-2\beta+4\gamma-8\delta=2\Rightarrow \alpha=8$
+! א. $S$ בסיס. מ.ש.ל.
+! ב. $[g(x)]_S=\begin{bmatrix}8\\7\\0\\-1\end{bmatrix}$
+
+#ex10-s4-q4
+א. $U=\operatorname{Span}\{x,x^3,x^5\}$ , ולכן $\dim U=3$ . ב-$S$ יש 3 פולינומים, ולכן מספיק להראות אי-תלות:
+$$a_1(2x+x^5)+a_2(x^3-x^5)+a_3(x+x^3)=0$$
+$$\begin{cases}2a_1+a_3=0\\a_2+a_3=0\\a_1-a_2=0\end{cases}$$
+$a_1=a_2=-a_3$ , ובראשונה $-2a_3+a_3=0$ . לכן $a_1=a_2=a_3=0$ .
+ב. $g=\alpha(2x+x^5)+\beta(x^3-x^5)+\gamma(x+x^3)$:
+$$\begin{cases}\alpha-\beta=2\\\beta+\gamma=-1\\2\alpha+\gamma=5\end{cases}\;\Rightarrow\;\alpha=4,\ \beta=2,\ \gamma=-3$$
+! א. $S$ בסיס. מ.ש.ל.
+! ב. $[g(x)]_S=\begin{bmatrix}4\\2\\-3\end{bmatrix}$
+
+#ex10-s4-q5
+א. $\dim M_2(\mathbb{R})=4$ וב-$S$ יש 4 מטריצות. איבריהן בעמודות:
+$$\det\begin{bmatrix}1&2&0&1\\0&1&1&0\\3&1&0&2\\0&2&1&1\end{bmatrix}=4\neq0$$
+לכן $S$ בת"ל, והיא בסיס.
+ב. $A=\alpha M_1+\beta M_2+\gamma M_3+\delta M_4$:
+$$\begin{cases}\alpha+2\beta+\delta=4\\\beta+\gamma=0\\3\alpha+\beta+2\delta=0\\2\beta+\gamma+\delta=0\end{cases}$$
+מהשנייה $\gamma=-\beta$, ומהרביעית $\delta=-\beta$.
+מהראשונה $\alpha=4-\beta$. בשלישית: $12-3\beta+\beta-2\beta=0\Rightarrow\beta=3$.
+$$\alpha=1,\ \beta=3,\ \gamma=-3,\ \delta=-3$$
+! א. $S$ בסיס. מ.ש.ל.
+! ב. $[A]_S=\begin{bmatrix}1\\3\\-3\\-3\end{bmatrix}$
+
+#ex10-s4-q6
+$\dim\mathbb{R}_2[X]=3$ וב-$S$ יש 3 פולינומים. המקדמים בעמודות:
+$$\det\begin{bmatrix}1&1&0\\-2&-1&1\\0&1&2\end{bmatrix}=\det\begin{bmatrix}1&1&0\\0&1&1\\0&1&2\end{bmatrix}=\det\begin{bmatrix}1&1&0\\0&1&1\\0&0&1\end{bmatrix}=1\neq0$$
+לכן $S$ בת"ל, והיא בסיס.
+! מ.ש.ל.
+
+#ex10-s5
+$V$ נפרש על ידי $P_1=1+X+X^2$ ו-$P_2=5-X+X^2$:
+$$\begin{bmatrix}1&5&3&5&2\\1&-1&0&2&-1\\1&1&1&3&0\end{bmatrix}\to\begin{bmatrix}1&0&\frac12&\frac52&-\frac12\\0&1&\frac12&\frac12&\frac12\\0&0&0&0&0\end{bmatrix}$$
+לכן $Q\in V$ אם ורק אם $P_1,P_2,Q$ תלויים:
+$$\det\begin{bmatrix}1&5&k\\1&-1&2k\\1&1&1\end{bmatrix}=2(5k-3)=0$$
+$$k=\tfrac35$$
+! $k=\frac35$
+
+#ex10-s5-q2
+$$c_1(-5,-2,-2,2)+c_2(0,5,3,5)+c_3(0,0,-1,-1)$$
+$$=(-5,a,-10,-10)$$
+משווים רכיבים:
+רכיב 1:
+$$-5c_1=-5\;\Rightarrow\;c_1=1$$
+רכיבים 3 ו-4:
+$$\begin{cases}-2+3c_2-c_3=-10\\2+5c_2-c_3=-10\end{cases}$$
+מחסירים: $4+2c_2=0\;\Rightarrow \;c_2=-2$ , ומכאן $c_3=2$ . רכיב 2:
+$$a=-2c_1+5c_2=-2-10=-12$$
+! $a=-12$
+
+#ex10-s5-q3
+א.
+$$\begin{bmatrix}-1&-1&-2&-1&0\\1&-2&3&0&-1\\1&7&0&3&2\end{bmatrix}\to\begin{bmatrix}-1&-1&-2&-1&0\\0&-3&1&-1&-1\\0&0&0&0&0\end{bmatrix}$$
+המובילים בעמודות 1 ו-2, ולכן $\Gamma=\{P_1,P_2\}$ .
+ב. $5+kX+kX^2=\alpha P_1+\beta P_2$:
+$$\left[\begin{matrix}-1&-1\\1&-2\\1&7\end{matrix}\ \middle|\ \begin{matrix}k\\k\\5\end{matrix}\right]\to\left[\begin{matrix}-1&-1\\0&-3\\0&0\end{matrix}\ \middle|\ \begin{matrix}k\\2k\\5+5k\end{matrix}\right]$$
+יש פתרון אם ורק אם $5+5k=0$.
+! א. $\Gamma=\{P_1,P_2\}$ , $\ \dim(V)=2$
+! ב. $k=-1$
+
+#ex10-s6
+א. דוגמה נגדית:
+$$A=\begin{pmatrix}0&0\\1&1\end{pmatrix}\neq0$$
+$u=\begin{pmatrix}1\\0\end{pmatrix}$, $\ v=\begin{pmatrix}0\\1\end{pmatrix}$
+$Au=Av=\begin{pmatrix}0\\1\end{pmatrix}$ , ולכן $\{Au,Av\}$ תלויה.
+ב. דוגמה נגדית: $u=\begin{pmatrix}1\\0\\0\end{pmatrix}$, $\ v=\begin{pmatrix}0\\1\\0\end{pmatrix}$, $\ w=\begin{pmatrix}1\\1\\0\end{pmatrix}$
+כל זוג בת"ל, אבל $w=u+v$.
+ג. דוגמה נגדית: $u=(1,0,0,0)$, $\ v=(2,0,0,0)$, $\ w=(0,1,0,0)$
+$\dim\mathrm{Span}\{u,v,w\}=2$ , אבל $w\notin\mathrm{Span}\{u,v\}$ .
+! א. ב. ג. לא נכון
+
+#ex10-s6-q2
+א. הממד 2 עם שני וקטורים, ולכן $\{\vec u,\vec u+\vec v\}$ בת"ל. נניח $\lambda\vec u+\mu\vec v=\vec0$:
+$$(\lambda-\mu)\vec u+\mu(\vec u+\vec v)=\vec0\;\Rightarrow\;\mu=0,\ \lambda=0$$
+ב.
+$$(2\vec u+\vec v+\vec w)-(\vec u-\vec v+\vec w)=\vec u+2\vec v$$
+הקבוצה תלויה, ולכן לא בסיס.
+ג. דוגמה נגדית:
+$$\vec u=\begin{bmatrix}1\\0\\0\\0\end{bmatrix},\ \vec v=\begin{bmatrix}0\\1\\0\\0\end{bmatrix},\ \vec w=\begin{bmatrix}-1\\0\\0\\0\end{bmatrix}$$
+$\vec w=-\vec u$ , ולכן תלויה. $\operatorname{span}\{\vec u,\vec v\}$ ממימד 2, ו-$\operatorname{span}\{\vec u+\vec w,\vec v+\vec w\}$ ממימד 1, כי $\vec u+\vec w=\vec0$ .
+! א. נכון
+! ב. לא נכון
+! ג. לא נכון
+
+#ex11-s1
+$L_3\to L_3-L_1$ נותן $(2,0,0)$ . מפתחים לפיה:
+$$\det A=2\begin{vmatrix}k&2\\1&1\end{vmatrix}=2(k-2)$$
+אם $k\neq2$ : $\det A\neq0$ , ולכן $rank(A)=3$ .
+אם $k=2$ : $\det A=0$ . השורות $(1,2,2)$ ו-$(2,1,1)$ בת"ל, ולכן $rank(A)=2$ .
+! $k\neq2$: $rank(A)=3$
+! $k=2$: $rank(A)=2$
+
+#ex11-s1-q2
+$$\det A=1(-k-1)-1(k-k)+k(1+k)=k^2-1$$
+מתאפסת כש-$k=1$ או $k=-1$.
+אם $k\neq\pm1$ : $rank(A)=3$ , ולכן $\dim Null(A)=3-3=0$ .
+אם $k=\pm1$ : $\det A=0$ , ושתי השורות הראשונות בת"ל, ולכן $rank(A)=2$ ו-$\dim Null(A)=1$ .
+! $k\neq\pm1$: $rank(A)=3$ , $\dim Null(A)=0$
+! $k=\pm1$: $rank(A)=2$ , $\dim Null(A)=1$
+
+#ex11-s1-q3
+$L_3\to L_3-L_1$, $\ L_4\to L_4-L_1$:
+$$\begin{bmatrix}1&2&3&1\\0&1&2&k\\0&-2&k-3&2\\0&-1&-2&1\end{bmatrix}$$
+$L_3\to L_3+2L_2$, $\ L_4\to L_4+L_2$:
+$$\begin{bmatrix}1&2&3&1\\0&1&2&k\\0&0&k+1&2k+2\\0&0&0&k+1\end{bmatrix}$$
+אם $k\neq-1$ : ארבעה מובילים, $rank(A)=4$, $\ \dim Null(A)=0$ .
+אם $k=-1$ : שתי השורות האחרונות אפסים, $rank(A)=2$, $\ \dim Null(A)=4-2=2$ .
+! $k\neq-1$: $rank(A)=4$ , $\dim Null(A)=0$
+! $k=-1$: $rank(A)=2$ , $\dim Null(A)=2$
+
+#ex11-s1-q4
+$B$ משולשת ו-$\det B=1\neq0$ , ולכן $rank(B)=3$ לכל $k$ . צריך $rank(A)=3$ , כלומר $\det A\neq0$:
+$$\det A=2(3+3k)-k(1-k)+(-3-3)=k^2+5k=k(k+5)$$
+! לכל $k\neq0,-5$
+
+#ex11-s1-q5
+א.
+$$rank(A)=3-\dim(Null(A))=3-3=0$$
+הממד של מרחב העמודות הוא 0, ולכן כל העמודות $\vec0$ , כלומר $A=0$ .
+ב. יש פתרון לא טריוויאלי, ולכן $\dim(Null(A))\geq1$ .
+אם הממד היה 3, לפי א היה $A=0$ , בסתירה לנתון. לכן הממד הוא 1 או 2.
+! א. ב. מ.ש.ל.
+
+#ex11-s1-q6
+$$\det A=2\cdot3k-1\cdot k+2(1-3k)=2-k$$
+אם $k\neq2$ : $\ rank(A)=3$ .
+אם $k=2$ : השורה השלישית שווה לראשונה, ושתי הראשונות בת"ל, ולכן $rank(A)=2$ .
+! לא. הדרגה היא 3 או 2
+
+#ex11-s2
+א. דוגמה נגדית:
+$$A=\begin{bmatrix}1&0\\0&0\end{bmatrix},\qquad B=\begin{bmatrix}0&0\\0&1\end{bmatrix}$$
+$rank(A)=rank(B)=1$ , אבל $rank(A+B)=rank(I)=2$ .
+ב. דוגמה נגדית: $A=I$ , $B=-I$ . לשתיהן דרגה $n$ , אבל $rank(A+B)=rank(0)=0$ .
+ג. אותה דוגמה, $A=I$ , $B=-I$ : $\ 0\neq n+n$ .
+! א. ב. ג. לא נכון
+
+#ex11-s2-q2
+א. לא נכון. $rank(A\cdot A)\le rank(A)=1$ .
+ב. נכון. $A=\operatorname{diag}(1,1,0)$ , ואז $A^2=A$ .
+ג. נכון. $rank(A)=3$ , ולכן $\det A\neq0$ ו-$\det(A^2)=(\det A)^2\neq0$ .
+ד. לא נכון. $B=-A$ נותן $rank(A+B)=0$ .
+ה. לא נכון. $A=\operatorname{diag}(1,1,0)$ ו-$B=\operatorname{diag}(0,1,1)$ מדרגה 2, ו-$A+B=\operatorname{diag}(1,2,1)$ מדרגה 3.
+ו. נכון. $\det A=\det(A^t)=\det(-A)=-\det A$ , ולכן $\det A=0$ ו-$rank(A)\le2$ .
+יש איבר $a\neq0$ , והמינור $\begin{vmatrix}0&a\\-a&0\end{vmatrix}=a^2\neq0$ . לכן $rank(A)\ge2$ .
+! נכונות: ב, ג, ו
+
+#ex11-s2-q3
+א. 7 שורות הן 7 וקטורים ב-$\mathbb{R}^3$ . יותר מ-3 וקטורים במרחב ממימד 3 תלויים.
+ב. $rank(A)=3$ ויש 3 עמודות, ולכן הן בלתי תלויות.
+ג.
+$$\dim Null(A)=3-3=0$$
+! א. תלויות
+! ב. בלתי תלויות
+! ג. 0
+
+#ex11-s2-q4
+א. $A=\begin{bmatrix}1&2\\1&2\end{bmatrix}$ : אין שורת אפסים, אבל $rank(A)=1$ .
+ב. $A=\begin{bmatrix}1&0&0\\0&1&4\\0&0&0\end{bmatrix}$ : מדורגת קנונית, אבל $rank(A)=2$ .
+ג. בכל אחת מ-$n$ השורות יש איבר מוביל, ולכן $A=I_n$ ו-$rank(A)=n$ .
+! א. לא נכון
+! ב. לא נכון
+! ג. נכון
+
+#ex11-s2-q5
+א. נכון. $A=\begin{bmatrix}1&1\\0&0\end{bmatrix}$, $\ B=\begin{bmatrix}1&0\\0&0\end{bmatrix}$ : לשתיהן $\det=0$ , $Tr=1$ , $rank=1$ .
+ב. לא נכון. $A=\begin{bmatrix}1&0&0\\0&0&0\\0&0&0\end{bmatrix}$ : $\ rank(2A)=1$ .
+ג. לא נכון. $A=\begin{bmatrix}0&1&0\\0&0&1\\0&0&0\end{bmatrix}$, $\ rank(A)=2$ :
+$$A^2=\begin{bmatrix}0&0&1\\0&0&0\\0&0&0\end{bmatrix},\qquad rank(A^2)=1$$
+! רק א נכונה
+
+#ex11-s3
+$$P_A(x)=(x-4)\begin{vmatrix}x-2&4\\1&x+1\end{vmatrix}=(x-4)(x^2-x-6)$$
+$$=(x-4)(x-3)(x+2)$$
+שלושה ערכים עצמיים שונים, $4,3,-2$ , ולכן $A$ ניתנת ללכסון.
+פותרים $(\lambda I-A)\vec v=\vec0$:
+$\lambda=3$ : $x+4y+3z=0$ ו-$z=0$ , ולכן $(-4,1,0)$ .
+$\lambda=-2$ : $z=0$ ו-$x=y$ , ולכן $(1,1,0)$ .
+$\lambda=4$ : $2x+4y+3z=0$ ו-$x+5y-2z=0$ .
+מציבים $x=2z-5y$ : $\ 7z=6y$ . בוחרים $z=6$ , $y=7$ , ואז $x=-23$ .
+! $V_3=\operatorname{Span}\{(-4,1,0)\}$
+! $V_{-2}=\operatorname{Span}\{(1,1,0)\}$
+! $V_4=\operatorname{Span}\{(-23,7,6)\}$ , ניתנת ללכסון
+
+#ex11-s3-q2
+ב. $A$ משולשת. הערכים העצמיים: $1$ (פעמיים), $2$ .
+$(I-A)\vec v=\vec0$ נותן $y=0$, $z=0$. לכן $V_1=\operatorname{Span}\{(1,0,0)\}$, ממד 1.
+סכום הממדים $1+1=2\neq3$ , לא ניתנת ללכסון.
+ג.
+$$P_B(x)=(x-2)(x+1)^2$$
+$(-I-B)\vec v=\vec0$ נותן משוואה אחת: $x+y+z=0$. ממד 2:
+$$V_{-1}=\operatorname{Span}\{(-1,1,0),(-1,0,1)\}$$
+$V_2=\operatorname{Span}\{(1,1,1)\}$ . סכום הממדים $2+1=3$ .
+! ב. לא ניתנת ללכסון
+! ג. ניתנת ללכסון
+
+#ex11-s3-q3
+א.
+$$P_A(x)=(x-1)\left[(x+7)(x-7)+48\right]$$
+$$=(x-1)(x^2-1)=(x-1)^2(x+1)$$
+$\lambda=1$ : $(I-A)\vec v=\vec0$ נותן $8x-8y=0$ , ו-$z$ חופשי.
+$$V_1=\operatorname{Span}\{(1,1,0),(0,0,1)\}$$
+$\lambda=-1$ : $6x-8y=0$ ו-$z=0$ , ולכן $V_{-1}=\operatorname{Span}\{(4,3,0)\}$ .
+סכום הממדים $2+1=3$ , ניתנת ללכסון.
+ב. $\lambda=2$ , ריבוי 2. $(2I-A)\vec v=\vec0$ נותן $y=0$ : $\ V_2=\operatorname{Span}\{(1,0)\}$ .
+הממד $1\neq2$ , לא ניתנת ללכסון.
+! א. $V_1=\operatorname{Span}\{(1,1,0),(0,0,1)\}$ , $V_{-1}=\operatorname{Span}\{(4,3,0)\}$ , ניתנת ללכסון
+! ב. $V_2=\operatorname{Span}\{(1,0)\}$ , לא ניתנת ללכסון
+
+#ex11-s3-q4
+$tr(A)=4$, $\ \det A=-4$, וסכום המינורים הראשיים:
+$$(20-6)+(-20+12)+(-25+21)=2$$
+$$P_A(x)=x^3-4x^2+2x+4$$
+$P_A(2)=8-16+4+4=0$. מחלקים ב-$(x-2)$:
+$$P_A(x)=(x-2)(x^2-2x-2)$$
+$$x^2-2x-2=0\;\Rightarrow \;x=1\pm\sqrt3$$
+שלושה ערכים עצמיים ממשיים שונים, ולכן ניתנת ללכסון.
+! ניתנת ללכסון. הערכים העצמיים: $2,\ 1\pm\sqrt3$
+
+#ex11-s3-q5
+$$P_A(x)=\begin{vmatrix}x+2&-1&-2\\5&x-2&-4\\4&-2&x-3\end{vmatrix}$$
+לפי העמודה הראשונה:
+$$=(x+2)(x^2-5x-2)-5(-x-1)+4\cdot2x=x^3-3x^2+x+1$$
+$P_A(1)=1-3+1+1=0$, ולכן מתחלק ב-$x-1$:
+$$P_A(x)=(x-1)(x^2-2x-1)$$
+$$x=1,\quad x=1\pm\sqrt2$$
+שלושה ערכים עצמיים שונים במטריצה מסדר 3, ולכן ניתנת ללכסון.
+! כן
+
+#ex11-s4
+$$P_A(x)=(x-k)\left[(x-1)^2-4\right]=(x-k)(x-3)(x+1)$$
+אם $k\neq3,-1$ : שלושה ערכים עצמיים שונים, ניתנת ללכסון.
+אם $k=3$ : $(3I-A)\vec v=\vec0$ נותן $x=z$ וגם $x+z=0$ , כלומר $x=z=0$ .
+$V_3=\operatorname{Span}\{(0,1,0)\}$ , ממד $1\neq2$ . לא ניתנת ללכסון.
+אם $k=-1$ : $(-I-A)\vec v=\vec0$ נותן רק $x+z=0$ .
+$V_{-1}=\operatorname{Span}\{(1,0,-1),(0,1,0)\}$ , ממד 2. ניתנת ללכסון.
+! לכל $k\neq3$
+
+#ex11-s4-q2
+משולשת, הערכים העצמיים $1$ ו-$k$ . אם $k\neq1$ הם שונים, וניתנת ללכסון.
+אם $k=1$ : $(I-A)\vec v=\vec0$ נותן $y=0$ . $V_1=\operatorname{Span}\{(1,0)\}$ , ממד $1\neq2$ . לא ניתנת ללכסון.
+! לכל $k\neq1$
+
+#ex11-s4-q3
+משולשת, הערכים העצמיים $1,-1,k$ . אם $k\neq\pm1$ כולם שונים, וניתנת ללכסון.
+אם $k=1$ : $(I-A)\vec v=\vec0$ נותן $y=0$ ו-$2y-z=0$ , כלומר $y=z=0$ . ממד $1\neq2$ , לא ניתנת ללכסון.
+אם $k=-1$ : $(-I-A)\vec v=\vec0$ נותן $-2x-y=0$ ו-$z=0$ . ממד $1\neq2$ , לא ניתנת ללכסון.
+! לכל $k\neq1,-1$
+
+#ex11-s5
+כל הפולינומים ממעלה 3, ולכן המטריצות מסדר $3\times3$ .
+$A$ : ערכים עצמיים שונים $-1,2,-3$ , ולכן ניתנת ללכסון ודומה ל-$\operatorname{diag}(-1,2,-3)$ .
+$C$ : ל-$\lambda^2+5$ אין שורשים ממשיים. יש רק $\lambda=-1$ עם מרחב עצמי ממימד 1, ולכן לא ניתנת ללכסון מעל $\mathbb{R}$ .
+$B$ : אין מספיק נתונים. לשתי המטריצות הבאות אותו פולינום $P_B$ :
+$\operatorname{diag}(0,4,4)$ , ניתנת ללכסון
+$\begin{bmatrix}0&0&0\\0&4&1\\0&0&4\end{bmatrix}$ , לא ניתנת ללכסון
+$0$ ערך עצמי רק של $B$ , ולכן $A,C$ הפיכות ו-$B$ לא.
+! א. $A$ , דומה ל-$\operatorname{diag}(-1,2,-3)$
+! ב. $C$
+! ג. $B$
+! ד. $A$ ו-$C$
+
+#ex11-s5-q2
+א. מוציאים גורם משותף בזוגות:
+$$x^2(x-2)+(x-2)=(x-2)(x^2+1)$$
+$x^2+1>0$ , ולכן הפתרון הממשי היחיד הוא $x=2$ .
+ב. מעלה 3, ולכן $A$ מסדר $3\times3$ . יש רק ערך עצמי ממשי אחד, מריבוי 1, ולכן סכום הממדים $1\neq3$ .
+! א. $x=2$ (מעל $\mathbb{C}$ גם $x=\pm i$)
+! ב. סדר 3, לא ניתנת ללכסון מעל הממשיים
+
+#ex11-s5-q3
+מעלה 3, ולכן $A$ מסדר $3\times3$ . שתי מטריצות עם אותו פולינום:
+$2I$ , ניתנת ללכסון (כבר אלכסונית)
+$\begin{bmatrix}2&1&0\\0&2&0\\0&0&2\end{bmatrix}$ , $\dim V_2=2\neq3$ , לא ניתנת ללכסון
+! סדר 3. אי אפשר לקבוע
+
+#ex11-s6
+א. $xI-A^t=(xI-A)^t$ , ולמטריצה ולמשוחלפת אותה דטרמיננטה:
+$$P_{A^t}(x)=P_A(x)$$
+ב. דוגמה נגדית: $A=\begin{bmatrix}1&1\\0&2\end{bmatrix}$ ו-$\vec v=\begin{pmatrix}1\\0\end{pmatrix}$ . $\ A\vec v=\vec v$ , אבל
+$A^t\vec v=\begin{pmatrix}1\\1\end{pmatrix}$ אינו כפולה של $\vec v$ .
+ג. ד. $A\vec v=\lambda\vec v$ , $\vec v\neq\vec0$ . $A$ הפיכה, ולכן $\lambda\neq0$ . כופלים ב-$A^{-1}$:
+$$\vec v=\lambda A^{-1}\vec v\;\Rightarrow\;A^{-1}\vec v=\tfrac1\lambda\vec v$$
+! א. נכון
+! ב. לא נכון
+! ג. ד. נכון
+
+#ex11-s6-q2
+א. ב. $A\vec v=\lambda\vec v$ , $\vec v\neq\vec0$:
+$$A^2\vec v=A(\lambda\vec v)=\lambda A\vec v=\lambda^2\vec v$$
+ג. $AB\vec v=\lambda\vec v$ , $\vec v\neq\vec0$ . כופלים ב-$B$ משמאל:
+$$BA(B\vec v)=\lambda(B\vec v)$$
+אם $B\vec v\neq\vec0$ , הוא וקטור עצמי של $BA$ עם אותו $\lambda$ .
+אם $B\vec v=\vec0$ , אז $\lambda\vec v=\vec0$ ולכן $\lambda=0$ . $\det(BA)=\det(AB)=0$ , ולכן $0\in spec(BA)$ .
+ד. דוגמה נגדית: $A=\begin{bmatrix}1&2\\0&0\end{bmatrix}$, $\ B=\begin{bmatrix}1&0\\2&0\end{bmatrix}$, $\ \vec v=\begin{pmatrix}1\\0\end{pmatrix}$ .
+$$AB\vec v=5\vec v$$
+$BA\vec v=\begin{pmatrix}1\\2\end{pmatrix}$ , לא כפולה של $\vec v$ .
+! א. ב. ג. נכון
+! ד. לא נכון
+
+#rv-A1
+(i) בסיס $E_{11},E_{12},E_{21},E_{22}$ ב-$M_2$:
+$$[T]=\begin{bmatrix}1&2&1&2\\1&3&-2&4\\0&-1&3&-2\\2&3&5&2\end{bmatrix}$$
+(ii) מדרגים:
+$$L_2-L_1,\ L_4-2L_1:\quad\begin{bmatrix}1&2&1&2\\0&1&-3&2\\0&-1&3&-2\\0&-1&3&-2\end{bmatrix}$$
+$$L_3+L_2,\ L_4+L_2:\quad\begin{bmatrix}1&2&1&2\\0&1&-3&2\\0&0&0&0\\0&0&0&0\end{bmatrix}$$
+המובילים בעמודות 1 ו-2, ולכן עמודות 1 ו-2 המקוריות הן בסיס:
+$$\operatorname{Im}(T)=\operatorname{Span}\left\{\begin{bmatrix}1&1\\0&2\end{bmatrix},\begin{bmatrix}2&3\\-1&3\end{bmatrix}\right\}$$
+(iii)
+$$A=a\begin{bmatrix}1&1\\0&2\end{bmatrix}+b\begin{bmatrix}2&3\\-1&3\end{bmatrix}=\begin{bmatrix}a+2b&a+3b\\-b&2a+3b\end{bmatrix}$$
+סימטרית: $a+3b=-b\Rightarrow a=-4b$
+עקבה: $3a+5b=14\Rightarrow -7b=14\Rightarrow b=-2,\ a=8$
+! (ii) $\left\{\begin{bmatrix}1&1\\0&2\end{bmatrix},\begin{bmatrix}2&3\\-1&3\end{bmatrix}\right\}$
+! (iii) $A=\begin{bmatrix}4&2\\2&10\end{bmatrix}$
+
+#rv-A2
+(i) המקדמים בשורות:
+$$\begin{bmatrix}1&2&1\\3&2&1\\1&-6&-3\\5&-4&2k\end{bmatrix}$$
+$L_2-3L_1$ , $L_3-L_1$ , $L_4-5L_1$:
+$$\begin{bmatrix}1&2&1\\0&-4&-2\\0&-8&-4\\0&-14&2k-5\end{bmatrix}$$
+$L_3-2L_2$ , $L_4-\frac72L_2$:
+$$\begin{bmatrix}1&2&1\\0&-4&-2\\0&0&0\\0&0&2k+2\end{bmatrix}$$
+$k\neq-1$: $\dim V=3$ (כלומר $V=\mathbb{R}_2[X]$)
+$k=-1$: $\dim V=2$
+(ii) $k=-1$ : $P_2-P_1=2$ , ולכן $1\in V$ וגם $P_1-1=2X+X^2\in V$:
+$$V=\operatorname{Span}\{1,\ 2X+X^2\}$$
+$$P=a+b(2X+X^2)$$
+$$P(0)=a=-5$$
+$$P(1)=a+3b=10\Rightarrow b=5$$
+! (i) $\dim V=3$ אם $k\neq-1$ , $\ \dim V=2$ אם $k=-1$
+! (ii) $P(X)=-5+10X+5X^2$
+
+#rv-A3
+(i) $z=a+ai=a(1+i)$, $\ a\in\mathbb{R}$
+$$|z-1|^2=(a-1)^2+a^2$$
+$$|z-i|^2=a^2+(a-1)^2$$
+שני הביטויים שווים, ולכן $|z-1|=|z-i|$.
+(ii)
+$$iz=ia(1+i)=a(i-1)=-a(1-i)$$
+$$\frac{iz}{1-i}=-a\in\mathbb{R}$$
+(iii)
+$$z=a(1+i)\;,\;(1+i)^2=2i\;\Rightarrow \;(1+i)^4=-4$$
+$$z^4=-4a^4$$
+$$|z^4|=4a^4\;\Rightarrow \; z^4+|z^4|=0$$
+! (i) (ii) (iii) מ.ש.ל.
+
+#rv-A4
+(i)
+$$\det A=k\begin{vmatrix}1&0\\1&k\end{vmatrix}-0+1\cdot\begin{vmatrix}2&1\\0&1\end{vmatrix}=k^2+2$$
+$k^2+2>0$ לכל $k$ ממשי, ולכן $A$ הפיכה לכל $k$ .
+(ii) מחשבים מינורים עם סימנים ומשחלפים:
+$$\operatorname{Adj}(A)=\begin{bmatrix}k&1&-1\\-2k&k^2&2\\2&-k&k\end{bmatrix}$$
+$$A^{-1}=\frac{1}{k^2+2}\begin{bmatrix}k&1&-1\\-2k&k^2&2\\2&-k&k\end{bmatrix}$$
+! (i) הפיכה לכל $k$
+! (ii) $A^{-1}=\frac{1}{k^2+2}\begin{bmatrix}k&1&-1\\-2k&k^2&2\\2&-k&k\end{bmatrix}$
+
+#rv-A5
+(i) $\operatorname{Tr}A=0$, $\ \det A=0$ , וסכום המינורים הראשיים $2\times2$ הוא $0+0-1=-1$:
+$$p_A(\lambda)=\lambda^3-\lambda=\lambda(\lambda-1)(\lambda+1)$$
+שלושה ערכים עצמיים שונים: $-1,\ 0,\ 1$ , ולכן $A$ ניתנת ללכסון.
+$\lambda=-1$: $(A+I)v=0\Rightarrow v=(-1,2,1)$
+$\lambda=0$: $Av=0\Rightarrow v=(1,1,0)$
+$\lambda=1$: $(A-I)v=0\Rightarrow v=(1,0,-1)$
+$$P=\begin{bmatrix}-1&1&1\\2&1&0\\1&0&-1\end{bmatrix},\qquad D=\begin{bmatrix}-1&0&0\\0&0&0\\0&0&1\end{bmatrix}$$
+(ii) $A^8=PD^8P^{-1}$ , ולמטריצות דומות אותה עקבה:
+$$\operatorname{Tr}(A^8)=\operatorname{Tr}(D^8)$$
+$$=(-1)^8+0^8+1^8=2$$
+! (i) ניתנת ללכסון, $D=\operatorname{diag}(-1,0,1)$
+! (ii) $\operatorname{Tr}(A^8)=2$
+
+#rv-A6a
+נסמן $\varphi(P)=P''(1)+P'(1)+P(1)$ . הצבה ונגזרת לינאריות, ולכן $\varphi$ לינארית, ו-$V=\{P\mid\varphi(P)=0\}$:
+$\varphi(0)=0$ , ולכן $0\in V$ .
+$P,Q\in V$ : $\varphi(P+Q)=\varphi(P)+\varphi(Q)=0$ .
+$\lambda\in\mathbb{R}$ : $\varphi(\lambda P)=\lambda\varphi(P)=0$ . לכן $V$ תת-מרחב.
+מוצאים בסיס:
+$$P=a+bX+cX^2+dX^3$$
+$$P(1)=a+b+c+d,\ \ P'(1)=b+2c+3d,\ \ P''(1)=2c+6d$$
+$$a+2b+5c+10d=0\Rightarrow a=-2b-5c-10d$$
+$b,c,d$ חופשיים:
+$$P=b(X-2)+c(X^2-5)+d(X^3-10)$$
+המעלות שונות, ולכן שלושת הפולינומים בת"ל והם בסיס.
+! בסיס: $\{X-2,\ X^2-5,\ X^3-10\}$, $\ \dim V=3$
+
+#rv-A6b
+(i)
+$$A=\begin{bmatrix}1&0\\0&2\end{bmatrix},\ B=\begin{bmatrix}3&0\\0&4\end{bmatrix}$$
+$$AB=\begin{bmatrix}3&0\\0&8\end{bmatrix}$$
+סימטרית.
+(ii) $A=\begin{bmatrix}1&1\\1&2\end{bmatrix}$ ($\det=1$), $\ B=\begin{bmatrix}1&0\\0&2\end{bmatrix}$ ($\det=2$)
+$$AB=\begin{bmatrix}1&2\\1&4\end{bmatrix}$$
+לא סימטרית, כי $2\neq1$ .
+! (i) $\operatorname{diag}(1,2),\ \operatorname{diag}(3,4)$
+! (ii) $\begin{bmatrix}1&1\\1&2\end{bmatrix},\ \operatorname{diag}(1,2)$
+
+#rv-A7a
+פותרים את המערכת ההומוגנית:
+$$\begin{bmatrix}1&-2&-3&8\\1&-2&-2&5\\2&-4&-3&7\end{bmatrix}\longrightarrow\begin{bmatrix}1&-2&0&-1\\0&0&1&-3\\0&0&0&0\end{bmatrix}$$
+$y=s,\ t=r$ חופשיים: $\ z=3r,\ \ x=2s+r$.
+$$u_1=(2,1,0,0),\ \ u_2=(1,0,3,1)$$
+$\langle u_1,u_2\rangle=2\neq0$ , ולכן גרם-שמידט:
+$$w_1=u_1=(2,1,0,0)$$
+$$w_2=u_2-\frac{\langle u_2,w_1\rangle}{\|w_1\|^2}w_1=(1,0,3,1)-\frac25(2,1,0,0)$$
+$$=\frac15(1,-2,15,5)$$
+כופלים ב-5 (לא משנה כיוון) ומנרמלים:
+$$\|w_1\|=\sqrt5,\ \ \|(1,-2,15,5)\|=\sqrt{255}$$
+! $\left\{\frac{1}{\sqrt5}(2,1,0,0),\ \frac{1}{\sqrt{255}}(1,-2,15,5)\right\}$
+
+#rv-A7b
+מוציאים 7 משורה 1 ו-2 משורה 3, ואז $L_2\to L_2-2L_1$:
+$$56=14\det\begin{pmatrix}2x&3r&u\\2y&3s&v\\2z&3t&w\end{pmatrix}$$
+מוציאים 2 מעמודה 1 ו-3 מעמודה 2:
+$$56=84\det\begin{pmatrix}x&r&u\\y&s&v\\z&t&w\end{pmatrix}$$
+משחלפים:
+$$56=84\det\begin{pmatrix}x&y&z\\r&s&t\\u&v&w\end{pmatrix}$$
+מחליפים שורות 2 ו-3:
+$$56=-84\det\begin{pmatrix}x&y&z\\u&v&w\\r&s&t\end{pmatrix}$$
+$$\det\begin{pmatrix}x&y&z\\u&v&w\\r&s&t\end{pmatrix}=-\frac{56}{84}=-\frac23$$
+! $-\frac23$
+
+#rv-Am1
+ערך מוחלט על שני הצדדים:
+$$|4-3i|^3=5^3=125$$
+$$\left|25e^{\frac{5\pi i}7}\right|\cdot|i|\cdot|1+3i|^2=25\cdot1\cdot1\cdot10=250$$
+$$125|z|=250\Rightarrow|z|=2$$
+! א. $|z|=2$
+
+#rv-Am2
+$ACA+AC=A(CA+C)=I_7$ , ולכן $A$ הפיכה.
+$$AB=-BA$$
+$$\det A\det B=(-1)^7\det B\det A=-\det A\det B$$
+$2\det A\det B=0$ ו-$\det A\neq0$ , ולכן $\det B=0$ .
+! א. $A$ הפיכה ו-$B$ לא הפיכה
+
+#rv-Am3
+$1+X^2$ ו-$X+X^3$ בת"ל ושניהם בגרעין, ולכן $\dim\operatorname{Ker}T\geq2$ .
+$$\dim\operatorname{Ker}T+\dim\operatorname{Im}T=\dim\mathbb{R}_3[X]=4$$
+$$\dim\operatorname{Im}T\leq2\leq\dim\operatorname{Ker}T$$
+! א. $\dim\operatorname{Ker}T\geq\dim\operatorname{Im}T$
+
+#rv-Am4
+$$\det(\operatorname{Adj}B)=(\det B)^{n-1}$$
+$$\det(2A)=2^3\det A=4$$
+$$\det(\operatorname{Adj}(2A))=4^{3-1}=16$$
+! א. $\det(\operatorname{Adj}(2A))=16$
+
+#rv-Am5
+$$\vec w=12\vec u+\vec v-4(3\vec u+3\vec v)=-11\vec v$$
+א. $\operatorname{span}\{\vec u,\vec w\}=\operatorname{span}\{\vec u,\vec v\}$ , אבל $\operatorname{span}\{\vec v,\vec w\}=\operatorname{span}\{\vec v\}$ . שונים.
+ב. $\vec z\in\operatorname{span}\{\vec u,\vec v\}$ , נכון.
+ג. שני האגפים $=\operatorname{span}\{\vec u,\vec v\}$ , נכון.
+ד. שני האגפים $=\operatorname{span}\{\vec u,\vec v\}$ , נכון.
+! הטענה הלא נכונה: א
+
+#rv-B1
+(i)
+$$[T]=\begin{bmatrix}2&-1&0&5\\0&1&-1&1\\2&0&-1&6\\2&1&-2&7\end{bmatrix}$$
+(ii) מדרגים:
+$$L_3-L_1,\ L_4-L_1:\quad\begin{bmatrix}2&-1&0&5\\0&1&-1&1\\0&1&-1&1\\0&2&-2&2\end{bmatrix}$$
+$$L_3-L_2,\ L_4-2L_2:\quad\begin{bmatrix}2&-1&0&5\\0&1&-1&1\\0&0&0&0\\0&0&0&0\end{bmatrix}$$
+$$\begin{cases}2a-b+5d=0\\b-c+d=0\end{cases}\;\Rightarrow \;b=c-d,\ a=\frac c2-3d$$
+$c=2,\ d=0$: $1+2X+2X^2$
+$c=0,\ d=1$: $-3-X+X^3$
+(iii)
+$$P=\alpha(1+2X+2X^2)+\beta(-3-X+X^3)$$
+$$P(0)=\alpha-3\beta=10,\ \ P'(0)=2\alpha-\beta=5$$
+$$\alpha=1,\ \beta=-3$$
+! (ii) $\{1+2X+2X^2,\ -3-X+X^3\}$
+! (iii) $P=10+5X+2X^2-3X^3$
+
+#rv-B2
+(i) איברי המטריצות בעמודות:
+$$\begin{bmatrix}1&2&3&1\\2&1&5&0\\1&5&4&3\\2&1&5&0\end{bmatrix}\longrightarrow\begin{bmatrix}1&0&\frac73&-\frac13\\0&1&\frac13&\frac23\\0&0&0&0\\0&0&0&0\end{bmatrix}$$
+המובילים בעמודות 1 ו-2, ולכן $\Gamma=\{M_1,M_2\}$ ו-$\dim V=2$ .
+(ii)
+$$aM_1+bM_2=\begin{bmatrix}a+2b&2a+b\\a+5b&2a+b\end{bmatrix}=\begin{bmatrix}4&k\\7&k\end{bmatrix}$$
+$$a+2b=4,\ a+5b=7\Rightarrow b=1,\ a=2$$
+$$k=2a+b=5$$
+(iii) $A=aM_1+bM_2$:
+$$A\begin{bmatrix}1\\1\end{bmatrix}=\begin{bmatrix}3a+3b\\3a+6b\end{bmatrix}=\begin{bmatrix}0\\1\end{bmatrix}$$
+$$a=-b,\ \ 3b=1\Rightarrow b=\frac13,\ a=-\frac13$$
+$$A=-\frac13M_1+\frac13M_2=\begin{bmatrix}\frac13&-\frac13\\\frac43&-\frac13\end{bmatrix}$$
+! (i) $\Gamma=\{M_1,M_2\}$ , $\dim V=2$
+! (ii) $k=5$
+! (iii) $A=\begin{bmatrix}\frac13&-\frac13\\\frac43&-\frac13\end{bmatrix}$
+
+#rv-B3a
+$$z(z^3+8i)=0$$
+$z=0$ או $z^3=-8i=8e^{-i\frac\pi2}$
+$$z_k=2e^{i\left(-\frac\pi6+\frac{2\pi k}3\right)},\quad k=0,1,2$$
+$k=0$: $2e^{-i\frac\pi6}=\sqrt3-i$
+$k=1$: $2e^{i\frac\pi2}=2i$
+$k=2$: $2e^{i\frac{7\pi}6}=-\sqrt3-i$
+! $z\in\{0,\ 2i,\ \sqrt3-i,\ -\sqrt3-i\}$
+
+#rv-B3b
+(i)
+$$A(A+B+2I)=-3I$$
+$$A\cdot\left(-\frac13(A+B+2I)\right)=I$$
+לכן $A$ רגולרית ו-$A^{-1}=-\frac13(A+B+2I)$ .
+(ii)
+$$A^{-1}A=I\;\Rightarrow \;-\frac13(A+B+2I)A=I$$
+$$A^2+BA+2A=-3I$$
+נתון גם $A^2+AB+2A=-3I$ , ולכן $AB=BA$ .
+! (i) $A^{-1}=-\frac13(A+B+2I)$
+! (ii) $AB=BA$ . מ.ש.ל.
+
+#rv-B4
+(i)
+$$\det A=2(-1-k^2)-k(1-3k)=k^2-k-2=(k-2)(k+1)$$
+$k\neq2,-1$: $\operatorname{rank}A=3$
+$k=2$ או $k=-1$: $\operatorname{rank}A=2$ (שורות 1 ו-2 בת"ל)
+(ii) אם $k=-1$ :
+$$\left[\begin{array}{ccc|c}2&-1&0&2\\1&-1&-1&3\\3&-1&1&4\end{array}\right]\longrightarrow\left[\begin{array}{ccc|c}1&0&1&0\\0&1&2&0\\0&0&0&1\end{array}\right]$$
+סתירה, אין פתרון.
+אם $k=2$ :
+$$\left[\begin{array}{ccc|c}2&2&0&2\\1&-1&2&3\\3&2&1&4\end{array}\right]\longrightarrow\left[\begin{array}{ccc|c}1&0&1&2\\0&1&-1&-1\\0&0&0&0\end{array}\right]$$
+$z=t$ חופשי: $\ x=2-t,\ \ y=t-1$.
+! (i) $k\neq2,-1$: דרגה 3. $k=2,-1$: דרגה 2
+! (ii) $k=2$: $\{(2-t,\ t-1,\ t)\mid t\in\mathbb{R}\}$
+
+#rv-B5
+(i)
+$$\det(A-\lambda I)=(2-\lambda)\begin{vmatrix}-\lambda&1\\-2&3-\lambda\end{vmatrix}=(2-\lambda)(\lambda-1)(\lambda-2)$$
+$\lambda=1$ (פעם אחת), $\ \lambda=2$ (פעמיים)
+$\lambda=2$: $-2x-y+z=0$ : $\ (1,0,2),\ (0,1,1)$ , ממד 2
+$\lambda=1$: $y=0,\ z=x$ : $\ (1,0,1)$ , ממד 1
+הריבוי הגיאומטרי שווה לאלגברי לכל ערך עצמי, ולכן ניתנת ללכסון.
+$$P=\begin{bmatrix}1&1&0\\0&0&1\\1&2&1\end{bmatrix},\qquad D=\begin{bmatrix}1&0&0\\0&2&0\\0&0&2\end{bmatrix}$$
+(ii) $B=p(A)$ עבור $p(x)=x^3-2x+1$ , ולכן $B=P\,p(D)\,P^{-1}$ .
+$$p(1)=1-2+1=0,\ \ p(2)=8-4+1=5$$
+$p(D)=\operatorname{diag}(0,5,5)$ אלכסונית, ולכן $B$ ניתנת ללכסון.
+! (i) כן, $D=\operatorname{diag}(1,2,2)$
+! (ii) $0,5$ , ו-$B$ ניתנת ללכסון
+
+#rv-B6a
+נסמן $S=\begin{bmatrix}3&1\\1&1\end{bmatrix}$ . $V=\{M\mid MS-SM^t=0\}$:
+$$0\in V$$
+$$(M+N)S-S(M+N)^t=(MS-SM^t)+(NS-SN^t)=0$$
+$$(\lambda M)S-S(\lambda M)^t=\lambda(MS-SM^t)=0$$
+לכן $V$ תת-מרחב.
+$M=\begin{bmatrix}m_1&m_2\\m_3&m_4\end{bmatrix}$:
+$$MS=\begin{bmatrix}3m_1+m_2&m_1+m_2\\3m_3+m_4&m_3+m_4\end{bmatrix}$$
+$$SM^t=\begin{bmatrix}3m_1+m_2&3m_3+m_4\\m_1+m_2&m_3+m_4\end{bmatrix}$$
+משווים איבר איבר, ונשאר תנאי אחד: $m_1+m_2=3m_3+m_4$ .
+$m_1=-m_2+3m_3+m_4$, ו-$m_2,m_3,m_4$ חופשיים:
+$$\left\{\begin{bmatrix}-1&1\\0&0\end{bmatrix},\begin{bmatrix}3&0\\1&0\end{bmatrix},\begin{bmatrix}1&0\\0&1\end{bmatrix}\right\}$$
+! $\left\{\begin{bmatrix}-1&1\\0&0\end{bmatrix},\begin{bmatrix}3&0\\1&0\end{bmatrix},\begin{bmatrix}1&0\\0&1\end{bmatrix}\right\}$ , $\ \dim V=3$
+
+#rv-B6b
+בשני הסעיפים שתי המטריצות הפיכות, ולכן שקולות שורה ל-$I$ וגם זו לזו.
+(i)
+$$A=\begin{bmatrix}1&0\\0&2\end{bmatrix},\ B=\begin{bmatrix}2&0\\0&1\end{bmatrix}$$
+$$\operatorname{Spec}(A)=\operatorname{Spec}(B)=\{1,2\}$$
+(ii)
+$$A=I,\ B=2I$$
+$$\operatorname{Spec}(A)=\{1\}\neq\{2\}=\operatorname{Spec}(B)$$
+! (i) $\operatorname{diag}(1,2),\ \operatorname{diag}(2,1)$
+! (ii) $I,\ 2I$
+
+#rv-B7a
+עמודות המטריצה של $T$ פורשות את $\operatorname{Im}(T)$:
+$$c_1=(1,1,2,0),\ c_2=(0,2,1,1),\ c_3=(2,0,3,-1)$$
+$c_3=2c_1-c_2$ , ולכן $\{c_1,c_2\}$ בסיס. גרם-שמידט:
+$$w_1=c_1=(1,1,2,0)$$
+$$w_2=c_2-\frac{\langle c_2,w_1\rangle}{\|w_1\|^2}w_1=(0,2,1,1)-\frac46(1,1,2,0)$$
+$$=\frac13(-2,4,-1,3)$$
+מנרמלים:
+$$\|(1,1,2,0)\|=\sqrt6,\ \ \|(-2,4,-1,3)\|=\sqrt{30}$$
+! $\left\{\frac1{\sqrt6}(1,1,2,0),\ \frac1{\sqrt{30}}(-2,4,-1,3)\right\}$
+
+#rv-B7b
+$\dim\operatorname{Ker}T+\dim\operatorname{Im}T=2$ ושניהם שווים, ולכן כל אחד 1. בוחרים:
+$$T(x,y)=(0,x)$$
+$$\operatorname{Ker}T=\{(0,y)\}=\operatorname{Span}\{(0,1)\}$$
+$$\operatorname{Im}T=\{(0,x)\}=\operatorname{Span}\{(0,1)\}$$
+! $T(x,y)=(0,x)$
+
+#rv-Bm1
+$z-\bar z=2i\operatorname{Im}z$, $\ z+\bar z=2\operatorname{Re}z$ , ולכן $\operatorname{Im}z=0$ או $\operatorname{Re}z=0$ : $z$ ממשי או מדומה טהור.
+$z^3\bar z=z^2|z|^2$ , ו-$z^2$ ממשי בשני המקרים, ולכן בהכרח ממשי.
+$z^2\bar z=z|z|^2$ , ממשי או מדומה לפי $z$ .
+! א. $z^3\bar z$ בהכרח ממשי
+
+#rv-Bm2
+$\dim M_{4,2}=8$, $\ \dim\mathbb{R}_8[X]=9$
+$$\dim\operatorname{Im}T\leq8<9$$
+לכן $T$ לא על.
+! א. $T$ בהכרח לא על
+
+#rv-Bm3
+$$\det(A^{-1})=2(2+2)+3(-2-4)=-10\Rightarrow\det A=-\frac1{10}$$
+$$\operatorname{Tr}(A^{-1})=2+2+1=5$$
+$$\operatorname{Adj}A=\det A\cdot A^{-1}\;\Rightarrow \;\operatorname{Tr}(\operatorname{Adj}A)=-\frac1{10}\cdot5=-\frac12$$
+! א. $\operatorname{Tr}(\operatorname{Adj}A)=-\frac12$
+
+#rv-Bm4
+$\{\vec u,\vec v,\vec w\}$ בסיס, ולכן בודקים דטרמיננטה של המקדמים:
+א. $\begin{vmatrix}2&1&0\\0&1&2\\1&1&1\end{vmatrix}=0$ , תלויה ולא פורשת
+ב. $\begin{vmatrix}1&0&0\\1&2&1\\1&1&3\end{vmatrix}=5\neq0$
+ג. $\begin{vmatrix}2&1&0\\0&1&2\\3&0&3\end{vmatrix}=12\neq0$
+ד. $\begin{vmatrix}1&1&1\\1&0&0\\0&0&1\end{vmatrix}=-1\neq0$
+! הטענה הלא נכונה: א
+
+#rv-Bm5
+מסמנים $d=\det A$:
+$$\det(3AA^t)=27d^2$$
+$$\det(\operatorname{Adj}A)=d^{2}$$
+$$\det(2A)=8d$$
+$$27d^2+5d^2=8d$$
+$$32d^2=8d,\ d\neq0\;\Rightarrow \;d=\frac14$$
+! א. $\det A=\frac14$
+
+#rv-S1
+(i)
+$$[T]=\begin{bmatrix}1&0&0&-2\\1&2&4&0\\0&1&2&1\end{bmatrix}$$
+(ii) מדרגים:
+$$\begin{bmatrix}1&0&0&-2\\1&2&4&0\\0&1&2&1\end{bmatrix}\longrightarrow\begin{bmatrix}1&0&0&-2\\0&1&2&1\\0&0&0&0\end{bmatrix}$$
+$a=2d$, $\ b=-2c-d$; $\ c,d$ חופשיים:
+$c=1,\ d=0$: $\begin{bmatrix}0&-2\\1&0\end{bmatrix}$
+$c=0,\ d=1$: $\begin{bmatrix}2&-1\\0&1\end{bmatrix}$
+(iii)
+$$A=\alpha\begin{bmatrix}0&-2\\1&0\end{bmatrix}+\beta\begin{bmatrix}2&-1\\0&1\end{bmatrix}=\begin{bmatrix}2\beta&-2\alpha-\beta\\\alpha&\beta\end{bmatrix}$$
+סימטרית: $-2\alpha-\beta=\alpha$: $\beta=-3\alpha$
+$\alpha=1$: $A=\begin{bmatrix}-6&1\\1&-3\end{bmatrix}$, $\ \det A=17\neq0$
+! (ii) $\left\{\begin{bmatrix}0&-2\\1&0\end{bmatrix},\begin{bmatrix}2&-1\\0&1\end{bmatrix}\right\}$
+! (iii) $A=\begin{bmatrix}-6&1\\1&-3\end{bmatrix}$
+
+#rv-S2
+(i) המקדמים בעמודות:
+$$\begin{bmatrix}1&5&3&5&2\\1&-1&0&2&-1\\1&1&1&3&0\end{bmatrix}\longrightarrow\begin{bmatrix}1&0&\frac12&\frac52&-\frac12\\0&1&\frac12&\frac12&\frac12\\0&0&0&0&0\end{bmatrix}$$
+המובילים בעמודות 1 ו-2, ולכן $\Gamma=\{P_1,P_2\}$ ו-$\dim V=2$ .
+(ii)
+$$aP_1+bP_2=(a+5b)+(a-b)X+(a+b)X^2$$
+$$a+b=1,\ \ a+5b=k,\ \ a-b=2k$$
+$$a=\frac{11}{10},\ b=-\frac1{10},\ k=\frac35$$
+(iii)
+$$P(1)=3a+5b=1,\ \ P(-1)=a+7b=2$$
+$$b=\frac5{16},\ \ a=-\frac3{16}$$
+$$P=-\frac3{16}P_1+\frac5{16}P_2=\frac{11}8-\frac12X+\frac18X^2$$
+! (i) $\Gamma=\{P_1,P_2\}$ , $\dim V=2$
+! (ii) $k=\frac35$
+! (iii) $P=\frac{11}8-\frac12X+\frac18X^2$ , $\ [P]_\Gamma=(-\frac3{16},\frac5{16})$
+
+#rv-S3a
+מציבים $z=a+bi$ ב-$|z+1|^2=|z-1|^2$:
+$$(a+1)^2+b^2=(a-1)^2+b^2$$
+$$4a=0\Rightarrow a=0$$
+$z=bi$, ולכן $iz=i\cdot bi=-b\in\mathbb{R}$.
+! $iz=-b\in\mathbb{R}$ . מ.ש.ל.
+
+#rv-S3b
+(i)
+$$A^2-AA^t=2I$$
+$$A(A-A^t)=2I$$
+לכן $A$ רגולרית ו-$A^{-1}=\frac12(A-A^t)$ .
+(ii)
+$$(A^{-1})^t=\frac12(A^t-A)=-A^{-1}$$
+$$(A^t)^{-1}=(A^{-1})^t=-A^{-1}=(-A)^{-1}$$
+להופכיות שוות יש מקור שווה, ולכן $A^t=-A$ .
+! (i) $A^{-1}=\frac12(A-A^t)$
+! (ii) $A$ אנטי-סימטרית
+
+#rv-S4
+(i) $\det B=4\neq0$ , ולכן $B$ הפיכה. $A$ שקולת שורה ל-$B$ אם ורק אם $A$ הפיכה:
+$$\det A=2(2k-0)-k(k-1)=-k^2+5k=-k(k-5)$$
+$$k\neq0,\ k\neq5$$
+(ii) פתרון יחיד כש-$\det A\neq0$ , כלומר $k\neq0,5$ . קרמר:
+$$\Delta_1=\begin{vmatrix}0&k&0\\2&2&1\\0&0&k\end{vmatrix}=-2k^2$$
+$$\Delta_2=\begin{vmatrix}2&0&0\\1&2&1\\1&0&k\end{vmatrix}=4k$$
+$$\Delta_3=\begin{vmatrix}2&k&0\\1&2&2\\1&0&0\end{vmatrix}=2k$$
+מחלקים ב-$\det A=-k(k-5)$:
+$$x=\frac{2k}{k-5},\ \ y=\frac{-4}{k-5},\ \ z=\frac{-2}{k-5}$$
+! (i) $k\neq0,5$
+! (ii) $k\neq0,5$ : $\ \left(\frac{2k}{k-5},\ -\frac4{k-5},\ -\frac2{k-5}\right)$
+
+#rv-S5
+(i)
+$$\det(A-\lambda I)=(1-\lambda)\left[(-7-\lambda)(7-\lambda)+48\right]=(1-\lambda)(\lambda^2-1)$$
+$\lambda=1$ (פעמיים), $\ \lambda=-1$
+$\lambda=1$: $x-2y+3z=0$ : $\ (2,1,0),\ (-3,0,1)$ , ממד 2
+$\lambda=-1$: $x=0,\ y=2z$ : $\ (0,2,1)$ , ממד 1
+הריבוי הגיאומטרי שווה לאלגברי לכל ערך עצמי, ולכן ניתנת ללכסון.
+$$P=\begin{bmatrix}2&-3&0\\1&0&2\\0&1&1\end{bmatrix},\qquad D=\begin{bmatrix}1&0&0\\0&1&0\\0&0&-1\end{bmatrix}$$
+(ii)
+$$D^2=I\Rightarrow A^2=PD^2P^{-1}=I$$
+$$A^{5784}=(A^2)^{2892}=I^{2892}=I$$
+! (i) כן, $D=\operatorname{diag}(1,1,-1)$
+! (ii) $A^{5784}=I$
+
+#rv-S6a
+נסמן $N=\begin{bmatrix}1&2\\3&-1\end{bmatrix}$ . יהיו $M_1,M_2\in V$ ו-$a,b\in\mathbb{R}$:
+$$\operatorname{tr}(N(aM_1+bM_2))=a\operatorname{tr}(NM_1)+b\operatorname{tr}(NM_2)=0$$
+וגם $0\in V$ , ולכן $V$ תת-מרחב.
+$M=\begin{bmatrix}m_1&m_2\\m_3&m_4\end{bmatrix}$:
+$$\operatorname{tr}(NM)=(m_1+2m_3)+(3m_2-m_4)=0\Rightarrow m_4=m_1+3m_2+2m_3$$
+$$\left\{\begin{bmatrix}1&0\\0&1\end{bmatrix},\begin{bmatrix}0&1\\0&3\end{bmatrix},\begin{bmatrix}0&0\\1&2\end{bmatrix}\right\}$$
+! $\left\{\begin{bmatrix}1&0\\0&1\end{bmatrix},\begin{bmatrix}0&1\\0&3\end{bmatrix},\begin{bmatrix}0&0\\1&2\end{bmatrix}\right\}$ , $\ \dim V=3$
+
+#rv-S6b
+(i) $A=2I,\ B=-I$ . הפיכות ושונות.
+$A+B=I$ , מדורגת קנונית.
+(ii) $A=2I,\ B=\frac12I$ . הפיכות ושונות.
+$AB=I$ , מדורגת קנונית.
+! (i) $2I,\ -I$
+! (ii) $2I,\ \frac12I$
+
+#rv-S7a
+$$\begin{bmatrix}1&2&3&-1\\-1&1&0&-2\\2&-3&-1&5\end{bmatrix}\longrightarrow\begin{bmatrix}1&0&1&1\\0&1&1&-1\\0&0&0&0\end{bmatrix}$$
+המובילים בעמודות 1 ו-2, ולכן בסיס לתמונה: $\ c_1=(1,-1,2),\ c_2=(2,1,-3)$ .
+$$\langle c_2,c_1\rangle=2-1-6=-5,\ \ \|c_1\|^2=6$$
+$$w_2=c_2-\frac{-5}6c_1=\frac16(17,1,-8)$$
+! $\{(1,-1,2),\ (17,1,-8)\}$
+
+#rv-S7b
+$\det(ABA)=\det(-B)$ , סדר 5:
+$$\det(A)^2\det B=(-1)^5\det B=-\det B$$
+$$\det B\left(\det(A)^2+1\right)=0$$
+$\det(A)^2+1\geq1>0$ , ולכן $\det B=0$ .
+! $\det B=0$ , ולכן $B$ אינה הפיכה. מ.ש.ל.
+
+#rv-Sm1
+ערך מוחלט על שני הצדדים:
+$$|2-i|^4|z|=5\cdot|1+3i|^2$$
+$$25|z|=5\cdot10=50\;\Rightarrow \;|z|=2$$
+$$z\bar z=|z|^2=4$$
+! א. $z\bar z=4$
+
+#rv-Sm2
+$$A^{-1}=\begin{pmatrix}-1&0&1\\0&1&0\\1&0&0\end{pmatrix}$$
+$$\operatorname{Tr}(A^{-1})=-1+1+0=0$$
+! א. $\operatorname{Tr}(A^{-1})=0$
+
+#rv-Sm3
+א. נכון. $\begin{vmatrix}1&1&0\\1&0&1\\0&1&1\end{vmatrix}=-2\neq0$ , ולכן שלושת הסכומים בת"ל ופורשים את אותו מרחב.
+ב. לא נכון: $\vec u=e_1,\ \vec v=e_2,\ \vec w=e_1+e_2$ .
+ג. לא נכון: $\vec u=\vec v=e_1,\ \vec w=e_2$ .
+ד. לא נכון: $\vec u=\vec v=e_1,\ \vec w=e_2$ , ואז $\operatorname{span}\{e_1\}\neq\operatorname{span}\{e_1+e_2\}$ .
+! א
+
+#rv-Sm4
+ב-4 משוואות יש לכל היותר 4 מובילים. עם 5 נעלמים נשאר לפחות משתנה חופשי אחד, ולכן אם יש פתרון, יש אינסוף.
+! הטענה הלא נכונה: א
+
+#rv-Sm5
+נסמן $d=\det A$ . $\operatorname{Adj}(A^t)=\det(A^t)(A^t)^{-1}=d\,(A^{-1})^t$ , ולכן:
+$$A^2=-2d\,(A^{-1})^t$$
+לוקחים דטרמיננטה (סדר 4):
+$$d^2=(-2d)^4\cdot\frac1d=16d^3$$
+$d\neq0$ , ולכן $d=\frac1{16}$ .
+! א. $\det A=\frac1{16}$
+
+#ex1-s7-q2
+$$|4-3i|^3\cdot|z|=25\cdot|i|\cdot|1+3i|^2$$
+$$|4-3i|=5$$
+$$|i|=1$$
+$$|1+3i|^2=1+9=10$$
+פותרים:
+$$125|z|=250\;\Rightarrow\;|z|=2$$
+! $|z|=2$
+
+#ex1-s8-q2
+$|z^{5785}|=|z|^{5785}$ , ולכן:
+$$|z|^{5785}=\left|e^{i\frac{7\pi}8}\right|=1\;\Rightarrow \;|z|=1$$
+אם $z=-1$ אז $z^{5785}=-1\neq e^{i\frac{7\pi}8}$, ולכן $z\neq-1$.
+מחברים את המספר והצמוד שלו:
+מראים שהסכום עם הצמוד הוא $0$:
+$$\frac{z-1}{z+1}+\overline{\left(\frac{z-1}{z+1}\right)}=\frac{z-1}{z+1}+\frac{\overline z-1}{\overline z+1}$$
+$$=\frac{(z-1)(\overline z+1)+(\overline z-1)(z+1)}{(z+1)(\overline z+1)}=\frac{2z\overline z-2}{(z+1)(\overline z+1)}$$
+מציבים $z\overline z=1$:
+המונה $2-2=0$ , ולכן הסכום $0$ .
+! $\frac{z-1}{z+1}$ מדומה טהור. מ.ש.ל.
+
+#ex1-s11-q2
+$$z=a+ai$$
+מחשבים כל צד:
+$$z-1=(a-1)+ai$$
+$$z-i=a+(a-1)i$$
+לשניהם אותו ערך מוחלט, $\sqrt{(a-1)^2+a^2}$ .
+~svg:points:1:1:a=1:-1.5:-1.5:a=−1.5:2:2:a=2
+! $|z-1|=|z-i|$. מ.ש.ל.
+
+#ex1-s12-q2
+על הציר המדומה החיובי, $\theta=\frac\pi2$ .
+$$|z|=2$$
+כותבים:
+$$2i=2e^{i\frac\pi2}$$
+~svg:polar:0:2:2i:r = 2:θ = π/2:a = 0:b = 2
+! $2i=2e^{i\frac\pi2}$
+
+#ex1-s12-q3
+על הציר הממשי השלילי, $\theta=\pi$ .
+$$|z|=4$$
+כותבים:
+$$-4=4e^{i\pi}$$
+~svg:points:-4:0:−4
+! $-4=4e^{i\pi}$
+
+#ex2-s2
+מוציאים $z$ כגורם משותף:
+$$z\left(z^4-(\sqrt{3}-3i)\right)=0$$
+$$z=0$$
+או: $z^4=\sqrt{3}-3i$
+$|\sqrt3-3i|=\sqrt{3+9}=2\sqrt3$; רביע רביעי, $\tan\theta=-\sqrt3$:
+$$\sqrt{3}-3i=2\sqrt{3}e^{-i\frac{\pi}{3}}$$
+פותרים $z^4=2\sqrt3e^{-i\frac{\pi}{3}}$:
+$$r=\sqrt[4]{2\sqrt3}$$
+$$\theta=-\frac{\pi}{12}+\frac{\pi k}{2}:\quad -\frac{\pi}{12},\ \frac{5\pi}{12},\ \frac{11\pi}{12},\ \frac{17\pi}{12}$$
+~svg:roots:4:1.86:-pi/3
+! 5 פתרונות: $z=0$, ועוד ארבעת הפתרונות $z_k=\sqrt[4]{2\sqrt3}\,e^{i\left(-\frac{\pi}{12}+\frac{\pi k}{2}\right)}$.
+
+#ex2-s2-q2
+מוציאים $z$:
+$$z(iz^4-81)=0$$
+$$z=0$$
+או: $z^4=\frac{81}i=-81i=81e^{-i\frac\pi2}$
+פותרים:
+$$r=3$$
+$$\theta=-\frac\pi8+\frac{\pi k}2:\quad -\frac\pi8,\ \frac{3\pi}8,\ \frac{7\pi}8,\ \frac{11\pi}8$$
+~svg:roots:4:3:-pi/2
+! $z=0$ ועוד $z_k=3e^{i\left(-\frac\pi8+\frac{\pi k}2\right)}$, $\ k=0,\dots,3$
+
+#ex5-s3-q4
+כותבים מטריצה מורחבת:
+$$\begin{bmatrix}1&2&0&-3&1&0&2\\1&2&1&-3&1&2&3\\1&2&0&-3&2&1&4\\3&6&1&-9&4&3&9\end{bmatrix}$$
+מאפסים את העמודה הראשונה:
+$L_2\to L_2-L_1$, $\ L_3\to L_3-L_1$, $\ L_4\to L_4-3L_1$:
+$$\begin{bmatrix}1&2&0&-3&1&0&2\\0&0&1&0&0&2&1\\0&0&0&0&1&1&2\\0&0&1&0&1&3&3\end{bmatrix}$$
+$L_4\to L_4-L_2$ ואז $L_4\to L_4-L_3$:
+$$\begin{bmatrix}1&2&0&-3&1&0&2\\0&0&1&0&0&2&1\\0&0&0&0&1&1&2\\0&0&0&0&0&0&0\end{bmatrix}$$
+מובילים (קשורים): $x_1,x_3,x_5$
+חופשיים: $x_2=\alpha,\ x_4=\beta,\ x_6=\gamma$
+מציבים מלמטה למעלה:
+$$x_5=2-\gamma$$
+$$x_3=1-2\gamma$$
+$$x_1=2-2\alpha+3\beta-(2-\gamma)=-2\alpha+3\beta+\gamma$$
+! אינסוף פתרונות: $S=\{(-2\alpha+3\beta+\gamma,\ \alpha,\ 1-2\gamma,\ \beta,\ 2-\gamma,\ \gamma)\}$, $\ \alpha,\beta,\gamma\in\mathbb{R}$
+
+#ex5-s3-q5
+כותבים מטריצה מורחבת:
+$L_1\leftrightarrow L_2$:
+$$\begin{bmatrix}1&3&3&-2\\2&1&1&1\\4&3&3&1\end{bmatrix}$$
+מאפסים את העמודה הראשונה:
+$L_2\to L_2-2L_1$, $\ L_3\to L_3-4L_1$:
+$$\begin{bmatrix}1&3&3&-2\\0&-5&-5&5\\0&-9&-9&9\end{bmatrix}$$
+$L_2\to-\frac15L_2$ , $L_3\to-\frac19L_3$ , $L_3\to L_3-L_2$:
+$$\begin{bmatrix}1&3&3&-2\\0&1&1&-1\\0&0&0&0\end{bmatrix}$$
+$L_1\to L_1-3L_2$:
+$$\begin{bmatrix}1&0&0&1\\0&1&1&-1\\0&0&0&0\end{bmatrix}$$
+$z=t$ חופשי:
+$$x=1$$
+$$y=-1-t$$
+! אינסוף פתרונות: $S=\{(1,\ -1-t,\ t)\}$, $\ t\in\mathbb{R}$
+
+#ex5-s3-q6
+א.
+$L_2\to L_2-L_1$, $\ L_3\to L_3-L_1$:
+$$\begin{bmatrix}1&2&3&-2&1\\0&-1&-4&1&-1\\0&1&4&-1&1\end{bmatrix}$$
+$L_3\to L_3+L_2$, $\ L_2\to-L_2$, ואז $L_1\to L_1-2L_2$:
+$$\begin{bmatrix}1&0&-5&0&-1\\0&1&4&-1&1\\0&0&0&0&0\end{bmatrix}$$
+חופשיים: $z=u,\ t=v$.
+$$x=-1+5u$$
+$$y=1-4u+v$$
+ב.
+$L_1\leftrightarrow L_2$, ואז $L_3\to L_3-L_1$, $\ L_4\to L_4+L_1$:
+$$\begin{bmatrix}1&0&1&4\\0&1&1&3\\0&1&1&5\\0&1&1&5\end{bmatrix}$$
+$L_3\to L_3-L_2$:
+$$(0,\ 0,\ 0\mid 2)$$
+השורה האחרונה היא $0=2$ , סתירה.
+! א. $\{(-1+5u,\ 1-4u+v,\ u,\ v)\mid u,v\in\mathbb{R}\}$
+! ב. אין פתרון
+
+#ex5-s4-q3
+א. ב-2 משוואות יש לכל היותר 2 מובילים, ולכן לפחות 2 משתנים חופשיים. אם יש פתרון - יש אינסוף.
+ב. למשל:
+$$\begin{cases}x_1+x_2=1\\2x_1+2x_2=2\\3x_1+3x_2=3\\4x_1+4x_2=4\end{cases}$$
+ג.
+$$x_4=a$$
+$$x_3=b$$
+$$x_1=2x_3-4$$
+$$x_2=3+4x_4-7x_3$$
+מעבירים אגפים:
+$$\begin{cases}x_1-2x_3=-4\\x_2+7x_3-4x_4=3\end{cases}$$
+! א. לא
+! ב. כן
+! ג. כן, המערכת שלמעלה
+
+#ex6-s3-q3
+$(I+A)^{-1}=I+A^{-1}$ , ולכן:
+$$(I+A)(I+A^{-1})=I$$
+$$I+A^{-1}+A+AA^{-1}=2I+A+A^{-1}=I$$
+מחסרים $I$:
+$$A^{-1}+A+I=0$$
+! מ.ש.ל.
+
+#ex4-s4
+שורה 1 של $S$ היא $(0,1,0)$ , ולכן שורה 1 של $SA$ היא שורה 2 של $A$ .
+שורה 2 של $S$ היא $(0,0,1)$ , ולכן שורה 2 של $SA$ היא שורה 3 של $A$ .
+עמודה 2 של $S$ היא $(1,0,0)^t$ , ולכן עמודה 2 של $AS$ היא עמודה 1 של $A$ .
+עמודה 3 של $S$ היא $(0,1,0)^t$ , ולכן עמודה 3 של $AS$ היא עמודה 2 של $A$ .
+! א. לא נכון. ב. נכון
+! ג. נכון. ד. לא נכון
+
+#ex4-s5-q2
+א. איברי האלכסון של $A$ הם $\lambda_1,\dots,\lambda_n$ ושל $B$ הם $\mu_1,\dots,\mu_n$:
+$$AB=\begin{bmatrix}\lambda_1\mu_1&\cdots&0\\\vdots&\ddots&\vdots\\0&\cdots&\lambda_n\mu_n\end{bmatrix}$$
+לכן $AB$ אלכסונית.
+ב. דוגמה נגדית: $A=\begin{bmatrix}1&2\\2&2\end{bmatrix}$, $\ B=\begin{bmatrix}-1&2\\1&-1\end{bmatrix}$
+$AB=\begin{bmatrix}1&0\\0&2\end{bmatrix}$ אלכסונית, אבל $A$ ו-$B$ לא.
+ג. דוגמה נגדית:
+$$A=\begin{bmatrix}-1&1\\1&1\end{bmatrix}$$
+$A^2=\begin{bmatrix}2&0\\0&2\end{bmatrix}$ אלכסונית, אבל $A$ לא.
+! א. נכון
+! ב. ג. לא נכון
+
+#ex2-s4-q2
+מסמנים:
+$$\omega=\frac1{z+1}$$
+$$\omega^4=16$$
+4 נקודות על מעגל ברדיוס 2, מ-0 ברבעי סיבוב:
+$$\omega=2,\ 2i,\ -2,\ -2i$$
+$$z=\frac1\omega-1$$
+מציבים:
+$\omega=2$: $z=-\frac12$
+$\omega=2i$: $z=\frac1{2i}-1=-1-\frac i2$
+$\omega=-2$: $z=-\frac32$
+$\omega=-2i$: $z=-1+\frac i2$
+~svg:roots:4:2:0
+~svg:points:-0.5:0:−1/2:-1:-0.5:−1−i/2:-1.5:0:−3/2:-1:0.5:−1+i/2
+! $-\frac12,\ -\frac32,\ -1\pm\frac i2$
+
+#ex1-s5-q2
+כופלים במכנה:
+$$2+bi=(3-i)(a+i)$$
+$$3a+3i-ai-i^2=(3a+1)+(3-a)i$$
+משווים חלקים:
+ממשי: $3a+1=2\Rightarrow a=\frac13$
+מדומה: $b=3-a=\frac83$
+מחשבים:
+$$a^2+b^2=\frac19+\frac{64}9=\frac{65}9$$
+! $a^2+b^2=\frac{65}{9}$

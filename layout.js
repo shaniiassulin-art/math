@@ -411,7 +411,7 @@ try { amBars(document); } catch(e){}
   function kvs(root){
     var est = Math.min(window.innerWidth * .9 - 40, 740);
     [].forEach.call(root.querySelectorAll('.kv'), function(k){
-      var K = 0, V = 0, n = 0, w = (k.clientWidth || est) - 28, mid = !!k.closest('.sample-sol, .steps') && !k.closest('.ls-d');
+      var K = 0, V = 0, n = 0, w = (k.clientWidth || est) - 28, mid = !!k.closest('.steps') && !k.closest('.ls-d, .sample');
       [].forEach.call(k.children, function(x){ var l = len(x) * (x.querySelector('math') ? 10.5 : 8.5); if(x.classList.contains('kv-k')){ n++; K = Math.max(K, l); } else if(!x.classList.contains('solo')) V = Math.max(V, l); });
       K = Math.min(K, w * .45);
       k.classList.toggle('kv-mid', mid); k.classList.toggle('kv-solo', !n); k.classList.toggle('kv-stack', n > 0 && (mid ? 2 * K : K) + 16 + V > w);
@@ -422,6 +422,11 @@ try { amBars(document); } catch(e){}
   function words(n){ return n.nodeType === 3 ? n.nodeValue : n.nodeType !== 1 || n.localName === 'math' ? '' : [].map.call(n.childNodes, words).join(''); }
   var WORD = /[\u0590-\u05FFa-zA-Z0-9]/;
   function mids(root){ [].forEach.call(root.querySelectorAll('.ls-d > p, .ls-p > p, .sol-line, .summary-sheet > p, .callout-check > p'), function(e){ if(e.querySelector('math') && !WORD.test(words(e))) e.classList.add('am-mid'); }); }
+  // אות הסעיף בתרגיל (א. ב. ג.) בצד, והטקסט שלה באמצע
+  function letters(root){ [].forEach.call(root.querySelectorAll('.sample-q .tline, .sol-ans .tline, .sample-sol .sol-line, .sample .ls-d > p'), function(b){
+    [].slice.call(b.childNodes).forEach(function(n){ var pv = n.previousSibling; if(n.nodeType !== 3 || (pv && pv.nodeName !== 'BR' && !(pv.nodeType === 3 && !pv.nodeValue.trim() && !pv.previousSibling))) return;
+      var m = /^\s*(\((?:[א-י]|[ivx]{1,4}|\d)\)|[א-י]\.)(?=\s|$)/.exec(n.nodeValue); if(!m) return;
+      var x = document.createElement('span'); x.className = 'am-sl'; x.textContent = m[1]; n.nodeValue = n.nodeValue.slice(m[0].length); b.insertBefore(x, n); b.classList.add('has-sl'); }); }); }
   window.amMid = function(root){ [].forEach.call(root.querySelectorAll('.us-f, .fs-use-f'), function(f){
     var m = [].filter.call(f.children, function(x){ return x.classList.contains('fs-use-m'); }).pop(), t = [], n = m && m.nextSibling; for(; n; n = n.nextSibling){ if(n.nodeType === 1 && n.localName !== 'math' && !/^(span|bdi)$/.test(n.localName)) return; t.push(n); }
     if(!t.length || !t.some(function(x){ return x.localName === 'math' || (x.querySelector && x.querySelector('math')); }) || WORD.test(t.map(words).join(''))) return;
@@ -442,7 +447,7 @@ try { amBars(document); } catch(e){}
   var ROOTS = [], ready = new Set(), box = document.querySelector('.content');
   [].forEach.call(document.body.children, function(x){ if(/^(SCRIPT|STYLE|TEMPLATE)$/.test(x.tagName)) return; if(!box || !x.contains(box)) ROOTS.push(x); });
   if(box){ [].push.apply(ROOTS, box.children); [].forEach.call(document.querySelectorAll('.sidebar, .am-rail'), function(x){ if(ROOTS.indexOf(x) < 0) ROOTS.push(x); }); }
-  function prep(root){ if(ready.has(root)) return; ready.add(root); bars(root); kvs(root); mids(root); window.amMid(root); watch(root); }
+  function prep(root){ if(ready.has(root)) return; ready.add(root); bars(root); letters(root); kvs(root); mids(root); window.amMid(root); watch(root); }
   function shown(){ ROOTS.forEach(function(r){ if(!ready.has(r) && r.offsetWidth) prep(r); }); }
   window.amPrep = shown;
   var idle = window.requestIdleCallback ? function(f){ requestIdleCallback(f, {timeout: 1500}); } : function(f){ setTimeout(f, 60); };
