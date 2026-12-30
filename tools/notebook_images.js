@@ -1,5 +1,5 @@
 // דפי המחברת (tools/notebook.py) כתמונות: node tools/notebook_images.js [regex]
-const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), cp = require('child_process');
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), cp = require('child_process'), crypto = require('crypto');
 const ROOT = path.resolve(__dirname, '..'), W = 480, L = 34;
 const f = n => 'data:font/woff2;base64,' + fs.readFileSync(path.join(__dirname, 'fonts', n)).toString('base64');
 const CSS = `@font-face{font-family:Heb;src:url(${f('gveret-levin-hebrew-400-normal.woff2')})}
@@ -15,36 +15,49 @@ const CSS = `@font-face{font-family:Heb;src:url(${f('gveret-levin-hebrew-400-nor
 math{font-size:23px;direction:ltr;math-style:normal} mi{font-family:Num;text-transform:none;font-style:normal;font-size:1.03em} mn{font-family:Num;font-size:1.03em}
 mi.up,mtext{font-family:Num;font-size:1em} mo{font-family:Num,"Latin Modern Math"} mo.big{font-family:"Latin Modern Math"}
 .an{width:fit-content;max-width:100%;padding:4px 14px;margin-inline-start:auto;border:2px solid #3E4147;border-radius:5px 9px 6px 10px} .an p{line-height:1.5!important}
-.nw{white-space:nowrap}
+.nw{white-space:nowrap} .gr{padding:${L}px 0 0;direction:ltr;text-align:center} .gr .dia{margin:0!important;border:0!important;background:none!important;box-shadow:none!important;padding:0!important} .gr img{max-width:340px;height:auto;filter:grayscale(1) contrast(1.1);mix-blend-mode:multiply} .gr svg{max-width:360px;height:auto;filter:grayscale(1)} .gr .dia-src,.gr .dia-cap{display:none}
 .div{width:fit-content;position:relative;padding-inline-start:30px} .dr{display:grid;position:relative;height:${L}px;align-items:baseline;width:fit-content} .dr span{white-space:nowrap} .dg{text-align:center} .dt{text-align:left}
 .dv{display:flex;align-items:stretch} .dv .dr{border-top:2px solid #3E4147;margin-top:-1px;padding-right:8px} .dv .by{height:${L - 4}px;border-left:2px solid #3E4147;border-bottom:2px solid #3E4147;padding:0 8px 0 10px;margin-top:1px}
 .dr.rem{top:4px} .dr .mn{position:absolute;left:-26px;top:2px;font-style:normal} .dr u{grid-row:1;align-self:end;height:2px;background:#3E4147;margin-bottom:-1px;margin-left:-2px}
 `;
-module.exports = { CSS, W, L };
 (async () => {
   cp.execFileSync('python3', [path.join(__dirname, 'notebook.py')], { stdio: 'inherit' });
   const P = JSON.parse(fs.readFileSync(path.join(__dirname, 'notebook', 'pages.json'), 'utf8')), only = process.argv[2] && new RegExp(process.argv[2]);
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: W, height: 900 }, deviceScaleFactor: 2 });
-  await p.setContent(`<style>${CSS}</style><svg width="0" height="0" style="position:absolute"><filter id="pencil" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="9" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2.05" result="gm"/><feComposite in="d" in2="gm" operator="in"/></filter></svg><div id="pg"><div id="ink"></div></div>`);
+  // השרטוטים של האתר: אותם כללי עיצוב
+  const DIA = (fs.readFileSync(path.join(ROOT, 'calculus-1', 'index.html'), 'utf8').match(/<style>[\s\S]*?<\/style>/g) || []).join('').match(/[^{}<>;]*\.dia[^{}<>]*\{[^{}]*\}/g) || [];
+  await p.route('http://nb/**', r => { const f = path.join(ROOT, decodeURIComponent(new URL(r.request().url()).pathname)); return f.startsWith(ROOT) && fs.existsSync(f) && fs.statSync(f).isFile() ? r.fulfill({ path: f }) : r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>nb</title>' }); });
+  await p.goto('http://nb/calculus-1/');
+  await p.setContent(`<style>${DIA.join('\n')}</style><style>${CSS}</style><svg width="0" height="0" style="position:absolute"><filter id="pencil" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="9" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2.05" result="gm"/><feComposite in="d" in2="gm" operator="in"/></filter></svg><div id="pg"><div id="ink"></div></div>`);
   for (const site of Object.keys(P)) {
     const out = path.join(ROOT, site, 'nb-img'); fs.mkdirSync(out, { recursive: true }); let ix = { q: {} }; try { ix = JSON.parse(fs.readFileSync(path.join(out, 'index.json'), 'utf8')); } catch (e) {}
-    const q = {};
-    for (const k of Object.keys(P[site])) { if (only && !only.test(site + '/' + k)) { if (ix.q[k]) q[k] = ix.q[k]; continue; }
-      const wide = await p.evaluate(([h, L]) => { const ink = document.getElementById('ink'); ink.innerHTML = h;
+    const q = {}; let made = 0; await p.evaluate(s => { let b = document.querySelector('base') || document.head.appendChild(document.createElement('base')); b.href = 'http://nb/' + s + '/'; }, site);
+    for (const k of Object.keys(P[site])) { const hash = crypto.createHash('md5').update(CSS + P[site][k]).digest('hex').slice(0, 8), file = path.join(out, k + '.webp');
+      if ((ix.q[k] && ix.q[k][2] === hash && fs.existsSync(file)) || (only && !only.test(site + '/' + k))) { if (ix.q[k]) q[k] = ix.q[k]; continue; }
+      const wide = await p.evaluate(async ([h, L]) => { const ink = document.getElementById('ink'); ink.innerHTML = h; await Promise.all([...ink.querySelectorAll('img')].map(i => i.decode().catch(() => 0)));
         // הפעולות הגדולות נשארות בגופן מתמטי, והפונקציות בכתב רגיל
-        ink.querySelectorAll('mo').forEach(o => { const t = o.textContent.trim(); if (/^[∫∑∏(){}[\]|]$/.test(t) && (o.getAttribute('stretchy') === 'true' || /[∫∑∏]/.test(t))) o.classList.add('big'); });
+        ink.querySelectorAll('mo').forEach(o => { const t = o.textContent.trim(); if (/^[∫∑∏(){}[\]|∣∥]$/.test(t) && o.getAttribute('stretchy') !== 'false') o.classList.add('big'); });
         ink.querySelectorAll('mi').forEach(o => { if (o.textContent.trim().length > 1) o.classList.add('up'); });
         // כל עמודה בחילוק הארוך ברוחב אחיד בכל השורות
         ink.querySelectorAll('.div').forEach(d => { const R = [...d.querySelectorAll('.dr')], n = R[0].children.length, w = []; R.forEach(r => [...r.querySelectorAll('.dg,.dt')].forEach((c, i) => { const m = c.querySelector('math'); w[i] = Math.max(w[i] || 0, m ? m.getBoundingClientRect().width : 0); }));
           const g = w.map(x => (x ? Math.ceil(x) + 4 : 0) + 'px').join(' '); R.forEach(r => { r.style.gridTemplateColumns = g; r.querySelectorAll('.dg,.dt').forEach((c, i) => { c.style.gridArea = '1/' + (i + 1); }); }); });
         ink.querySelectorAll('.div').forEach(d => { const k = ink.getBoundingClientRect().width / d.getBoundingClientRect().width; if (k < 1) d.style.zoom = Math.floor(k * 100) / 100; });
+        // נוסחה רחבה: יורדים שורה לפני סימן שוויון, כמו שעושים בדף. רק אם אין איפה - מקטינים
+        const REL = /^(=|≤|≥|<|>|≠|≈|→|⇒|⟹|⇔|⟺|⟸|∈)$/, max = () => ink.getBoundingClientRect().width;
+        ink.querySelectorAll('.m').forEach(e => { const m = e.querySelector('math'); if (!m || m.getBoundingClientRect().width <= max()) return;
+          let row = m; while (row.children.length === 1 && /^(mrow|mstyle|semantics)$/.test(row.children[0].localName)) row = row.children[0]; if (row.localName === 'semantics') row = row.children[0].localName === 'mrow' ? row.children[0] : row;
+          let ks = [...row.children]; if (ks.length === 2 && ks[0].localName === 'mrow') ks = ks.flatMap(x => x.localName === 'mrow' ? [...x.children] : [x]);
+          const rc = ks.map(x => x.getBoundingClientRect()), cut = [0]; let at = 0;
+          for (let i = 1; i < ks.length; i++) { if (rc[ks.length - 1].right - rc[at].left <= max()) break; let best = 0; for (let j = at + 1; j < ks.length; j++) if (ks[j].localName === 'mo' && REL.test(ks[j].textContent.trim()) && rc[j - 1].right - rc[at].left <= max()) best = j; if (!best || best === at) break; cut.push(best); at = best; }
+          if (cut.length > 1) { const parts = cut.map((a, n) => { const d = e.cloneNode(false), mm = m.cloneNode(false), r = document.createElementNS('http://www.w3.org/1998/Math/MathML', 'mrow'); ks.slice(a, cut[n + 1]).forEach(x => r.appendChild(x.cloneNode(true))); mm.appendChild(r); d.appendChild(mm); return d; }); e.replaceWith(...parts); } });
+        ink.querySelectorAll('math').forEach(m => { const w = m.getBoundingClientRect().width, r = m.closest('.an') ? max() - 32 : max(); if (w > r && !m.closest('.div')) m.style.fontSize = Math.max(11, Math.floor(23 * r / w * 0.985 * 10) / 10) + 'px'; });
         // כל שורה תופסת מספר שלם של שורות בדף
         const bad = []; [...ink.children].forEach(e => { e.style.minHeight = ''; e.style.paddingBlock = ''; const H = e.getBoundingClientRect().height, n = Math.max(1, Math.ceil((H - 4) / L)), pad = n * L - H; if (Math.abs(pad) > .1) { if (pad > 0) { e.style.marginTop = pad / 2 + 'px'; e.style.marginBottom = pad / 2 + 'px'; } else { e.style.marginTop = pad + 'px'; } }
-          const c = e.querySelector('math'); [...e.querySelectorAll('math')].forEach(m => { const r = m.getBoundingClientRect(), i = ink.getBoundingClientRect(); if (r.right > i.right + 2 || r.left < i.left - 2) bad.push(Math.round(Math.max(r.right - i.right, i.left - r.left)) + ':' + m.textContent.slice(0, 30)); }); });
+          const c = e.querySelector('math'); [...e.querySelectorAll('math')].filter(m => !m.closest('.gr')).forEach(m => { const r = m.getBoundingClientRect(), i = ink.getBoundingClientRect(); if (r.right > i.right + 2 || r.left < i.left - 2) bad.push(Math.round(Math.max(r.right - i.right, i.left - r.left)) + ':' + m.textContent.slice(0, 30)); }); });
         return bad; }, [P[site][k], L]);
       if (wide.length) console.log('רחב', site, k, wide.join(' | '));
-      const el = await p.$('#pg'), bb = await el.boundingBox(), png = path.join('/tmp', 'nb.png'); await el.screenshot({ path: png }); cp.execFileSync('convert', [png, '-quality', '80', path.join(out, k + '.webp')]); q[k] = [Math.round(bb.width * 2), Math.round(bb.height * 2)]; }
-    fs.writeFileSync(path.join(out, 'index.json'), JSON.stringify({ v: Date.now().toString(36), q })); console.log(site, Object.keys(q).length);
+      const el = await p.$('#pg'), bb = await el.boundingBox(), png = path.join('/tmp', 'nb.png'); await el.screenshot({ path: png }); cp.execFileSync('convert', [png, '-quality', '62', file]); q[k] = [Math.round(bb.width * 2), Math.round(bb.height * 2), hash]; made++; }
+    fs.writeFileSync(path.join(out, 'index.json'), JSON.stringify({ q })); console.log(site, Object.keys(q).length, 'חדשים', made);
   }
   await b.close();
 })();
