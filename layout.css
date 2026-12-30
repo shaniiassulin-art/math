@@ -753,3 +753,6 @@ body.am .crumbs > .crumb-home,body.am .crumbs > .crumb-home + span[aria-hidden]{
   body.am .am-gem > summary::after,body.am .am-gem .am-lbl{ display:none; }
   body.am .am-gem .am-drop-menu{ position:fixed; top:calc(var(--top-h) + 6px); inset-inline:8px; }
 }
+/* דף המחברת: בסוף הפתרון, כמו שכותבים אותו במבחן */
+body.am .nb{ margin:32px 0 0!important; } body.am .nb figcaption{ margin:0 0 10px; font-size:1.05rem; font-weight:700; color:var(--ink); text-align:start; }
+body.am .nb img{ display:block; width:100%; max-width:480px; height:auto; margin:0 auto; border:1px solid var(--line); border-radius:8px; }

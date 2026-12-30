@@ -1222,6 +1222,7 @@ def main():
         SITE[0] = site
         page, missing, n = apply(site, open(p, encoding='utf-8').read())
         page = R.fix_cols(R.fix_bars(put_detail(site, page)))
+        import notebook; page = notebook.put(site, page)      # דף המחברת בסוף הפתרון
         open(p, 'w', encoding='utf-8').write(page)
         print(f'{site}: {n} sample questions' + (f'; missing: {missing}' if missing else ''))
 
