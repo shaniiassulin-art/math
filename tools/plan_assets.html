@@ -1809,8 +1809,9 @@
         if(!tight) y += 10;
       },
       // כותרת + תמונה: מתחילים עמוד חדש אם לא נכנס יחד עם קצת מקום לפתרון
-      block: function(label, im, room){ var lab = txt(label), need = (lab.h + im.h) * k + room;
-        if(!this.fits(Math.min(need, BOT - TOP))) newPage(); put(lab, 2); put(im, 6); },
+      block: function(label, im, room){ var L = [], run = [], h = 0; label.concat([0]).forEach(function(x){ if(x && !x.bytes){ run.push(x); return; } if(run.length) L.push(txt(run)); run = []; if(x) L.push(x); });      // שורות טקסט, ותמונות של שורות שיש בהן נוסחה
+        L.forEach(function(x){ h += x.h; }); var need = (h + im.h) * k + room;
+        if(!this.fits(Math.min(need, BOT - TOP))) newPage(); L.forEach(function(x, i){ put(x, i === L.length - 1 ? 2 : 0); }); put(im, 6); },
       at: function(){ return pages.length - 1; },
       room: function(){ return BOT - y; }, full: BOT - TOP,
       // מספר בתחתית כל עמוד, תוכן עניינים בעמוד הראשון (T: [[כותרת, פרטים, עמוד]]) וסימניות
@@ -1849,6 +1850,7 @@
   // שורה עם שבר, חזקה או שורש: תמונה מוכנה עם נוסחה אמיתית. שאר השורות - טקסט רגיל
   var TXI = {}, TXM = {};
   function rich(key, px, bold, color){ return TXM[key] || MathPdf.textImg(wrapLines(key, px, bold, color)); }
+  function gKey(it){ return 'איך פותרים - במדריך: ' + (it.guide || []).map(function(g){ return g[0] + ' ' + g[2]; }).join('  ·  '); }
   function loadRich(keys){ return idx(BASE.C + '../fs-img/txt/index.json').then(function(inf){ return Promise.all(keys.filter(function(k){ return inf[k] && !TXM[k]; }).map(function(k){ var z = inf[k]; return jpg(BASE.C + '../fs-img/txt/' + z[0] + '.jpg', [z[1], z[2]]).then(function(m){ TXM[k] = m; }); })); }).catch(function(){}); }
   // השאלה בעיפרון, חלק לכל סעיף (tools/notebook.py ask)
   function nbKey(id){ return /^ex\d/.test(id) ? id.replace(/-sample$/, '') : 'rv-' + id; }
@@ -1861,7 +1863,7 @@
     sol.forEach(function(x, i){ if((x[2] || []).length) fo.push(i + 1); });
     var tell = (same ? wrapLines('שאלת רשות, פחות כדאי: אם עשית את ' + same + ', זה מספיק ואפשר לדלג', 24, true, '#7A5200') : []).concat(lk ? wrapLines((lk[0] ? '🎓 ' : '') + lk[1], 24, !!lk[0], lk[0] ? '#9A3412' : '#5B6B7C') : [])
       .concat(wrapLines(fo.length ? '📄 בשאלה הזאת משתמשים בדף הנוסחאות (' + (fo.length > 1 ? 'שלבים ' : 'שלב ') + fo.join(', ') + ')' : '📄 בשאלה הזאת אין נוסחה לקחת מדף הנוסחאות', 24, fo.length > 0, fo.length ? '#7A5200' : '#5B6B7C'));
-    D.block([['סעיף ' + s[1] + ' · ' + s[2], 28, true, '#34445E'], [title, 34, true]].concat(src ? [['המקור: ' + src, 24, false, '#24384F']] : [], tell), im, 120);
+    D.block([TXM['סעיף ' + s[1] + ' · ' + s[2]] || ['סעיף ' + s[1] + ' · ' + s[2], 28, true, '#34445E'], [title, 34, true]].concat(src ? [['המקור: ' + src, 24, false, '#24384F']] : [], tell), im, 120);
     var fsBase = new URL(base || './', location.href).href.split('#')[0];
     var sum = sol.reduce(function(a, x){ return a + x[1]; }, 0);
     var seen = {};
@@ -1935,7 +1937,7 @@
         var b = atob(c.toDataURL('image/jpeg', .88).split(',')[1]), u = new Uint8Array(b.length); for(var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); SI[a[0]][a[1] - 1] = {bytes: u, w: c.width, h: c.height}; ok(); };
       im.src = BASE[a[0]] + 'files/formulas-p' + a[1] + '.webp'; }); }
     var AQ = {}, RK = [];
-    Q.forEach(function(q){ if(q.s) ((q.s[6] || {})[String(qNo(q.id))] || []).forEach(function(x, i){ RK.push((i + 1) + '. ' + x[0]); Object.keys(x[4] || {}).forEach(function(f){ RK.push('כאן: ' + x[4][f], 'שוב אותה נוסחה. כאן: ' + x[4][f]); }); }); });
+    Q.forEach(function(q){ RK.push(q.s ? 'סעיף ' + q.s[1] + ' · ' + q.s[2] : gKey(ALLI[q.id] || {})); if(q.s) ((q.s[6] || {})[String(qNo(q.id))] || []).forEach(function(x, i){ RK.push((i + 1) + '. ' + x[0]); Object.keys(x[4] || {}).forEach(function(f){ RK.push('כאן: ' + x[4][f], 'שוב אותה נוסחה. כאן: ' + x[4][f]); }); }); });
     return Promise.all([worker(), worker(), worker(), worker(), worker(), worker(), lessonImgs('C'), lessonImgs('A'), loadRich(RK)].concat(Q.map(function(q){ return loadAsk(q.k, q.id).then(function(a){ AQ[q.k + q.id] = a; }); })).concat(need.map(formula), shp.map(sheet))).then(function(){
       var D = Doc(), cnt = function(t){ return Q.filter(function(x){ return x.t === t; }).length; };
       var has = [cnt('learn') ? cnt('learn') + ' שאלות ללמידה' : '', cnt('focus') ? cnt('focus') + ' שאלות לחזרה ממוקדת' : '', cnt('exam') ? cnt('exam') + ' שאלות ממבחנים' : '', cnt('test') ? cnt('test') + ' שאלות מבחן' : '', SH.length ? 'דף הנוסחאות' : ''].filter(Boolean).join(' · ');
@@ -1955,7 +1957,7 @@
           return; }
         var t = ALLT[q.key], it = ALLI[q.id], gl = (it.guide || []).map(function(g){ return g[0] + ' ' + g[2]; });
         D.block([[t ? t.title + ' · ' + nm + ' · שאלה ' + q.n + ' מתוך ' + q.of : 'שאלה ' + q.n + ' · שאלה ממבחן · ' + nm, 34, true], [it.label + (it.subs ? '  ·  ' + subsTxt(it) : '') + (backTxt(q.key, q.id) ? '  ·  ' + backTxt(q.key, q.id) : ''), 24, false, '#24384F']]
-          .concat(gl.length ? wrapLines('איך פותרים - במדריך: ' + gl.join('  ·  '), 22, false, '#2B4C8C') : []), im, 120);
+          .concat(!gl.length ? [] : TXM[gKey(it)] ? [TXM[gKey(it)]] : wrapLines(gKey(it), 22, false, '#2B4C8C')), im, 120);
         if(it.ef) D.link([['📄 קובץ המבחן המקורי, עמוד ' + it.ep + (it.es ? ' (כולל פתרון)' : '') + ' - לחיצה פותחת אותו', 22, true, '#1E3A5F']], new URL(BASE[q.k] + it.ef, location.href).href, 6);
         solveRoom(D, it.ln || 6, it.mc ? 'התשובה שבחרתי: ______' : '', 'שאלה ' + q.n + ' · ' + nm, AQ[q.k + q.id]);
       });

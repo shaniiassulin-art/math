@@ -23,7 +23,7 @@ mi.up,mtext{font-family:Num;font-size:1em} mo{font-family:Num,"Latin Modern Math
 // השאלה בעיפרון על השורות של הקובץ היומי: אותו מרווח שורות (26 נקודות) ואותו קו מקווקו, כדי שההמשך יהיה רציף
 const QW = 680, QL = 26 / 515 * QW, QCSS = `#pg.q{width:${QW}px;padding:0 6px;background:#fff} #pg.q::before{background:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='7.92' height='${QL}'><rect y='${QL * 24 / 26 - .4}' width='3.96' height='.8' fill='#9e9e9e'/></svg>`)}")} #pg.q::after{display:none}
 #pg.q #ink{font-size:24px;line-height:${QL}px;padding-bottom:0} .qm{display:flex;justify-content:space-between;align-items:center;direction:rtl} .qm b{font-weight:400}
-.tx{width:${QW}px;padding:2px 0 4px;background:#fff;direction:rtl;font:600 13px/1.6 Assistant;color:#1F2A47} .tx.nt{font-weight:400;font-size:13.5px;color:#46536A} .tx math{font-size:1.12em} .tx :is(mi,mn,mo,mtext){font-family:"Latin Modern Math";font-size:1em} .tx mi{text-transform:math-auto;font-style:normal}`;
+.tx{width:${QW}px;padding:2px 0 4px;background:#fff;direction:rtl;font:600 13px/1.6 Assistant;color:#1F2A47} .tx.gd{font-weight:400;font-size:11px;color:#2B4C8C} .tx.hd{font-size:14px;font-weight:700;color:#34445E;line-height:1.7} .tx.nt{font-weight:400;font-size:13.5px;color:#46536A} .tx math{font-size:1.12em} .tx :is(mi,mn,mo,mtext){font-family:"Latin Modern Math";font-size:1em} .tx mi{text-transform:math-auto;font-style:normal}`;
 (async () => {
   cp.execFileSync('python3', [path.join(__dirname, 'notebook.py')], { stdio: 'inherit' });
   const P = JSON.parse(fs.readFileSync(path.join(__dirname, 'notebook', 'pages.json'), 'utf8')), only = process.argv[2] && new RegExp(process.argv[2]);
@@ -87,8 +87,8 @@ const QW = 680, QL = 26 / 515 * QW, QCSS = `#pg.q{width:${QW}px;padding:0 6px;ba
   const TX = JSON.parse(fs.readFileSync(path.join(__dirname, 'notebook', 'txt.json'), 'utf8')), tout = path.join(ROOT, 'fs-img', 'txt'), TI = {}; fs.mkdirSync(tout, { recursive: true });
   const ff = n => fs.readFileSync(path.join(__dirname, 'fonts', n)).toString('base64');
   await p.evaluate(c => { const s = document.createElement('style'); s.textContent = c; document.head.appendChild(s); document.body.insertAdjacentHTML('beforeend', '<div id="tx" class="tx"></div>'); }, [[400, 400], [600, 700]].map(([w, f]) => ['hebrew', 'latin'].map(s => `@font-face{font-family:Assistant;font-weight:${w};src:url(data:font/woff2;base64,${ff(`assistant-${s}-${f}-normal.woff2`)});unicode-range:${s === 'hebrew' ? 'U+0590-05FF' : 'U+0000-00FF,U+2000-206F,U+2212'}}`).join('')).join('')); await p.evaluate(() => document.fonts.ready);
-  for (const [key, h] of Object.entries(TX)) { const id = crypto.createHash('md5').update(key + h).digest('hex').slice(0, 10), file = path.join(tout, id + '.jpg');
-    await p.evaluate(async ([h, nt]) => { const e = document.getElementById('tx'); e.className = 'tx' + (nt ? ' nt' : ''); e.innerHTML = h; await document.fonts.ready; }, [h, /^(כאן|שוב)/.test(key)]);
+  for (const [key, val] of Object.entries(TX)) { const [h, cls] = Array.isArray(val) ? val : [val, /^(כאן|שוב)/.test(key) ? 'nt' : '']; const id = crypto.createHash('md5').update(key + h + cls).digest('hex').slice(0, 10), file = path.join(tout, id + '.jpg');
+    await p.evaluate(async ([h, cls]) => { const e = document.getElementById('tx'); e.className = 'tx ' + cls; e.innerHTML = h; await document.fonts.ready; }, [h, cls]);
     const el = await p.$('#tx'), bb = await el.boundingBox(); if (!fs.existsSync(file)) { await el.screenshot({ path: '/tmp/tx.png' }); cp.execFileSync('convert', ['/tmp/tx.png', '-quality', '80', file]); } TI[key] = [id, Math.round(bb.width * 2), Math.round(bb.height * 2)]; }
   fs.writeFileSync(path.join(tout, 'index.json'), JSON.stringify(TI)); console.log('טקסט', Object.keys(TI).length);
   await b.close();

@@ -1037,7 +1037,7 @@ def build(site, data):
         tt = tests[key]
         b = base(k)
         lis = ''.join(f'<li><b>שאלה {n}</b> · {esc(items[iid]["label"])}<span class="pl-qg">'
-                      + ''.join(f'<a href="{b}#hl:{sid}~{iid}">📖 {num} {bdi(gt)}</a>' for num, sid, gt in items[iid]['guide'])
+                      + ''.join(f'<a href="{b}#hl:{sid}~{iid}">📖 {num} {gmath(gt) or bdi(gt)}</a>' for num, sid, gt in items[iid]['guide'])
                       + (f'<a class="pl-ef" href="{b}{items[iid]["ef"]}" target="_blank" rel="noopener">📄 קובץ המבחן, עמ׳ {items[iid]["ep"]}{" (כולל פתרון)" if items[iid].get("es") else ""} ↗</a>' if items[iid].get('ef') else '') + '</span></li>'
                       for n, iid in enumerate(tt['items'], 1))
         return f'<details class="pl-tq"><summary>השאלות במבחן ואיפה לומדים אותן במדריך</summary><ol class="pl-qs">{lis}</ol></details>'
@@ -1307,10 +1307,35 @@ def main():
         print(f'{site}: study plan {len(DAYS)} days, {sum(1 for t in data[2].values() if t["subj"] == [k for k in SUBJ if SUBJ[k]["site"] == site][0])} tests')
         if site == SITES[0]:
             write_hub_data(build(site, data), data)
-    write_rich()
+    write_rich(data)
 
 
-def write_rich():
+# נוסחאות שכתובות במילים בשמות הסעיפים -> כתיבה מתמטית (בקובץ היומי ובקישורי "איפה לומדים" של המבחנים)
+GMATH = [('"0 חלקי 0"', r'$\frac00$'), ('"1 בחזקת אינסוף"', r'$1^\infty$'), ('"0 כפול אינסוף"', r'$0\cdot\infty$'), ('"אינסוף כפול אינסוף"', r'$\infty\cdot\infty$'),
+         ('z בחזקת n = w', '$z^n=w$'), ('(ביטוי ב-z) בחזקת n = מספר', r'$(\ \ )^n=$ מספר, כשבסוגריים ביטוי ב-$z$'), ('(1+u) בחזקת 1 חלקי u', r'$(1+u)^{\frac1u}$'), ('A בחזקת n', '$A^n$'),
+         ('(A+I) בחזקת 3', '$(A+I)^3$'), ('A בריבוע = A', '$A^2=A$'), ('1 פחות קוסינוס', r'$1-\cos x$'), ('מספר שונה מ-0 חלקי 0', r'$\frac c0$ ($c\ne0$)'), ('x שואף למינוס אינסוף', r'$x\to-\infty$'),
+         ('x שואף ל-0', r'$x\to0$'), ('z חלקי הצמוד שלו', r'$\frac z{\overline z}$'), ('|z|=1', '$|z|=1$'), ('|z|', '$|z|$'), ('Re(z)=Im(z)', r'$\operatorname{Re}(z)=\operatorname{Im}(z)$'), ('f(x)=a', '$f(x)=a$'), ('(x-a)', '$(x-a)$'),
+         ('f∘g∘h', r'$f\circ g\circ h$'), ('f∘g', r'$f\circ g$'), ('g∘f', r'$g\circ f$'), ('det(kA)', r'$\det(kA)$'), ('det(A⁻¹)', r'$\det(A^{-1})$'), ('det(adj A)', r'$\det(\operatorname{adj}A)$'), ('BX=A, XB=A', '$BX=A$, $XB=A$')]
+
+
+def gmath(t):
+    """שם של סעיף עם נוסחאות אמיתיות (HTML), או None אם אין בו מה להמיר"""
+    s = t
+    for a, b in GMATH: s = ''.join(x if x.startswith('$') else x.replace(a, b) for x in re.split(r'(\$[^$]+\$)', s))
+    if s == t: return None
+    import samples
+    return samples.mathify(s)
+
+
+def write_rich(pdata):
+    # שורת "איך פותרים" של שאלות מבחן, וכותרת הסעיף מעל כל שאלה
+    for it in pdata[1].values():
+        g = it.get('guide') or []
+        if any(gmath(x[2]) for x in g):
+            RICH['איך פותרים - במדריך: ' + '  ·  '.join(f'{x[0]} {x[2]}' for x in g)] = ['איך פותרים - במדריך: ' + ' &nbsp;·&nbsp; '.join(f'<bdi dir="rtl"><bdi>{x[0]}</bdi> <bdi dir="rtl">{gmath(x[2]) or esc(x[2])}</bdi></bdi>' for x in g), 'gd']
+    for m in re.finditer(r'data-secs="([^"]*)"', open(os.path.join(ROOT, 'calculus-1', 'index.html'), encoding='utf-8').read()):
+        for e in json.loads(html.unescape(m[1])):
+            if gmath(e[2]): RICH[f'סעיף {e[1]} · {e[2]}'] = [f'סעיף {e[1]} · {gmath(e[2])}', 'hd']
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'notebook', 'txt.json')
     json.dump(RICH, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=0, sort_keys=True)
 

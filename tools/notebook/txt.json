@@ -102,6 +102,86 @@
 "5. ד - 0⁰: מעבירים ל-e": "5. ד - <math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><msup><mn>0</mn><mn>0</mn></msup></mrow></math>: מעבירים <span class=\"mpar\">ל-<math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>e</mi></mrow></math></span>",
 "5. ד - מחלקים כל איבר ב-x^(3/2)": "5. ד - מחלקים כל איבר <span class=\"mpar\">ב-<math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><msup><mi>x</mi><mrow><mn>3</mn><mo>/</mo><mn>2</mn></mrow></msup></mrow></math></span>",
 "5. מציבים zz̄=|z|²=1": "5. מציבים <math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>z</mi><mover accent=\"true\"><mi>z</mi><mo stretchy=\"false\">¯</mo></mover><mo>=</mo><mo lspace=\"0\" rspace=\"0\" stretchy=\"false\">|</mo><mi>z</mi><msup><mo lspace=\"0\" rspace=\"0\" stretchy=\"false\">|</mo><mn>2</mn></msup><mo>=</mo><mn>1</mn></mrow></math>",
+"איך פותרים - במדריך: 1.11 תנאי שקובע צורה ל-z: למשל Re(z)=Im(z)  ·  1.9 נתון שוויון ערכים מוחלטים: מעבר לריבוע  ·  1.8 הוכחה שביטוי הוא ממשי או מדומה טהור  ·  1.13 חזקה גבוהה: נוסחת דה-מואבר": [
+"איך פותרים - במדריך: <bdi dir=\"rtl\"><bdi>1.11</bdi> <bdi dir=\"rtl\">תנאי שקובע צורה ל-z: למשל <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo>Re</mo><mo stretchy=\"false\">&#x00028;</mo><mi>z</mi><mo stretchy=\"false\">&#x00029;</mo><mo>&#x0003D;</mo><mo>Im</mo><mo stretchy=\"false\">&#x00028;</mo><mi>z</mi><mo stretchy=\"false\">&#x00029;</mo></mrow></math></bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>1.9</bdi> <bdi dir=\"rtl\">נתון שוויון ערכים מוחלטים: מעבר לריבוע</bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>1.8</bdi> <bdi dir=\"rtl\">הוכחה שביטוי הוא ממשי או מדומה טהור</bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>1.13</bdi> <bdi dir=\"rtl\">חזקה גבוהה: נוסחת דה-מואבר</bdi></bdi>",
+"gd"
+],
+"איך פותרים - במדריך: 1.7 מציאת |z| או ערך מוחלט של ביטוי - בלי לחשב את z  ·  1.12 מעבר להצגה קוטבית": [
+"איך פותרים - במדריך: <bdi dir=\"rtl\"><bdi>1.7</bdi> <bdi dir=\"rtl\">מציאת <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo stretchy=\"false\">&#x0007C;</mo><mi>z</mi><mo stretchy=\"false\">&#x0007C;</mo></mrow></math> או ערך מוחלט של ביטוי - בלי לחשב את z</bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>1.12</bdi> <bdi dir=\"rtl\">מעבר להצגה קוטבית</bdi></bdi>",
+"gd"
+],
+"איך פותרים - במדריך: 1.7 מציאת |z| או ערך מוחלט של ביטוי - בלי לחשב את z  ·  1.3 חילוק: כפל בצמוד של המכנה": [
+"איך פותרים - במדריך: <bdi dir=\"rtl\"><bdi>1.7</bdi> <bdi dir=\"rtl\">מציאת <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo stretchy=\"false\">&#x0007C;</mo><mi>z</mi><mo stretchy=\"false\">&#x0007C;</mo></mrow></math> או ערך מוחלט של ביטוי - בלי לחשב את z</bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>1.3</bdi> <bdi dir=\"rtl\">חילוק: כפל בצמוד של המכנה</bdi></bdi>",
+"gd"
+],
+"איך פותרים - במדריך: 2.2 משוואה עם z בכל האיברים: הוצאת גורם משותף  ·  2.1 פתרון המשוואה z בחזקת n = w (נוסחת השורש)": [
+"איך פותרים - במדריך: <bdi dir=\"rtl\"><bdi>2.2</bdi> <bdi dir=\"rtl\">משוואה עם z בכל האיברים: הוצאת גורם משותף</bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>2.1</bdi> <bdi dir=\"rtl\">פתרון המשוואה <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><msup><mi>z</mi><mi>n</mi></msup><mo>&#x0003D;</mo><mi>w</mi></mrow></math> (נוסחת השורש)</bdi></bdi>",
+"gd"
+],
+"איך פותרים - במדריך: 4.10 כש-x שואף ל-0: הצורה (1+u) בחזקת 1 חלקי u  ·  4.11 סליקה, קפיצה או עיקרית - איך ממיינים": [
+"איך פותרים - במדריך: <bdi dir=\"rtl\"><bdi>4.10</bdi> <bdi dir=\"rtl\">כש-<math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mi>x</mi><mo>&#x02192;</mo><mn>0</mn></mrow></math>: הצורה <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo stretchy=\"false\">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mi>u</mi><msup><mo stretchy=\"false\">&#x00029;</mo><mrow><mfrac><mn>1</mn><mi>u</mi></mfrac></mrow></msup></mrow></math></bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>4.11</bdi> <bdi dir=\"rtl\">סליקה, קפיצה או עיקרית - איך ממיינים</bdi></bdi>",
+"gd"
+],
+"איך פותרים - במדריך: 4.10 כש-x שואף ל-0: הצורה (1+u) בחזקת 1 חלקי u  ·  4.2 1 פחות קוסינוס - כפל בצמוד  ·  4.11 סליקה, קפיצה או עיקרית - איך ממיינים  ·  3.5 פונקציה מקוטעת עם פרמטר - מתי הגבול קיים?  ·  4.12 השלמת פונקציה כדי לקבל סוג מסוים של נקודה": [
+"איך פותרים - במדריך: <bdi dir=\"rtl\"><bdi>4.10</bdi> <bdi dir=\"rtl\">כש-<math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mi>x</mi><mo>&#x02192;</mo><mn>0</mn></mrow></math>: הצורה <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo stretchy=\"false\">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mi>u</mi><msup><mo stretchy=\"false\">&#x00029;</mo><mrow><mfrac><mn>1</mn><mi>u</mi></mfrac></mrow></msup></mrow></math></bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>4.2</bdi> <bdi dir=\"rtl\"><math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mn>1</mn><mo>&#x02212;</mo><mi>cos</mi><mi>x</mi></mrow></math> - כפל בצמוד</bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>4.11</bdi> <bdi dir=\"rtl\">סליקה, קפיצה או עיקרית - איך ממיינים</bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>3.5</bdi> <bdi dir=\"rtl\">פונקציה מקוטעת עם פרמטר - מתי הגבול קיים?</bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>4.12</bdi> <bdi dir=\"rtl\">השלמת פונקציה כדי לקבל סוג מסוים של נקודה</bdi></bdi>",
+"gd"
+],
+"איך פותרים - במדריך: 4.10 כש-x שואף ל-0: הצורה (1+u) בחזקת 1 חלקי u  ·  8.2 כלל לופיטל ומצבי אי-ודאות": [
+"איך פותרים - במדריך: <bdi dir=\"rtl\"><bdi>4.10</bdi> <bdi dir=\"rtl\">כש-<math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mi>x</mi><mo>&#x02192;</mo><mn>0</mn></mrow></math>: הצורה <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo stretchy=\"false\">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mi>u</mi><msup><mo stretchy=\"false\">&#x00029;</mo><mrow><mfrac><mn>1</mn><mi>u</mi></mfrac></mrow></msup></mrow></math></bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>8.2</bdi> <bdi dir=\"rtl\">כלל לופיטל ומצבי אי-ודאות</bdi></bdi>",
+"gd"
+],
+"איך פותרים - במדריך: 4.11 סליקה, קפיצה או עיקרית - איך ממיינים  ·  3.3 \"0 חלקי 0\" עם שורשים - כפל בצמוד  ·  4.4 הגבול לא ב-0 - החלפת משתנה": [
+"איך פותרים - במדריך: <bdi dir=\"rtl\"><bdi>4.11</bdi> <bdi dir=\"rtl\">סליקה, קפיצה או עיקרית - איך ממיינים</bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>3.3</bdi> <bdi dir=\"rtl\"><math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mfrac><mn>0</mn><mn>0</mn></mfrac></mrow></math> עם שורשים - כפל בצמוד</bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>4.4</bdi> <bdi dir=\"rtl\">הגבול לא ב-0 - החלפת משתנה</bdi></bdi>",
+"gd"
+],
+"איך פותרים - במדריך: 4.11 סליקה, קפיצה או עיקרית - איך ממיינים  ·  4.10 כש-x שואף ל-0: הצורה (1+u) בחזקת 1 חלקי u": [
+"איך פותרים - במדריך: <bdi dir=\"rtl\"><bdi>4.11</bdi> <bdi dir=\"rtl\">סליקה, קפיצה או עיקרית - איך ממיינים</bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>4.10</bdi> <bdi dir=\"rtl\">כש-<math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mi>x</mi><mo>&#x02192;</mo><mn>0</mn></mrow></math>: הצורה <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo stretchy=\"false\">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mi>u</mi><msup><mo stretchy=\"false\">&#x00029;</mo><mrow><mfrac><mn>1</mn><mi>u</mi></mfrac></mrow></msup></mrow></math></bdi></bdi>",
+"gd"
+],
+"איך פותרים - במדריך: 4.11 סליקה, קפיצה או עיקרית - איך ממיינים  ·  4.10 כש-x שואף ל-0: הצורה (1+u) בחזקת 1 חלקי u  ·  8.2 כלל לופיטל ומצבי אי-ודאות": [
+"איך פותרים - במדריך: <bdi dir=\"rtl\"><bdi>4.11</bdi> <bdi dir=\"rtl\">סליקה, קפיצה או עיקרית - איך ממיינים</bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>4.10</bdi> <bdi dir=\"rtl\">כש-<math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mi>x</mi><mo>&#x02192;</mo><mn>0</mn></mrow></math>: הצורה <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo stretchy=\"false\">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mi>u</mi><msup><mo stretchy=\"false\">&#x00029;</mo><mrow><mfrac><mn>1</mn><mi>u</mi></mfrac></mrow></msup></mrow></math></bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>8.2</bdi> <bdi dir=\"rtl\">כלל לופיטל ומצבי אי-ודאות</bdi></bdi>",
+"gd"
+],
+"איך פותרים - במדריך: 4.11 סליקה, קפיצה או עיקרית - איך ממיינים  ·  4.4 הגבול לא ב-0 - החלפת משתנה  ·  3.3 \"0 חלקי 0\" עם שורשים - כפל בצמוד  ·  3.5 פונקציה מקוטעת עם פרמטר - מתי הגבול קיים?": [
+"איך פותרים - במדריך: <bdi dir=\"rtl\"><bdi>4.11</bdi> <bdi dir=\"rtl\">סליקה, קפיצה או עיקרית - איך ממיינים</bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>4.4</bdi> <bdi dir=\"rtl\">הגבול לא ב-0 - החלפת משתנה</bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>3.3</bdi> <bdi dir=\"rtl\"><math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mfrac><mn>0</mn><mn>0</mn></mfrac></mrow></math> עם שורשים - כפל בצמוד</bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>3.5</bdi> <bdi dir=\"rtl\">פונקציה מקוטעת עם פרמטר - מתי הגבול קיים?</bdi></bdi>",
+"gd"
+],
+"איך פותרים - במדריך: 4.8 \"1 בחזקת אינסוף\" - הדרך ל-e": [
+"איך פותרים - במדריך: <bdi dir=\"rtl\"><bdi>4.8</bdi> <bdi dir=\"rtl\"><math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><msup><mn>1</mn><mo>&#x0221E;</mo></msup></mrow></math> - הדרך ל-e</bdi></bdi>",
+"gd"
+],
+"איך פותרים - במדריך: 4.8 \"1 בחזקת אינסוף\" - הדרך ל-e  ·  4.9 כשהבסיס לא שואף ל-1 - אין אי-ודאות": [
+"איך פותרים - במדריך: <bdi dir=\"rtl\"><bdi>4.8</bdi> <bdi dir=\"rtl\"><math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><msup><mn>1</mn><mo>&#x0221E;</mo></msup></mrow></math> - הדרך ל-e</bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>4.9</bdi> <bdi dir=\"rtl\">כשהבסיס לא שואף ל-1 - אין אי-ודאות</bdi></bdi>",
+"gd"
+],
+"איך פותרים - במדריך: 4.8 \"1 בחזקת אינסוף\" - הדרך ל-e  ·  8.2 כלל לופיטל ומצבי אי-ודאות": [
+"איך פותרים - במדריך: <bdi dir=\"rtl\"><bdi>4.8</bdi> <bdi dir=\"rtl\"><math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><msup><mn>1</mn><mo>&#x0221E;</mo></msup></mrow></math> - הדרך ל-e</bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>8.2</bdi> <bdi dir=\"rtl\">כלל לופיטל ומצבי אי-ודאות</bdi></bdi>",
+"gd"
+],
+"איך פותרים - במדריך: 6.2 כללי הגזירה וכלל השרשרת  ·  1.10 חישוב הרכבה f∘g ו-g∘f": [
+"איך פותרים - במדריך: <bdi dir=\"rtl\"><bdi>6.2</bdi> <bdi dir=\"rtl\">כללי הגזירה וכלל השרשרת</bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>1.10</bdi> <bdi dir=\"rtl\">חישוב הרכבה <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mi>f</mi><mo>&#x02218;</mo><mi>g</mi></mrow></math> ו-<math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mi>g</mi><mo>&#x02218;</mo><mi>f</mi></mrow></math></bdi></bdi>",
+"gd"
+],
+"איך פותרים - במדריך: 6.3 הוכחות עם כמה מטריצות הפיכות  ·  7.3 משוואות עם det(kA), det(A⁻¹) ו-det(adj A)": [
+"איך פותרים - במדריך: <bdi dir=\"rtl\"><bdi>6.3</bdi> <bdi dir=\"rtl\">הוכחות עם כמה מטריצות הפיכות</bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>7.3</bdi> <bdi dir=\"rtl\">משוואות עם <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo movablelimits=\"true\">det</mo><mo stretchy=\"false\">&#x00028;</mo><mi>k</mi><mi>A</mi><mo stretchy=\"false\">&#x00029;</mo></mrow></math>, <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo movablelimits=\"true\">det</mo><mo stretchy=\"false\">&#x00028;</mo><msup><mi>A</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mo stretchy=\"false\">&#x00029;</mo></mrow></math> ו-<math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo movablelimits=\"true\">det</mo><mo stretchy=\"false\">&#x00028;</mo><mo>adj</mo><mi>A</mi><mo stretchy=\"false\">&#x00029;</mo></mrow></math></bdi></bdi>",
+"gd"
+],
+"איך פותרים - במדריך: 6.4 חישוב המטריצה ההופכית בדירוג  ·  4.3 חזקות של מטריצה ומציאת נוסחה ל-A בחזקת n": [
+"איך פותרים - במדריך: <bdi dir=\"rtl\"><bdi>6.4</bdi> <bdi dir=\"rtl\">חישוב המטריצה ההופכית בדירוג</bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>4.3</bdi> <bdi dir=\"rtl\">חזקות של מטריצה ומציאת נוסחה ל-<math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><msup><mi>A</mi><mi>n</mi></msup></mrow></math></bdi></bdi>",
+"gd"
+],
+"איך פותרים - במדריך: 7.3 משוואות עם det(kA), det(A⁻¹) ו-det(adj A)": [
+"איך פותרים - במדריך: <bdi dir=\"rtl\"><bdi>7.3</bdi> <bdi dir=\"rtl\">משוואות עם <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo movablelimits=\"true\">det</mo><mo stretchy=\"false\">&#x00028;</mo><mi>k</mi><mi>A</mi><mo stretchy=\"false\">&#x00029;</mo></mrow></math>, <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo movablelimits=\"true\">det</mo><mo stretchy=\"false\">&#x00028;</mo><msup><mi>A</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mo stretchy=\"false\">&#x00029;</mo></mrow></math> ו-<math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo movablelimits=\"true\">det</mo><mo stretchy=\"false\">&#x00028;</mo><mo>adj</mo><mi>A</mi><mo stretchy=\"false\">&#x00029;</mo></mrow></math></bdi></bdi>",
+"gd"
+],
+"איך פותרים - במדריך: 7.3 משוואות עם det(kA), det(A⁻¹) ו-det(adj A)  ·  7.5 המטריצה adj A וההופכית": [
+"איך פותרים - במדריך: <bdi dir=\"rtl\"><bdi>7.3</bdi> <bdi dir=\"rtl\">משוואות עם <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo movablelimits=\"true\">det</mo><mo stretchy=\"false\">&#x00028;</mo><mi>k</mi><mi>A</mi><mo stretchy=\"false\">&#x00029;</mo></mrow></math>, <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo movablelimits=\"true\">det</mo><mo stretchy=\"false\">&#x00028;</mo><msup><mi>A</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mo stretchy=\"false\">&#x00029;</mo></mrow></math> ו-<math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo movablelimits=\"true\">det</mo><mo stretchy=\"false\">&#x00028;</mo><mo>adj</mo><mi>A</mi><mo stretchy=\"false\">&#x00029;</mo></mrow></math></bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>7.5</bdi> <bdi dir=\"rtl\">המטריצה adj A וההופכית</bdi></bdi>",
+"gd"
+],
+"איך פותרים - במדריך: 7.5 תחומי עלייה וירידה ונקודות קיצון מקומיות  ·  9.2 מספר הפתרונות של f(x)=a לפי הפרמטר": [
+"איך פותרים - במדריך: <bdi dir=\"rtl\"><bdi>7.5</bdi> <bdi dir=\"rtl\">תחומי עלייה וירידה ונקודות קיצון מקומיות</bdi></bdi> &nbsp;·&nbsp; <bdi dir=\"rtl\"><bdi>9.2</bdi> <bdi dir=\"rtl\">מספר הפתרונות של <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mi>f</mi><mo stretchy=\"false\">&#x00028;</mo><mi>x</mi><mo stretchy=\"false\">&#x00029;</mo><mo>&#x0003D;</mo><mi>a</mi></mrow></math> לפי הפרמטר</bdi></bdi>",
+"gd"
+],
 "כאן: h(x)=x², g(x)=0": "כאן: <span class=\"fx-n\"><math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>h</mi><mo stretchy=\"false\">(</mo><mi>x</mi><mo stretchy=\"false\">)</mo><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></math>,</span> <math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>g</mi><mo stretchy=\"false\">(</mo><mi>x</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mn>0</mn></mrow></math>",
 "כאן: n=4, ρ=2√3, α=−π/3": "כאן: <span class=\"fx-n\"><math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>n</mi><mo>=</mo><mn>4</mn></mrow></math>,</span> <span class=\"fx-n\"><math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>ρ</mi><mo>=</mo><mn>2</mn><msqrt><mn>3</mn></msqrt></mrow></math>,</span> <math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>α</mi><mo>=</mo><mo form=\"prefix\" lspace=\"0\" rspace=\"0\">−</mo><mi>π</mi><mo>/</mo><mn>3</mn></mrow></math>",
 "כאן: n=6, ρ=2^(−1/2), α=−7π/12": "כאן: <span class=\"fx-n\"><math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>n</mi><mo>=</mo><mn>6</mn></mrow></math>,</span> <span class=\"fx-n\"><math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>ρ</mi><mo>=</mo><msup><mn>2</mn><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup></mrow></math>,</span> <math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>α</mi><mo>=</mo><mo form=\"prefix\" lspace=\"0\" rspace=\"0\">−</mo><mn>7</mn><mi>π</mi><mo>/</mo><mn>12</mn></mrow></math>",
@@ -111,6 +191,98 @@
 "כאן: במקום B שמים A^t": "כאן: במקום <math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>B</mi></mrow></math> שמים <math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><msup><mi>A</mi><mi>t</mi></msup></mrow></math>",
 "כאן: במקום x שמים x²": "כאן: במקום <math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>x</mi></mrow></math> שמים <math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><msup><mi>x</mi><mn>2</mn></msup></mrow></math>",
 "כאן: עכשיו עם z עצמו: zz̄ הופך ל-|z|²": "כאן: עכשיו עם <math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>z</mi></mrow></math> עצמו: <math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>z</mi><mover accent=\"true\"><mi>z</mi><mo stretchy=\"false\">¯</mo></mover></mrow></math> הופך <span class=\"fx-n\">ל-<math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mo lspace=\"0\" rspace=\"0\" stretchy=\"false\">|</mo><mi>z</mi><msup><mo lspace=\"0\" rspace=\"0\" stretchy=\"false\">|</mo><mn>2</mn></msup></mrow></math></span>",
+"סעיף 1.10 · חישוב הרכבה f∘g ו-g∘f": [
+"סעיף 1.10 · חישוב הרכבה <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mi>f</mi><mo>&#x02218;</mo><mi>g</mi></mrow></math> ו-<math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mi>g</mi><mo>&#x02218;</mo><mi>f</mi></mrow></math>",
+"hd"
+],
+"סעיף 1.10 · נתון |z|=1 (או z בחזקה שווה למספר בעל ערך מוחלט 1)": [
+"סעיף 1.10 · נתון <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo stretchy=\"false\">&#x0007C;</mo><mi>z</mi><mo stretchy=\"false\">&#x0007C;</mo><mo>&#x0003D;</mo><mn>1</mn></mrow></math> (או z בחזקה שווה למספר בעל ערך מוחלט 1)",
+"hd"
+],
+"סעיף 1.11 · פירוק פונקציה להרכבה f∘g∘h": [
+"סעיף 1.11 · פירוק פונקציה להרכבה <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mi>f</mi><mo>&#x02218;</mo><mi>g</mi><mo>&#x02218;</mo><mi>h</mi></mrow></math>",
+"hd"
+],
+"סעיף 1.11 · תנאי שקובע צורה ל-z: למשל Re(z)=Im(z)": [
+"סעיף 1.11 · תנאי שקובע צורה ל-z: למשל <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo>Re</mo><mo stretchy=\"false\">&#x00028;</mo><mi>z</mi><mo stretchy=\"false\">&#x00029;</mo><mo>&#x0003D;</mo><mo>Im</mo><mo stretchy=\"false\">&#x00028;</mo><mi>z</mi><mo stretchy=\"false\">&#x00029;</mo></mrow></math>",
+"hd"
+],
+"סעיף 1.7 · מציאת |z| או ערך מוחלט של ביטוי - בלי לחשב את z": [
+"סעיף 1.7 · מציאת <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo stretchy=\"false\">&#x0007C;</mo><mi>z</mi><mo stretchy=\"false\">&#x0007C;</mo></mrow></math> או ערך מוחלט של ביטוי - בלי לחשב את z",
+"hd"
+],
+"סעיף 2.1 · פתרון המשוואה z בחזקת n = w (נוסחת השורש)": [
+"סעיף 2.1 · פתרון המשוואה <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><msup><mi>z</mi><mi>n</mi></msup><mo>&#x0003D;</mo><mi>w</mi></mrow></math> (נוסחת השורש)",
+"hd"
+],
+"סעיף 2.4 · הצבה: (ביטוי ב-z) בחזקת n = מספר": [
+"סעיף 2.4 · הצבה: <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo stretchy=\"false\">&#x00028;</mo><mtext>&#x000A0;</mtext><mtext>&#x000A0;</mtext><msup><mo stretchy=\"false\">&#x00029;</mo><mi>n</mi></msup><mo>&#x0003D;</mo></mrow></math> מספר, כשבסוגריים ביטוי ב-<math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mi>z</mi></mrow></math>",
+"hd"
+],
+"סעיף 2.5 · חזקה בצורה קוטבית, ו-z חלקי הצמוד שלו": [
+"סעיף 2.5 · חזקה בצורה קוטבית, ו-<math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mfrac><mi>z</mi><mrow><mover accent=\"true\"><mi>z</mi><mo stretchy=\"false\">&#x000AF;</mo></mover></mrow></mfrac></mrow></math>",
+"hd"
+],
+"סעיף 3.11 · שורש כש-x שואף למינוס אינסוף": [
+"סעיף 3.11 · שורש כש-<math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mi>x</mi><mo>&#x02192;</mo><mo>&#x02212;</mo><mo>&#x0221E;</mo></mrow></math>",
+"hd"
+],
+"סעיף 3.13 · \"0 כפול אינסוף\" ו\"אינסוף כפול אינסוף\" - הפרכה בדוגמה נגדית": [
+"סעיף 3.13 · <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mn>0</mn><mo>&#x000B7;</mo><mo>&#x0221E;</mo></mrow></math> ו<math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo>&#x0221E;</mo><mo>&#x000B7;</mo><mo>&#x0221E;</mo></mrow></math> - הפרכה בדוגמה נגדית",
+"hd"
+],
+"סעיף 3.2 · \"0 חלקי 0\" עם פולינומים - פירוק וצמצום": [
+"סעיף 3.2 · <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mfrac><mn>0</mn><mn>0</mn></mfrac></mrow></math> עם פולינומים - פירוק וצמצום",
+"hd"
+],
+"סעיף 3.3 · \"0 חלקי 0\" עם שורשים - כפל בצמוד": [
+"סעיף 3.3 · <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mfrac><mn>0</mn><mn>0</mn></mfrac></mrow></math> עם שורשים - כפל בצמוד",
+"hd"
+],
+"סעיף 3.4 · פרמטר כך שהפולינום יתחלק ב-(x-a) בלי שארית": [
+"סעיף 3.4 · פרמטר כך שהפולינום יתחלק ב-<math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo stretchy=\"false\">&#x00028;</mo><mi>x</mi><mo>&#x02212;</mo><mi>a</mi><mo stretchy=\"false\">&#x00029;</mo></mrow></math> בלי שארית",
+"hd"
+],
+"סעיף 3.6 · מספר שונה מ-0 חלקי 0 - גבול אינסופי": [
+"סעיף 3.6 · <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mfrac><mi>c</mi><mn>0</mn></mfrac></mrow></math> (<math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mi>c</mi><mo>&#x02260;</mo><mn>0</mn></mrow></math>) - גבול אינסופי",
+"hd"
+],
+"סעיף 4.10 · כש-x שואף ל-0: הצורה (1+u) בחזקת 1 חלקי u": [
+"סעיף 4.10 · כש-<math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mi>x</mi><mo>&#x02192;</mo><mn>0</mn></mrow></math>: הצורה <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo stretchy=\"false\">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mi>u</mi><msup><mo stretchy=\"false\">&#x00029;</mo><mrow><mfrac><mn>1</mn><mi>u</mi></mfrac></mrow></msup></mrow></math>",
+"hd"
+],
+"סעיף 4.2 · 1 פחות קוסינוס - כפל בצמוד": [
+"סעיף 4.2 · <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mn>1</mn><mo>&#x02212;</mo><mi>cos</mi><mi>x</mi></mrow></math> - כפל בצמוד",
+"hd"
+],
+"סעיף 4.3 · חזקות של מטריצה ומציאת נוסחה ל-A בחזקת n": [
+"סעיף 4.3 · חזקות של מטריצה ומציאת נוסחה ל-<math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><msup><mi>A</mi><mi>n</mi></msup></mrow></math>",
+"hd"
+],
+"סעיף 4.7 · בינום עם מטריצות שמתחלפות: (A+I) בחזקת 3": [
+"סעיף 4.7 · בינום עם מטריצות שמתחלפות: <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo stretchy=\"false\">&#x00028;</mo><mi>A</mi><mo>&#x0002B;</mo><mi>I</mi><msup><mo stretchy=\"false\">&#x00029;</mo><mn>3</mn></msup></mrow></math>",
+"hd"
+],
+"סעיף 4.8 · \"1 בחזקת אינסוף\" - הדרך ל-e": [
+"סעיף 4.8 · <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><msup><mn>1</mn><mo>&#x0221E;</mo></msup></mrow></math> - הדרך ל-e",
+"hd"
+],
+"סעיף 6.2 · טענות על A בריבוע = A, ומטריצות סינגולריות": [
+"סעיף 6.2 · טענות על <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><msup><mi>A</mi><mn>2</mn></msup><mo>&#x0003D;</mo><mi>A</mi></mrow></math>, ומטריצות סינגולריות",
+"hd"
+],
+"סעיף 6.5 · משוואות מטריציוניות: BX=A, XB=A, ו-X בשני הצדדים": [
+"סעיף 6.5 · משוואות מטריציוניות: <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mi>B</mi><mi>X</mi><mo>&#x0003D;</mo><mi>A</mi></mrow></math>, <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mi>X</mi><mi>B</mi><mo>&#x0003D;</mo><mi>A</mi></mrow></math>, ו-X בשני הצדדים",
+"hd"
+],
+"סעיף 7.3 · משוואות עם det(kA), det(A⁻¹) ו-det(adj A)": [
+"סעיף 7.3 · משוואות עם <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo movablelimits=\"true\">det</mo><mo stretchy=\"false\">&#x00028;</mo><mi>k</mi><mi>A</mi><mo stretchy=\"false\">&#x00029;</mo></mrow></math>, <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo movablelimits=\"true\">det</mo><mo stretchy=\"false\">&#x00028;</mo><msup><mi>A</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mo stretchy=\"false\">&#x00029;</mo></mrow></math> ו-<math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mo movablelimits=\"true\">det</mo><mo stretchy=\"false\">&#x00028;</mo><mo>adj</mo><mi>A</mi><mo stretchy=\"false\">&#x00029;</mo></mrow></math>",
+"hd"
+],
+"סעיף 9.2 · מספר הפתרונות של f(x)=a לפי הפרמטר": [
+"סעיף 9.2 · מספר הפתרונות של <math dir=\"ltr\" xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mi>f</mi><mo stretchy=\"false\">&#x00028;</mo><mi>x</mi><mo stretchy=\"false\">&#x00029;</mo><mo>&#x0003D;</mo><mi>a</mi></mrow></math> לפי הפרמטר",
+"hd"
+],
 "שוב אותה נוסחה. כאן: h(x)=x², g(x)=0": "שוב אותה נוסחה. כאן: <span class=\"fx-n\"><math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>h</mi><mo stretchy=\"false\">(</mo><mi>x</mi><mo stretchy=\"false\">)</mo><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></math>,</span> <math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>g</mi><mo stretchy=\"false\">(</mo><mi>x</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mn>0</mn></mrow></math>",
 "שוב אותה נוסחה. כאן: n=4, ρ=2√3, α=−π/3": "שוב אותה נוסחה. כאן: <span class=\"fx-n\"><math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>n</mi><mo>=</mo><mn>4</mn></mrow></math>,</span> <span class=\"fx-n\"><math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>ρ</mi><mo>=</mo><mn>2</mn><msqrt><mn>3</mn></msqrt></mrow></math>,</span> <math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>α</mi><mo>=</mo><mo form=\"prefix\" lspace=\"0\" rspace=\"0\">−</mo><mi>π</mi><mo>/</mo><mn>3</mn></mrow></math>",
 "שוב אותה נוסחה. כאן: n=6, ρ=2^(−1/2), α=−7π/12": "שוב אותה נוסחה. כאן: <span class=\"fx-n\"><math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>n</mi><mo>=</mo><mn>6</mn></mrow></math>,</span> <span class=\"fx-n\"><math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>ρ</mi><mo>=</mo><msup><mn>2</mn><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup></mrow></math>,</span> <math dir=\"ltr\" display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>α</mi><mo>=</mo><mo form=\"prefix\" lspace=\"0\" rspace=\"0\">−</mo><mn>7</mn><mi>π</mi><mo>/</mo><mn>12</mn></mrow></math>",
