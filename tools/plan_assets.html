@@ -520,6 +520,7 @@
   #plan .pl-row .pl-cb-s{ width:28px; height:28px; margin:0 !important; padding:0 !important; } #plan .pl-row .pl-cb-s input{ width:24px; height:24px; } #plan .pl-row.st-ok .pl-sec-b > a{ color:var(--ok-t); }
   #plan .pl-go{ border:0; }
   /* שאלת רשות: אותו עיצוב כמו כל שאלה, עם "| רשות" ליד המספר */
+  #plan .pl-pushed{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:16px 0; padding:12px 16px; border-radius:10px; background:#FFF6DC; color:#4A3B0A; }
   #plan .pl-same{ order:4; flex:0 0 100%; font-size:.9rem; line-height:1.6; color:#5B6B7C; } #plan .pl-qrow[hidden]{ display:none; } #plan .pl-qd.opt{ order:2; } #plan .pl-qd.opt .pl-why{ display:none; }
   #plan .pl-qd.opt.no, #plan .pl-qd.opt.no a.pl-qc{ background:#fff !important; border-color:#D3DAE2 !important; color:var(--t1) !important; }
   #plan .pl-qd.opt.no a.pl-qc{ background:transparent !important; } #plan .pl-qprog:empty{ display:none; } #plan .pl-qprog{ order:3; }
@@ -791,6 +792,9 @@
   // שקלול מחדש: מה שסומן נשאר במקומו. כל מה שלא סומן (מימים שעברו ומהיום והלאה) מתחלק מחדש,
   // לפי הסדר, על ימי הלמידה מהיום והלאה - כך שכל יום גדל באותו יחס (ולא נערם הכול על מחר)
   var PUSH = 'studyPlan_v2:pushed';
+  // 30.12: "לשקלל מחדש" נלחץ כדי להעביר את מה שנשאר מאתמול, והעביר בטעות את כל היום. מבטלים פעם אחת
+  try { if(today === '2026-12-30' && !localStorage.getItem('studyPlan_v2:pfix')){ localStorage.setItem('studyPlan_v2:pfix', '1'); if(load(PUSH, '') === today) localStorage.removeItem(PUSH);
+    var mv0 = Object.keys(done).filter(function(id){ return done[id] === today && /^mv:|-move-/.test(id); }); if(mv0.length >= 5){ mv0.forEach(function(id){ put(id, 0); }); saveDone(); } } } catch(e){}
   function cutDate(){
     if(load(PUSH, '') !== today) return today;
     var t = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1); return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
@@ -1123,7 +1127,7 @@
     var bar = sec.querySelector('.pl-tools'), d = document.createElement('details'), box = document.createElement('div'); if(!bar) return;
     d.className = 'pl-kit'; d.innerHTML = '<summary>כלים והסברים <small></small></summary>'; box.className = 'pl-kit-b'; d.appendChild(box);
     // כל כלי = אריח קטן: ציור, שם, ומה הוא עושה. השם עצמו נשאר טקסט הכפתור (חלק מהכפתורים מעדכנים אותו)
-    var I = {plPush: ['M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6', 'לשקלל מחדש', 'מחלק מה שלא הספקת על הימים הבאים'], plLearned: ['M4 12l5 5L20 6', 'מה כבר למדתי', 'לסמן נושאים שסיימת קודם'],
+    var I = {plPush: ['M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6', 'לדחות את כל היום', 'רק אם לא תלמדי היום. מה שנשאר מימים קודמים עובר לבד'], plLearned: ['M4 12l5 5L20 6', 'מה כבר למדתי', 'לסמן נושאים שסיימת קודם'],
       plCal: ['M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', 'להוסיף ליומן', 'קובץ עם כל הימים ליומן שלך'], plBackup: ['M12 4v11M7 10l5 5 5-5M5 20h14', 'גיבוי לקובץ', 'לשמור את הסימונים בצד'], sync: ['M7 7h11l-3-3M17 17H6l3 3', 'סנכרון', 'אותם סימונים בכל המכשירים']};
     [].slice.call(bar.querySelectorAll('button')).concat([].slice.call(sec.querySelectorAll('.pl-extra button'))).forEach(function(b){ if(b.id === 'plToday' || b.id === 'plSave') return;
       var x = I[b.id] || I.sync, t = document.createElement('div'); t.className = 'pl-tile'; b.className = 'pl-tb'; if(I[b.id]) b.textContent = x[1]; else b.textContent = b.textContent.replace(/^[^א-ת]+/, '');
@@ -1136,7 +1140,12 @@
   // בחצות: טוענים מחדש - והלוח משקלל את עצמו לפי היום החדש
   (function atMidnight(){
     var n = new Date(), next = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 5);
-    setTimeout(function(){ saveDone(); location.reload(); }, Math.min(next - n, 2147483000));
+    // מחשב שישן בחצות לא מפעיל את הטיימר, ולכן בודקים גם כשחוזרים לדף
+    function fresh(){ var x = new Date(), d = x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate()); if(d === today) return;
+      if(document.body.classList.contains('plt-open') || document.querySelector('.pl-view') || /^(TEXTAREA|INPUT)$/.test((document.activeElement || {}).tagName) && document.activeElement.type !== 'checkbox') return;
+      saveDone(); if(/^#plan-/.test(location.hash)) history.replaceState(null, '', '#plan'); location.reload(); }
+    setTimeout(fresh, Math.min(next - n, 2147483000)); setInterval(fresh, 30000);
+    document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') fresh(); }); window.addEventListener('focus', fresh); window.addEventListener('pageshow', fresh);
   })();
   function isDone(li){
     if(li.classList.contains('pl-sec')) return !!done[li.dataset.id];
@@ -1267,12 +1276,16 @@
   document.getElementById('plToday').addEventListener('click', goToday);
   document.getElementById('plSave').addEventListener('click', function(){ saveDone(); });
   var pushBtn = document.getElementById('plPush');
-  if(load(PUSH, '') === today) pushBtn.textContent = '↩️ ביטול העדכון (להחזיר את הסעיפים להיום)';
+  function pushOff(){ saveDone(); try { localStorage.removeItem(PUSH); } catch(e){} location.reload(); }
+  var pushed = load(PUSH, '') === today, armed = 0;
+  if(pushed){ pushBtn.closest('.pl-tile, .pl-tools') && setTimeout(function(){ pushBtn.textContent = 'להחזיר את היום'; }, 0);
+    // רואים מיד שהיום נדחה, ואפשר להחזיר אותו בלחיצה
+    var td = days.filter(function(x){ return x.dataset.date === today; })[0], bar = document.createElement('div');
+    if(td){ bar.className = 'pl-pushed'; bar.innerHTML = '<span>דחית את כל מה שנשאר היום לימים הבאים.</span><button type="button" class="pl-btn">להחזיר להיום</button>'; bar.lastChild.addEventListener('click', pushOff); (td.querySelector('ul.pl-day-list') || td.lastChild).before(bar); } }
   pushBtn.addEventListener('click', function(){
-    saveDone();
-    if(load(PUSH, '') === today){ try { localStorage.removeItem(PUSH); } catch(e){} }
-    else store(PUSH, today);
-    location.reload();
+    if(pushed) return pushOff();
+    if(!armed){ armed = 1; pushBtn.textContent = 'בטוחה? הכול יעבור ממחר והלאה'; setTimeout(function(){ if(armed){ armed = 0; pushBtn.textContent = 'לדחות את כל היום'; } }, 6000); return; }
+    armed = 0; saveDone(); store(PUSH, today); location.reload();
   });
   // 📅 לוח שנה: רואים רק את היום שנבחר
   var calBtns = [].slice.call(sec.querySelectorAll('.pl-cd[data-date]')), SELK = 'studyPlan_v2:sel';
@@ -1282,11 +1295,12 @@
     days.forEach(function(x){ x.classList.toggle('is-sel', x === d); });
     calBtns.forEach(function(b){ var on = b.dataset.date === date; b.classList.toggle('is-sel', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     sec.classList.add('one-day');
-    try { sessionStorage.setItem(SELK, date); } catch(e){}
+    try { sessionStorage.setItem(SELK, today + '|' + date); } catch(e){}
     if(scroll) d.scrollIntoView({block: 'start'});
   }
   calBtns.forEach(function(b){ b.addEventListener('click', function(){ selectDay(b.dataset.date, true); }); });
-  (function(){ var sv = null; try { sv = sessionStorage.getItem(SELK); } catch(e){}
+  (function(){ var sv = null; try { sv = (sessionStorage.getItem(SELK) || '').split('|'); sv = sv[0] === today ? sv[1] : null; } catch(e){}      // ביום חדש פותחים את היום, ולא את מה שהיה פתוח אתמול
+
     var h = /^#plan-(\d{4}-\d\d-\d\d)$/.exec(location.hash);
     selectDay(h ? h[1] : (sv && days.some(function(x){ return x.dataset.date === sv; }) ? sv : defaultDate())); })();
 
