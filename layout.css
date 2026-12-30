@@ -465,64 +465,6 @@ body.am-hub .key-box > h2{ margin:0 0 12px!important; }
 body.am-hub .site-card .site-meta{ margin-top:auto!important; padding-top:8px; }
 body.am-hub .site-card .site-go{ margin-top:8px!important; }
 
-/* ============ 10. תוכן העניינים - היררכיה ברורה ============
-   יחידה = שורה עם עיגול ממוספר (○ מספר / ✓ הושלמה / מלא = כאן עכשיו) וחץ פתיחה בקצה.
-   בתוכה: קו אנכי דק שמחבר את הנושאים, כותרת חלק קטנה, ונושאים עם נקודת מצב על הקו. */
-body.am .toc{ padding-top:12px!important; }
-body.am .toc a::before{ content:none!important; }
-body.am .toc a::after{ content:none!important; }
-body.am .toc > li{ margin:0 0 2px!important; }
-/* פתיחה */
-body.am #tocList > li:first-child > a{ gap:12px!important; min-height:44px; padding:8px 10px!important; font-weight:600!important; color:#E6EBF2!important; }
-body.am #tocList > li:first-child > a .num{ display:inline-grid!important; place-items:center; flex:0 0 26px!important; width:26px; height:26px; min-width:0!important; border-radius:50%;
-  border:1.5px solid #5D708A; color:transparent!important; font-size:0!important;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C2CCD9' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M5 11l7-6 7 6v8h-4v-5h-6v5H5z'/%3E%3C/svg%3E") center/14px no-repeat; }
-body.am #tocList > li:first-child > a.active{ background:#DCE7F5!important; color:var(--navy)!important; }
-body.am #tocList > li:first-child > a.active .num{ border-color:var(--navy);
-  background:var(--navy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M5 11l7-6 7 6v8h-4v-5h-6v5H5z'/%3E%3C/svg%3E") center/14px no-repeat; }
-/* שורת יחידה */
-body.am .toc-details > summary{ display:flex!important; align-items:center; min-height:48px!important; border-radius:10px; padding:0!important; }
-body.am .toc-details > summary::before{ content:""!important; order:2; flex:0 0 auto; width:7px; height:7px; margin:0 6px 0 12px!important; border:solid #8395AD; border-width:0 1.8px 1.8px 0;
-  transform:rotate(135deg); transition:transform .15s ease; font-size:0!important; }
-body.am .toc-details[open] > summary::before{ transform:rotate(45deg) translate(-2px,-2px); }
-body.am .toc-details > summary:hover{ background:#26364E; }
-body.am .toc-details[open] > summary{ background:#26364E; }
-body.am .toc-details > summary > a.top-link{ flex:1 1 auto; gap:12px!important; padding:10px 10px!important; background:transparent!important; color:#E6EBF2!important; font-weight:600!important; font-size:.93rem!important; line-height:1.35!important; }
-body.am .toc-details > summary > a.top-link .num{ display:inline-grid!important; place-items:center; flex:0 0 26px!important; width:26px; height:26px; min-width:0!important; border-radius:50%;
-  border:1.5px solid #5D708A; color:#C2CCD9!important; font-size:.78rem!important; font-weight:700!important; }
-body.am .toc-details > summary > a.top-link .num::after{ content:none!important; }
-body.am .toc-details > summary > a.top-link[data-progress]:not([data-progress=""]):not([data-progress^="0/"])::after{ content:attr(data-progress)!important; margin-inline-start:auto; padding:1px 8px;
-  border-radius:999px; background:#1E2B3F; color:#A9B6C7; font-size:.72rem; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
-body.am .toc-details > summary > a.top-link.is-done .num{ color:transparent!important; border-color:#8EC5A6; background:#8EC5A6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.6 2.5L12 5.5' fill='none' stroke='%231E2B3F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat; }
-body.am .toc-details > summary:has(> a.top-link.active){ background:#DCE7F5!important; }
-body.am .toc-details > summary:has(> a.top-link.active)::before{ border-color:var(--navy); }
-body.am .toc-details > summary > a.top-link.active{ background:transparent!important; color:var(--navy)!important; font-weight:700!important; }
-body.am .toc-details > summary > a.top-link.active .num{ background:var(--navy); border-color:var(--navy); color:#fff!important; }
-body.am .toc-details > summary > a.top-link.active[data-progress]::after{ background:#fff!important; color:var(--navy)!important; }
-/* נושאים בתוך היחידה */
-body.am .toc .sub-toc{ position:relative; margin:6px 0 14px!important; margin-inline-start:23px!important; padding:0!important; border:0!important; border-inline-start:1.5px solid #33455F!important; }
-body.am .toc .sub-toc > li{ margin:0!important; }
-body.am .toc .sub-toc > li.toc-part-li a,body.am .toc .sub-toc a.toc-part-link{ display:block!important; margin:10px 0 2px!important; margin-inline-start:14px!important; padding:4px 10px!important;
-  background:transparent!important; color:#8A9BB2!important; font-size:.72rem!important; font-weight:700!important; letter-spacing:.02em; line-height:1.4!important; border-radius:0!important; }
-body.am .toc .sub-toc > li.toc-part-li:first-child a{ margin-top:2px!important; }
-body.am .toc .sub-toc > li.toc-part-li a.active{ color:#fff!important; background:transparent!important; }
-body.am .toc .sub-toc > li:not(.toc-part-li) > a{ display:block!important; position:relative; margin:1px 0!important; margin-inline-start:14px!important; padding:6px 10px!important;
-  border-radius:8px!important; color:#B9C4D2!important; font-size:.86rem!important; font-weight:500!important; line-height:1.45!important; }
-body.am .toc .sub-toc > li:not(.toc-part-li) > a::before{ content:""!important; position:absolute; right:-19.5px; top:13px; width:9px; height:9px; box-sizing:border-box; border-radius:50%;
-  background:var(--navy); border:1.5px solid #5D708A; }
-body.am .toc .sub-toc > li:not(.toc-part-li) > a:hover{ background:#26364E!important; color:#fff!important; }
-body.am .toc .sub-toc > li:not(.toc-part-li) > a.is-done{ color:#8FA0B5!important; }
-body.am .toc .sub-toc > li:not(.toc-part-li) > a.is-done::before{ background:#8EC5A6; border-color:#8EC5A6; }
-body.am .toc .sub-toc > li:not(.toc-part-li) > a.active{ background:#DCE7F5!important; color:var(--navy)!important; font-weight:700!important; }
-body.am .toc .sub-toc > li:not(.toc-part-li) > a.active::before{ background:#DCE7F5; border-color:#DCE7F5; width:11px; height:11px; right:-20.5px; top:12px; }
-body.am .collapse-all-btn{ margin-top:4px!important; }
-@media (max-width:880px){
-  body.am .toc .sub-toc > li:not(.toc-part-li) > a{ padding:9px 10px!important; }
-  body.am .toc .sub-toc > li:not(.toc-part-li) > a::before{ top:16px; }
-  body.am .toc .sub-toc > li:not(.toc-part-li) > a.active::before{ top:15px; }
-}
-body.am .toc-details[open] > summary > a.top-link,body.am .toc-details > summary > a.top-link:hover{ background:transparent!important; }
-
 /* ============ 11. יחידה אחת על המסך, עמוד פתיחה, בדיקה עצמית, ניגודיות ============ */
 body.am{ --ink-3:#667386; --note:#865304; }
 body.am .content > [hidden]{ padding:0!important; margin:0!important; }
@@ -575,7 +517,6 @@ body.am .sc-why a{ white-space:nowrap; font-weight:600; }
 body.am .content :is(.fl-arr,.fl-n){ color:var(--ink-2)!important; }
 body.am .content .fl-arr,body.am .crumbs > span[aria-hidden]{ color:var(--ink-3)!important; }
 body.am .sidebar .toc-note{ color:#A9B6C7!important; }
-body.am .toc .sub-toc > li.toc-part-li a,body.am .toc .sub-toc a.toc-part-link{ font-size:.78rem!important; color:#9FB0C6!important; }
 body.am .sample-num{ font-size:.8rem!important; }
 body.am .content .pr-row{ color:#7A4A03!important; }
 body.am-hub :is(.site-meta,footer){ color:var(--ink-3)!important; }
@@ -756,3 +697,52 @@ body.am .crumbs > .crumb-home,body.am .crumbs > .crumb-home + span[aria-hidden]{
 /* דף המחברת: בסוף הפתרון, כמו שכותבים אותו במבחן */
 body.am .nb{ margin:32px 0 0!important; } body.am .nb figcaption{ margin:0 0 10px; font-size:1.05rem; font-weight:700; color:var(--ink); text-align:start; }
 body.am .nb img{ display:block; width:100%; max-width:480px; height:auto; margin:0 auto; border:1px solid var(--line); border-radius:8px; }
+
+/* ---------- תוכן הקורס: רואים רק דרגה אחת בכל פעם - או את היחידות, או את הנושאים של היחידה שבה נמצאים ---------- */
+body.am nav#sidebar{ padding:24px 16px 40px!important; background:#fff!important; color:var(--ink)!important; border-inline-end:1px solid var(--line)!important; scrollbar-color:#CBD5E1 transparent; scrollbar-width:thin; }
+body.am nav#sidebar :is(.sidebar-sub,.collapse-all-btn,.toc-note,.sidebar-title){ display:none!important; }
+body.am nav#sidebar .am-side-h{ margin:0 12px 12px!important; font-size:1.05rem!important; font-weight:700!important; color:var(--ink)!important; }
+body.am nav#sidebar .toc-back{ display:none; align-items:center; gap:10px; width:100%; min-height:44px; margin:0 0 12px; padding:0 12px; border:0; border-radius:8px; background:none; color:#24577F; font:600 .98rem Assistant,Arial,sans-serif; text-align:start; cursor:pointer; }
+body.am nav#sidebar .toc-back::before{ content:""; width:7px; height:7px; border:solid currentColor; border-width:1.8px 1.8px 0 0; transform:rotate(45deg); }
+body.am nav#sidebar .toc-back:hover{ background:var(--soft); }
+body.am nav#sidebar ul.toc{ margin:0!important; padding:0!important; border:0!important; }
+body.am nav#sidebar .toc > li{ margin:0 0 4px!important; padding:0!important; border:0!important; }
+body.am nav#sidebar .toc a{ position:relative; display:flex!important; align-items:center; gap:12px; min-height:44px; margin:0!important; padding:8px 12px!important; box-sizing:border-box; border:0!important; border-radius:8px!important; background:none!important; color:#33445A!important; font-size:1rem!important; font-weight:500!important; line-height:1.45!important; text-decoration:none; }
+body.am nav#sidebar .toc a::before{ content:none!important; } body.am nav#sidebar .toc a::after{ content:none; }
+body.am nav#sidebar .sub-toc > li:not(.toc-part-li) > a{ display:block!important; padding-inline-start:36px!important; text-indent:-24px; }
+body.am nav#sidebar .toc a:hover{ background:var(--soft)!important; color:var(--ink)!important; }
+body.am nav#sidebar .toc a.active{ background:#E3ECF7!important; color:#17304D!important; font-weight:700!important; }
+body.am nav#sidebar .toc a > .num{ display:block!important; flex:0 0 22px!important; width:22px!important; min-width:0!important; height:auto; border:0; background:none; color:#6B7A8C!important; font-size:1rem!important; font-weight:600!important; text-align:center; font-variant-numeric:tabular-nums; }
+body.am nav#sidebar .toc a.active > .num{ color:#17304D!important; }
+body.am nav#sidebar .toc-details{ margin:0!important; }
+body.am nav#sidebar .toc-details > summary{ display:block!important; min-height:0!important; padding:0!important; background:none!important; border:0!important; list-style:none; }
+body.am nav#sidebar .toc-details > summary::before{ content:none!important; }
+body.am nav#sidebar a.top-link[data-progress]:not([data-progress=""]):not([data-progress^="0/"])::after{ content:attr(data-progress)!important; margin-inline-start:auto; color:#5B6B7C; font-size:.85rem; font-weight:500; font-variant-numeric:tabular-nums; }
+body.am nav#sidebar .toc .is-done::after{ content:"✓"!important; margin-inline-start:auto; color:#2F7D54!important; font-size:.95rem; font-weight:700; }
+body.am nav#sidebar ul.sub-toc{ margin:8px 0 0!important; padding:0!important; border:0!important; }
+body.am nav#sidebar .sub-toc > li{ margin:0 0 2px!important; }
+body.am nav#sidebar .sub-toc li.toc-part-li > a{ min-height:0; margin:20px 0 4px!important; padding:0 12px!important; background:none!important; color:#5B6B7C!important; font-size:.88rem!important; font-weight:600!important; }
+body.am nav#sidebar .sub-toc li.toc-part-li:first-child > a{ margin-top:8px!important; }
+/* בתוך יחידה: רק היא */
+body.am nav#sidebar.in-unit :is(.toc > li:not(.is-cur),.am-side-h){ display:none!important; }
+body.am nav#sidebar.in-unit .toc-back{ display:flex; }
+body.am nav#sidebar.in-unit .is-cur a.top-link{ font-size:1.08rem!important; font-weight:700!important; color:var(--ink)!important; }
+body.am nav#sidebar.in-unit .is-cur a.top-link:not(.active){ background:none!important; }
+@media (max-width:880px){
+  body.am nav#sidebar .sidebar-close{ background:var(--soft)!important; color:var(--ink)!important; }
+  body.am nav#sidebar .sidebar-close{ margin:4px 0 0; } body.am nav#sidebar .am-course-pick{ clear:none; margin-left:56px!important; margin-bottom:16px!important; }
+  body.am nav#sidebar .am-course-pick > summary{ background:var(--soft); border-color:var(--line); color:var(--ink); }
+  body.am nav#sidebar .am-course-pick > summary::after{ border-color:#5B6B7C; } body.am nav#sidebar .acp-ic{ display:none; }
+  body.am nav#sidebar .acp-menu{ background:#fff; border-color:var(--line); } body.am nav#sidebar .acp-menu a{ color:var(--ink)!important; } body.am nav#sidebar .acp-menu a:hover{ background:var(--soft); }
+  body.am nav#sidebar .search-box input[type=search]{ background:var(--soft)!important; border-color:var(--line)!important; color:var(--ink)!important; } body.am nav#sidebar .search-box input[type=search]::placeholder{ color:#5B6B7C!important; }
+  body.am nav#sidebar .search-status{ color:#5B6B7C!important; }
+}
+/* ---------- תפריטים נפתחים: שורות אחידות, בלי מסגרת בתוך מסגרת ---------- */
+body.am .am-top :is(.am-drop-menu,.am-tools-menu){ top:calc(100% + 10px); width:max-content; min-width:220px; max-width:calc(100vw - 24px); padding:8px; border:1px solid #DDE4EC; border-radius:12px; background:#fff; box-shadow:0 12px 32px rgba(23,38,60,.16)!important; }
+body.am .am-top :is(.am-drop-menu,.am-tools-menu) :is(a,button){ display:flex!important; align-items:center; width:100%; min-height:46px!important; margin:0!important; padding:0 14px!important; box-sizing:border-box; border:0!important; border-radius:8px!important; background:none!important; color:var(--ink)!important; font:500 1rem/1.4 Assistant,Arial,sans-serif!important; text-align:start; text-decoration:none; white-space:nowrap; cursor:pointer; }
+body.am .am-top :is(.am-drop-menu,.am-tools-menu) :is(a,button):is(:hover,:focus-visible){ background:var(--soft)!important; }
+body.am .am-top :is(.am-drop-menu,.am-tools-menu) [aria-current]{ background:#E3ECF7!important; color:#17304D!important; font-weight:700!important; }
+body.am .am-top :is(.am-drop-menu,.am-tools-menu) .am-sep{ position:relative; margin-top:17px!important; }
+body.am .am-top .am-sep::before{ content:""; position:absolute; inset-inline:6px; top:-9px; height:1px; background:#E4E8EE; }
+@media (max-width:880px){ body.am .am-top :is(.am-gem .am-drop-menu,.am-tools-menu){ position:fixed; top:calc(var(--top-h) + 6px); inset-inline:auto 12px; width:min(280px,calc(100vw - 24px)); } }
+body.am .xa-quote{ padding:12px 16px!important; border:0!important; border-radius:10px!important; background:#F1F4F8!important; color:var(--ink)!important; font-size:1rem!important; line-height:1.8; white-space:normal; overflow:visible!important; }

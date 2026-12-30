@@ -39,7 +39,7 @@ details > summary{ cursor:pointer; }
 .content hr,.divider{ border:0!important; border-top:1px solid var(--am-line)!important; margin:32px 0; background:none!important; }
 /* בלי צללים וגרדיאנטים - רק משטחים צפים מקבלים צל */
 .content *,.sidebar *,.hub-topbar *,main *{ box-shadow:none!important; text-shadow:none!important; }
-.sample-btn,.tip-btn,.pl-btn,.pl-file,.pl-test-btn,.pl-go,.pl-chip,.pl-hero-link,.fs-chip,.fs-btn,.rv-chip,.rv-all,.rv-back,.rv-seg button,.ff-type,.ai-go,.ai-stop,.ai-close,
+.sample-btn,.tip-btn,.pl-btn,.pl-file,.pl-test-btn,.pl-go,.pl-chip,.pl-hero-link,.fs-chip,.fs-btn,.rv-chip,.rv-all,.rv-back,.rv-seg button,.ai-go,.ai-stop,.ai-close,
 .xa-btn,.xa-key,.xa-more button,.file-open,.file-jump,.files-back,.hub-topbar button,.hub-exam,.ai-hero-btn,.collapse-all-btn,.plt-send,.plt-upbtn,.plt-open,.fv-btns button,.fsv-zoom button,.fsv-tabs button{
   border-radius:var(--am-r-btn)!important; background-image:none!important; }
 .rv-tag,.hero .tags span,.site-kind,.pl-badge,.sample-num,.pl-subj,.pl-sec-hot,.pl-carry-tag,.rv-lv-1,.rv-lv-2,.rv-lv-3,.fs-chip-s,.today-ch,.today-pc{ border-radius:4px!important; }
@@ -183,10 +183,8 @@ math[display=block]{ font-size:1.08em; }
 .ai-stop,.ai-close,.rv-back,.rv-all,.files-back,.plt-x,.xa-x,.fsv-x,.plt-upbtn,.file-open,.file-jump,.pl-file,.pl-test-btn{ background:#FFFFFF!important; color:var(--am-action)!important; border:1px solid var(--am-line-2)!important; }
 .ai-stop:hover,.rv-back:hover,.rv-all:hover,.files-back:hover,.file-open:hover,.file-jump:hover,.pl-file:hover,.pl-test-btn:hover{ background:var(--am-active)!important; }
 /* קבצים */
-.ff-group,.file-doc{ border:1px solid var(--am-line)!important; border-radius:var(--am-r-surf)!important; background:#FFFFFF!important; }
-.ff-file{ border-bottom:1px solid var(--am-line)!important; }
-.ff-type,.rv-chip{ background:#FFFFFF!important; border:1px solid var(--am-line-2)!important; color:#475467!important; font-weight:600!important; }
-.ff-type.on,.ff-type[aria-pressed="true"],.rv-chip.on,.rv-chip[aria-pressed="true"],.rv-on{ background:var(--am-active)!important; border-color:var(--am-action)!important; color:var(--am-brand)!important; }
+.rv-chip{ background:#FFFFFF!important; border:1px solid var(--am-line-2)!important; color:#475467!important; font-weight:600!important; }
+.rv-chip.on,.rv-chip[aria-pressed="true"],.rv-on{ background:var(--am-active)!important; border-color:var(--am-action)!important; color:var(--am-brand)!important; }
 .file-title{ color:var(--am-ink)!important; font-weight:700!important; }
 /* צופה הקבצים */
 .fv,.fsv{ background:#1B2430!important; }

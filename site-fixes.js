@@ -50,7 +50,11 @@
     paint(); window.dispatchEvent(new CustomEvent('am-mkrow', {detail: {els: pair(e), on: !!L[id]}})); return true;
   }
   var tch = 0, last = null;
-  document.addEventListener('dblclick', function(e){ if(Date.now() - tch < 800) return; toggle(e.target); });
+  // לחיצות מהירות (שלוש, ארבע) הן סימון אחד. הדפדפן לא בוחר לבד רק חלק מהשורה
+  var dbl = 0;
+  document.addEventListener('mousedown', function(e){ if(e.button === 0 && e.detail > 1 && row(e.target)) e.preventDefault(); });
+  document.addEventListener('dblclick', function(e){ var n = Date.now(); if(n - tch < 800 || n - dbl < 700) return; if(toggle(e.target)) dbl = n; });
+  window.amPair = pair;
   document.addEventListener('touchend', function(e){
     var t = e.changedTouches && e.changedTouches[0]; if(!t || e.touches.length){ last = null; return; }
     var now = Date.now(), r = row(e.target);

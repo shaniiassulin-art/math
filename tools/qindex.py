@@ -98,5 +98,5 @@ def filelist(site, fid, ix):
             links = ' '.join(f'<a href="#{c}-sample">{lab(ls, note) or "השאלה המלאה"} <small>נושא {topic(c)}</small></a>' for ls, note, c in l)
             same = SAME.get((site, fid, pp, n))
             rows += f'<div class="fq-row"><b>שאלה {n}</b><span>{links}{f"<em>{same[3]}</em>" if same else ""}</span></div>'
-    return (f'\n        <details class="fq"><summary>📋 כל השאלות והסעיפים מהקובץ הזה, עם פתרון באתר ({len(f)} שאלות)</summary>'
+    return (f'\n        <details class="fq"><summary>הפתרונות באתר לשאלות מהקובץ הזה ({len(f)})</summary>'
             f'<div class="fq-list">{rows}</div></details>')

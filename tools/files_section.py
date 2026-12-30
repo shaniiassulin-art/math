@@ -289,9 +289,6 @@ def linked_parts(f, cfg):
     return out
 
 
-TYPE_LABELS = {'q': 'שאלות', 's': 'פתרונות', 'p': 'מצגות', 'f': 'דפי נוסחאות'}
-
-
 def file_type(f):
     if f.get('kind') == 'slides':
         return 'p'
@@ -309,14 +306,17 @@ def short_label(f):
     return f['title'].split(' - ')[0].strip()
 
 
-def render_doc(f):
-    """The whole file, open: every page as an exact image (A4 pages cropped to the content width), no links."""
+def base_id(f):
+    return re.sub(r'-solution$', '', f['id'])
+
+
+def render_doc(f, ids):
+    """קובץ אחד: שם, מעבר בין השאלות לפתרון, פתיחת ה-PDF, והעמודים כתמונות מדויקות"""
     e = html.escape
     if f.get('kind') == 'slides':
         body = ''.join(f'\n          <div class="slide"><img src="files/{f["id"]}-p{p}.webp" alt="{e(f["title"])} - שקף {p}" '
                        f'loading="lazy" decoding="async" width="1000" height="750"></div>' for p in range(1, f['pages'] + 1))
         pages = f'<div class="file-pages slides">{body}\n        </div>'
-        hint = ''
     else:
         lay = f['layout']
         W, H = lay['w'], lay['h']
@@ -330,72 +330,67 @@ def render_doc(f):
                      f'<img src="files/{f["id"]}-p{p}.webp" alt="{e(f["title"])} - עמוד {p}" loading="lazy" decoding="async" '
                      f'style="width:{W / cw * 100:.3f}%;margin-left:-{cx0 / cw * 100:.3f}%"></div>')
         pages = f'<div class="file-scroll"><div class="file-pages">{body}\n        </div></div>'
-        hint = '\n        <div class="file-hint">↔ אפשר לגלול את הקובץ הצידה, או להגדיל בשתי אצבעות.</div>'
+    b, seg = base_id(f), ''
+    if b in ids and b + '-solution' in ids:
+        seg = '<span class="fl-seg" role="group" aria-label="שאלות או פתרון">' + ''.join(
+            f'<button type="button" data-file="{x}" aria-pressed="{str(x == f["id"]).lower()}">{l}</button>' for x, l in ((b, 'שאלות'), (b + '-solution', 'פתרון'))) + '</span>'
     return f'''
       <div class="file-doc" id="file-{f["id"]}" data-type="{file_type(f)}">
-        <h3 class="file-title">{e(f["title"])}</h3>
-        <div class="file-actions">
-          <a class="file-open" href="files/{e(f["pdf"])}" target="_blank" rel="noopener">פתיחת ה-PDF המקורי</a>
-        </div>{hint}
+        <h3 class="file-title">{e(short_label(f))}</h3>
+        <div class="file-actions">{seg}<a class="file-open" href="files/{e(f["pdf"])}" target="_blank" rel="noopener">פתיחת PDF</a></div>
         {pages}
       </div>'''
 
 
+GROUPS = [('תרגילי בית', lambda f: 'תרגיל בית' in short_label(f)), ('תרגילי כיתה', lambda f: 'תרגיל כיתה' in short_label(f)),
+          ('מצגות', lambda f: file_type(f) == 'p'), ('תרגילים נוספים', lambda f: file_type(f) in 'qs'), ('דפי נוסחאות', lambda f: True)]
+
+
 def build(site, cfg, guide):
-    """Files section: choose the type (questions / solutions / presentations), then the file; one file is shown at a time."""
+    """הקבצים: רשימה אחת (כל תרגיל פעם אחת), ולידה הקובץ עצמו עם מעבר בין השאלות לפתרון. בטלפון הרשימה היא שדה בחירה"""
     e = html.escape
-    types = []
-    for f in cfg['files']:
-        t = file_type(f)
-        if t not in types:
-            types.append(t)
-    type_btns = ''.join(f'<button type="button" class="ff-type" data-type="{t}" aria-pressed="false">{TYPE_LABELS[t]}</button>'
-                        for t in types)
-    groups = ''
-    for t in types:
-        chips = ''.join(f'<button type="button" class="ff-file" data-file="{e(f["id"])}" aria-pressed="false">{e(short_label(f))}</button>'
-                        for f in cfg['files'] if file_type(f) == t)
-        groups += f'\n          <div class="ff-group" data-type="{t}">{chips}</div>'
-    docs = ''.join(render_doc(f) for f in cfg['files'])
+    ids = {f['id'] for f in cfg['files']}
+    left = [f for f in cfg['files'] if not (f['id'].endswith('-solution') and base_id(f) in ids)]
+    lst = opts = ''
+    for name, ok in GROUPS:
+        fs = [f for f in left if ok(f)]; left = [f for f in left if f not in fs]
+        if not fs: continue
+        num = lambda f: re.sub(r'^תרגיל (?:בית|כיתה) (?=\d)', '', short_label(f))      # בתוך הקבוצה מספיק המספר
+        grid = all(num(f).isdigit() for f in fs)
+        lst += (f'<div class="fl-g{" fl-num" if grid else ""}"><h3>{name}</h3><div>' + ''.join(
+            f'<button type="button" class="fl-f" data-file="{e(f["id"])}"{f" aria-label={chr(34)}{e(short_label(f))}{chr(34)}" if grid else ""}>{e(num(f) if grid else short_label(f))}</button>' for f in fs) + '</div></div>')
+        opts += f'<optgroup label="{name}">' + ''.join(f'<option value="{e(f["id"])}">{e(short_label(f))}</option>' for f in fs) + '</optgroup>'
+    docs = ''.join(render_doc(f, ids) for f in cfg['files'])
     section = f'''<!-- files-section:start -->
     <section class="files-section" id="files">
-      <div class="ex-header">
-        <div class="ex-badge" aria-hidden="true">📄</div>
-        <h2 class="files-title">{e(cfg["section_title"])}</h2>
+      <h2 class="files-title">{e(cfg["section_title"])}</h2>
+      <div class="fl">
+      <div class="fl-side" id="filesList"><label class="fl-sel"><span>הקובץ</span><select aria-label="בחירת קובץ">{opts}</select></label><div class="fl-list">{lst}</div></div>
+      <div class="fl-view">{docs}
       </div>
-      <p class="ex-intro">{e(cfg["section_intro"])}</p>
-      <div class="files-filter" id="filesFilter" hidden>
-        <div class="ff-types{' single' if len(types) == 1 else ''}" role="group" aria-label="סוג הקובץ">{type_btns}</div>
-        <div class="ff-files" role="group" aria-label="בחירת קובץ">{groups}
-        </div>
-      </div>{docs}
+      </div>
       <script>
       (function(){{
         try {{
-          var box = document.getElementById('filesFilter'); if(!box) return;
-          var KEY = 'filesView_' + location.pathname;
+          var box = document.getElementById('filesList'); if(!box) return;
+          var KEY = 'filesView2_' + location.pathname, sel = box.querySelector('select');
           var docs = [].slice.call(document.querySelectorAll('.files-section .file-doc'));
-          var types = [].slice.call(box.querySelectorAll('.ff-type'));
-          var state = {{}};
-          try {{ state = JSON.parse(localStorage.getItem(KEY) || '{{}}') || {{}}; }} catch(e){{ state = {{}}; }}
-          function firstOf(t){{ var d = docs.filter(function(x){{ return x.dataset.type === t; }})[0]; return d ? d.id.slice(5) : null; }}
-          function show(t, id){{
-            if(!t) t = types[0].dataset.type;
-            if(!id || !document.getElementById('file-' + id) || document.getElementById('file-' + id).dataset.type !== t) id = (state.files || {{}})[t] || firstOf(t);
-            if(!document.getElementById('file-' + id)) id = firstOf(t);
-            state.type = t; state.files = state.files || {{}}; state.files[t] = id;
-            types.forEach(function(b){{ b.setAttribute('aria-pressed', String(b.dataset.type === t)); }});
-            [].forEach.call(box.querySelectorAll('.ff-group'), function(g){{ g.hidden = g.dataset.type !== t; }});
-            [].forEach.call(box.querySelectorAll('.ff-file'), function(b){{ b.setAttribute('aria-pressed', String(b.dataset.file === id)); }});
-            docs.forEach(function(d){{ d.hidden = d.id !== 'file-' + id; }});
-            try {{ localStorage.setItem(KEY, JSON.stringify(state)); }} catch(e){{}}
+          function base(id){{ return id.replace(/-solution$/, ''); }}
+          function show(id, top){{
+            if(!document.getElementById('file-' + id)) id = docs[0].id.slice(5);
+            var b = document.getElementById('file-' + base(id)) ? base(id) : id;
+            [].forEach.call(box.querySelectorAll('.fl-f'), function(x){{ if(x.dataset.file === b) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); }});
+            sel.value = b; docs.forEach(function(d){{ d.hidden = d.id !== 'file-' + id; }});
+            try {{ localStorage.setItem(KEY, id); }} catch(e){{}}
+            if(top){{ var v = document.querySelector('.fl-view'), y = v.getBoundingClientRect().top; if(y < 60) window.scrollBy({{top: y - 90, behavior: 'instant'}}); }}
           }}
-          types.forEach(function(b){{ b.addEventListener('click', function(){{ show(b.dataset.type); }}); }});
-          [].forEach.call(box.querySelectorAll('.ff-file'), function(b){{
-            b.addEventListener('click', function(){{ show(b.closest('.ff-group').dataset.type, b.dataset.file); }});
-          }});
-          box.hidden = false;
-          show(state.type, state.type && state.files ? state.files[state.type] : null);
+          // בחירת תרגיל אחר נשארת באותו מצב: מי שקוראת פתרונות מקבלת את הפתרון
+          function pick(id){{ var c = docs.filter(function(d){{ return !d.hidden; }})[0], s = c && /-solution$/.test(c.id) && document.getElementById('file-' + id + '-solution'); show(s ? id + '-solution' : id, true); }}
+          box.addEventListener('click', function(e){{ var x = e.target.closest('.fl-f'); if(x) pick(x.dataset.file); }});
+          sel.addEventListener('change', function(){{ pick(sel.value); }});
+          document.querySelector('.fl-view').addEventListener('click', function(e){{ var x = e.target.closest('.fl-seg button'); if(x) show(x.dataset.file, true); }});
+          var saved = null; try {{ saved = localStorage.getItem(KEY); }} catch(e){{}}
+          show(saved || box.querySelector('.fl-f').dataset.file);
         }} catch(err){{}}
       }})();
       </script>
@@ -411,52 +406,44 @@ def build(site, cfg, guide):
 
 CSS = '''<!-- files-css:start -->
 <style>
-  /* ===== קבצי הקורס ===== */
-  .files-section{ margin-top:70px; padding-top:30px; border-top:1px solid var(--line); scroll-margin-top:60px; }
-  .files-title{ font-size:1.85rem; margin:0; }
-  .file-doc{ margin:22px 0 44px; }
-  .file-title{ font-size:1.3rem; margin:0 0 8px; scroll-margin-top:70px; }
-  .file-actions{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin-bottom:12px; font-size:.92rem; }
-  .file-open{ display:inline-flex; align-items:center; min-height:44px; padding:0 16px; border-radius:100px;
-    background:var(--indigo-2); color:#fff !important; text-decoration:none; font-weight:700; }
-  .file-jump{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; color:var(--ink-soft); }
-  .file-jump a{ display:inline-flex; align-items:center; justify-content:center; min-width:36px; min-height:36px;
-    border:1px solid var(--line); border-radius:8px; background:var(--paper); text-decoration:none; color:var(--indigo-2); font-weight:600; }
-  .file-pages{ background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; max-width:820px; }
+  /* ===== קבצי הקורס: רשימה מימין, הקובץ לידה ===== */
+  .files-section{ scroll-margin-top:60px; }
+  .files-section .files-title{ font-size:1.7rem; line-height:1.3; margin:0 0 24px !important; }
+  .fl-sel{ display:grid; gap:6px; font-weight:600; font-size:.95rem; color:#5B6B7C; }
+  .fl-sel select{ width:100%; min-height:48px; padding:0 14px; border:1px solid #C5CFDB; border-radius:10px; background:#fff; color:#1F2A3A; font:600 1.05rem 'Assistant',Arial,sans-serif; }
+  .fl-list{ display:none; }
+  .fl-g h3{ margin:0 0 10px !important; font-size:.92rem !important; font-weight:600 !important; color:#5B6B7C !important; }
+  .fl-g + .fl-g{ margin-top:24px; }
+  .fl-g > div{ display:grid; gap:2px; }
+  .fl-num > div{ grid-template-columns:repeat(5, minmax(0,1fr)); gap:6px; }
+  .fl-f{ min-height:44px; padding:6px 12px; border:0; border-radius:8px; background:none; color:#1F2A3A; font:500 1rem/1.4 'Assistant',Arial,sans-serif; text-align:start; cursor:pointer; }
+  .fl-num .fl-f{ padding:0; text-align:center; background:#fff; border:1px solid #DDE4EC; font-variant-numeric:tabular-nums; }
+  .fl-f:hover{ background:#EAF0F7; }
+  .fl-f[aria-current]{ background:#1F3A5C; border-color:#1F3A5C; color:#fff; font-weight:700; }
+  .fl-f:focus-visible,.fl-seg button:focus-visible,.file-open:focus-visible,.fl-sel select:focus-visible{ outline:3px solid #7FA6D6; outline-offset:2px; }
+  .file-doc{ display:flex; flex-wrap:wrap; align-items:center; gap:14px 16px; margin:28px 0 0; }
+  .file-doc[hidden]{ display:none !important; }
+  .file-title{ flex:1 1 auto; margin:0 !important; font-size:1.35rem !important; line-height:1.35; }
+  .file-actions{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; }
+  .fl-seg{ display:inline-flex; padding:3px; border-radius:10px; background:#E6ECF3; }
+  .fl-seg button{ min-height:42px; padding:0 20px; border:0; border-radius:8px; background:none; color:#44546A; font:600 1rem 'Assistant',Arial,sans-serif; cursor:pointer; }
+  .fl-seg button[aria-pressed="true"]{ background:#fff; color:#1F2A3A; font-weight:700; }
+  .files-section .file-open{ display:inline-flex; align-items:center; min-height:44px; padding:0 4px !important; border:0 !important; background:none !important; color:#24577F !important; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
+  .file-doc > .fq,.file-doc > .file-scroll,.file-doc > .file-pages{ flex:1 1 100%; width:100%; margin:0 !important; box-sizing:border-box; }
+  .file-pages{ background:#fff; border:1px solid #DDE4EC; border-radius:10px; overflow:hidden; }
   .file-slice{ overflow:hidden; line-height:0; direction:ltr; }
   .file-slice img{ display:block; height:auto; max-width:none; }
-  /* בטלפון: הקובץ ברוחב קריא, וגוללים הצידה בתוך הקובץ בלבד */
-  .file-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; border-radius:10px; }
-  .file-hint{ display:none; font-size:.85rem; color:var(--ink-soft); margin:-4px 0 8px; }
-  @media (max-width:700px){ .file-pages{ width:640px; } .file-hint{ display:block; } }
-  .file-note{ font-size:.92rem; color:var(--ink-soft); background:var(--gold-soft); border-radius:8px; padding:8px 12px; max-width:72ch; }
-  .file-slice.page-start{ border-top:10px solid var(--bg); box-shadow:inset 0 1px 0 var(--line); }
-  .q-bar{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:8px 12px; line-height:1.4;
-    background:var(--indigo-soft); border-top:1px solid #D5DBEA; border-bottom:1px solid #D5DBEA; font-size:.9rem; scroll-margin-top:70px; }
-  .q-bar .q-num{ font-weight:800; color:var(--indigo-2); }
-  .q-bar .q-lbl{ color:var(--ink-soft); }
-  .q-bar a{ display:inline-flex; align-items:center; min-height:40px; padding:4px 12px; border-radius:100px;
-    background:#fff; border:1px solid #C9D1E6; color:var(--indigo-2); text-decoration:none; font-weight:600; }
-  .q-bar a:hover{ border-color:var(--gold); }
-  .file-pages.slides{ background:var(--bg); border:none; }
-  .slide{ margin:0 0 10px; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#fff; line-height:0; }
+  .file-slice.page-start{ border-top:1px solid #DDE4EC; }
+  .file-pages.slides{ background:none; border:0; border-radius:0; }
+  .slide{ margin:0 0 12px; border:1px solid #DDE4EC; border-radius:8px; overflow:hidden; background:#fff; line-height:0; }
   .slide img{ display:block; width:100%; height:auto; }
-  .file-pages.slides .q-bar{ border:1px solid #D5DBEA; border-radius:10px; margin:22px 0 10px; }
-  .file-jump.topics a{ min-width:0; padding:4px 10px; }
-  @media (max-width:700px){ .file-pages.slides{ width:auto; } }
-  /* בחירת קובץ: סוג ואז קובץ */
-  .files-filter{ margin:18px 0 6px; display:grid; gap:10px; }
-  .ff-types{ display:flex; flex-wrap:wrap; gap:8px; }
-  .ff-types.single{ display:none; }
-  .ff-type{ min-height:44px; padding:0 22px; border-radius:100px; border:1.5px solid var(--indigo-2); background:var(--paper);
-    color:var(--indigo-2); font-family:'Assistant',sans-serif; font-weight:700; font-size:1rem; cursor:pointer; }
-  .ff-type[aria-pressed="true"]{ background:var(--indigo-2); color:#fff; }
-  .ff-group{ display:flex; flex-wrap:wrap; gap:8px; }
-  .ff-file{ min-height:44px; padding:0 16px; border-radius:10px; border:1px solid var(--line); background:var(--paper);
-    color:var(--ink); font-family:'Assistant',sans-serif; font-size:.95rem; font-weight:600; cursor:pointer; }
-  .ff-file[aria-pressed="true"]{ border-color:var(--gold); background:var(--gold-soft); color:var(--gold-text); box-shadow:inset 0 0 0 1px var(--gold); }
-  .file-doc[hidden], .ff-group[hidden]{ display:none !important; }
-  @media print{ .file-actions, .files-filter{ display:none; } }
+  @media (min-width:881px){
+    .fl{ display:grid; grid-template-columns:264px minmax(0,1fr); gap:40px; align-items:start; }
+    .fl-sel{ display:none; } .fl-list{ display:block; }
+    .fl-side{ position:sticky; top:88px; max-height:calc(100vh - 112px); overflow-y:auto; padding:3px; scrollbar-width:thin; }
+    .file-doc{ margin-top:0; }
+  }
+  @media print{ .file-actions, .fl-side{ display:none; } }
 </style>
 <!-- files-css:end -->
 '''

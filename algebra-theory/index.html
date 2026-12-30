@@ -909,69 +909,61 @@ details.legend[open] > summary::after{ content:"לחצי לסגירה"; }
 </style>
 <!-- files-css:start -->
 <style>
-  /* ===== קבצי הקורס ===== */
-  .files-section{ margin-top:70px; padding-top:30px; border-top:1px solid var(--line); scroll-margin-top:60px; }
-  .files-title{ font-size:1.85rem; margin:0; }
-  .file-doc{ margin:22px 0 44px; }
-  .file-title{ font-size:1.3rem; margin:0 0 8px; scroll-margin-top:70px; }
-  .file-actions{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin-bottom:12px; font-size:.92rem; }
-  .file-open{ display:inline-flex; align-items:center; min-height:44px; padding:0 16px; border-radius:6px;
-    background:var(--indigo-2); color:#fff !important; text-decoration:none; font-weight:700; }
-  .file-jump{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; color:var(--ink-soft); }
-  .file-jump a{ display:inline-flex; align-items:center; justify-content:center; min-width:36px; min-height:36px;
-    border:1px solid var(--line); border-radius:8px; background:var(--paper); text-decoration:none; color:var(--indigo-2); font-weight:600; }
-  .file-pages{ background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; max-width:820px; }
+  /* ===== קבצי הקורס: רשימה מימין, הקובץ לידה ===== */
+  .files-section{ scroll-margin-top:60px; }
+  .files-section .files-title{ font-size:1.7rem; line-height:1.3; margin:0 0 24px !important; }
+  .fl-sel{ display:grid; gap:6px; font-weight:600; font-size:.95rem; color:#667085; }
+  .fl-sel select{ width:100%; min-height:48px; padding:0 14px; border:1px solid #CBD8E6; border-radius:10px; background:#fff; color:#263B55; font:600 1.05rem 'Assistant',Arial,sans-serif; }
+  .fl-list{ display:none; }
+  .fl-g h3{ margin:0 0 10px !important; font-size:.92rem !important; font-weight:600 !important; color:#667085 !important; }
+  .fl-g + .fl-g{ margin-top:24px; }
+  .fl-g > div{ display:grid; gap:2px; }
+  .fl-num > div{ grid-template-columns:repeat(5, minmax(0,1fr)); gap:6px; }
+  .fl-f{ min-height:44px; padding:6px 12px; border:0; border-radius:8px; background:none; color:#263B55; font:500 1rem/1.4 'Assistant',Arial,sans-serif; text-align:start; cursor:pointer; }
+  .fl-num .fl-f{ padding:0; text-align:center; background:#fff; border:1px solid #E2E7ED; font-variant-numeric:tabular-nums; }
+  .fl-f:hover{ background:#EDF2F7; }
+  .fl-f[aria-current]{ background:#263B55; border-color:#263B55; color:#fff; font-weight:700; }
+  .fl-f:focus-visible,.fl-seg button:focus-visible,.file-open:focus-visible,.fl-sel select:focus-visible{ outline:3px solid #365B7D; outline-offset:2px; }
+  .file-doc{ display:flex; flex-wrap:wrap; align-items:center; gap:14px 16px; margin:28px 0 0; }
+  .file-doc[hidden]{ display:none !important; }
+  .file-title{ flex:1 1 auto; margin:0 !important; font-size:1.35rem !important; line-height:1.35; }
+  .file-actions{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; }
+  .fl-seg{ display:inline-flex; padding:3px; border-radius:10px; background:#EDF2F7; }
+  .fl-seg button{ min-height:42px; padding:0 20px; border:0; border-radius:8px; background:none; color:#344054; font:600 1rem 'Assistant',Arial,sans-serif; cursor:pointer; }
+  .fl-seg button[aria-pressed="true"]{ background:#fff; color:#263B55; font-weight:700; }
+  .files-section .file-open{ display:inline-flex; align-items:center; min-height:44px; padding:0 4px !important; border:0 !important; background:none !important; color:#365B7D !important; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
+  .file-doc > .fq,.file-doc > .file-scroll,.file-doc > .file-pages{ flex:1 1 100%; width:100%; margin:0 !important; box-sizing:border-box; }
+  .file-pages{ background:#fff; border:1px solid #E2E7ED; border-radius:10px; overflow:hidden; }
   .file-slice{ overflow:hidden; line-height:0; direction:ltr; }
   .file-slice img{ display:block; height:auto; max-width:none; }
-  /* בטלפון: הקובץ ברוחב קריא, וגוללים הצידה בתוך הקובץ בלבד */
-  .file-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; border-radius:10px; }
-  .file-hint{ display:none; font-size:.85rem; color:var(--ink-soft); margin:-4px 0 8px; }
-  @media (max-width:700px){ .file-pages{ width:640px; } .file-hint{ display:block; } }
-  .file-note{ font-size:.92rem; color:var(--ink-soft); background:var(--gold-soft); border-radius:8px; padding:8px 12px; max-width:72ch; }
-  .file-slice.page-start{ border-top:10px solid var(--bg); box-shadow:inset 0 1px 0 var(--line); }
-  .q-bar{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:8px 12px; line-height:1.4;
-    background:var(--indigo-soft); border-top:1px solid #CBD8E6; border-bottom:1px solid #CBD8E6; font-size:.9rem; scroll-margin-top:70px; }
-  .q-bar .q-num{ font-weight:800; color:var(--indigo-2); }
-  .q-bar .q-lbl{ color:var(--ink-soft); }
-  .q-bar a{ display:inline-flex; align-items:center; min-height:40px; padding:4px 12px; border-radius:6px;
-    background:#fff; border:1px solid #CBD8E6; color:var(--indigo-2); text-decoration:none; font-weight:600; }
-  .q-bar a:hover{ border-color:var(--gold); }
-  .file-pages.slides{ background:var(--bg); border:none; }
-  .slide{ margin:0 0 10px; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#fff; line-height:0; }
+  .file-slice.page-start{ border-top:1px solid #E2E7ED; }
+  .file-pages.slides{ background:none; border:0; border-radius:0; }
+  .slide{ margin:0 0 12px; border:1px solid #E2E7ED; border-radius:8px; overflow:hidden; background:#fff; line-height:0; }
   .slide img{ display:block; width:100%; height:auto; }
-  .file-pages.slides .q-bar{ border:1px solid #CBD8E6; border-radius:10px; margin:22px 0 10px; }
-  .file-jump.topics a{ min-width:0; padding:4px 10px; }
-  @media (max-width:700px){ .file-pages.slides{ width:auto; } }
-  /* בחירת קובץ: סוג ואז קובץ */
-  .files-filter{ margin:18px 0 6px; display:grid; gap:10px; }
-  .ff-types{ display:flex; flex-wrap:wrap; gap:8px; }
-  .ff-types.single{ display:none; }
-  .ff-type{ min-height:44px; padding:0 22px; border-radius:6px; border:1px solid var(--indigo-2); background:var(--paper);
-    color:var(--indigo-2); font-family:'Assistant',sans-serif; font-weight:700; font-size:1rem; cursor:pointer; }
-  .ff-type[aria-pressed="true"]{ background:var(--indigo-2); color:#fff; }
-  .ff-group{ display:flex; flex-wrap:wrap; gap:8px; }
-  .ff-file{ min-height:44px; padding:0 16px; border-radius:10px; border:1px solid var(--line); background:var(--paper);
-    color:var(--ink); font-family:'Assistant',sans-serif; font-size:.95rem; font-weight:600; cursor:pointer; }
-  .ff-file[aria-pressed="true"]{ border-color:var(--gold); background:var(--gold-soft); color:var(--gold-text); box-shadow:inset 0 0 0 1px var(--gold); }
-  .file-doc[hidden], .ff-group[hidden]{ display:none !important; }
-  @media print{ .file-actions, .files-filter{ display:none; } }
+  @media (min-width:881px){
+    .fl{ display:grid; grid-template-columns:264px minmax(0,1fr); gap:40px; align-items:start; }
+    .fl-sel{ display:none; } .fl-list{ display:block; }
+    .fl-side{ position:sticky; top:88px; max-height:calc(100vh - 112px); overflow-y:auto; padding:3px; scrollbar-width:thin; }
+    .file-doc{ margin-top:0; }
+  }
+  @media print{ .file-actions, .fl-side{ display:none; } }
 </style>
 <!-- files-css:end -->
-  <link rel="stylesheet" href="../redesign.css?v=20261230B">
-  <link rel="stylesheet" href="../site-fixes.css?v=20261230B">
-  <script src="../site-fixes.js?v=20261230B" defer></script>
+  <link rel="stylesheet" href="../redesign.css?v=20261230C">
+  <link rel="stylesheet" href="../site-fixes.css?v=20261230C">
+  <script src="../site-fixes.js?v=20261230C" defer></script>
   <script id="amBoot">(function(){var u='intro';try{var h=decodeURIComponent(location.hash.slice(1)),m=/^(?:hl:)?(ex\d+)(?:-|~|$)/.exec(h);
 if(m)u=m[1];else if(!h||!/^intro$/.test(h)){var s=JSON.parse(localStorage.getItem('mathPlace_v1:'+location.pathname)||'null');m=s&&/^(ex\d+)(?:-|$)/.exec(s.a||'');if(m)u=m[1];}}catch(e){}
 window.__amUnit=u;var c=document.createElement('style'),T=/^#(plan|files|review|shorten|fs)/.exec(location.hash);c.id='amBootCss';c.textContent=T?'.content>*,.am-rail{display:none!important}.content::before{content:"רגע, פותחים את '+({plan:'לוח הלמידה',files:'הקבצים',review:'המבחנים'}[T[1]]||'העמוד')+'...";display:block;padding:20vh 16px;text-align:center;font-size:1.15rem;color:#5B6B7C}':'.content>.exercise:not(#'+u+')'+(u==='intro'?'':',.content>#intro')+'{display:none}';document.head.appendChild(c);
 window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})();</script>
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.pdf"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/sync/*"}}]},"eagerness":"moderate"}]}</script>
-  <link rel="stylesheet" href="../layout.css?v=20261230B">
-  <script src="../layout.js?v=20261230B" defer></script>
-  <script src="../sync.js?v=20261230B" defer></script>
+  <link rel="stylesheet" href="../layout.css?v=20261230C">
+  <script src="../layout.js?v=20261230C" defer></script>
+  <script src="../sync.js?v=20261230C" defer></script>
 </head>
 <body class="am">
 <!-- hub:topbar:start -->
-<header class="hub-topbar am-top"><label for="menuToggle" class="am-icon am-menu" role="button" tabindex="0" aria-label="פתיחת הניווט בקורס"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></label><a class="hub-home am-logo" href="../" aria-label="AllMath - דף הבית"><svg class="am-logo-mark" viewBox="0 0 40 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18 C7 18 8 5 13 5 S19 19 24 19 S31 6 38 4"/></svg><span class="am-logo-word">AllMath</span></a><nav class="am-nav" aria-label="ניווט ראשי"><details class="am-drop am-courses-drop"><summary>קורסים</summary><div class="am-drop-menu" role="menu"><a href="../calculus-1/" role="menuitem">חדו״א 1</a><a href="../algebra-solutions/" role="menuitem">אלגברה לינארית · תרגול</a><a href="../algebra-theory/" aria-current="page" role="menuitem">אלגברה לינארית · חומר</a></div></details><a href="#intro" data-tool="guide">המדריך</a><details class="am-drop am-tests"><summary>מבחנים</summary><div class="am-drop-menu" role="menu"><a href="#review" data-tool="review" role="menuitem">מבחנים קודמים</a><button type="button" class="am-exam" data-exam-open role="menuitem">מחולל מבחנים</button></div></details><a href="#files" data-tool="files">קבצים</a><a href="#shorten" data-tool="shorten">קיצור מצגת</a></nav><div class="am-search-slot" id="amSearchSlot"></div><span class="hub-actions am-actions"><button type="button" class="am-icon am-search-btn" id="amSearchBtn" aria-label="חיפוש בקורס"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><line x1="16" y1="16" x2="20.5" y2="20.5"/></svg></button><details class="am-drop am-gem"><summary aria-label="Gemini: עזרה עם תרגיל"><span aria-hidden="true">✨</span><span class="am-lbl">Gemini</span></summary><div class="am-drop-menu" role="menu"><button type="button" data-ai-open role="menuitem">העלאת תרגיל</button><a href="../algebra-solutions/#ask" role="menuitem">שאלה חופשית</a><a href="../#key" role="menuitem">הגדרת המפתח</a></div></details><details class="am-tools" id="amTools"><summary aria-label="לוח, מבחנים וקבצים"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg></summary><div class="am-tools-menu" role="menu"><a href="#intro" data-tool="guide">המדריך</a><a href="#review" data-tool="review">מבחנים קודמים</a><button type="button" class="am-exam" data-exam-open>מחולל מבחנים</button><a href="#files" data-tool="files">קבצים</a><a href="#shorten" data-tool="shorten">קיצור מצגת</a></div></details><button type="button" class="hub-refresh am-icon" id="hubRefresh" aria-label="רענון: טעינת הגרסה העדכנית של האתר" title="רענון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><polyline points="20 4 20 9 15 9"/></svg><span>רענון</span></button></span></header>
+<header class="hub-topbar am-top"><label for="menuToggle" class="am-icon am-menu" role="button" tabindex="0" aria-label="פתיחת הניווט בקורס"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></label><a class="hub-home am-logo" href="../" aria-label="AllMath - דף הבית"><svg class="am-logo-mark" viewBox="0 0 40 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18 C7 18 8 5 13 5 S19 19 24 19 S31 6 38 4"/></svg><span class="am-logo-word">AllMath</span></a><nav class="am-nav" aria-label="ניווט ראשי"><details class="am-drop am-courses-drop"><summary>קורסים</summary><div class="am-drop-menu" role="menu"><a href="../calculus-1/" role="menuitem">חדו״א 1</a><a href="../algebra-solutions/" role="menuitem">אלגברה לינארית · תרגול</a><a href="../algebra-theory/" aria-current="page" role="menuitem">אלגברה לינארית · חומר</a></div></details><a href="#intro" data-tool="guide">המדריך</a><details class="am-drop am-tests"><summary>מבחנים</summary><div class="am-drop-menu" role="menu"><a href="#review" data-tool="review" role="menuitem">מבחנים קודמים</a><button type="button" class="am-exam" data-exam-open role="menuitem">מחולל מבחנים</button></div></details><a href="#files" data-tool="files">קבצים</a><a href="#shorten" data-tool="shorten">קיצור מצגת</a></nav><div class="am-search-slot" id="amSearchSlot"></div><span class="hub-actions am-actions"><button type="button" class="am-icon am-search-btn" id="amSearchBtn" aria-label="חיפוש בקורס"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><line x1="16" y1="16" x2="20.5" y2="20.5"/></svg></button><details class="am-drop am-gem"><summary aria-label="Gemini: עזרה עם תרגיל"><span aria-hidden="true">✨</span><span class="am-lbl">Gemini</span></summary><div class="am-drop-menu" role="menu"><button type="button" data-ai-open role="menuitem">העלאת תרגיל</button><a href="../algebra-solutions/#ask" role="menuitem">שאלה חופשית</a><a class="am-sep" href="../#key" role="menuitem">הגדרת המפתח</a></div></details><details class="am-tools" id="amTools"><summary aria-label="לוח, מבחנים וקבצים"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg></summary><div class="am-tools-menu" role="menu"><a href="#intro" data-tool="guide">המדריך</a><a href="#review" data-tool="review">מבחנים קודמים</a><button type="button" class="am-exam" data-exam-open>מחולל מבחנים</button><a href="#files" data-tool="files">קבצים</a><a href="#shorten" data-tool="shorten">קיצור מצגת</a></div></details><button type="button" class="hub-refresh am-icon" id="hubRefresh" aria-label="רענון: טעינת הגרסה העדכנית של האתר" title="רענון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><polyline points="20 4 20 9 15 9"/></svg><span>רענון</span></button></span></header>
 <!-- hub:topbar:end -->
 
 <input type="checkbox" id="menuToggle" class="menu-toggle-input">
@@ -994,150 +986,150 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
       <li><a href="#intro"><span class="num">·</span><span>פתיחה</span></a></li>
             <!-- units-toc:start -->
 <li class="toc-group"><details class="toc-details" id="details-1"><summary><a href="#ex1" class="top-link" data-ex="1"><span class="num">א</span><span>מספרים מרוכבים</span></a></summary><ul class="sub-toc">
-<li class="toc-part-li"><a href="#ex1-p1" class="toc-part-link" data-ex="1">חלק 1 - הצורה הקרטזית</a></li>
+<li class="toc-part-li"><a href="#ex1-p1" class="toc-part-link" data-ex="1">הצורה הקרטזית</a></li>
 <li><a href="#ex1-s1" data-ex="1">1. ההגדרה: המספר i והמספר המרוכב</a></li>
 <li><a href="#ex1-s2" data-ex="1">2. פעולות בין מספרים מרוכבים: חיבור, כפל וחילוק</a></li>
 <li><a href="#ex1-s3" data-ex="1">3. המספר המרוכב הצמוד</a></li>
 <li><a href="#ex1-s4" data-ex="1">4. המודול (הערך המוחלט) של מספר מרוכב</a></li>
-<li class="toc-part-li"><a href="#ex1-p2" class="toc-part-link" data-ex="1">חלק 2 - ההצגה הקוטבית</a></li>
+<li class="toc-part-li"><a href="#ex1-p2" class="toc-part-link" data-ex="1">ההצגה הקוטבית</a></li>
 <li><a href="#ex1-s5" data-ex="1">5. תזכורת: הפונקציות הטריגונומטריות</a></li>
 <li><a href="#ex1-s6" data-ex="1">6. ההצגה הקוטבית של מספר מרוכב</a></li>
 <li><a href="#ex1-s7" data-ex="1">7. כפל וחילוק בהצגה קוטבית</a></li>
 <li><a href="#ex1-s8" data-ex="1">8. נוסחת דה מואבר (De Moivre)</a></li>
-<li class="toc-part-li"><a href="#ex1-p3" class="toc-part-link" data-ex="1">חלק 3 - משוואות</a></li>
+<li class="toc-part-li"><a href="#ex1-p3" class="toc-part-link" data-ex="1">משוואות</a></li>
 <li><a href="#ex1-s9" data-ex="1">9. המשוואה <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>z</mi><mi>n</mi></msup><mo>&#x0003D;</mo><mi>a</mi><mo>&#x0002B;</mo><mi>i</mi><mi>b</mi></mrow></math>: הוצאת שורש מסדר n</a></li>
 <li><a href="#ex1-s10" data-ex="1">10. משוואה ריבועית עם מקדמים ממשיים ו-<math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x00394;</mi><mo>&#x0003C;</mo><mn>0</mn></mrow></math></a></li>
 <li><a href="#ex1-s11" data-ex="1">11. משוואה ריבועית עם מקדמים מרוכבים</a></li>
 </ul></details></li>
 <li class="toc-group"><details class="toc-details" id="details-2"><summary><a href="#ex2" class="top-link" data-ex="2"><span class="num">ב</span><span>מטריצות</span></a></summary><ul class="sub-toc">
-<li class="toc-part-li"><a href="#ex2-p1" class="toc-part-link" data-ex="2">חלק 1 - הגדרות וסוגי מטריצות</a></li>
+<li class="toc-part-li"><a href="#ex2-p1" class="toc-part-link" data-ex="2">הגדרות וסוגי מטריצות</a></li>
 <li><a href="#ex2-s1" data-ex="2">1. ההגדרה: מטריצה מסדר n×m</a></li>
 <li><a href="#ex2-s2" data-ex="2">2. מקרים מיוחדים של מטריצות</a></li>
-<li class="toc-part-li"><a href="#ex2-p2" class="toc-part-link" data-ex="2">חלק 2 - פעולות על מטריצות</a></li>
+<li class="toc-part-li"><a href="#ex2-p2" class="toc-part-link" data-ex="2">פעולות על מטריצות</a></li>
 <li><a href="#ex2-s3" data-ex="2">3. חיבור מטריצות וכפל בסקלר</a></li>
 <li><a href="#ex2-s4" data-ex="2">4. כפל מטריצות</a></li>
 <li><a href="#ex2-s5" data-ex="2">5. צירוף לינארי של מטריצות</a></li>
-<li class="toc-part-li"><a href="#ex2-p3" class="toc-part-link" data-ex="2">חלק 3 - המשוחלפת והעקבה</a></li>
+<li class="toc-part-li"><a href="#ex2-p3" class="toc-part-link" data-ex="2">המשוחלפת והעקבה</a></li>
 <li><a href="#ex2-s6" data-ex="2">6. המטריצה המשוחלפת</a></li>
 <li><a href="#ex2-s7" data-ex="2">7. עקבה של מטריצה ריבועית</a></li>
 </ul></details></li>
 <li class="toc-group"><details class="toc-details" id="details-3"><summary><a href="#ex3" class="top-link" data-ex="3"><span class="num">ג</span><span>מערכות לינאריות</span></a></summary><ul class="sub-toc">
-<li class="toc-part-li"><a href="#ex3-p1" class="toc-part-link" data-ex="3">חלק 1 - מערכת משוואות והמטריצה המורחבת</a></li>
+<li class="toc-part-li"><a href="#ex3-p1" class="toc-part-link" data-ex="3">מערכת משוואות והמטריצה המורחבת</a></li>
 <li><a href="#ex3-s1" data-ex="3">1. משוואה לינארית ומערכת משוואות לינאריות</a></li>
 <li><a href="#ex3-s2" data-ex="3">2. הצגה מטריציונית של מערכת - המטריצה המורחבת</a></li>
-<li class="toc-part-li"><a href="#ex3-p2" class="toc-part-link" data-ex="3">חלק 2 - דירוג ותהליך גאוס</a></li>
+<li class="toc-part-li"><a href="#ex3-p2" class="toc-part-link" data-ex="3">דירוג ותהליך גאוס</a></li>
 <li><a href="#ex3-s3" data-ex="3">3. מטריצה מדורגת ומטריצה מדורגת קנונית</a></li>
 <li><a href="#ex3-s4" data-ex="3">4. פעולות אלמנטריות ותהליך החילוץ של גאוס</a></li>
 <li><a href="#ex3-s5" data-ex="3">5. משתנים קשורים ומשתנים חופשיים - הפתרון הכללי</a></li>
-<li class="toc-part-li"><a href="#ex3-p3" class="toc-part-link" data-ex="3">חלק 3 - מערכות עם מספרים מרוכבים ועם פרמטר</a></li>
+<li class="toc-part-li"><a href="#ex3-p3" class="toc-part-link" data-ex="3">מערכות עם מספרים מרוכבים ועם פרמטר</a></li>
 <li><a href="#ex3-s6" data-ex="3">6. מערכות עם מספרים מרוכבים</a></li>
 <li><a href="#ex3-s7" data-ex="3">7. מערכות עם פרמטר</a></li>
 </ul></details></li>
 <li class="toc-group"><details class="toc-details" id="details-4"><summary><a href="#ex4" class="top-link" data-ex="4"><span class="num">ד</span><span>מטריצות הפיכות</span></a></summary><ul class="sub-toc">
-<li class="toc-part-li"><a href="#ex4-p1" class="toc-part-link" data-ex="4">חלק 1 - הגדרה ותכונות</a></li>
+<li class="toc-part-li"><a href="#ex4-p1" class="toc-part-link" data-ex="4">הגדרה ותכונות</a></li>
 <li><a href="#ex4-s1" data-ex="4">1. ההגדרה: מטריצה הפיכה והמטריצה ההופכית</a></li>
 <li><a href="#ex4-s2" data-ex="4">2. תכונות של מטריצות הפיכות</a></li>
-<li class="toc-part-li"><a href="#ex4-p2" class="toc-part-link" data-ex="4">חלק 2 - חישוב ההופכית ופתרון מערכות</a></li>
+<li class="toc-part-li"><a href="#ex4-p2" class="toc-part-link" data-ex="4">חישוב ההופכית ופתרון מערכות</a></li>
 <li><a href="#ex4-s3" data-ex="4">3. חישוב המטריצה ההופכית בדירוג</a></li>
 <li><a href="#ex4-s4" data-ex="4">4. מטריצות אלמנטריות והוכחת המשפט</a></li>
 <li><a href="#ex4-s5" data-ex="4">5. פתרון מערכת <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math> משוואות ב-<math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math> נעלמים בעזרת ההופכית</a></li>
 </ul></details></li>
 <li class="toc-group"><details class="toc-details" id="details-5"><summary><a href="#ex5" class="top-link" data-ex="5"><span class="num">ה</span><span>דטרמיננטות</span></a></summary><ul class="sub-toc">
-<li class="toc-part-li"><a href="#ex5-p1" class="toc-part-link" data-ex="5">חלק 1 - חישוב דטרמיננטה: פיתוח, משולשת, פעולות אלמנטריות</a></li>
+<li class="toc-part-li"><a href="#ex5-p1" class="toc-part-link" data-ex="5">חישוב דטרמיננטה: פיתוח, משולשת, פעולות אלמנטריות</a></li>
 <li><a href="#ex5-s1" data-ex="5">1. פיתוח לפי שורה או לפי עמודה</a></li>
 <li><a href="#ex5-s2" data-ex="5">2. מטריצה משולשת ומטריצה "בבלוקים"</a></li>
 <li><a href="#ex5-s3" data-ex="5">3. חישוב דטרמיננטה בעזרת פעולות אלמנטריות</a></li>
-<li class="toc-part-li"><a href="#ex5-p2" class="toc-part-link" data-ex="5">חלק 2 - תכונות, ההופכית ושיטת קרמר</a></li>
+<li class="toc-part-li"><a href="#ex5-p2" class="toc-part-link" data-ex="5">תכונות, ההופכית ושיטת קרמר</a></li>
 <li><a href="#ex5-s4" data-ex="5">4. תכונות של דטרמיננטות</a></li>
 <li><a href="#ex5-s5" data-ex="5">5. הפיכות והמטריצה הצמודה <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>Adj</mo><mo lspace="0" rspace="0" stretchy="false">&#x00028;</mo><mi>A</mi><mo lspace="0" rspace="0" stretchy="false">&#x00029;</mo></mrow></math></a></li>
 <li><a href="#ex5-s6" data-ex="5">6. שיטת קרמר</a></li>
 </ul></details></li>
 <li class="toc-group"><details class="toc-details" id="details-6"><summary><a href="#ex6" class="top-link" data-ex="6"><span class="num">ו</span><span>מרחב וקטורי</span></a></summary><ul class="sub-toc">
-<li class="toc-part-li"><a href="#ex6-p1" class="toc-part-link" data-ex="6">חלק 1 - מרחב וקטורי: הגדרה, דוגמאות ותכונות</a></li>
+<li class="toc-part-li"><a href="#ex6-p1" class="toc-part-link" data-ex="6">מרחב וקטורי: הגדרה, דוגמאות ותכונות</a></li>
 <li><a href="#ex6-s1" data-ex="6">1. ההגדרה: 10 האקסיומות של מרחב וקטורי</a></li>
 <li><a href="#ex6-s2" data-ex="6">2. הדוגמאות החשובות: <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>&#x0211D;</mi><mi>n</mi></msup></mrow></math>, מטריצות, פולינומים ופונקציות</a></li>
 <li><a href="#ex6-s3" data-ex="6">3. איך מראים שקבוצה עם פעולות אינה מרחב וקטורי</a></li>
 <li><a href="#ex6-s4" data-ex="6">4. תכונות בסיסיות של מרחב וקטורי</a></li>
-<li class="toc-part-li"><a href="#ex6-p2" class="toc-part-link" data-ex="6">חלק 2 - תת-מרחב וקטורי</a></li>
+<li class="toc-part-li"><a href="#ex6-p2" class="toc-part-link" data-ex="6">תת-מרחב וקטורי</a></li>
 <li><a href="#ex6-s5" data-ex="6">5. ההגדרה של תת-מרחב וקטורי</a></li>
 <li><a href="#ex6-s6" data-ex="6">6. הקריטריון: סגירות לחיבור ולכפל בסקלר</a></li>
 <li><a href="#ex6-s7" data-ex="6">7. בדיקה שיטתית: האם <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>V</mi></mrow></math> תת-מרחב?</a></li>
 <li><a href="#ex6-s8" data-ex="6">8. כל תתי-המרחבים של <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>&#x0211D;</mi><mn>2</mn></msup></mrow></math> ושל <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>&#x0211D;</mi><mn>3</mn></msup></mrow></math></a></li>
 </ul></details></li>
 <li class="toc-group"><details class="toc-details" id="details-7"><summary><a href="#ex7" class="top-link" data-ex="7"><span class="num">ז</span><span>קבוצה פורשת</span></a></summary><ul class="sub-toc">
-<li class="toc-part-li"><a href="#ex7-p1" class="toc-part-link" data-ex="7">חלק 1 - צירוף לינארי</a></li>
+<li class="toc-part-li"><a href="#ex7-p1" class="toc-part-link" data-ex="7">צירוף לינארי</a></li>
 <li><a href="#ex7-s1" data-ex="7">1. צירוף לינארי: האם <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>u</mi></mrow></math> צירוף לינארי של <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>&#x0002C;</mo><mo lspace="0.1em" rspace="0.1em">&#x02026;</mo><mo>&#x0002C;</mo><msub><mi>v</mi><mi>p</mi></msub></mrow></math>?</a></li>
 <li><a href="#ex7-s2" data-ex="7">2. צירוף לינארי של פולינומים ושל פונקציות</a></li>
-<li class="toc-part-li"><a href="#ex7-p2" class="toc-part-link" data-ex="7">חלק 2 - המרחב הנפרש Span</a></li>
+<li class="toc-part-li"><a href="#ex7-p2" class="toc-part-link" data-ex="7">המרחב הנפרש Span</a></li>
 <li><a href="#ex7-s3" data-ex="7">3. המרחב הנפרש <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>Span</mo><mo stretchy="false">&#x0007B;</mo><msub><mi>v</mi><mn>1</mn></msub><mo>&#x0002C;</mo><mo lspace="0.1em" rspace="0.1em">&#x02026;</mo><mo>&#x0002C;</mo><msub><mi>v</mi><mi>p</mi></msub><mo stretchy="false">&#x0007D;</mo></mrow></math></a></li>
 <li><a href="#ex7-s4" data-ex="7">4. האם וקטור שייך ל-Span, ואיך מראים ש-<math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>V</mi></mrow></math> תמ"ו בעזרת Span</a></li>
 <li><a href="#ex7-s5" data-ex="7">5. תכונות של Span: הוספה, כפל וצירוף של וקטורים</a></li>
-<li class="toc-part-li"><a href="#ex7-p3" class="toc-part-link" data-ex="7">חלק 3 - קבוצה פורשת</a></li>
+<li class="toc-part-li"><a href="#ex7-p3" class="toc-part-link" data-ex="7">קבוצה פורשת</a></li>
 <li><a href="#ex7-s6" data-ex="7">6. קבוצה פורשת: הגדרה, ואיך בודקים אם קבוצה פורשת</a></li>
 <li><a href="#ex7-s7" data-ex="7">7. מציאת קבוצה פורשת לתת-מרחב</a></li>
 <li><a href="#ex7-s8" data-ex="7">8. קבוצה פורשת - נכון או לא נכון</a></li>
 </ul></details></li>
 <li class="toc-group"><details class="toc-details" id="details-8"><summary><a href="#ex8" class="top-link" data-ex="8"><span class="num">ח</span><span>תלות לינארית</span></a></summary><ul class="sub-toc">
-<li class="toc-part-li"><a href="#ex8-p1" class="toc-part-link" data-ex="8">חלק 1 - הגדרה ובדיקה</a></li>
+<li class="toc-part-li"><a href="#ex8-p1" class="toc-part-link" data-ex="8">הגדרה ובדיקה</a></li>
 <li><a href="#ex8-s1" data-ex="8">1. ההגדרה: ת"ל ובת"ל</a></li>
 <li><a href="#ex8-s2" data-ex="8">2. איך בודקים: מערכת הומוגנית - פתרון יחיד או אינסוף פתרונות</a></li>
 <li><a href="#ex8-s3" data-ex="8">3. ת"ל ⟺ אחד הווקטורים הוא צירוף של האחרים</a></li>
-<li class="toc-part-li"><a href="#ex8-p2" class="toc-part-link" data-ex="8">חלק 2 - תכונות ובדיקה בדטרמיננטה</a></li>
+<li class="toc-part-li"><a href="#ex8-p2" class="toc-part-link" data-ex="8">תכונות ובדיקה בדטרמיננטה</a></li>
 <li><a href="#ex8-s4" data-ex="8">4. פעולות שלא משנות אי-תלות, ושאלות נכון / לא נכון</a></li>
 <li><a href="#ex8-s5" data-ex="8">5. <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math> וקטורים ב-<math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>&#x0211D;</mi><mi>n</mi></msup></mrow></math>: דטרמיננטה, ו-<math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></math> וקטורים תמיד ת"ל</a></li>
 </ul></details></li>
 <li class="toc-group"><details class="toc-details" id="details-9"><summary><a href="#ex9" class="top-link" data-ex="9"><span class="num">ט</span><span>בסיס ומימד</span></a></summary><ul class="sub-toc">
-<li class="toc-part-li"><a href="#ex9-p1" class="toc-part-link" data-ex="9">חלק 1 - בסיס ומימד</a></li>
+<li class="toc-part-li"><a href="#ex9-p1" class="toc-part-link" data-ex="9">בסיס ומימד</a></li>
 <li><a href="#ex9-s1" data-ex="9">1. בסיס ומימד: ההגדרה והבסיסים הסטנדרטיים</a></li>
 <li><a href="#ex9-s2" data-ex="9">2. הקשרים החשובים: פורשת, בת"ל ומימד</a></li>
 <li><a href="#ex9-s3" data-ex="9">3. השלמה לבסיס, צמצום לבסיס, ותתי-מרחבים</a></li>
-<li class="toc-part-li"><a href="#ex9-p2" class="toc-part-link" data-ex="9">חלק 2 - קואורדינטות</a></li>
+<li class="toc-part-li"><a href="#ex9-p2" class="toc-part-link" data-ex="9">קואורדינטות</a></li>
 <li><a href="#ex9-s4" data-ex="9">4. קואורדינטות של וקטור בבסיס סדור</a></li>
 <li><a href="#ex9-s5" data-ex="9">5. תכונות הקואורדינטות: לינאריות ובדיקת בת"ל</a></li>
-<li class="toc-part-li"><a href="#ex9-p3" class="toc-part-link" data-ex="9">חלק 3 - איך מוצאים בסיס של Span</a></li>
+<li class="toc-part-li"><a href="#ex9-p3" class="toc-part-link" data-ex="9">איך מוצאים בסיס של Span</a></li>
 <li><a href="#ex9-s6" data-ex="9">6. דרך 1: דירוג לפי עמודות</a></li>
 <li><a href="#ex9-s7" data-ex="9">7. דרך 2: דירוג לפי שורות - האיברים המובילים</a></li>
 </ul></details></li>
 <li class="toc-group"><details class="toc-details" id="details-10"><summary><a href="#ex10" class="top-link" data-ex="10"><span class="num">י</span><span>דרגה של מטריצה</span></a></summary><ul class="sub-toc">
-<li class="toc-part-li"><a href="#ex10-p1" class="toc-part-link" data-ex="10">חלק 1 - הגדרה</a></li>
+<li class="toc-part-li"><a href="#ex10-p1" class="toc-part-link" data-ex="10">הגדרה</a></li>
 <li><a href="#ex10-s1" data-ex="10">1. מרחב השורות ומרחב העמודות</a></li>
 <li><a href="#ex10-s2" data-ex="10">2. הדרגה: <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>dim</mi><mi>R</mi><mi>o</mi><mi>w</mi><mo lspace="0" rspace="0" stretchy="false">&#x00028;</mo><mi>A</mi><mo lspace="0" rspace="0" stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>dim</mi><mi>C</mi><mi>o</mi><mi>l</mi><mo lspace="0" rspace="0" stretchy="false">&#x00028;</mo><mi>A</mi><mo lspace="0" rspace="0" stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>r</mi><mi>a</mi><mi>n</mi><mi>k</mi><mo lspace="0" rspace="0" stretchy="false">&#x00028;</mo><mi>A</mi><mo lspace="0" rspace="0" stretchy="false">&#x00029;</mo></mrow></math></a></li>
-<li class="toc-part-li"><a href="#ex10-p2" class="toc-part-link" data-ex="10">חלק 2 - תכונות</a></li>
+<li class="toc-part-li"><a href="#ex10-p2" class="toc-part-link" data-ex="10">תכונות</a></li>
 <li><a href="#ex10-s3" data-ex="10">3. שקילות שורות, מטריצה הפיכה ודרגה</a></li>
 <li><a href="#ex10-s4" data-ex="10">4. דרגה של משוחלפת ושל מכפלה</a></li>
-<li class="toc-part-li"><a href="#ex10-p3" class="toc-part-link" data-ex="10">חלק 3 - מערכות הומוגניות</a></li>
+<li class="toc-part-li"><a href="#ex10-p3" class="toc-part-link" data-ex="10">מערכות הומוגניות</a></li>
 <li><a href="#ex10-s5" data-ex="10">5. מרחב הפתרונות <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi><mi>u</mi><mi>l</mi><mi>l</mi><mo lspace="0" rspace="0" stretchy="false">&#x00028;</mo><mi>A</mi><mo lspace="0" rspace="0" stretchy="false">&#x00029;</mo></mrow></math> ומשפט המימדים</a></li>
 </ul></details></li>
 <li class="toc-group"><details class="toc-details" id="details-11"><summary><a href="#ex11" class="top-link" data-ex="11"><span class="num">יא</span><span>מטריצה ניתנת ללכסון</span></a></summary><ul class="sub-toc">
-<li class="toc-part-li"><a href="#ex11-p1" class="toc-part-link" data-ex="11">חלק 1 - ערך עצמי ווקטור עצמי</a></li>
+<li class="toc-part-li"><a href="#ex11-p1" class="toc-part-link" data-ex="11">ערך עצמי ווקטור עצמי</a></li>
 <li><a href="#ex11-s1" data-ex="11">1. ההגדרה: <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>A</mi><mover><mi>v</mi><mo stretchy="true">&#x02192;</mo></mover><mo>&#x0003D;</mo><mi>&#x003BB;</mi><mover><mi>v</mi><mo stretchy="true">&#x02192;</mo></mover></mrow></math>, <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mtext>&#x000A0;</mtext><mover><mi>v</mi><mo stretchy="true">&#x02192;</mo></mover><mo>&#x02260;</mo><mover><mn>0</mn><mo stretchy="true">&#x02192;</mo></mover></mrow></math></a></li>
 <li><a href="#ex11-s2" data-ex="11">2. איך מוצאים את כל הערכים העצמיים: הפולינום האופייני</a></li>
 <li><a href="#ex11-s3" data-ex="11">3. תכונות הפולינום האופייני: עקבה, דטרמיננטה וערך עצמי 0</a></li>
 <li><a href="#ex11-s4" data-ex="11">4. המרחב העצמי <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>V</mi><mi>&#x003BB;</mi></msub></mrow></math> ואיך מוצאים את כל הווקטורים העצמיים</a></li>
 <li><a href="#ex11-s5" data-ex="11">5. וקטורים עצמיים של ערכים עצמיים שונים הם בלתי תלויים</a></li>
-<li class="toc-part-li"><a href="#ex11-p2" class="toc-part-link" data-ex="11">חלק 2 - מטריצה ניתנת ללכסון</a></li>
+<li class="toc-part-li"><a href="#ex11-p2" class="toc-part-link" data-ex="11">מטריצה ניתנת ללכסון</a></li>
 <li><a href="#ex11-s6" data-ex="11">6. ההגדרה: בסיס של וקטורים עצמיים</a></li>
 <li><a href="#ex11-s7" data-ex="11">7. ריבוי אלגברי וריבוי גאומטרי: <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02211;</mo><mi>dim</mi><msub><mi>V</mi><mi>&#x003BB;</mi></msub><mo>&#x0003D;</mo><mi>n</mi></mrow></math></a></li>
 <li><a href="#ex11-s8" data-ex="11">8. דוגמאות גאומטריות: שיקוף, הטלה, הומותטיה וסיבוב</a></li>
-<li class="toc-part-li"><a href="#ex11-p3" class="toc-part-link" data-ex="11">חלק 3 - מטריצות דומות ומציאת P ו-D</a></li>
+<li class="toc-part-li"><a href="#ex11-p3" class="toc-part-link" data-ex="11">מטריצות דומות ומציאת P ו-D</a></li>
 <li><a href="#ex11-s9" data-ex="11">9. מטריצות דומות: <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>B</mi><mo>&#x0003D;</mo><msup><mi>P</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mi>A</mi><mi>P</mi></mrow></math></a></li>
 <li><a href="#ex11-s10" data-ex="11">10. מציאת <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi></mrow></math> ו-<math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>D</mi></mrow></math> כך ש-<math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>D</mi><mo>&#x0003D;</mo><msup><mi>P</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mi>A</mi><mi>P</mi></mrow></math></a></li>
 <li><a href="#ex11-s11" data-ex="11">11. חזקות של מטריצה: <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>A</mi><mi>k</mi></msup><mo>&#x0003D;</mo><mi>P</mi><msup><mi>D</mi><mi>k</mi></msup><msup><mi>P</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup></mrow></math></a></li>
 </ul></details></li>
 <li class="toc-group"><details class="toc-details" id="details-12"><summary><a href="#ex12" class="top-link" data-ex="12"><span class="num">יב</span><span>העתקה לינארית</span></a></summary><ul class="sub-toc">
-<li class="toc-part-li"><a href="#ex12-p1" class="toc-part-link" data-ex="12">חלק 1 - הגדרה</a></li>
+<li class="toc-part-li"><a href="#ex12-p1" class="toc-part-link" data-ex="12">הגדרה</a></li>
 <li><a href="#ex12-s1" data-ex="12">1. מה זו העתקה לינארית, ואיך בודקים</a></li>
 <li><a href="#ex12-s2" data-ex="12">2. העתקה שמוגדרת בעזרת מטריצה: <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi><mo lspace="0" rspace="0" stretchy="false">&#x00028;</mo><mover><mi>X</mi><mo stretchy="true">&#x02192;</mo></mover><mo lspace="0" rspace="0" stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>A</mi><mover><mi>X</mi><mo stretchy="true">&#x02192;</mo></mover></mrow></math></a></li>
-<li class="toc-part-li"><a href="#ex12-p2" class="toc-part-link" data-ex="12">חלק 2 - גרעין ותמונה</a></li>
+<li class="toc-part-li"><a href="#ex12-p2" class="toc-part-link" data-ex="12">גרעין ותמונה</a></li>
 <li><a href="#ex12-s3" data-ex="12">3. הגרעין <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>Ker</mo><mi>T</mi></mrow></math> ואיך מוצאים לו בסיס</a></li>
 <li><a href="#ex12-s4" data-ex="12">4. התמונה <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>Im</mo><mi>T</mi></mrow></math> ואיך מוצאים לה בסיס</a></li>
 <li><a href="#ex12-s5" data-ex="12">5. משפט המימדים: <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>dim</mi><mi>E</mi><mo>&#x0003D;</mo><mi>dim</mi><mo>Ker</mo><mi>T</mi><mo>&#x0002B;</mo><mi>dim</mi><mo>Im</mo><mi>T</mi></mrow></math></a></li>
-<li class="toc-part-li"><a href="#ex12-p3" class="toc-part-link" data-ex="12">חלק 3 - חד-חד-ערכית, על והפיכה</a></li>
+<li class="toc-part-li"><a href="#ex12-p3" class="toc-part-link" data-ex="12">חד-חד-ערכית, על והפיכה</a></li>
 <li><a href="#ex12-s6" data-ex="12">6. מתי <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi></mrow></math> חח"ע, על או הפיכה</a></li>
-<li class="toc-part-li"><a href="#ex12-p4" class="toc-part-link" data-ex="12">חלק 4 - המטריצה הסטנדרטית</a></li>
+<li class="toc-part-li"><a href="#ex12-p4" class="toc-part-link" data-ex="12">המטריצה הסטנדרטית</a></li>
 <li><a href="#ex12-s7" data-ex="12">7. איך בונים את המטריצה הסטנדרטית <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo lspace="0" rspace="0" stretchy="false">[</mo><mi>T</mi><msub><mo lspace="0" rspace="0" stretchy="false">]</mo><mrow><mi>B</mi><mo>&#x02192;</mo><mi>C</mi></mrow></msub></mrow></math></a></li>
 <li><a href="#ex12-s8" data-ex="12">8. עבודה עם המטריצה: חישוב <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi><mo lspace="0" rspace="0" stretchy="false">&#x00028;</mo><mi>u</mi><mo lspace="0" rspace="0" stretchy="false">&#x00029;</mo></mrow></math>, גרעין ותמונה</a></li>
-<li class="toc-part-li"><a href="#ex12-p5" class="toc-part-link" data-ex="12">חלק 5 - הרכבה</a></li>
+<li class="toc-part-li"><a href="#ex12-p5" class="toc-part-link" data-ex="12">הרכבה</a></li>
 <li><a href="#ex12-s9" data-ex="12">9. הרכבה של העתקות לינאריות: <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo lspace="0" rspace="0" stretchy="false">[</mo><mi>S</mi><mo>&#x02218;</mo><mi>T</mi><mo lspace="0" rspace="0" stretchy="false">]</mo><mo>&#x0003D;</mo><mo lspace="0" rspace="0" stretchy="false">[</mo><mi>S</mi><mo lspace="0" rspace="0" stretchy="false">]</mo><mo lspace="0" rspace="0" stretchy="false">[</mo><mi>T</mi><mo lspace="0" rspace="0" stretchy="false">]</mo></mrow></math></a></li>
 </ul></details></li>
 <!-- units-toc:end -->
@@ -3384,23 +3376,13 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
       <!-- sample:start --><div class="box box-q sample" id="rv-Sm5-sample"><div class="box-title"><span class="sample-src" data-src="מבחן דוגמה · חלק ב, שאלה 5 (5 נק׳)"><span class="sample-from"><b>📍 המקור:</b> <span>מבחן דוגמה</span> · <span>חלק ב, שאלה 5 (5 נק׳)</span></span></span></div><div class="qg"><div class="qg-h"><span class="tline">📖 מה הכוונה?</span><!--/t--></div><div class="qg-r"><span class="tline"><span class="qg-t"><math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi><mo>&#x02208;</mo><mi>A</mi></mrow></math></span><span class="qg-d"><math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi></mrow></math> שייך <span class="mpar">ל-<math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>A</mi></mrow></math></span></span></span><!--/t--></div><div class="qg-r"><span class="tline"><span class="qg-t"><math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>M</mi><mi>n</mi></msub><mo lspace="0" rspace="0" stretchy="false">&#x00028;</mo><mi>&#x0211D;</mi><mo lspace="0" rspace="0" stretchy="false">&#x00029;</mo></mrow></math>, <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>M</mi><mrow><mi>m</mi><mo>&#x000D7;</mo><mi>n</mi></mrow></msub><mo lspace="0" rspace="0" stretchy="false">&#x00028;</mo><mi>&#x0211D;</mi><mo lspace="0" rspace="0" stretchy="false">&#x00029;</mo></mrow></math></span><span class="qg-d">המטריצות הריבועיות מסדר <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math>, או עם <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi></mrow></math> שורות <span class="mpar">ו-<math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span> עמודות. המספרים בהן ממשיים</span></span><!--/t--></div><div class="qg-r"><span class="tline"><span class="qg-t">הפיכה <span class="mpar">(רגולרית)</span></span><span class="qg-d">יש לה הופכית. זה קורה בדיוק <span class="mpar">כש-<math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo movablelimits="true">det</mo><mi>A</mi><mo>&#x02260;</mo><mn>0</mn></mrow></math></span></span></span><!--/t--></div><div class="qg-r"><span class="tline"><span class="qg-t"><math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>adj</mo><mo lspace="0" rspace="0" stretchy="false">&#x00028;</mo><mi>A</mi><mo lspace="0" rspace="0" stretchy="false">&#x00029;</mo></mrow></math></span><span class="qg-d">המטריצה המצורפת <span class="mpar">(הצמודה)</span>, שמקיימת <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>A</mi><mo>&#x000B7;</mo><mo>adj</mo><mo lspace="0" rspace="0" stretchy="false">&#x00028;</mo><mi>A</mi><mo lspace="0" rspace="0" stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo movablelimits="true">det</mo><mo lspace="0" rspace="0" stretchy="false">&#x00028;</mo><mi>A</mi><mo lspace="0" rspace="0" stretchy="false">&#x00029;</mo><mo>&#x000B7;</mo><mi>I</mi></mrow></math></span></span><!--/t--></div><div class="qg-r"><span class="tline"><span class="qg-t"><math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>A</mi><mi>t</mi></msup></mrow></math></span><span class="qg-d">המשוחלפת: השורות הופכות לעמודות</span></span><!--/t--></div><div class="qg-r"><span class="tline"><span class="qg-t"><math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo movablelimits="true">det</mo><mo lspace="0" rspace="0" stretchy="false">&#x00028;</mo><mi>A</mi><mo lspace="0" rspace="0" stretchy="false">&#x00029;</mo></mrow></math> או <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo lspace="0" rspace="0" stretchy="false">&#x0007C;</mo><mi>A</mi><mo lspace="0" rspace="0" stretchy="false">&#x0007C;</mo></mrow></math></span><span class="qg-d">הדטרמיננטה: מספר שמחשבים ממטריצה ריבועית</span></span><!--/t--></div></div><p class="sample-q"><span class="tline"><math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>A</mi><mo>&#x02208;</mo><msub><mi>M</mi><mn>4</mn></msub><mo lspace="0" rspace="0" stretchy="false">&#x00028;</mo><mi>&#x0211D;</mi><mo lspace="0" rspace="0" stretchy="false">&#x00029;</mo></mrow></math> הפיכה ומקיימת <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>A</mi><mn>2</mn></msup><mo>&#x0002B;</mo><mn>2</mn><mo>Adj</mo><mo lspace="0" rspace="0" stretchy="false">&#x00028;</mo><msup><mi>A</mi><mi>t</mi></msup><mo lspace="0" rspace="0" stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>0</mn></mrow></math>. איזו טענה נכונה?</span><!--/t--></p><div class="rv-opts"><div class="rv-opt"><b>א.</b> <span class="rv-ox"><math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo movablelimits="true">det</mo><mi>A</mi><mo>&#x0003D;</mo><mfrac><mn>1</mn><mrow><mn>16</mn></mrow></mfrac></mrow></math></span></div><div class="rv-opt"><b>ב.</b> <span class="rv-ox"><math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo movablelimits="true">det</mo><mi>A</mi><mo>&#x0003D;</mo><mn>16</mn></mrow></math></span></div><div class="rv-opt"><b>ג.</b> <span class="rv-ox"><math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo movablelimits="true">det</mo><mi>A</mi><mo>&#x0003D;</mo><mfrac><mn>1</mn><mn>4</mn></mfrac></mrow></math></span></div><div class="rv-opt"><b>ד.</b> <span class="rv-ox"><math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo movablelimits="true">det</mo><mi>A</mi><mo>&#x0003D;</mo><mn>4</mn></mrow></math></span></div></div><button type="button" class="sample-btn" aria-expanded="false" aria-controls="rv-Sm5-sol"><span class="sb-show">הצגת הפתרון</span><span class="sb-hide">הסתרת הפתרון</span></button><span class="tline"><span class="sample-hint">כדאי לנסות לבד קודם</span></span><!--/t--><div class="sample-sol" id="rv-Sm5-sol" hidden><div class="sol-step"><div class="sol-n"><span class="tline">שלב 1</span><!--/t--></div><div class="sol-body"><div class="sol-title"><span class="tline">מבטאים את <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>Adj</mo><mo lspace="0" rspace="0" stretchy="false">&#x00028;</mo><msup><mi>A</mi><mi>t</mi></msup><mo lspace="0" rspace="0" stretchy="false">&#x00029;</mo></mrow></math></span><!--/t--></div><div class="kv"><div class="kv-v wide solo"><math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>Adj</mo><mo lspace="0" rspace="0" stretchy="false">&#x00028;</mo><msup><mi>A</mi><mi>t</mi></msup><mo lspace="0" rspace="0" stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo movablelimits="true">det</mo><mo lspace="0" rspace="0" stretchy="false">&#x00028;</mo><msup><mi>A</mi><mi>t</mi></msup><mo lspace="0" rspace="0" stretchy="false">&#x00029;</mo><mo lspace="0" rspace="0" stretchy="false">&#x00028;</mo><msup><mi>A</mi><mi>t</mi></msup><msup><mo lspace="0" rspace="0" stretchy="false">&#x00029;</mo><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mo>&#x0003D;</mo><mi>d</mi><mspace width="0.167em" /><mo lspace="0" rspace="0" stretchy="false">&#x00028;</mo><msup><mi>A</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><msup><mo lspace="0" rspace="0" stretchy="false">&#x00029;</mo><mi>t</mi></msup></mrow></math>, <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mtext>&#x000A0;</mtext><mi>d</mi><mo>&#x0003D;</mo><mo movablelimits="true">det</mo><mi>A</mi></mrow></math></div></div><!--/kv--><div class="flow"><div class="fl-step"><div class="fl-f"><math dir="ltr" displaystyle="true" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>A</mi><mn>2</mn></msup><mo>&#x0003D;</mo><mo>&#x02212;</mo><mn>2</mn><mi>d</mi><mspace width="0.167em" /><mo lspace="0" rspace="0" stretchy="false">&#x00028;</mo><msup><mi>A</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><msup><mo lspace="0" rspace="0" stretchy="false">&#x00029;</mo><mi>t</mi></msup></mrow></math></div></div></div><!--/flow--></div></div><div class="sol-step"><div class="sol-n"><span class="tline">שלב 2</span><!--/t--></div><div class="sol-body"><div class="sol-title"><span class="tline">דטרמיננטה לשני האגפים <span class="mpar">(<math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi><mo>&#x0003D;</mo><mn>4</mn></mrow></math>)</span></span><!--/t--></div><div class="flow"><div class="fl-step"><div class="fl-f"><math dir="ltr" displaystyle="true" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>d</mi><mn>2</mn></msup><mo>&#x0003D;</mo><mo lspace="0" rspace="0" stretchy="false">&#x00028;</mo><mo>&#x02212;</mo><mn>2</mn><mi>d</mi><msup><mo lspace="0" rspace="0" stretchy="false">&#x00029;</mo><mn>4</mn></msup><mo>&#x000B7;</mo><mfrac><mn>1</mn><mi>d</mi></mfrac><mo>&#x0003D;</mo><mn>16</mn><msup><mi>d</mi><mn>3</mn></msup></mrow></math></div></div><div class="fl-arr">↓</div><div class="fl-step"><div class="fl-f"><math dir="ltr" displaystyle="true" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi><mo>&#x02260;</mo><mn>0</mn></mrow></math></div><div class="fl-n"><math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi><mo>&#x0003D;</mo><mfrac><mn>1</mn><mrow><mn>16</mn></mrow></mfrac></mrow></math></div></div></div><!--/flow--></div></div><div class="sol-ans"><span class="tline"><span class="sol-ans-lbl">✅ התשובה</span> א</span><!--/t--></div></div></div><!-- sample:end --></div></div><p class="rv-empty" id="rvEmpty" hidden>אין שאלות שמתאימות לבחירה. סמני עוד מבחנים או נושאים.</p></section><!-- review:end -->
 
     <section class="files-section" id="files">
-      <div class="ex-header">
-        <div class="ex-badge" aria-hidden="true">📄</div>
-        <h2 class="files-title">קבצי הקורס</h2>
-      </div>
-      <p class="ex-intro">המצגות המקוריות של הקורס ודף הנוסחאות למבחן, בדיוק כפי שהם. בחרי מצגת או את דף הנוסחאות.</p>
-      <div class="files-filter" id="filesFilter" hidden>
-        <div class="ff-types" role="group" aria-label="סוג הקובץ"><button type="button" class="ff-type" data-type="p" aria-pressed="false">מצגות</button><button type="button" class="ff-type" data-type="f" aria-pressed="false">דפי נוסחאות</button></div>
-        <div class="ff-files" role="group" aria-label="בחירת קובץ">
-          <div class="ff-group" data-type="p"><button type="button" class="ff-file" data-file="complex-numbers" aria-pressed="false">מספרים מרוכבים</button><button type="button" class="ff-file" data-file="matrices" aria-pressed="false">מטריצות</button><button type="button" class="ff-file" data-file="linear-systems" aria-pressed="false">מערכות לינאריות</button><button type="button" class="ff-file" data-file="invertible-matrices" aria-pressed="false">מטריצות הפיכות</button><button type="button" class="ff-file" data-file="determinants" aria-pressed="false">דטרמיננטות</button><button type="button" class="ff-file" data-file="vector-spaces" aria-pressed="false">מרחב וקטורי</button><button type="button" class="ff-file" data-file="spanning-sets" aria-pressed="false">קבוצה פורשת</button><button type="button" class="ff-file" data-file="linear-dependence" aria-pressed="false">תלות לינארית</button><button type="button" class="ff-file" data-file="basis" aria-pressed="false">בסיס</button><button type="button" class="ff-file" data-file="rank" aria-pressed="false">דרגה של מטריצה</button><button type="button" class="ff-file" data-file="diagonalization" aria-pressed="false">מטריצה ניתנת ללכסון</button><button type="button" class="ff-file" data-file="linear-maps" aria-pressed="false">העתקה לינארית</button></div>
-          <div class="ff-group" data-type="f"><button type="button" class="ff-file" data-file="formulas" aria-pressed="false">דף נוסחאות למבחן</button></div>
-        </div>
-      </div>
+      <h2 class="files-title">קבצי הקורס</h2>
+      <div class="fl">
+      <div class="fl-side" id="filesList"><label class="fl-sel"><span>הקובץ</span><select aria-label="בחירת קובץ"><optgroup label="מצגות"><option value="complex-numbers">מספרים מרוכבים</option><option value="matrices">מטריצות</option><option value="linear-systems">מערכות לינאריות</option><option value="invertible-matrices">מטריצות הפיכות</option><option value="determinants">דטרמיננטות</option><option value="vector-spaces">מרחב וקטורי</option><option value="spanning-sets">קבוצה פורשת</option><option value="linear-dependence">תלות לינארית</option><option value="basis">בסיס</option><option value="rank">דרגה של מטריצה</option><option value="diagonalization">מטריצה ניתנת ללכסון</option><option value="linear-maps">העתקה לינארית</option></optgroup><optgroup label="דפי נוסחאות"><option value="formulas">דף נוסחאות למבחן</option></optgroup></select></label><div class="fl-list"><div class="fl-g"><h3>מצגות</h3><div><button type="button" class="fl-f" data-file="complex-numbers">מספרים מרוכבים</button><button type="button" class="fl-f" data-file="matrices">מטריצות</button><button type="button" class="fl-f" data-file="linear-systems">מערכות לינאריות</button><button type="button" class="fl-f" data-file="invertible-matrices">מטריצות הפיכות</button><button type="button" class="fl-f" data-file="determinants">דטרמיננטות</button><button type="button" class="fl-f" data-file="vector-spaces">מרחב וקטורי</button><button type="button" class="fl-f" data-file="spanning-sets">קבוצה פורשת</button><button type="button" class="fl-f" data-file="linear-dependence">תלות לינארית</button><button type="button" class="fl-f" data-file="basis">בסיס</button><button type="button" class="fl-f" data-file="rank">דרגה של מטריצה</button><button type="button" class="fl-f" data-file="diagonalization">מטריצה ניתנת ללכסון</button><button type="button" class="fl-f" data-file="linear-maps">העתקה לינארית</button></div></div><div class="fl-g"><h3>דפי נוסחאות</h3><div><button type="button" class="fl-f" data-file="formulas">דף נוסחאות למבחן</button></div></div></div></div>
+      <div class="fl-view">
       <div class="file-doc" id="file-complex-numbers" data-type="p">
-        <h3 class="file-title">מספרים מרוכבים - לימודי הנדסה (דידיה ברכץ)</h3>
-        <div class="file-actions">
-          <a class="file-open" href="files/complex-numbers.pdf" target="_blank" rel="noopener">פתיחת ה-PDF המקורי</a>
-        </div>
+        <h3 class="file-title">מספרים מרוכבים</h3>
+        <div class="file-actions"><a class="file-open" href="files/complex-numbers.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
         <div class="file-pages slides">
           <div class="slide"><img src="files/complex-numbers-p1.webp" alt="מספרים מרוכבים - לימודי הנדסה (דידיה ברכץ) - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
           <div class="slide"><img src="files/complex-numbers-p2.webp" alt="מספרים מרוכבים - לימודי הנדסה (דידיה ברכץ) - שקף 2" loading="lazy" decoding="async" width="1000" height="750"></div>
@@ -3505,10 +3487,8 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
         </div>
       </div>
       <div class="file-doc" id="file-matrices" data-type="p">
-        <h3 class="file-title">מטריצות - לימודי הנדסה (דידיה ברכץ)</h3>
-        <div class="file-actions">
-          <a class="file-open" href="files/matrices.pdf" target="_blank" rel="noopener">פתיחת ה-PDF המקורי</a>
-        </div>
+        <h3 class="file-title">מטריצות</h3>
+        <div class="file-actions"><a class="file-open" href="files/matrices.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
         <div class="file-pages slides">
           <div class="slide"><img src="files/matrices-p1.webp" alt="מטריצות - לימודי הנדסה (דידיה ברכץ) - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
           <div class="slide"><img src="files/matrices-p2.webp" alt="מטריצות - לימודי הנדסה (דידיה ברכץ) - שקף 2" loading="lazy" decoding="async" width="1000" height="750"></div>
@@ -3578,10 +3558,8 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
         </div>
       </div>
       <div class="file-doc" id="file-linear-systems" data-type="p">
-        <h3 class="file-title">מערכות לינאריות - לימודי הנדסה (יהושע קוך, דידיה ברכץ)</h3>
-        <div class="file-actions">
-          <a class="file-open" href="files/linear-systems.pdf" target="_blank" rel="noopener">פתיחת ה-PDF המקורי</a>
-        </div>
+        <h3 class="file-title">מערכות לינאריות</h3>
+        <div class="file-actions"><a class="file-open" href="files/linear-systems.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
         <div class="file-pages slides">
           <div class="slide"><img src="files/linear-systems-p1.webp" alt="מערכות לינאריות - לימודי הנדסה (יהושע קוך, דידיה ברכץ) - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
           <div class="slide"><img src="files/linear-systems-p2.webp" alt="מערכות לינאריות - לימודי הנדסה (יהושע קוך, דידיה ברכץ) - שקף 2" loading="lazy" decoding="async" width="1000" height="750"></div>
@@ -3678,10 +3656,8 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
         </div>
       </div>
       <div class="file-doc" id="file-invertible-matrices" data-type="p">
-        <h3 class="file-title">מטריצות ריבועיות הפיכות - לימודי הנדסה (יהושע קוך, דידיה ברכץ)</h3>
-        <div class="file-actions">
-          <a class="file-open" href="files/invertible-matrices.pdf" target="_blank" rel="noopener">פתיחת ה-PDF המקורי</a>
-        </div>
+        <h3 class="file-title">מטריצות הפיכות</h3>
+        <div class="file-actions"><a class="file-open" href="files/invertible-matrices.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
         <div class="file-pages slides">
           <div class="slide"><img src="files/invertible-matrices-p1.webp" alt="מטריצות ריבועיות הפיכות - לימודי הנדסה (יהושע קוך, דידיה ברכץ) - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
           <div class="slide"><img src="files/invertible-matrices-p2.webp" alt="מטריצות ריבועיות הפיכות - לימודי הנדסה (יהושע קוך, דידיה ברכץ) - שקף 2" loading="lazy" decoding="async" width="1000" height="750"></div>
@@ -3761,10 +3737,8 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
         </div>
       </div>
       <div class="file-doc" id="file-determinants" data-type="p">
-        <h3 class="file-title">דטרמיננטות של מטריצות ריבועיות - לימודי הנדסה (דידיה ברכץ)</h3>
-        <div class="file-actions">
-          <a class="file-open" href="files/determinants.pdf" target="_blank" rel="noopener">פתיחת ה-PDF המקורי</a>
-        </div>
+        <h3 class="file-title">דטרמיננטות</h3>
+        <div class="file-actions"><a class="file-open" href="files/determinants.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
         <div class="file-pages slides">
           <div class="slide"><img src="files/determinants-p1.webp" alt="דטרמיננטות של מטריצות ריבועיות - לימודי הנדסה (דידיה ברכץ) - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
           <div class="slide"><img src="files/determinants-p2.webp" alt="דטרמיננטות של מטריצות ריבועיות - לימודי הנדסה (דידיה ברכץ) - שקף 2" loading="lazy" decoding="async" width="1000" height="750"></div>
@@ -3895,10 +3869,8 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
         </div>
       </div>
       <div class="file-doc" id="file-vector-spaces" data-type="p">
-        <h3 class="file-title">מרחב וקטורי מעל IR - לימודי הנדסה (דידיה ברכץ)</h3>
-        <div class="file-actions">
-          <a class="file-open" href="files/vector-spaces.pdf" target="_blank" rel="noopener">פתיחת ה-PDF המקורי</a>
-        </div>
+        <h3 class="file-title">מרחב וקטורי</h3>
+        <div class="file-actions"><a class="file-open" href="files/vector-spaces.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
         <div class="file-pages slides">
           <div class="slide"><img src="files/vector-spaces-p1.webp" alt="מרחב וקטורי מעל IR - לימודי הנדסה (דידיה ברכץ) - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
           <div class="slide"><img src="files/vector-spaces-p2.webp" alt="מרחב וקטורי מעל IR - לימודי הנדסה (דידיה ברכץ) - שקף 2" loading="lazy" decoding="async" width="1000" height="750"></div>
@@ -3957,10 +3929,8 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
         </div>
       </div>
       <div class="file-doc" id="file-spanning-sets" data-type="p">
-        <h3 class="file-title">קבוצה פורשת - לימודי הנדסה (דידיה ברכץ)</h3>
-        <div class="file-actions">
-          <a class="file-open" href="files/spanning-sets.pdf" target="_blank" rel="noopener">פתיחת ה-PDF המקורי</a>
-        </div>
+        <h3 class="file-title">קבוצה פורשת</h3>
+        <div class="file-actions"><a class="file-open" href="files/spanning-sets.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
         <div class="file-pages slides">
           <div class="slide"><img src="files/spanning-sets-p1.webp" alt="קבוצה פורשת - לימודי הנדסה (דידיה ברכץ) - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
           <div class="slide"><img src="files/spanning-sets-p2.webp" alt="קבוצה פורשת - לימודי הנדסה (דידיה ברכץ) - שקף 2" loading="lazy" decoding="async" width="1000" height="750"></div>
@@ -4011,10 +3981,8 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
         </div>
       </div>
       <div class="file-doc" id="file-linear-dependence" data-type="p">
-        <h3 class="file-title">קבוצת וקטורים תלויה / בלתי תלויה לינארית - לימודי הנדסה (דידיה ברכץ)</h3>
-        <div class="file-actions">
-          <a class="file-open" href="files/linear-dependence.pdf" target="_blank" rel="noopener">פתיחת ה-PDF המקורי</a>
-        </div>
+        <h3 class="file-title">תלות לינארית</h3>
+        <div class="file-actions"><a class="file-open" href="files/linear-dependence.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
         <div class="file-pages slides">
           <div class="slide"><img src="files/linear-dependence-p1.webp" alt="קבוצת וקטורים תלויה / בלתי תלויה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
           <div class="slide"><img src="files/linear-dependence-p2.webp" alt="קבוצת וקטורים תלויה / בלתי תלויה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 2" loading="lazy" decoding="async" width="1000" height="750"></div>
@@ -4056,10 +4024,8 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
         </div>
       </div>
       <div class="file-doc" id="file-basis" data-type="p">
-        <h3 class="file-title">בסיס - לימודי הנדסה (דידיה ברכץ)</h3>
-        <div class="file-actions">
-          <a class="file-open" href="files/basis.pdf" target="_blank" rel="noopener">פתיחת ה-PDF המקורי</a>
-        </div>
+        <h3 class="file-title">בסיס</h3>
+        <div class="file-actions"><a class="file-open" href="files/basis.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
         <div class="file-pages slides">
           <div class="slide"><img src="files/basis-p1.webp" alt="בסיס - לימודי הנדסה (דידיה ברכץ) - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
           <div class="slide"><img src="files/basis-p2.webp" alt="בסיס - לימודי הנדסה (דידיה ברכץ) - שקף 2" loading="lazy" decoding="async" width="1000" height="750"></div>
@@ -4100,10 +4066,8 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
         </div>
       </div>
       <div class="file-doc" id="file-rank" data-type="p">
-        <h3 class="file-title">דרגה של מטריצה - לימודי הנדסה (דידיה ברכץ)</h3>
-        <div class="file-actions">
-          <a class="file-open" href="files/rank.pdf" target="_blank" rel="noopener">פתיחת ה-PDF המקורי</a>
-        </div>
+        <h3 class="file-title">דרגה של מטריצה</h3>
+        <div class="file-actions"><a class="file-open" href="files/rank.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
         <div class="file-pages slides">
           <div class="slide"><img src="files/rank-p1.webp" alt="דרגה של מטריצה - לימודי הנדסה (דידיה ברכץ) - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
           <div class="slide"><img src="files/rank-p2.webp" alt="דרגה של מטריצה - לימודי הנדסה (דידיה ברכץ) - שקף 2" loading="lazy" decoding="async" width="1000" height="750"></div>
@@ -4141,10 +4105,8 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
         </div>
       </div>
       <div class="file-doc" id="file-diagonalization" data-type="p">
-        <h3 class="file-title">מטריצה ניתנת ללכסון - לימודי הנדסה (דידיה ברכץ)</h3>
-        <div class="file-actions">
-          <a class="file-open" href="files/diagonalization.pdf" target="_blank" rel="noopener">פתיחת ה-PDF המקורי</a>
-        </div>
+        <h3 class="file-title">מטריצה ניתנת ללכסון</h3>
+        <div class="file-actions"><a class="file-open" href="files/diagonalization.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
         <div class="file-pages slides">
           <div class="slide"><img src="files/diagonalization-p1.webp" alt="מטריצה ניתנת ללכסון - לימודי הנדסה (דידיה ברכץ) - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
           <div class="slide"><img src="files/diagonalization-p2.webp" alt="מטריצה ניתנת ללכסון - לימודי הנדסה (דידיה ברכץ) - שקף 2" loading="lazy" decoding="async" width="1000" height="750"></div>
@@ -4249,10 +4211,8 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
         </div>
       </div>
       <div class="file-doc" id="file-linear-maps" data-type="p">
-        <h3 class="file-title">העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת</h3>
-        <div class="file-actions">
-          <a class="file-open" href="files/linear-maps.pdf" target="_blank" rel="noopener">פתיחת ה-PDF המקורי</a>
-        </div>
+        <h3 class="file-title">העתקה לינארית</h3>
+        <div class="file-actions"><a class="file-open" href="files/linear-maps.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
         <div class="file-pages slides">
           <div class="slide"><img src="files/linear-maps-p1.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
           <div class="slide"><img src="files/linear-maps-p2.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 2" loading="lazy" decoding="async" width="1000" height="750"></div>
@@ -4331,43 +4291,37 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
         </div>
       </div>
       <div class="file-doc" id="file-formulas" data-type="f">
-        <h3 class="file-title">דף נוסחאות למבחן - אלגברה לינארית, תשפ״ז</h3>
-        <div class="file-actions">
-          <a class="file-open" href="files/formulas.pdf" target="_blank" rel="noopener">פתיחת ה-PDF המקורי</a>
-        </div>
-        <div class="file-hint">↔ אפשר לגלול את הקובץ הצידה, או להגדיל בשתי אצבעות.</div>
+        <h3 class="file-title">דף נוסחאות למבחן</h3>
+        <div class="file-actions"><a class="file-open" href="files/formulas.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
         <div class="file-scroll"><div class="file-pages">
           <div class="file-slice" style="aspect-ratio:595.3 / 841.9"><img src="files/formulas-p1.webp" alt="דף נוסחאות למבחן - אלגברה לינארית, תשפ״ז - עמוד 1" loading="lazy" decoding="async" style="width:100.000%;margin-left:-0.000%"></div>
           <div class="file-slice page-start" style="aspect-ratio:595.3 / 841.9"><img src="files/formulas-p2.webp" alt="דף נוסחאות למבחן - אלגברה לינארית, תשפ״ז - עמוד 2" loading="lazy" decoding="async" style="width:100.000%;margin-left:-0.000%"></div>
         </div></div>
       </div>
+      </div>
+      </div>
       <script>
       (function(){
         try {
-          var box = document.getElementById('filesFilter'); if(!box) return;
-          var KEY = 'filesView_' + location.pathname;
+          var box = document.getElementById('filesList'); if(!box) return;
+          var KEY = 'filesView2_' + location.pathname, sel = box.querySelector('select');
           var docs = [].slice.call(document.querySelectorAll('.files-section .file-doc'));
-          var types = [].slice.call(box.querySelectorAll('.ff-type'));
-          var state = {};
-          try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e){ state = {}; }
-          function firstOf(t){ var d = docs.filter(function(x){ return x.dataset.type === t; })[0]; return d ? d.id.slice(5) : null; }
-          function show(t, id){
-            if(!t) t = types[0].dataset.type;
-            if(!id || !document.getElementById('file-' + id) || document.getElementById('file-' + id).dataset.type !== t) id = (state.files || {})[t] || firstOf(t);
-            if(!document.getElementById('file-' + id)) id = firstOf(t);
-            state.type = t; state.files = state.files || {}; state.files[t] = id;
-            types.forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.type === t)); });
-            [].forEach.call(box.querySelectorAll('.ff-group'), function(g){ g.hidden = g.dataset.type !== t; });
-            [].forEach.call(box.querySelectorAll('.ff-file'), function(b){ b.setAttribute('aria-pressed', String(b.dataset.file === id)); });
-            docs.forEach(function(d){ d.hidden = d.id !== 'file-' + id; });
-            try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+          function base(id){ return id.replace(/-solution$/, ''); }
+          function show(id, top){
+            if(!document.getElementById('file-' + id)) id = docs[0].id.slice(5);
+            var b = document.getElementById('file-' + base(id)) ? base(id) : id;
+            [].forEach.call(box.querySelectorAll('.fl-f'), function(x){ if(x.dataset.file === b) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
+            sel.value = b; docs.forEach(function(d){ d.hidden = d.id !== 'file-' + id; });
+            try { localStorage.setItem(KEY, id); } catch(e){}
+            if(top){ var v = document.querySelector('.fl-view'), y = v.getBoundingClientRect().top; if(y < 60) window.scrollBy({top: y - 90, behavior: 'instant'}); }
           }
-          types.forEach(function(b){ b.addEventListener('click', function(){ show(b.dataset.type); }); });
-          [].forEach.call(box.querySelectorAll('.ff-file'), function(b){
-            b.addEventListener('click', function(){ show(b.closest('.ff-group').dataset.type, b.dataset.file); });
-          });
-          box.hidden = false;
-          show(state.type, state.type && state.files ? state.files[state.type] : null);
+          // בחירת תרגיל אחר נשארת באותו מצב: מי שקוראת פתרונות מקבלת את הפתרון
+          function pick(id){ var c = docs.filter(function(d){ return !d.hidden; })[0], s = c && /-solution$/.test(c.id) && document.getElementById('file-' + id + '-solution'); show(s ? id + '-solution' : id, true); }
+          box.addEventListener('click', function(e){ var x = e.target.closest('.fl-f'); if(x) pick(x.dataset.file); });
+          sel.addEventListener('change', function(){ pick(sel.value); });
+          document.querySelector('.fl-view').addEventListener('click', function(e){ var x = e.target.closest('.fl-seg button'); if(x) show(x.dataset.file, true); });
+          var saved = null; try { saved = localStorage.getItem(KEY); } catch(e){}
+          show(saved || box.querySelector('.fl-f').dataset.file);
         } catch(err){}
       })();
       </script>
@@ -4526,7 +4480,7 @@ try {
     let current = tracked[0];
     const y = window.scrollY + 130;
     for(const t of tracked){
-      if(!t.el.closest('[hidden]') && t.el.offsetParent && t.a.isConnected && t.el.offsetTop <= y) current = t;
+      if(!t.el.closest('[hidden]') && t.el.offsetParent && t.a.isConnected && t.el.getBoundingClientRect().top <= 240) current = t;
     }
     allLinks.forEach(a => a.classList.toggle('active', a === current.a));
     const ex = currentExOf(current.a);

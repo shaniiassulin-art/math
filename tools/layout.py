@@ -51,7 +51,7 @@ def gemini_menu(site):
            '<button type="button" data-ask role="menuitem">שאלה חופשית</button><button type="button" data-talks role="menuitem">השיחות שלי</button>')
     return ('<details class="am-drop am-gem"><summary aria-label="Gemini: עזרה עם תרגיל"><span aria-hidden="true">✨</span><span class="am-lbl">Gemini</span></summary>'
             '<div class="am-drop-menu" role="menu"><button type="button" data-ai-open role="menuitem">העלאת תרגיל</button>' + ask +
-            '<a href="../#key" role="menuitem">הגדרת המפתח</a></div></details>')
+            '<a class="am-sep" href="../#key" role="menuitem">הגדרת המפתח</a></div></details>')
 
 
 HOME_SVG = ('<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" '
@@ -281,6 +281,7 @@ def apply(site, page, v):
     page = page.replace('if(t.el.offsetTop <= y) current = t;', 'if(t.el.offsetParent && t.a.isConnected && t.el.offsetTop <= y) current = t;')
     # 5ב. יחידה אחת על המסך: הסקריפטים הקיימים שמודדים מקום בעמוד מדלגים על יחידות מוסתרות, והחיפוש החכם פותח את היחידה לפני הקפיצה
     page = page.replace('if(t.el.offsetParent && t.a.isConnected', "if(!t.el.closest('[hidden]') && t.el.offsetParent && t.a.isConnected")
+    page = page.replace("t.el.offsetParent && t.a.isConnected && t.el.offsetTop <= y) current = t;", "t.el.offsetParent && t.a.isConnected && t.el.getBoundingClientRect().top <= 240) current = t;")      # הנושא שבראש המסך, גם כשהוא בתוך כרטיס
     page = page.replace("if(el.offsetParent === null || el.closest('[hidden], .sidebar, header, nav, .hub-topbar, button')) continue;",
                         "if(el.closest('[hidden], .sidebar, header, nav, .hub-topbar, button') || el.offsetParent === null) continue;")
     page = re.sub(r'function jump\(id\)\{(?!\s*if\(window\.amShow)', 'function jump(id){ if(window.amShow) amShow(id);', page)
@@ -294,6 +295,7 @@ def apply(site, page, v):
     i = page.index('<section class="hero" id="intro">'); j = page.index('<details class="legend"', i)
     page = page[:j] + grid + page[j:]
     page = unique_svg_ids(page)
+    page = re.sub(r'(class="toc-part-link"[^>]*>)חלק\s*\S+\s*[-–:]\s*', r'\1', page)
     page = page.replace('אפשר לחפש בעמוד עם Ctrl+F - כל התוכן נמצא באותו דף אחד', 'שדה החיפוש מחפש בכל היחידות של הקורס')
     page = re.sub(r'\s*<meta name="description"[^>]*>', '', page)
     page = re.sub(r'\s*<script id="amBoot">.*?</script>', '', page, flags=re.S)

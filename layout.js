@@ -16,6 +16,7 @@
       views.forEach(function(x){ if(x === v) x.removeAttribute('hidden'); else x.setAttribute('hidden', FOUND ? 'until-found' : ''); });
       view = v; body.classList.toggle('am-intro', v.id === 'intro');
       if(window.amPrep) window.amPrep();
+      if(window.amSide) window.amSide(v.id);
       window.dispatchEvent(new Event('scroll'));
     };
     var viewOf = function(id){ var el = id && document.getElementById(id); return el ? views.filter(function(v){ return v.contains(el); })[0] || null : null; };
@@ -26,6 +27,20 @@
       var h = location.hash, id = idOf(h); if(!window.amShow(id)) return;
       if(!/^#hl:/.test(h)){ var el = document.getElementById(id); if(el && el !== view) el.scrollIntoView({behavior: 'instant'}); }
     };
+    // תוכן הקורס: בתוך יחידה מוצגים רק הנושאים שלה, ו"כל היחידות" מחזיר לרשימה
+    (function(){
+      var nav = document.getElementById('sidebar'), toc = document.getElementById('tocList'), box = document.getElementById('siteSearch'); if(!nav || !toc) return;
+      var back = document.createElement('button'), cur = null, all = false; back.type = 'button'; back.className = 'toc-back'; back.textContent = 'כל היחידות'; toc.parentNode.insertBefore(back, toc);
+      function paint(){
+        var find = box && box.value.trim().length > 1, on = !!cur && !all && !find; nav.classList.toggle('in-unit', on);
+        [].forEach.call(toc.querySelectorAll('.toc-group'), function(g){ g.classList.toggle('is-cur', g === cur); if(!find){ var d = g.querySelector('.toc-details'), o = on && g === cur; if(d && d.open !== o) d.open = o; } });
+      }
+      window.amSide = function(id){ var a = toc.querySelector('.top-link[href="#' + id + '"]'); cur = a ? a.closest('.toc-group') : null; all = false; paint(); if(cur) nav.scrollTop = 0; };
+      back.addEventListener('click', function(){ all = true; paint(); nav.scrollTop = 0; var a = cur && cur.querySelector('.top-link'); if(a) a.focus({preventScroll: false}); });
+      toc.addEventListener('click', function(e){ var s = e.target.closest('summary'); if(!s) return; var a = s.querySelector('.top-link'); if(!e.target.closest('a')){ e.preventDefault(); a.click(); return; } if(s.closest('.toc-group') === cur && all){ all = false; paint(); } });
+      toc.addEventListener('toggle', function(){ paint(); }, true);
+      if(box) box.addEventListener('input', function(){ setTimeout(paint, 0); });
+    })();
     setView(viewOf(window.__amUnit) || views[0]);
     var bc = document.getElementById('amBootCss'); if(bc) bc.remove();
     views.forEach(function(v){ v.addEventListener('beforematch', function(){ if(v !== view) setView(v); }); });
