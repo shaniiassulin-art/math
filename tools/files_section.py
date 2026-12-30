@@ -310,12 +310,19 @@ def base_id(f):
     return re.sub(r'-solution$', '', f['id'])
 
 
+def _note(t):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from reminders import mathify
+    return mathify(t)
+
+
 def render_doc(f, ids):
     """קובץ אחד: שם, מעבר בין השאלות לפתרון, פתיחת ה-PDF, והעמודים כתמונות מדויקות"""
     e = html.escape
     if f.get('kind') == 'slides':
         body = ''.join(f'\n          <div class="slide"><img src="files/{f["id"]}-p{p}.webp" alt="{e(f["title"])} - שקף {p}" '
-                       f'loading="lazy" decoding="async" width="1000" height="750"></div>' for p in range(1, f['pages'] + 1))
+                       f'loading="lazy" decoding="async" width="1000" height="750"></div>'
+                       + (f'<p class="slide-note">⚠️ {_note(f["notes"][str(p)])}</p>' if str(p) in f.get('notes', {}) else '') for p in range(1, f['pages'] + 1))
         pages = f'<div class="file-pages slides">{body}\n        </div>'
     else:
         lay = f['layout']
@@ -342,7 +349,7 @@ def render_doc(f, ids):
       </div>'''
 
 
-GROUPS = [('תרגילי בית', lambda f: 'תרגיל בית' in short_label(f)), ('תרגילי כיתה', lambda f: 'תרגיל כיתה' in short_label(f)),
+GROUPS = [('בחנים לדוגמה', lambda f: 'בוחן' in short_label(f) and 'נוסחאות' not in short_label(f)), ('תרגילי בית', lambda f: 'תרגיל בית' in short_label(f)), ('תרגילי כיתה', lambda f: 'תרגיל כיתה' in short_label(f)),
           ('מצגות', lambda f: file_type(f) == 'p'), ('תרגילים נוספים', lambda f: file_type(f) in 'qs'), ('דפי נוסחאות', lambda f: True)]
 
 
@@ -436,6 +443,7 @@ CSS = '''<!-- files-css:start -->
   .file-slice.page-start{ border-top:1px solid #DDE4EC; }
   .file-pages.slides{ background:none; border:0; border-radius:0; }
   .slide{ margin:0 0 12px; border:1px solid #DDE4EC; border-radius:8px; overflow:hidden; background:#fff; line-height:0; }
+  .slide-note{ margin:-4px 0 20px; padding:10px 14px; border-radius:8px; background:#FDF1E7; color:#7A3E12; font-size:.98rem; line-height:1.7; }
   .slide img{ display:block; width:100%; height:auto; }
   @media (min-width:881px){
     .fl{ display:grid; grid-template-columns:264px minmax(0,1fr); gap:40px; align-items:start; }

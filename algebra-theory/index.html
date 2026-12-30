@@ -939,6 +939,7 @@ details.legend[open] > summary::after{ content:"לחצי לסגירה"; }
   .file-slice.page-start{ border-top:1px solid #E2E7ED; }
   .file-pages.slides{ background:none; border:0; border-radius:0; }
   .slide{ margin:0 0 12px; border:1px solid #E2E7ED; border-radius:8px; overflow:hidden; background:#fff; line-height:0; }
+  .slide-note{ margin:-4px 0 20px; padding:10px 14px; border-radius:8px; background:#EDF2F7; color:#6E470F; font-size:.98rem; line-height:1.7; }
   .slide img{ display:block; width:100%; height:auto; }
   @media (min-width:881px){
     .fl{ display:grid; grid-template-columns:264px minmax(0,1fr); gap:40px; align-items:start; }
@@ -3379,10 +3380,10 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
     <section class="files-section" id="files">
       <h2 class="files-title">קבצי הקורס</h2>
       <div class="fl">
-      <div class="fl-side" id="filesList"><label class="fl-sel"><span>הקובץ</span><select aria-label="בחירת קובץ"><optgroup label="מצגות"><option value="complex-numbers">מספרים מרוכבים</option><option value="matrices">מטריצות</option><option value="linear-systems">מערכות לינאריות</option><option value="invertible-matrices">מטריצות הפיכות</option><option value="determinants">דטרמיננטות</option><option value="vector-spaces">מרחב וקטורי</option><option value="spanning-sets">קבוצה פורשת</option><option value="linear-dependence">תלות לינארית</option><option value="basis">בסיס</option><option value="rank">דרגה של מטריצה</option><option value="diagonalization">מטריצה ניתנת ללכסון</option><option value="linear-maps">העתקה לינארית</option></optgroup><optgroup label="דפי נוסחאות"><option value="formulas">דף נוסחאות למבחן</option></optgroup></select></label><div class="fl-list"><div class="fl-g"><h3>מצגות</h3><div><button type="button" class="fl-f" data-file="complex-numbers">מספרים מרוכבים</button><button type="button" class="fl-f" data-file="matrices">מטריצות</button><button type="button" class="fl-f" data-file="linear-systems">מערכות לינאריות</button><button type="button" class="fl-f" data-file="invertible-matrices">מטריצות הפיכות</button><button type="button" class="fl-f" data-file="determinants">דטרמיננטות</button><button type="button" class="fl-f" data-file="vector-spaces">מרחב וקטורי</button><button type="button" class="fl-f" data-file="spanning-sets">קבוצה פורשת</button><button type="button" class="fl-f" data-file="linear-dependence">תלות לינארית</button><button type="button" class="fl-f" data-file="basis">בסיס</button><button type="button" class="fl-f" data-file="rank">דרגה של מטריצה</button><button type="button" class="fl-f" data-file="diagonalization">מטריצה ניתנת ללכסון</button><button type="button" class="fl-f" data-file="linear-maps">העתקה לינארית</button></div></div><div class="fl-g"><h3>דפי נוסחאות</h3><div><button type="button" class="fl-f" data-file="formulas">דף נוסחאות למבחן</button></div></div></div></div>
+      <div class="fl-side" id="filesList"><label class="fl-sel"><span>הקובץ</span><select aria-label="בחירת קובץ"><optgroup label="מצגות"><option value="complex-numbers">מספרים מרוכבים (מקוצר)</option><option value="matrices">מטריצות (מקוצר)</option><option value="linear-systems">מערכות לינאריות (מקוצר)</option><option value="invertible-matrices">מטריצות הפיכות (מקוצר)</option><option value="determinants">דטרמיננטות (מקוצר)</option><option value="vector-spaces">מרחב וקטורי (מקוצר)</option><option value="spanning-sets">קבוצה פורשת (מקוצר)</option><option value="linear-dependence">תלות לינארית (מקוצר)</option><option value="basis">בסיס (מקוצר)</option><option value="rank">דרגה של מטריצה (מקוצר)</option><option value="diagonalization">מטריצה ניתנת ללכסון (מקוצר)</option><option value="linear-maps">העתקה לינארית (מקוצר)</option><option value="inner-product">מכפלה פנימית (מקוצר)</option></optgroup><optgroup label="דפי נוסחאות"><option value="formulas">דף נוסחאות למבחן</option></optgroup></select></label><div class="fl-list"><div class="fl-g"><h3>מצגות</h3><div><button type="button" class="fl-f" data-file="complex-numbers">מספרים מרוכבים (מקוצר)</button><button type="button" class="fl-f" data-file="matrices">מטריצות (מקוצר)</button><button type="button" class="fl-f" data-file="linear-systems">מערכות לינאריות (מקוצר)</button><button type="button" class="fl-f" data-file="invertible-matrices">מטריצות הפיכות (מקוצר)</button><button type="button" class="fl-f" data-file="determinants">דטרמיננטות (מקוצר)</button><button type="button" class="fl-f" data-file="vector-spaces">מרחב וקטורי (מקוצר)</button><button type="button" class="fl-f" data-file="spanning-sets">קבוצה פורשת (מקוצר)</button><button type="button" class="fl-f" data-file="linear-dependence">תלות לינארית (מקוצר)</button><button type="button" class="fl-f" data-file="basis">בסיס (מקוצר)</button><button type="button" class="fl-f" data-file="rank">דרגה של מטריצה (מקוצר)</button><button type="button" class="fl-f" data-file="diagonalization">מטריצה ניתנת ללכסון (מקוצר)</button><button type="button" class="fl-f" data-file="linear-maps">העתקה לינארית (מקוצר)</button><button type="button" class="fl-f" data-file="inner-product">מכפלה פנימית (מקוצר)</button></div></div><div class="fl-g"><h3>דפי נוסחאות</h3><div><button type="button" class="fl-f" data-file="formulas">דף נוסחאות למבחן</button></div></div></div></div>
       <div class="fl-view">
       <div class="file-doc" id="file-complex-numbers" data-type="p">
-        <h3 class="file-title">מספרים מרוכבים</h3>
+        <h3 class="file-title">מספרים מרוכבים (מקוצר)</h3>
         <div class="file-actions"><a class="file-open" href="files/complex-numbers.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
         <div class="file-pages slides">
           <div class="slide"><img src="files/complex-numbers-p1.webp" alt="מספרים מרוכבים - לימודי הנדסה (דידיה ברכץ) - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
@@ -3488,7 +3489,7 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
         </div>
       </div>
       <div class="file-doc" id="file-matrices" data-type="p">
-        <h3 class="file-title">מטריצות</h3>
+        <h3 class="file-title">מטריצות (מקוצר)</h3>
         <div class="file-actions"><a class="file-open" href="files/matrices.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
         <div class="file-pages slides">
           <div class="slide"><img src="files/matrices-p1.webp" alt="מטריצות - לימודי הנדסה (דידיה ברכץ) - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
@@ -3559,7 +3560,7 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
         </div>
       </div>
       <div class="file-doc" id="file-linear-systems" data-type="p">
-        <h3 class="file-title">מערכות לינאריות</h3>
+        <h3 class="file-title">מערכות לינאריות (מקוצר)</h3>
         <div class="file-actions"><a class="file-open" href="files/linear-systems.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
         <div class="file-pages slides">
           <div class="slide"><img src="files/linear-systems-p1.webp" alt="מערכות לינאריות - לימודי הנדסה (יהושע קוך, דידיה ברכץ) - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
@@ -3657,7 +3658,7 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
         </div>
       </div>
       <div class="file-doc" id="file-invertible-matrices" data-type="p">
-        <h3 class="file-title">מטריצות הפיכות</h3>
+        <h3 class="file-title">מטריצות הפיכות (מקוצר)</h3>
         <div class="file-actions"><a class="file-open" href="files/invertible-matrices.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
         <div class="file-pages slides">
           <div class="slide"><img src="files/invertible-matrices-p1.webp" alt="מטריצות ריבועיות הפיכות - לימודי הנדסה (יהושע קוך, דידיה ברכץ) - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
@@ -3738,7 +3739,7 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
         </div>
       </div>
       <div class="file-doc" id="file-determinants" data-type="p">
-        <h3 class="file-title">דטרמיננטות</h3>
+        <h3 class="file-title">דטרמיננטות (מקוצר)</h3>
         <div class="file-actions"><a class="file-open" href="files/determinants.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
         <div class="file-pages slides">
           <div class="slide"><img src="files/determinants-p1.webp" alt="דטרמיננטות של מטריצות ריבועיות - לימודי הנדסה (דידיה ברכץ) - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
@@ -3870,7 +3871,7 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
         </div>
       </div>
       <div class="file-doc" id="file-vector-spaces" data-type="p">
-        <h3 class="file-title">מרחב וקטורי</h3>
+        <h3 class="file-title">מרחב וקטורי (מקוצר)</h3>
         <div class="file-actions"><a class="file-open" href="files/vector-spaces.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
         <div class="file-pages slides">
           <div class="slide"><img src="files/vector-spaces-p1.webp" alt="מרחב וקטורי מעל IR - לימודי הנדסה (דידיה ברכץ) - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
@@ -3930,7 +3931,7 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
         </div>
       </div>
       <div class="file-doc" id="file-spanning-sets" data-type="p">
-        <h3 class="file-title">קבוצה פורשת</h3>
+        <h3 class="file-title">קבוצה פורשת (מקוצר)</h3>
         <div class="file-actions"><a class="file-open" href="files/spanning-sets.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
         <div class="file-pages slides">
           <div class="slide"><img src="files/spanning-sets-p1.webp" alt="קבוצה פורשת - לימודי הנדסה (דידיה ברכץ) - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
@@ -3982,7 +3983,7 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
         </div>
       </div>
       <div class="file-doc" id="file-linear-dependence" data-type="p">
-        <h3 class="file-title">תלות לינארית</h3>
+        <h3 class="file-title">תלות לינארית (מקוצר)</h3>
         <div class="file-actions"><a class="file-open" href="files/linear-dependence.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
         <div class="file-pages slides">
           <div class="slide"><img src="files/linear-dependence-p1.webp" alt="קבוצת וקטורים תלויה / בלתי תלויה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
@@ -4025,7 +4026,7 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
         </div>
       </div>
       <div class="file-doc" id="file-basis" data-type="p">
-        <h3 class="file-title">בסיס</h3>
+        <h3 class="file-title">בסיס (מקוצר)</h3>
         <div class="file-actions"><a class="file-open" href="files/basis.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
         <div class="file-pages slides">
           <div class="slide"><img src="files/basis-p1.webp" alt="בסיס - לימודי הנדסה (דידיה ברכץ) - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
@@ -4067,7 +4068,7 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
         </div>
       </div>
       <div class="file-doc" id="file-rank" data-type="p">
-        <h3 class="file-title">דרגה של מטריצה</h3>
+        <h3 class="file-title">דרגה של מטריצה (מקוצר)</h3>
         <div class="file-actions"><a class="file-open" href="files/rank.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
         <div class="file-pages slides">
           <div class="slide"><img src="files/rank-p1.webp" alt="דרגה של מטריצה - לימודי הנדסה (דידיה ברכץ) - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
@@ -4106,7 +4107,7 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
         </div>
       </div>
       <div class="file-doc" id="file-diagonalization" data-type="p">
-        <h3 class="file-title">מטריצה ניתנת ללכסון</h3>
+        <h3 class="file-title">מטריצה ניתנת ללכסון (מקוצר)</h3>
         <div class="file-actions"><a class="file-open" href="files/diagonalization.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
         <div class="file-pages slides">
           <div class="slide"><img src="files/diagonalization-p1.webp" alt="מטריצה ניתנת ללכסון - לימודי הנדסה (דידיה ברכץ) - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
@@ -4212,83 +4213,149 @@ window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})(
         </div>
       </div>
       <div class="file-doc" id="file-linear-maps" data-type="p">
-        <h3 class="file-title">העתקה לינארית</h3>
+        <h3 class="file-title">העתקה לינארית (מקוצר)</h3>
         <div class="file-actions"><a class="file-open" href="files/linear-maps.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
         <div class="file-pages slides">
-          <div class="slide"><img src="files/linear-maps-p1.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p2.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 2" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p3.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 3" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p4.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 4" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p5.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 5" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p6.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 6" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p7.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 7" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p8.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 8" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p9.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 9" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p10.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 10" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p11.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 11" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p12.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 12" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p13.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 13" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p14.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 14" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p15.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 15" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p16.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 16" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p17.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 17" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p18.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 18" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p19.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 19" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p20.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 20" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p21.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 21" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p22.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 22" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p23.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 23" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p24.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 24" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p25.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 25" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p26.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 26" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p27.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 27" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p28.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 28" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p29.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 29" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p30.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 30" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p31.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 31" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p32.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 32" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p33.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 33" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p34.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 34" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p35.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 35" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p36.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 36" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p37.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 37" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p38.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 38" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p39.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 39" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p40.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 40" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p41.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 41" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p42.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 42" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p43.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 43" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p44.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 44" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p45.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 45" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p46.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 46" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p47.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 47" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p48.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 48" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p49.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 49" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p50.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 50" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p51.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 51" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p52.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 52" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p53.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 53" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p54.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 54" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p55.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 55" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p56.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 56" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p57.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 57" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p58.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 58" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p59.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 59" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p60.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 60" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p61.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 61" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p62.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 62" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p63.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 63" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p64.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 64" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p65.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 65" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p66.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 66" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p67.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 67" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p68.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 68" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p69.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 69" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p70.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 70" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p71.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 71" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p72.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 72" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p73.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 73" loading="lazy" decoding="async" width="1000" height="750"></div>
-          <div class="slide"><img src="files/linear-maps-p74.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ), מקוצרת - שקף 74" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p1.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p2.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 2" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p3.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 3" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p4.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 4" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p5.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 5" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p6.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 6" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p7.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 7" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p8.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 8" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p9.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 9" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p10.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 10" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p11.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 11" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p12.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 12" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p13.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 13" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p14.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 14" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p15.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 15" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p16.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 16" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p17.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 17" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p18.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 18" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p19.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 19" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p20.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 20" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p21.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 21" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p22.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 22" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p23.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 23" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p24.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 24" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p25.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 25" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p26.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 26" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p27.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 27" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p28.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 28" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p29.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 29" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p30.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 30" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p31.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 31" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p32.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 32" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p33.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 33" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p34.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 34" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p35.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 35" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p36.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 36" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p37.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 37" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p38.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 38" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p39.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 39" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p40.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 40" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p41.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 41" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p42.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 42" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p43.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 43" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p44.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 44" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p45.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 45" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p46.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 46" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p47.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 47" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p48.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 48" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p49.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 49" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p50.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 50" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p51.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 51" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p52.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 52" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p53.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 53" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p54.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 54" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p55.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 55" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p56.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 56" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p57.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 57" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p58.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 58" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p59.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 59" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p60.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 60" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p61.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 61" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p62.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 62" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p63.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 63" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p64.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 64" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p65.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 65" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p66.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 66" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p67.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 67" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p68.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 68" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p69.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 69" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p70.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 70" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p71.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 71" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p72.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 72" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p73.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 73" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/linear-maps-p74.webp" alt="העתקה לינארית - לימודי הנדסה (דידיה ברכץ) - שקף 74" loading="lazy" decoding="async" width="1000" height="750"></div>
+        </div>
+      </div>
+      <div class="file-doc" id="file-inner-product" data-type="p">
+        <h3 class="file-title">מכפלה פנימית (מקוצר)</h3>
+        <div class="file-actions"><a class="file-open" href="files/inner-product.pdf" target="_blank" rel="noopener">פתיחת PDF</a></div>
+        <div class="file-pages slides">
+          <div class="slide"><img src="files/inner-product-p1.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 1" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p2.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 2" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p3.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 3" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p4.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 4" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p5.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 5" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p6.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 6" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p7.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 7" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p8.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 8" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p9.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 9" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p10.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 10" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p11.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 11" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p12.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 12" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p13.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 13" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p14.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 14" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p15.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 15" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p16.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 16" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p17.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 17" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p18.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 18" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p19.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 19" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p20.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 20" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p21.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 21" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p22.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 22" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p23.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 23" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p24.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 24" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p25.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 25" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p26.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 26" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p27.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 27" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p28.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 28" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p29.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 29" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p30.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 30" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p31.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 31" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p32.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 32" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p33.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 33" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p34.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 34" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p35.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 35" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p36.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 36" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p37.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 37" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p38.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 38" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p39.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 39" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p40.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 40" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p41.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 41" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p42.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 42" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p43.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 43" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p44.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 44" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p45.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 45" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p46.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 46" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p47.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 47" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p48.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 48" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p49.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 49" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p50.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 50" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p51.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 51" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p52.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 52" loading="lazy" decoding="async" width="1000" height="750"></div><p class="slide-note">⚠️ יש טעות בשקף המקורי: בבסיס האורתונורמלי מחלקים בנורמה עצמה, לא בריבוע שלה. הבסיס הנכון: <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><msqrt><mn>3</mn></msqrt></mrow></mfrac></mrow></math> , <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><msqrt><mn>2</mn></msqrt></mrow></mfrac><mo lspace="0" rspace="0" stretchy="false">&#x00028;</mo><mi>X</mi><mo>&#x02212;</mo><mn>1</mn><mo lspace="0" rspace="0" stretchy="false">&#x00029;</mo></mrow></math> , <math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mfrac><mn>3</mn><mn>2</mn></mfrac></mrow></msqrt><mrow><mo lspace="0" rspace="0" stretchy="true" fence="true" form="prefix">&#x00028;</mo><msup><mi>X</mi><mn>2</mn></msup><mo>&#x02212;</mo><mn>2</mn><mi>X</mi><mo>&#x0002B;</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><mo lspace="0" rspace="0" stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math></p>
+          <div class="slide"><img src="files/inner-product-p53.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 53" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p54.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 54" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p55.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 55" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p56.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 56" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p57.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 57" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p58.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 58" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p59.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 59" loading="lazy" decoding="async" width="1000" height="750"></div>
+          <div class="slide"><img src="files/inner-product-p60.webp" alt="מכפלה פנימית - לימודי הנדסה (דידיה ברכץ) - שקף 60" loading="lazy" decoding="async" width="1000" height="750"></div>
         </div>
       </div>
       <div class="file-doc" id="file-formulas" data-type="f">
