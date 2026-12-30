@@ -101,11 +101,13 @@ def prio(k):
     if k not in _PRIO:
         from plan_guide import GUIDE
         m = review.data(SUBJ[k]['rv'])
+        quiz = getattr(m, 'QUIZ', set())      # בחנים לדוגמה לא נספרים כמבחנים
         ex, n = {}, {}
         for q in m.Q:
+            if q['exam'] in quiz: continue
             for sid in GUIDE.get(q['id'], []):
                 ex.setdefault(sid, set()).update([q['exam']] + list(q.get('also', []))); n[sid] = n.get(sid, 0) + 1
-        _PRIO[k] = ({sid: (len(ex[sid]), n[sid]) for sid in ex}, len(m.EXAMS))
+        _PRIO[k] = ({sid: (len(ex[sid]), n[sid]) for sid in ex}, len(m.EXAMS) - len(quiz))
     return _PRIO[k]
 
 
@@ -210,6 +212,9 @@ def drop_weekly(data):
     return data
 
 
+QUIZ_ON = [False]
+
+
 def build_balanced():
     """בונה, מודד את אורך כל יום, ומחלק מחדש את הלמידה כך שבכל יום (מ-FREEZE והלאה) יהיו בערך אותן שעות"""
     data = build_data()
@@ -236,7 +241,7 @@ def build_balanced():
             new = {k: [(a + b) / 2 for a, b in zip(new[k], TARGETS[k])] for k in new}
         TARGETS.clear(); TARGETS.update(new)
         data = build_data()
-    TARGETS.clear(); TARGETS.update(best[2])
+    TARGETS.clear(); TARGETS.update(best[2]); QUIZ_ON[0] = True      # רק אחרי האיזון, כדי שחלוקת הסעיפים לא תשתנה
     data = build_data()
     return data
 
@@ -445,6 +450,12 @@ def build_data():
                 m = review.data(SUBJ[h['k']]['rv'])
                 for q in m.Q:
                     if q['id'] in h['qs']: ex_item(h['k'], q, m)
+    if QUIZ_ON[0]:      # הבחנים לדוגמה באלגברה, כמבחן נוסף באותו יום
+        m = review.data(SUBJ['A']['rv'])
+        for i, ex in exam_focus.QUIZZES:
+            key = f'{DAYS[i].isoformat()}-A-q'
+            tests[key] = dict(subj='A', kind='exam', items=[ex_item('A', q, m) for q in m.Q if q['exam'] == ex], title=dict(m.EXAMS)[ex])
+            days['A'][i]['quiz'] = key
     # לכל שאלה: הסעיפים במדריך שמלמדים איך פותרים אותה (plan_guide.py)
     from plan_guide import GUIDE
     where = {(k, sid): (k, u, j, t) for k in units for u in units[k] for j, (sid, t) in enumerate(units[k][u]['secs'], 1)}
@@ -899,6 +910,7 @@ def schedule(i, units, items, tests, days):
         if d['t'] in ('learn', 'exam', 'back') and d.get('test'):
             out.append((d['test'], 'test'))
         if d.get('weekly'): out.append((d['weekly'], 'weekly'))
+        if d.get('quiz'): out.append((d['quiz'], 'test'))
         return out
 
     def do_tests(k):
@@ -1078,6 +1090,7 @@ def build(site, data):
                              '<div class="pl-how">אין במבחנים הקודמים שאלות שמתאימות לסעיפים של היום. השאלות עליהם יופיעו במבחנים של הימים הבאים.</div></div></li>')
             if d.get('weekly'):
                 steps.append(test_line(k, d['weekly']))
+            if d.get('quiz'): steps.append(test_line(k, d['quiz']))
         elif d['t'] in ('exam', 'back'):
             steps.append(test_line(k, d['test']))
             if d['t'] == 'exam': steps.append(f'<li class="pl-task" data-id="{key}-redo"><label class="pl-cb"><input type="checkbox" aria-label="בוצע"></label><div class="pl-body">{tm(key + "-redo")}'
@@ -1103,7 +1116,7 @@ def build(site, data):
             hid = f'{key}-hw-{h["id"]}'
             if h.get('kind') == 'topic':
                 m_ = review.data(SUBJ[k]['rv']); nm = {q['id']: dict(m_.EXAMS)[q['exam']] + ' · ' + q['num'] for q in m_.Q}
-                lis = ''.join(row(f'../algebra-theory/#ex12-s{n}', f'12.{n}', esc(t), 'בחומר הקורס', False) for n, t in h['th']) \
+                lis = ''.join(row(f'../algebra-theory/#ex{(*x, 12)[2]}-s{x[0]}', f'{(*x, 12)[2]}.{x[0]}', esc(x[1]), 'בחומר הקורס', False) for x in h['th']) \
                     + ''.join(row(f'{b}#rv-{q}-sample', '', esc(nm[q]), 'שאלה ממבחן') for q in h['qs'])
                 steps.append(f'<li class="pl-task" data-id="{hid}"><label class="pl-cb"><input type="checkbox" aria-label="סיימתי"></label><div class="pl-body">{tm(hid)}'
                              f'<span class="pl-t">🎯 {esc(h["title"])}</span><div class="pl-how">{esc(h["note"]) + " " if h["note"] else ""}'

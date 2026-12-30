@@ -77,7 +77,7 @@ def section(render_one, mathify, mod='review_algebra'):
     used = [t for t, _ in m.TOPICS if any(t in q['topics'] for q in m.Q)]
     h = [f'\n    <!-- review:start --><section class="review-section" id="review" data-subject="{subject}" aria-labelledby="reviewTitle">',
          '<h2 id="reviewTitle">📝 מבחני חזרה</h2>',
-         f'<p class="rv-intro">כל השאלות מ-{len(m.EXAMS)} מבחנים של הקורס ({len(m.Q)} שאלות), עם פתרון מלא לכל אחת. ' + ('כברירת מחדל מוצגות רק שאלות בנושאים שכבר למדנו לפי הסילבוס. ' if getattr(m, 'SYLLABUS', None) else '') +
+         f'<p class="rv-intro">כל השאלות מ-{len(m.EXAMS) - len(getattr(m, 'QUIZ', []))} מבחנים{f" ו-{len(m.QUIZ)} בחנים לדוגמה" if getattr(m, "QUIZ", None) else ""} של הקורס ({len(m.Q)} שאלות), עם פתרון מלא לכל אחת. ' + ('כברירת מחדל מוצגות רק שאלות בנושאים שכבר למדנו לפי הסילבוס. ' if getattr(m, 'SYLLABUS', None) else '') +
          'בחרי מבחנים, נושאים ורמה - ואפשר להוציא קובץ עם התרגילים ומקום לפתרון, וקובץ נפרד עם כל הפתרונות של אותן שאלות.</p>',
          stage_card(m),
          orig_card(m),
@@ -106,7 +106,7 @@ def section(render_one, mathify, mod='review_algebra'):
     for q in m.Q:
         codes = [q['exam']] + list(q.get('also', []))
         names = ', '.join(exams[c] for c in codes)
-        src = f'{names} - {q["num"]} ({q["pts"]} נק׳)'
+        pt = f' ({q["pts"]} נק׳)' if q['pts'] else ''; src = f'{names} - {q["num"]}{pt}'
         qt, _, op = q['q'].partition('§§OPTS§§')
         box = render_one('rv-' + q['id'], dict(src=src, q=qt.strip(), gq=q['q'], steps=STEPS.get(q['id'], q['steps']), ans=q['ans']))
         if op:      # the options go in after separate_regions, so the long formulas stay whole, one option per line
@@ -119,7 +119,7 @@ def section(render_one, mathify, mod='review_algebra'):
                  + ''.join(f'<span class="rv-tag">{mathify(topics[t])}</span>' for t in q['topics']))
         h.append(f'<div class="rv-item" data-id="{q["id"]}" data-unit="{unit(m, q)}" data-exam="{" ".join(codes)}" data-topics="{" ".join(q["topics"])}" '
                  f'data-level="{q["level"]}" data-kind="{"mc" if q.get("mc") else "open"}" '
-                 f'data-label="{exams[q["exam"]]}, {q["num"]} ({q["pts"]} נק׳)">'
+                 f'data-label="{exams[q["exam"]]}, {q["num"]}{pt}">'
                  f'<div class="rv-tags">{chips}</div>{box}</div>')
     h.append('</div><p class="rv-empty" id="rvEmpty" hidden>אין שאלות שמתאימות לבחירה. סמני עוד מבחנים או נושאים.</p></section><!-- review:end -->\n')
     return ''.join(h), repl
@@ -170,7 +170,7 @@ ASSETS = r"""<!-- review-assets:start -->
   .rv-lv-1{ background:#E3F4E8; color:#1E6B3A; } .rv-lv-2{ background:#FFF1D6; color:#8A5A00; } .rv-lv-3{ background:#FBE3E3; color:#9B2C2C; }
   .rv-mc{ background:#F3EDFB; color:#4A2C75; }
   .rv-opts{ display:flex; flex-direction:column; gap:6px; margin:4px 0 14px; }
-  .rv-opt{ display:flex; align-items:baseline; gap:8px; }
+  .rv-opt{ display:flex; align-items:baseline; gap:8px; padding:6px 12px; }
   .rv-opt b{ flex:none; min-width:1.4em; }
   .rv-ox{ min-width:0; overflow-x:auto; -webkit-overflow-scrolling:touch; }
   .rv-stage{ display:grid; gap:10px; margin:16px 0; padding:16px; border-radius:16px; background:#F7F3FD; border:1.5px solid #CDBCE6; }

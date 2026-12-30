@@ -4,7 +4,8 @@
 # שאלה שכתוב בה "אין קשר בין שני חלקים" מפוצלת לשני פריטים (א / ב), כדי שאפשר יהיה לסנן לפי נושא.
 # כל החישובים נבדקו מחדש (sympy).
 
-EXAMS = [('A', 'מועד א'), ('B', 'מועד ב'), ('S', 'מבחן דוגמה')]
+EXAMS = [('A', 'מועד א'), ('B', 'מועד ב'), ('S', 'מבחן דוגמה'), ('Q1', 'בוחן לדוגמה 1'), ('Q2', 'בוחן לדוגמה 2')]
+QUIZ = {'Q1', 'Q2'}      # בחנים: לא נספרים ב"נשאל ב-X מתוך 3 מבחנים"
 
 TOPICS = [
     ('complex', 'מספרים מרוכבים'),
@@ -685,12 +686,20 @@ dict(id='Sm5', exam='S', num='חלק ב, שאלה 5', pts=5, topics=['det'], lev
 ]
 
 
+import importlib.util as _iu, os as _os
+_sp = _iu.spec_from_file_location('review_algebra_quiz', _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'review_algebra_quiz.py'))
+_qz = _iu.module_from_spec(_sp); _sp.loader.exec_module(_qz)
+Q += _qz.make(opts)
+
+
 # ---------- סילבוס: באיזו יחידה נלמד כל נושא (לסינון "רק מה שכבר למדנו") ----------
 SYLLABUS_PDF = 'syllabus.pdf'
 
 # המבחנים המקוריים (files/exams): קוד -> (יש קובץ פתרון נפרד, הערה)
 EXAM_DIR = '../algebra-solutions/files/exams/'   # גם בעמוד מבחני החזרה של האתר התיאורטי
 EXAM_FILES = {k: (False, 'הפתרון המלא - בשאלות של המבחן כאן למטה') for k in ('A', 'B', 'S')}
+EXAM_FILES.update({k: (True, 'בקובץ הפתרון מסומנת רק האות הנכונה. הדרך המלאה כאן למטה') for k in ('Q1', 'Q2')})
+EXAM_WORD = 'מבחנים ובחנים'
 STAGE_LABEL = 'נושא'
 SYLLABUS = [
     (1, 'חלוקת פולינומים ופירוק לגורמים'),
@@ -707,6 +716,6 @@ SYLLABUS = [
     (12, 'ערכים עצמיים של אופרטור לינארי'),
     (13, 'מכפלה פנימית, קושי-שוורץ, גרם-שמידט'),
 ]
-STAGE = 12         # עד כאן נלמד לפי המצגות ותרגילי הבית שהועלו (מצגות 10-11: דרגה ולכסון; תרגיל בית 9: בסיס וממד)
+STAGE = 13         # עד כאן נלמד לפי המצגות ותרגילי הבית שהועלו (המצגת האחרונה: מכפלה פנימית)
 TOPIC_UNIT = {'complex': 2, 'matrices': 5, 'systems': 4, 'det': 6, 'spaces': 8, 'linmap': 11, 'diag': 10, 'inner': 13}
 UNIT = {'B4': 9}   # דרגה של מטריצה

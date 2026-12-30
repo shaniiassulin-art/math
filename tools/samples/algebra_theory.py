@@ -937,6 +937,11 @@ _g = {'__file__': _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'a
 exec(open(_g['__file__'], encoding='utf-8').read(), _g)
 SAMPLES.update(_g['SAMPLES'])
 
+# יחידה יג (מכפלה פנימית) - בקובץ נפרד
+_g = {'__file__': _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'algebra_theory_6.py')}
+exec(open(_g['__file__'], encoding='utf-8').read(), _g)
+SAMPLES.update(_g['SAMPLES'])
+
 # פתרונות בסגנון ההסבר החדש: מחליפים את השאלות לדוגמה של הסעיף (dict = הראשונה בלבד, list = כולן)
 for _fn in ['style_v2_t1.py', 'style_v2_t2.py', 'style_v2_t3.py']:
     _pp = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), _fn)

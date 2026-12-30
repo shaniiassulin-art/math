@@ -18,7 +18,7 @@ _s = importlib.util.spec_from_file_location('samples_u', os.path.join(HERE, 'sam
 S = importlib.util.module_from_spec(_s); _s.loader.exec_module(S)
 
 SITES = {'calculus-1': ['calculus_12', 'calculus_34', 'calculus_510', 'calculus_1113'], 'algebra-solutions': ['algebra_solutions_u', 'algebra_solutions_u2', 'algebra_solutions_u3'],
-         'algebra-theory': ['algebra_theory_u', 'algebra_theory_u2', 'algebra_theory_u3', 'algebra_theory_u4', 'algebra_theory_u5']}
+         'algebra-theory': ['algebra_theory_u', 'algebra_theory_u2', 'algebra_theory_u3', 'algebra_theory_u4', 'algebra_theory_u5', 'algebra_theory_u6']}
 
 
 def step_li(st):

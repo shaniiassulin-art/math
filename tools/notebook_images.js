@@ -36,9 +36,11 @@ const QW = 680, QL = 26 / 515 * QW, QCSS = `#pg.q{width:${QW}px;padding:0 6px;ba
   for (const site of Object.keys(P)) {
     const out = path.join(ROOT, site, 'nb-img'); fs.mkdirSync(out, { recursive: true }); let ix = { q: {} }; try { ix = JSON.parse(fs.readFileSync(path.join(out, 'index.json'), 'utf8')); } catch (e) {}
     const q = {}; let made = 0; await p.evaluate(s => { let b = document.querySelector('base') || document.head.appendChild(document.createElement('base')); b.href = 'http://nb/' + s + '/'; }, site);
-    for (const k of Object.keys(P[site])) { const hash = crypto.createHash('md5').update(CSS + P[site][k]).digest('hex').slice(0, 8), file = path.join(out, k + '.webp');
+    for (const k of Object.keys(P[site])) { const hash = crypto.createHash('md5').update(CSS + P[site][k] + (/columnlines="[^"]*solid/.test(P[site][k]) ? 'bar' : '')).digest('hex').slice(0, 8), file = path.join(out, k + '.webp');
       if ((ix.q[k] && ix.q[k][2] === hash && fs.existsSync(file)) || (only && !only.test(site + '/' + k))) { if (ix.q[k]) q[k] = ix.q[k]; continue; }
       const wide = await p.evaluate(async ([h, L]) => { const ink = document.getElementById('ink'); ink.innerHTML = h; await Promise.all([...ink.querySelectorAll('img')].map(i => i.decode().catch(() => 0)));
+        // הקו במטריצה מורחבת: הדפדפן לא מצייר columnlines
+        ink.querySelectorAll('mtable[columnlines]').forEach(t => { const c = t.getAttribute('columnlines').split(' '); [...t.children].forEach(r => c.forEach((v, i) => { if (v === 'solid' && r.children[i + 1]) { r.children[i].style.paddingRight = '.5em'; r.children[i + 1].style.borderLeft = '1.6px solid #3E4147'; r.children[i + 1].style.paddingLeft = '.5em'; } })); });
         // הפעולות הגדולות נשארות בגופן מתמטי, והפונקציות בכתב רגיל
         ink.querySelectorAll('mo').forEach(o => { const t = o.textContent.trim(); if (/^[∫∑∏(){}[\]|∣∥]$/.test(t) && o.getAttribute('stretchy') !== 'false') o.classList.add('big'); });
         ink.querySelectorAll('mi').forEach(o => { if (o.textContent.trim().length > 1) o.classList.add('up'); });

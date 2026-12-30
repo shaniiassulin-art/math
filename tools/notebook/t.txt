@@ -1,0 +1,150 @@
+
+#ex13-s1
+1, 2.
+$$\langle u,u\rangle=u_1^2+u_2^2\ge0$$
+שווה 0 רק כש-$u_1=u_2=0$ , כלומר $u=\vec0$ .
+3.
+$$\langle u,v\rangle=u_1v_1+u_2v_2=v_1u_1+v_2u_2=\langle v,u\rangle$$
+4.
+$$\langle\lambda u,v\rangle=\lambda u_1v_1+\lambda u_2v_2=\lambda\langle u,v\rangle$$
+5.
+$$\langle u,v+w\rangle=u_1(v_1+w_1)+u_2(v_2+w_2)$$
+$$=(u_1v_1+u_2v_2)+(u_1w_1+u_2w_2)=\langle u,v\rangle+\langle u,w\rangle$$
+לכן זו מכפלה פנימית. מ.ש.ל.
+$$1\cdot4+2\cdot(-5)=-6$$
+! המכפלה של שני הווקטורים: $-6$
+
+#ex13-s1-q2
+$$\langle u,u\rangle=u_1^2-u_2^2$$
+ניקח $u=(0,1)$ :
+$$\langle u,u\rangle=0-1=-1<0$$
+תנאי 1 לא מתקיים.
+! לא מכפלה פנימית.
+
+#ex13-s2
+א.
+$$1\cdot3+2\cdot0+(-2)\cdot1+5\cdot(-4)+3\cdot2$$
+$$=3+0-2-20+6=-13$$
+ב.
+$$AB^t=\begin{pmatrix}1&2\\3&4\end{pmatrix}\begin{pmatrix}1&5\\0&3\end{pmatrix}=\begin{pmatrix}1&11\\3&27\end{pmatrix}$$
+$$\operatorname{tr}(AB^t)=1+27=28$$
+! א. $-13$ . ב. $28$
+
+#ex13-s2-q2
+א.
+$$P(0)=-1,\ P(1)=4,\ P(2)=13$$
+$$Q(0)=5,\ Q(1)=10,\ Q(2)=17$$
+$$\langle P,Q\rangle=-5+40+221=256$$
+ב.
+$$\langle P,Q\rangle=2\cdot1+3\cdot4+(-1)\cdot5=9$$
+ג.
+$$P(t)Q(t)=2t^4+11t^3+21t^2+11t-5$$
+$$\int_0^1P(t)Q(t)\,dt=\frac25+\frac{11}4+7+\frac{11}2-5=\frac{213}{20}$$
+! א. $256$ . ב. $9$ . ג. $\frac{213}{20}$
+
+#ex13-s2-q3
+$$\langle x,e^x\rangle=\int_0^1t\,e^t\,dt$$
+בחלקים: $u=t$ , $\ v^{\prime}=e^t$ , $\ u^{\prime}=1$ , $\ v=e^t$
+$$=\Big[t\,e^t\Big]_0^1-\int_0^1e^t\,dt=e-(e-1)=1$$
+! $\langle x,e^x\rangle=1$
+
+#ex13-s3
+א.
+$$\sqrt{2^2+1^2+4^2}=\sqrt{21}$$
+ב.
+$$AA^t=\begin{pmatrix}1&2\\3&4\end{pmatrix}\begin{pmatrix}1&3\\2&4\end{pmatrix}=\begin{pmatrix}5&11\\11&25\end{pmatrix}$$
+$$\|A\|=\sqrt{\operatorname{tr}(AA^t)}=\sqrt{5+25}=\sqrt{30}$$
+ג.
+$$P(0)=-1,\ P(1)=4,\ P(2)=13$$
+$$\|P\|=\sqrt{1+16+169}=\sqrt{186}$$
+ד.
+$$\|e^x\|^2=\int_0^1e^{2t}\,dt=\left[\frac{e^{2t}}2\right]_0^1=\frac{e^2-1}2$$
+! א. $\sqrt{21}$ . ב. $\sqrt{30}$ . ג. $\sqrt{186}$ . ד. $\sqrt{\frac{e^2-1}2}$
+
+#ex13-s4
+א.
+$$\langle u,v\rangle=1\cdot2+2\cdot2+3\cdot(-2)=0$$
+אורתוגונליים.
+ב.
+$$P(0)=-1,\ P(1)=4,\ P(2)=13$$
+$$Q(0)=4,\ Q(1)=1,\ Q(2)=0$$
+$$\langle P,Q\rangle=-4+4+0=0$$
+אורתוגונליים.
+ג.
+$$\langle P,Q\rangle=(-1)\cdot4+3\cdot(-4)+2\cdot1=-14\neq0$$
+! א. כן. ב. כן. ג. לא.
+
+#ex13-s4-q2
+$$\langle f,g\rangle=\int_{-1}^1(x^2+\cos x)\sin x\,dx$$
+נסמן $h(x)=(x^2+\cos x)\sin x$ .
+$$h(-x)=(x^2+\cos x)(-\sin x)=-h(x)$$
+$h$ אי-זוגית והקטע סימטרי, ולכן האינטגרל 0.
+! $\langle f,g\rangle=0$ , ולכן $f\perp g$
+
+#ex13-s5
+א.
+$$\langle u,v\rangle=0-1+1=0$$
+$$\langle u,w\rangle=0+1-1=0$$
+$$\langle v,w\rangle=2-1-1=0$$
+כל הזוגות 0, ולכן אורתוגונלית.
+ב.
+$$\|u\|=\sqrt{0+1+1}=\sqrt2$$
+$$\|v\|=\sqrt{1+1+1}=\sqrt3$$
+$$\|w\|=\sqrt{4+1+1}=\sqrt6$$
+הנורמות שונות מ-1, ולכן לא אורתונורמלית. מחלקים כל וקטור בנורמה:
+! $\left\{\frac{u}{\sqrt2},\ \frac{v}{\sqrt3},\ \frac{w}{\sqrt6}\right\}$ אורתונורמלית.
+
+#ex13-s6
+א.
+$$v_1=u_1=\begin{pmatrix}1\\2\\0\\1\end{pmatrix},\quad\|v_1\|^2=6$$
+$$\langle u_2,v_1\rangle=2$$
+$$v_2=u_2-\frac26v_1=\begin{pmatrix}0\\1\\1\\0\end{pmatrix}-\frac13\begin{pmatrix}1\\2\\0\\1\end{pmatrix}=\frac13\begin{pmatrix}-1\\1\\3\\-1\end{pmatrix}$$
+$$\langle u_3,v_1\rangle=1,\quad\langle u_3,v_2\rangle=\frac23,\quad\|v_2\|^2=\frac{12}9=\frac43$$
+$$v_3=u_3-\frac16v_1-\frac12v_2$$
+$$=\begin{pmatrix}0\\0\\1\\1\end{pmatrix}-\frac16\begin{pmatrix}1\\2\\0\\1\end{pmatrix}-\frac16\begin{pmatrix}-1\\1\\3\\-1\end{pmatrix}=\frac12\begin{pmatrix}0\\-1\\1\\2\end{pmatrix}$$
+בסיס אורתוגונלי:
+$$\left\{\begin{pmatrix}1\\2\\0\\1\end{pmatrix},\begin{pmatrix}-1\\1\\3\\-1\end{pmatrix},\begin{pmatrix}0\\-1\\1\\2\end{pmatrix}\right\}$$
+ב. הנורמות: $\sqrt6$ , $\ \sqrt{12}=2\sqrt3$ , $\ \sqrt6$ .
+$$\left\{\frac1{\sqrt6}\begin{pmatrix}1\\2\\0\\1\end{pmatrix},\frac1{2\sqrt3}\begin{pmatrix}-1\\1\\3\\-1\end{pmatrix},\frac1{\sqrt6}\begin{pmatrix}0\\-1\\1\\2\end{pmatrix}\right\}$$
+! זה בסיס אורתונורמלי של $V$ .
+
+#ex13-s7
+א. הערכים ב-$0,1,2$ :
+$$P_1=1:\quad1,\ 1,\ 1$$
+$$P_2=X:\quad0,\ 1,\ 2$$
+$$P_3=X^2:\quad0,\ 1,\ 4$$
+$$Q_1=1,\quad\|Q_1\|^2=3$$
+$$Q_2=X-\frac{0+1+2}3\cdot1=X-1$$
+הערכים של $Q_2$ :
+$$-1,\ 0,\ 1\quad\Rightarrow\quad\|Q_2\|^2=2$$
+$$\langle P_3,Q_1\rangle=5,\quad\langle P_3,Q_2\rangle=4$$
+$$Q_3=X^2-\frac53-\frac42(X-1)=X^2-2X+\frac13$$
+בסיס אורתוגונלי: $\left\{1,\ X-1,\ X^2-2X+\frac13\right\}$
+ב. הערכים של $Q_3$ :
+$$\frac13,\ -\frac23,\ \frac13$$
+$$\|Q_3\|=\sqrt{\frac19+\frac49+\frac19}=\sqrt{\frac23}$$
+! $\left\{\frac1{\sqrt3},\ \frac1{\sqrt2}(X-1),\ \sqrt{\frac32}\left(X^2-2X+\frac13\right)\right\}$
+
+#ex13-s8
+$$\begin{pmatrix}1&2&0&0&0\\0&0&1&2&-1\\1&2&1&2&-1\\0&0&-1&-2&1\end{pmatrix}\longrightarrow\begin{pmatrix}1&2&0&0&0\\0&0&1&2&-1\\0&0&0&0&0\\0&0&0&0&0\end{pmatrix}$$
+חופשיים: $x_2=\alpha$ , $\ x_4=\beta$ , $\ x_5=\gamma$ .
+$x_1=-2\alpha$ , $\ x_3=-2\beta+\gamma$
+$$u_1=\begin{pmatrix}-2\\1\\0\\0\\0\end{pmatrix},\ u_2=\begin{pmatrix}0\\0\\-2\\1\\0\end{pmatrix},\ u_3=\begin{pmatrix}0\\0\\1\\0\\1\end{pmatrix}$$
+גרם-שמידט:
+$$v_1=u_1$$
+$$\langle u_2,v_1\rangle=0\;\Rightarrow\;v_2=u_2$$
+$$\langle u_3,v_1\rangle=0,\quad\langle u_3,v_2\rangle=-2,\quad\|v_2\|^2=5$$
+$$v_3=\begin{pmatrix}0\\0\\1\\0\\1\end{pmatrix}+\frac25\begin{pmatrix}0\\0\\-2\\1\\0\end{pmatrix}=\frac15\begin{pmatrix}0\\0\\1\\2\\5\end{pmatrix}$$
+בסיס אורתוגונלי של $\operatorname{Null}(A)$ :
+! $\left\{\begin{pmatrix}-2\\1\\0\\0\\0\end{pmatrix},\begin{pmatrix}0\\0\\-2\\1\\0\end{pmatrix},\begin{pmatrix}0\\0\\1\\2\\5\end{pmatrix}\right\}$
+
+#ex13-s8-q2
+עמודה 2 היא פעמיים עמודה 1, עמודה 4 היא פעמיים עמודה 3, ועמודה 5 היא מינוס עמודה 3. בסיס:
+$$u_1=\begin{pmatrix}1\\0\\1\\0\end{pmatrix},\quad u_2=\begin{pmatrix}0\\1\\1\\-1\end{pmatrix}$$
+גרם-שמידט:
+$$v_1=u_1,\quad\|v_1\|^2=2,\quad\langle u_2,v_1\rangle=1$$
+$$v_2=\begin{pmatrix}0\\1\\1\\-1\end{pmatrix}-\frac12\begin{pmatrix}1\\0\\1\\0\end{pmatrix}=\frac12\begin{pmatrix}-1\\2\\1\\-2\end{pmatrix}$$
+נורמות:
+$$\|(1,0,1,0)\|=\sqrt2,\quad\|(-1,2,1,-2)\|=\sqrt{10}$$
+בסיס אורתונורמלי של $\operatorname{Col}(A)$ :
+! $\left\{\frac1{\sqrt2}\begin{pmatrix}1\\0\\1\\0\end{pmatrix},\ \frac1{\sqrt{10}}\begin{pmatrix}-1\\2\\1\\-2\end{pmatrix}\right\}$
