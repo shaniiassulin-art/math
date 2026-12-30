@@ -1168,7 +1168,7 @@ def build(site, data):
          + '</div>',
          '<div class="pl-tools"><button type="button" class="pl-btn" id="plToday">📍 היום</button>'
          '<button type="button" class="pl-btn" id="plSave" title="שומר את הסימונים בדפדפן הזה">💾 שמירה</button>'
-         '<button type="button" class="pl-btn" id="plPush" title="מעביר את כל מה שלא סימנת היום לימי הלמידה הבאים">לדחות את כל היום</button>'
+         '<button type="button" class="pl-btn" id="plPush" title="מסדר את הלוח לפי מה שסימנת">לשקלל מחדש</button>'
          '<span class="pl-saved" id="plSaved" aria-live="polite"></span>'
          '<label class="pl-chip"><input type="checkbox" id="plOpen"><span>רק מה שנשאר</span></label></div>'
          '<div class="pl-row pl-extra"><button type="button" class="pl-chip pl-more" id="plCal">📅 להוסיף ליומן</button>'

@@ -520,7 +520,7 @@
   #plan .pl-row .pl-cb-s{ width:28px; height:28px; margin:0 !important; padding:0 !important; } #plan .pl-row .pl-cb-s input{ width:24px; height:24px; } #plan .pl-row.st-ok .pl-sec-b > a{ color:var(--ok-t); }
   #plan .pl-go{ border:0; }
   /* שאלת רשות: אותו עיצוב כמו כל שאלה, עם "| רשות" ליד המספר */
-  #plan .pl-pushed{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:16px 0; padding:12px 16px; border-radius:10px; background:#FFF6DC; color:#4A3B0A; }
+  .pl-pend{ position:fixed; inset-inline:16px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:60; width:fit-content; max-width:calc(100% - 32px); box-sizing:border-box; margin-inline:auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px 16px; padding:10px 16px; border-radius:12px; background:#1F2A47; color:#fff; font-size:1rem; line-height:1.5; box-shadow:0 6px 24px rgba(20,30,50,.28); } .pl-pend[hidden]{ display:none; } .pl-pend button{ min-height:44px; padding:0 18px; border:0; border-radius:8px; background:#fff; color:#1F2A47; font:600 1rem/1 inherit; font-family:inherit; cursor:pointer; } .pl-pend button[hidden]{ display:none; } .pl-pend button:focus-visible{ outline:3px solid #F2C94C; outline-offset:2px; }
   #plan .pl-same{ order:4; flex:0 0 100%; font-size:.9rem; line-height:1.6; color:#5B6B7C; } #plan .pl-qrow[hidden]{ display:none; } #plan .pl-qd.opt{ order:2; } #plan .pl-qd.opt .pl-why{ display:none; }
   #plan .pl-qd.opt.no, #plan .pl-qd.opt.no a.pl-qc{ background:#fff !important; border-color:#D3DAE2 !important; color:var(--t1) !important; }
   #plan .pl-qd.opt.no a.pl-qc{ background:transparent !important; } #plan .pl-qprog:empty{ display:none; } #plan .pl-qprog{ order:3; }
@@ -697,29 +697,32 @@
     var b = li.querySelector('.pl-body'), c = ctl(li.dataset.id), a = b.querySelector(':scope > .pl-act'); if(a) a.before(c); else b.appendChild(c);
   });
   function dayOf(el){ var d = el.closest('.pl-day'); return d ? d.dataset.date : today; }
-  // ghost = השורה ביום המקורי, אחרי שהדבר עבר. אם עבר לבד (היום נגמר) - הסימון קבוע; אם סומן ביד - אפשר לבטל
+  // ghost = השורה ביום המקורי, אחרי שהדבר עבר. הסימון ניתן לביטול תמיד
   function ctlPaint(host, fin, ghost){
     var c = host.querySelector('.pl-ctl'); if(!c) return;
-    var id = c.dataset.id, here = dayOf(host), mv = c.querySelector('[data-x="mv"]'), no = c.querySelector('[data-x="no"]'), by = done[amMoveKey(id)] === here;
+    var id = c.dataset.id, here = dayOf(host), mv = c.querySelector('[data-x="mv"]'), no = c.querySelector('[data-x="no"]'), by = done[amMoveKey(id)] === here, clr = !by && done['clr:' + id] === here;
     if(ghost && host._auto === undefined) host._auto = !by;
     var nv = !!host.dataset.nv, sk = nv && !fin && !by && !(ghost && host._auto); if(no) no.checked = sk;      // רשות: כברירת מחדל וי צהוב - לא חובה, נשאר ביום הזה ולא עובר
-    mv.checked = !fin && !sk && (by || !!(ghost && host._auto)); mv.disabled = !!(ghost && host._auto && !by);
+    mv.checked = !fin && !sk && (by || !!(ghost && host._auto && !clr));
     var at = '';
     if(ghost && mv.checked){ var real = [].filter.call(sec.querySelectorAll('li.pl-sec, .pl-task[data-id]'), function(x){ return x.dataset.id === id; })[0]; if(real && dayOf(real) !== here) at = ' · הועבר ל-' + ddmm(dayOf(real)); }
     mv.nextElementSibling.textContent = (sk ? 'להעביר ליום אחר' : ghost && ALLT[tqKey(host)] && tqVis(host).some(function(q){ return tqOn(host, q); }) ? 'השאר לא בוצע' : 'לא בוצע') + at; mv.title = 'לא בוצע: עובר ליום הלמידה הבא';
     host.classList.toggle('st-bad', mv.checked); host.classList.toggle('st-no', sk); host.classList.toggle('st-ok', !!fin);
     c.hidden = !!fin;
+    var tg = ghost && host.querySelector('.pl-gno'); if(tg) tg.textContent = clr ? tg.textContent.replace('✗ לא בוצע ביום הזה · הועבר', 'עבר') : tg.textContent.replace(/^עבר /, '✗ לא בוצע ביום הזה · הועבר ');
+    if(tg) tg.style.display = !fin && !mv.checked && !clr ? 'none' : '';
     [].forEach.call(c.querySelectorAll('.pl-x'), function(l){ l.classList.toggle('on', l.firstChild.checked); });
   }
   function skipPaint(li){
     var here = dayOf(li), g = li.classList.contains('pl-gsec'), fin = g ? done[li.dataset.id] === here : !!done[li.dataset.id], s = !!done[skId(li.dataset.id)] && !fin;
     ctlPaint(li, fin, g);
-    // שאלת רשות בתוך סעיף חובה: וי צהוב עד שפותרים (ואז ירוק). אם הסעיף עבר ליום אחר - היא נשארת ביום המקורי ולא עוברת איתו
-    var back = !g && !li.dataset.nv && li.querySelector('.pl-qd.opt') && [].filter.call(sec.querySelectorAll('li.pl-gsec'), function(x){ return x.dataset.id === li.dataset.id; })[0];
+    // שאלת רשות בתוך סעיף חובה: וי צהוב עד שפותרים (ואז ירוק). סעיף שעבר לבד - היא נשארת ביום המקורי; סעיף שסומן "לא בוצע" - היא אדומה ועוברת איתו (30.12)
+    var ex = !!done[amMoveKey(li.dataset.id)], red = ex && li.classList.contains('st-bad');
+    var back = !g && !li.dataset.nv && !ex && li.querySelector('.pl-qd.opt') && [].filter.call(sec.querySelectorAll('li.pl-gsec'), function(x){ return x.dataset.id === li.dataset.id; })[0];
     var first = !g || [].filter.call(sec.querySelectorAll('li.pl-gsec'), function(x){ return x.dataset.id === li.dataset.id; })[0] === li;      // עבר יותר מפעם אחת: הרשות מופיעה רק ביום הראשון
     [].forEach.call(li.querySelectorAll('.pl-qd.opt'), function(w){
       var b = w.querySelector('input'), v = done[b.dataset.q], on = g ? typeof v === 'string' && v <= here : !!v;
-      w.classList.toggle('no', !on); w.hidden = !first ? v !== here : !!back && (!v || (typeof v === 'string' && v < here)); if(g) b.disabled = false;
+      w.classList.toggle('no', !on && !red); w.hidden = !first && !ex ? v !== here : !!back && (!v || (typeof v === 'string' && v < here)); if(g) b.disabled = false;
     });
     var row = li.querySelector('.pl-qrow'); if(row) row.hidden = !row.querySelector('.pl-qd:not([hidden]), .pl-qx');
   }
@@ -744,25 +747,26 @@
         k.li._moved = false; }); });
     carry(); paint();
   }
-  // מה שנלחץ נשאר באותו מקום על המסך
-  function rebuildAt(x){
-    var c = x.closest('.pl-ctl'), id = c ? c.dataset.id : x.closest('.pl-gsec').dataset.id, d = x.closest('.pl-day'), t = x.closest('li').getBoundingClientRect().top, ty = x.dataset.x;
-    rebuild();
-    var n = [].filter.call(d.querySelectorAll('.pl-ctl'), function(q){ return q.dataset.id === id; })[0]; if(!n) return;
-    window.scrollBy({top: n.closest('li').getBoundingClientRect().top - t, behavior: 'instant'});
-    var inp = ty && n.querySelector('[data-x="' + ty + '"]'); if(inp && !n.hidden) inp.focus({preventScroll: true});
-  }
+  var PEND = document.createElement('div'), pendT = 0; PEND.className = 'pl-pend'; PEND.hidden = true; PEND.setAttribute('role', 'status');
+  PEND.innerHTML = '<span></span><button type="button">לשקלל מחדש</button>'; document.body.appendChild(PEND); PEND.lastChild.addEventListener('click', recalc);
+  function pend(){ clearTimeout(pendT); PEND.firstChild.textContent = 'סיימת לסמן?'; PEND.lastChild.hidden = false; PEND.hidden = false; }
+  function recalc(){ var y = window.scrollY; saveDone(); rebuild(); saveDone(); window.scrollTo({top: y, behavior: 'instant'});
+    PEND.firstChild.textContent = '✓ הלוח סודר לפי הסימונים'; PEND.lastChild.hidden = true; PEND.hidden = false; clearTimeout(pendT); pendT = setTimeout(function(){ PEND.hidden = true; }, 2500); }
+  function clrKey(id){ return 'clr:' + id; }      // "לא בוצע" שבוטל ביום שעבר: התיבה ריקה באותו יום
   sec.addEventListener('change', function(e){
     var x = e.target, k = x.dataset.x;
     if(k){
       var id = x.closest('.pl-ctl').dataset.id, here = dayOf(x), host = x.closest('li.pl-gsec, .pl-gtest');
-      if(k === 'mv'){ put(amMoveKey(id), x.checked ? here : 0); if(x.checked && done[skId(id)]) put(skId(id), 0); }
-      else { put(skId(id), x.checked ? here : 0); if(x.checked && done[amMoveKey(id)]) put(amMoveKey(id), 0); }
-      saveDone(); if(k === 'mv' || host) rebuildAt(x); else paint();
+      if(x.checked){ put(amMoveKey(id), here); if(done[skId(id)]) put(skId(id), 0); if(done[clrKey(id)]) put(clrKey(id), 0); }
+      else { if(done[amMoveKey(id)] === here) put(amMoveKey(id), 0); if(here < today) put(clrKey(id), here); }
+      saveDone(); paint(); pend();
       saveDone(); return;
     }
     if(x.dataset.skip){ put(skId(x.dataset.skip), x.checked ? dayOf(x) : 0); saveDone(); paint(); return; }
-    if(x.dataset.opt && x.closest('li.pl-gsec')){ put(x.dataset.q, x.checked ? dayOf(x) : 0); saveDone(); paint(); return; }
+    var gs = x.dataset.q && x.closest('li.pl-gsec');
+    if(gs){ var gd = dayOf(x), sid = gs.dataset.id; put(x.dataset.q, x.checked ? gd : 0);
+      if(!x.dataset.opt){ var all = qIds(gs).every(function(q){ return typeof done[q] === 'string' && done[q] <= gd; }); if(all){ put(sid, gd); if(done[amMoveKey(sid)]) put(amMoveKey(sid), 0); } else if(done[sid] === gd) put(sid, 0); }
+      saveDone(); paint(); if(!x.dataset.opt) pend(); return; }
     if(x.dataset.r) return;
     // סימנת שבוצע - הסימונים האחרים של אותו יום מתבטלים
     if(!x.checked) return; var li = x.closest('li.pl-sec, li.pl-gsec, .pl-task'); if(!li) return;
@@ -792,13 +796,10 @@
   // שקלול מחדש: מה שסומן נשאר במקומו. כל מה שלא סומן (מימים שעברו ומהיום והלאה) מתחלק מחדש,
   // לפי הסדר, על ימי הלמידה מהיום והלאה - כך שכל יום גדל באותו יחס (ולא נערם הכול על מחר)
   var PUSH = 'studyPlan_v2:pushed';
-  // 30.12: "לשקלל מחדש" נלחץ כדי להעביר את מה שנשאר מאתמול, והעביר בטעות את כל היום. מבטלים פעם אחת
-  try { if(today === '2026-12-30' && !localStorage.getItem('studyPlan_v2:pfix')){ localStorage.setItem('studyPlan_v2:pfix', '1'); if(load(PUSH, '') === today) localStorage.removeItem(PUSH);
-    var mv0 = Object.keys(done).filter(function(id){ return done[id] === today && /^mv:|-move-/.test(id); }); if(mv0.length >= 5){ mv0.forEach(function(id){ put(id, 0); }); saveDone(); } } } catch(e){}
-  function cutDate(){
-    if(load(PUSH, '') !== today) return today;
-    var t = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1); return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
-  }
+  try { localStorage.removeItem(PUSH);      // דחייה של יום שלם כבר לא קיימת: מעבירים רק מה שמסמנים
+    if(today === '2026-12-30' && !localStorage.getItem('studyPlan_v2:pfix')){ localStorage.setItem('studyPlan_v2:pfix', '1');
+      var mv0 = Object.keys(done).filter(function(id){ return done[id] === today && /^mv:|-move-/.test(id); }); if(mv0.length >= 5){ mv0.forEach(function(id){ put(id, 0); }); saveDone(); } } } catch(e){}
+  function cutDate(){ return today; }
   var CHUNK = 80, BRK = 10, LUNCH = 45, LUNCH_AT = 12 * 60 + 45;
   function rng(el){ var m = /(\d{1,2}):(\d\d)[^0-9-]*-(\d{1,2}):(\d\d)/.exec(el ? el.textContent : ''); if(!m) return null; var a = +m[1] * 60 + +m[2], z = +m[3] * 60 + +m[4]; return [a, z < a ? z + 1440 : z]; }
   function setRng(el, a, z){ if(!el) return; var t = fmtM(a) + '-' + fmtM(z);
@@ -880,12 +881,12 @@
     t.className = 'pl-gtag'; var date = day.dataset.date; t.classList.add('pl-gno');
     // ההתקדמות של כל יום לחוד: מה שלא נעשה ביום הזה נשאר כאן "לא בוצע", גם אם הושלם ביום אחר
     g._paint = function(){ var to = li._day && li._day.dataset.date; cb.checked = done[g.dataset.id] === date; t.textContent = cb.checked ? '✓ בוצע ביום הזה' : '✗ לא בוצע ביום הזה · הועבר ' + (to && to !== date ? 'ל-' + ddmm(to) : 'ליום אחר');
-      [].forEach.call(g.querySelectorAll('.pl-qd'), function(w){ var x = w.querySelector('input'), v = done[x.dataset.q]; x.disabled = true; x.checked = typeof v === 'string' && v <= date; w.classList.toggle('on', x.checked); });
+      [].forEach.call(g.querySelectorAll('.pl-qd'), function(w){ var x = w.querySelector('input'), v = done[x.dataset.q]; x.disabled = false; x.checked = typeof v === 'string' && v <= date; w.classList.toggle('on', x.checked); });
       var pr = g.querySelector('.pl-qprog'); if(pr){ var q = qIds(g), n = q.filter(function(id){ return typeof done[id] === 'string' && done[id] <= date; }).length; pr.textContent = n ? 'נעשו ביום הזה ' + n + ' מתוך ' + q.length : ''; }
       skipPaint(g); };
     g.querySelector('.pl-meta').appendChild(t); cb.title = 'שכחת לסמן? סימון כאן אומר שזה כן נעשה ביום הזה';
     // סימון ביום שעבר = זה כן נעשה אז. הסעיף חוזר ליום הזה
-    cb.addEventListener('change', function(){ put(g.dataset.id, cb.checked ? date : 0); qIds(g).forEach(function(id){ if(cb.checked){ if(!done[id]) put(id, date); } }); saveDone(); rebuildAt(cb); });
+    cb.addEventListener('change', function(){ put(g.dataset.id, cb.checked ? date : 0); qIds(g).forEach(function(id){ if(cb.checked){ if(!done[id]) put(id, date); } }); if(cb.checked && done[amMoveKey(g.dataset.id)]) put(amMoveKey(g.dataset.id), 0); saveDone(); paint(); pend(); });
     return g;
   }
   // מבחן שנעשה בחלקו: RX = התוצאות, כולל מבחנים שכל השאלות שלהם סומנו. שאלה שכבר נעשתה לא דורשת יותר את הסעיפים שלה
@@ -1127,7 +1128,7 @@
     var bar = sec.querySelector('.pl-tools'), d = document.createElement('details'), box = document.createElement('div'); if(!bar) return;
     d.className = 'pl-kit'; d.innerHTML = '<summary>כלים והסברים <small></small></summary>'; box.className = 'pl-kit-b'; d.appendChild(box);
     // כל כלי = אריח קטן: ציור, שם, ומה הוא עושה. השם עצמו נשאר טקסט הכפתור (חלק מהכפתורים מעדכנים אותו)
-    var I = {plPush: ['M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6', 'לדחות את כל היום', 'רק אם לא תלמדי היום. מה שנשאר מימים קודמים עובר לבד'], plLearned: ['M4 12l5 5L20 6', 'מה כבר למדתי', 'לסמן נושאים שסיימת קודם'],
+    var I = {plPush: ['M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6', 'לשקלל מחדש', 'מסדר את הלוח לפי מה שסימנת'], plLearned: ['M4 12l5 5L20 6', 'מה כבר למדתי', 'לסמן נושאים שסיימת קודם'],
       plCal: ['M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', 'להוסיף ליומן', 'קובץ עם כל הימים ליומן שלך'], plBackup: ['M12 4v11M7 10l5 5 5-5M5 20h14', 'גיבוי לקובץ', 'לשמור את הסימונים בצד'], sync: ['M7 7h11l-3-3M17 17H6l3 3', 'סנכרון', 'אותם סימונים בכל המכשירים']};
     [].slice.call(bar.querySelectorAll('button')).concat([].slice.call(sec.querySelectorAll('.pl-extra button'))).forEach(function(b){ if(b.id === 'plToday' || b.id === 'plSave') return;
       var x = I[b.id] || I.sync, t = document.createElement('div'); t.className = 'pl-tile'; b.className = 'pl-tb'; if(I[b.id]) b.textContent = x[1]; else b.textContent = b.textContent.replace(/^[^א-ת]+/, '');
@@ -1276,17 +1277,7 @@
   document.getElementById('plToday').addEventListener('click', goToday);
   document.getElementById('plSave').addEventListener('click', function(){ saveDone(); });
   var pushBtn = document.getElementById('plPush');
-  function pushOff(){ saveDone(); try { localStorage.removeItem(PUSH); } catch(e){} location.reload(); }
-  var pushed = load(PUSH, '') === today, armed = 0;
-  if(pushed){ pushBtn.closest('.pl-tile, .pl-tools') && setTimeout(function(){ pushBtn.textContent = 'להחזיר את היום'; }, 0);
-    // רואים מיד שהיום נדחה, ואפשר להחזיר אותו בלחיצה
-    var td = days.filter(function(x){ return x.dataset.date === today; })[0], bar = document.createElement('div');
-    if(td){ bar.className = 'pl-pushed'; bar.innerHTML = '<span>דחית את כל מה שנשאר היום לימים הבאים.</span><button type="button" class="pl-btn">להחזיר להיום</button>'; bar.lastChild.addEventListener('click', pushOff); (td.querySelector('ul.pl-day-list') || td.lastChild).before(bar); } }
-  pushBtn.addEventListener('click', function(){
-    if(pushed) return pushOff();
-    if(!armed){ armed = 1; pushBtn.textContent = 'בטוחה? הכול יעבור ממחר והלאה'; setTimeout(function(){ if(armed){ armed = 0; pushBtn.textContent = 'לדחות את כל היום'; } }, 6000); return; }
-    armed = 0; saveDone(); store(PUSH, today); location.reload();
-  });
+  pushBtn.addEventListener('click', recalc);
   // 📅 לוח שנה: רואים רק את היום שנבחר
   var calBtns = [].slice.call(sec.querySelectorAll('.pl-cd[data-date]')), SELK = 'studyPlan_v2:sel';
   function defaultDate(){ return (days.filter(function(x){ return x.dataset.date >= today; })[0] || days[days.length - 1]).dataset.date; }

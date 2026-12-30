@@ -237,7 +237,6 @@
     var cols = '', late = 0;
     // אותה חלוקה כמו בלוח עצמו: מה שכבר סומן לא חוזר לתוכנית, ומה שלא הספקת מתחלק מחדש
     var cut = today;
-    if(load('studyPlan_v2:pushed', '') === today){ var t1 = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1); cut = t1.getFullYear() + '-' + pad(t1.getMonth() + 1) + '-' + pad(t1.getDate()); }
     // מבחן שלא נעשה בזמן עובר ליום הלמידה הבא - כמו בלוח עצמו
     var dates = days.map(function(d){ return d.date; });
     // שאלות שחזרו ממבחנים קודמים (amBack): נכנסות למבחן היומי, ומבחן בלי שאלות לא מוצג
