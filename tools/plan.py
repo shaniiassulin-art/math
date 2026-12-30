@@ -717,6 +717,11 @@ def like_of(k, x):
     return exam_like.info(k, sid, x, review.data(SUBJ[k]['rv']), status(k, sid), (p.get(sid, (0, 0))[0], tot), final)
 
 
+def ex_tag(k, x):
+    """התגית ליד כל שאלה בלוח: מה הקשר שלה למבחנים (לכל שאלה יש תגית)"""
+    return {'like': 'דומה למבחן', 'topic': 'נושא מהמבחן', 'base': 'בסיס למבחן'}.get(like_of(k, x)[0], 'לא במבחן')
+
+
 def like_txt(k, x):
     """[דומה? 1/0, טקסט] לקובץ היומי"""
     a = like_of(k, x)
@@ -1021,14 +1026,14 @@ def build(site, data):
             for n, x in enumerate(ids, 1):
                 qn += 1
                 rs = opt_reason(k, sid, x)
-                qs.append(f'<a class="pl-qc{" pl-qc-opt" if rs else ""}{" pl-qc-ex" if like_txt(k, x)[0] else ""}{" pl-qc-hot" if prio_tier(k, sid) and not rs else ""}" href="{b}#hl:{x}"{f' data-refs="{"|".join(",".join(g) for g in opt_refs(k, x))}"' if rs and PF.reason(k, x) else ""} title="שאלה {qn} בקובץ השאלות = '
+                qs.append(f'<a class="pl-qc{" pl-qc-opt" if rs else ""}{" pl-qc-ex" if like_txt(k, x)[0] else ""}{" pl-qc-hot" if prio_tier(k, sid) and not rs else ""}" href="{b}#hl:{x}" data-ex="{ex_tag(k, x)}"{f' data-refs="{"|".join(",".join(g) for g in opt_refs(k, x))}"' if rs and PF.reason(k, x) else ""} title="שאלה {qn} בקובץ השאלות = '
                           + (f'שאלה לדוגמה {n} מתוך {len(ids)} בסעיף' if len(ids) > 1 else 'השאלה לדוגמה בסעיף') + (' (לא חובה)' if rs else '') + f'">{qn}</a>'
                           + (why(rs) if rs else ''))
             out.append(f'<li class="pl-sec" data-sid="{sid}" data-min="{sec_min(k, u, sid)}"{' data-nv="1"' if status(k, sid) == 'skip' else ''}{f' data-per="{sec_per(k, u)}"' if ids else ''}><label class="pl-cb pl-cb-s"><input type="checkbox" aria-label="סיימתי את סעיף {u}.{j}"></label><div class="pl-sec-b"><a href="{b}#{sid}">' + (f'<span class="pl-st-t">{hm(SCH[0][2][(k, sid)])}</span>' if (k, sid) in SCH[0][2] else '')
                        + f'<span class="pl-sn">{u}.{j}</span> {bdi(t)}'
                        + (' <span class="pl-fs" title="משתמשים בדף הנוסחאות">📄</span>' if uses_fs(k, sid) else '')
                        + ({2: ' <span class="pl-sec-hot" title="חוזר הרבה במבחנים">🔥🔥</span>', 1: ' <span class="pl-sec-hot" title="חוזר במבחנים">🔥</span>'}.get(prio_tier(k, sid), '')) + '</a>'
-                       + ('<span class="pl-never">⚪ לא הופיע באף מבחן</span>' if status(k, sid) == 'skip' else '<span class="pl-never pl-need">🧰 לא נשאל ישירות, אבל צריך לדעת למבחן</span>' if status(k, sid) == 'base' else '')
+                       + ('<span class="pl-never">⚪ לא הופיע באף מבחן</span>' if status(k, sid) == 'skip' else '<span class="pl-never pl-need">🧰 לא נשאל ישירות, אבל צריך לדעת למבחן</span>' if status(k, sid) == 'base' else f'<span class="pl-never pl-inx">📝 נשאל ב-{prio(k)[0][sid][0]} מתוך {prio(k)[1]} מבחנים</span>')
                        + (f'<div class="pl-qrow"><span>{"שאלות" if len(qs) > 1 else "שאלה"}</span>{"".join(qs)}'
                           + (f'<span class="pl-qx">{"יש במדריך עוד שאלה אחת, לא חובה" if extra == 1 else f"יש במדריך עוד {extra} שאלות, לא חובה"}{why(("הנושא לא הופיע באף מבחן, אז אף שאלה בו לא חובה. " if status(k, sid) == "skip" else "הנושא כמעט לא מופיע במבחנים, אז חובה לפתור רק את השאלות הממוספרות כאן. " if prio_tier(k, sid) == 0 else "השאלות הנוספות הן באותה שיטה כמו אלה שבקובץ. ") + "הן נמצאות במדריך, בסוף הסעיף, ואפשר לפתור אותן אם יש זמן.")}</span>' if extra > 0 else '') + '</div>' if qs else '<div class="pl-q0">אין בסעיף שאלה לדוגמה - רק לקרוא</div>') + '</div></li>')
         return ''.join(out)
@@ -1161,8 +1166,11 @@ def build(site, data):
          '<li><i class="pl-k bad"></i><span><b>לא בוצע</b>עובר ליום הלמידה הבא, ונשאר רשום ביום המקורי.</span></li>'
          '<li><i class="pl-k opt"></i><span><b>רשות</b>לא הופיעה במבחנים, ועוד לא סימנת שעשית שאלה דומה. נספרת בזמן, ונכנסת לקובץ היומי.</span></li>'
          '<li><i class="pl-k opt dup"></i><span><b>רשות, כבר תרגלת</b>סימנת שעשית שאלה באותה שיטה, אז אפשר לדלג. לא נספרת בזמן ולא נכנסת לקובץ.</span></li>'
-         '<li><i class="pl-ke">🔥</i><span><b>חוזר במבחנים</b>הנושא הופיע בכמה מבחנים. כדאי להשקיע בו.</span></li>'
-         '<li><i class="pl-ke">🎓</i><span><b>דומה למבחן</b>שאלה דומה מאוד לשאלה ממבחן.</span></li></ul></section>'
+         '</ul><h4>מה כתוב ליד כל שאלה</h4><ul class="pl-key pl-key-t">'
+         '<li><span><b>דומה למבחן</b>הייתה שאלה דומה מאוד במבחן.</span></li>'
+         '<li><span><b>נושא מהמבחן</b>הנושא נשאל במבחנים, והשאלה מתרגלת את השיטה.</span></li>'
+         '<li><span><b>בסיס למבחן</b>לא נשאל ישירות, אבל צריך את זה כדי לפתור שאלות מבחן.</span></li>'
+         '<li><span><b>לא במבחן</b>הנושא לא הופיע באף מבחן.</span></li></ul></section>'
          '<section><h4>איך עובד יום</h4><ol class="pl-steps">'
          '<li>קוראים את ההסבר, ופותרים לבד את השאלות של הסעיף.</li>'
          '<li>רק אחרי שניסית, פותחים את הפתרון.</li>'
@@ -1262,7 +1270,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261230G"
+THEME_V = "20261230H"
 
 
 def ver():
