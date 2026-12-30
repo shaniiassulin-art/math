@@ -574,9 +574,6 @@
   var anchor = document.querySelector('.sidebar .review-open-btn') || document.querySelector('.sidebar .exam-open-btn') || document.querySelector('.sidebar .ai-open-btn');
   if(anchor){ var b = document.createElement('a'); b.className = 'plan-open-btn'; b.href = '#plan'; b.textContent = '🗓️ לוח למידה';
     anchor.parentNode.insertBefore(b, anchor); }
-  var hero = document.querySelector('.hero');
-  if(hero){ var hl = document.createElement('a'); hl.className = 'pl-hero-link'; hl.href = '#plan'; hl.textContent = '🗓️ לוח למידה · 20.12-14.1';
-    var hp = hero.querySelector('p'); (hp || hero).insertAdjacentElement(hp ? 'afterend' : 'beforeend', hl); }
   var mode = null, lastY = 0, cameIn = false, first = true;
   function target(){ var h = location.hash.slice(1); return h ? document.getElementById(decodeURIComponent(h)) : null; }
   function isOn(){ var t = target(); return !!t && (t === sec || sec.contains(t)); }
@@ -2555,7 +2552,7 @@
     }
     old.addEventListener('click', function(){ list(); });
     // כניסה לשיחות גם בלי לסמן קטע: מהתפריט, מסרגל הכלים ומהחלון של החיפוש החכם
-    [].forEach.call(document.querySelectorAll('button.ai-open-btn, .am-rail .rail-btn[data-ai-open], #aiOverlay .ai-sub'), function(n){
+    [].forEach.call(document.querySelectorAll('#aiOverlay .ai-sub'), function(n){
       var b = mk('button', n.classList.contains('ai-sub') ? 'xa-tb xa-from' : n.className, ''), li = n.parentNode.localName === 'li' ? n.parentNode : null;
       b.innerHTML = '<span aria-hidden="true">🕘</span> השיחות שלי עם Gemini';
       b.addEventListener('click', function(){ var o = document.getElementById('aiClose'), ov = document.getElementById('aiOverlay'), mt = document.getElementById('menuToggle'); if(ov && !ov.hidden && o) o.click(); if(mt) mt.checked = false; list(); });
@@ -2652,6 +2649,7 @@
     [].forEach.call(document.querySelectorAll('.box.sample'), function(b){ var s = b.querySelector('.sample-btn'); if(!s || !b.querySelector('.sample-q') || !b.querySelector('.sample-sol')) return;
       var c = mk('button', 'xa-chk', '📷 לבדוק את הפתרון שלי'); c.addEventListener('click', function(){ check(b); }); s.insertAdjacentElement('afterend', c); });
     [].forEach.call(document.querySelectorAll('[data-ask]'), function(b){ b.addEventListener('click', free); });
+    [].forEach.call(document.querySelectorAll('[data-talks]'), function(b){ b.addEventListener('click', function(){ list(); }); });
     function askHash(){ if(location.hash === '#ask'){ try { history.replaceState(null, '', location.pathname + location.search); } catch(e){} free(); } }
     window.addEventListener('hashchange', askHash); setTimeout(askHash, 400);
     var first = '', sub = form.querySelector('button[type=submit]');

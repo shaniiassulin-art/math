@@ -15,6 +15,7 @@
     var setView = function(v){
       views.forEach(function(x){ if(x === v) x.removeAttribute('hidden'); else x.setAttribute('hidden', FOUND ? 'until-found' : ''); });
       view = v; body.classList.toggle('am-intro', v.id === 'intro');
+      if(window.amPrep) window.amPrep();
       window.dispatchEvent(new Event('scroll'));
     };
     var viewOf = function(id){ var el = id && document.getElementById(id); return el ? views.filter(function(v){ return v.contains(el); })[0] || null : null; };
@@ -134,6 +135,7 @@
           if(a.dataset.tool === m) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
         });
         tools.classList.toggle('is-tool', m !== 'guide');
+        var td = document.querySelector('.am-tests'); if(td) td.classList.toggle('is-tool', m === 'review');
         body.classList.toggle('am-tool', m !== 'guide');
       };
       new MutationObserver(mark).observe(body, {attributes: true, attributeFilter: ['class']});
@@ -226,8 +228,19 @@
   // ---------- 4ג. תפריטים נפתחים (קורסים, בחירת קורס): נסגרים בלחיצה בחוץ וב-Escape ----------
   try {
     var drops = [].slice.call(document.querySelectorAll('.am-drop, .am-course-pick'));
-    document.addEventListener('click', function(e){ drops.forEach(function(d){ if(d.open && !d.contains(e.target)) d.open = false; }); });
+    document.addEventListener('click', function(e){ drops.forEach(function(d){ if(d.open && (!d.contains(e.target) || e.target.closest('.am-drop-menu a, .am-drop-menu button'))) setTimeout(function(){ d.open = false; }, 0); }); });
     document.addEventListener('keydown', function(e){ if(e.key === 'Escape') drops.forEach(function(d){ if(d.open){ d.open = false; d.querySelector('summary').focus(); } }); });
+  } catch(e){}
+
+  // ---------- 4ד. מעבר חלק לאתר השני: ברגע פנוי הדפדפן שומר אצלו את העמודים האחרים, וכך הם לא יורדים מחדש בכל לחיצה ----------
+  try {
+    var here = location.pathname.replace(/index\.html$/, ''), base = here.replace(/[^\/]+\/$/, '');
+    var others = ['calculus-1/', 'algebra-solutions/'].map(function(x){ return base + x; }).filter(function(x){ return x !== here; });
+    var net = navigator.connection || {}, KW = 'amWarm_v1';
+    if(!net.saveData && !sessionStorage.getItem(KW) && /^https:|localhost/.test(location.href)) window.addEventListener('load', function(){ setTimeout(function(){
+      try { sessionStorage.setItem(KW, '1'); } catch(e){}
+      others.reduce(function(p, u){ return p.then(function(){ return fetch(u, {priority: 'low'}).then(function(r){ return r.arrayBuffer(); }); }); }, Promise.resolve()).catch(function(){});
+    }, 6000); });
   } catch(e){}
 
   // ---------- 5. גרפים: לחיצה פותחת בגדול ----------
@@ -369,8 +382,8 @@ try { amBars(document); } catch(e){}
     b._amW = b.clientWidth;
   }
   // קווי הדטרמיננטה: בגובה המטריצה, משני הצדדים
-  [].forEach.call(document.querySelectorAll('mtable'), function(t){ [['previousElementSibling', 'prefix'], ['nextElementSibling', 'postfix']].forEach(function(x){
-    var o = t[x[0]]; if(o && o.localName === 'mo' && /^[|∣]$/.test(o.textContent.trim())){ o.textContent = '|'; o.setAttribute('stretchy', 'true'); o.setAttribute('fence', 'true'); o.setAttribute('form', x[1]); } }); });
+  function bars(root){ [].forEach.call(root.querySelectorAll('mtable'), function(t){ [['previousElementSibling', 'prefix'], ['nextElementSibling', 'postfix']].forEach(function(x){
+    var o = t[x[0]]; if(o && o.localName === 'mo' && /^[|∣]$/.test(o.textContent.trim())){ o.textContent = '|'; o.setAttribute('stretchy', 'true'); o.setAttribute('fence', 'true'); o.setAttribute('form', x[1]); } }); }); }
   /* טבלת "תווית | ערך": כל השורות באותה טבלה נראות אותו דבר - או כולן זו ליד זו, או (כשאין מקום) כולן תווית ומתחתיה הערך.
      בהסברים הערכים מתחילים באותו קו; בתוך פתרון (kv-mid) הם באמצע, כמו שאר הנוסחאות שם. */
   function len(n){
@@ -389,28 +402,38 @@ try { amBars(document); } catch(e){}
       k.classList.toggle('kv-mid', mid); k.classList.toggle('kv-solo', !n); k.classList.toggle('kv-stack', n > 0 && (mid ? 2 * K : K) + 16 + V > w);
     });
   }
-  window.amKv = kvs; kvs(document);
+  window.amKv = kvs;
   // שורה שיש בה רק נוסחה (בלי מילים) - באמצע, כמו הנוסחאות שמעליה ומתחתיה
   function words(n){ return n.nodeType === 3 ? n.nodeValue : n.nodeType !== 1 || n.localName === 'math' ? '' : [].map.call(n.childNodes, words).join(''); }
   var WORD = /[\u0590-\u05FFa-zA-Z0-9]/;
-  [].forEach.call(document.querySelectorAll('.ls-d > p, .ls-p > p, .sol-line, .summary-sheet > p, .callout-check > p'), function(e){ if(e.querySelector('math') && !WORD.test(words(e))) e.classList.add('am-mid'); });
+  function mids(root){ [].forEach.call(root.querySelectorAll('.ls-d > p, .ls-p > p, .sol-line, .summary-sheet > p, .callout-check > p'), function(e){ if(e.querySelector('math') && !WORD.test(words(e))) e.classList.add('am-mid'); }); }
   window.amMid = function(root){ [].forEach.call(root.querySelectorAll('.us-f, .fs-use-f'), function(f){
     var m = [].filter.call(f.children, function(x){ return x.classList.contains('fs-use-m'); }).pop(), t = [], n = m && m.nextSibling; for(; n; n = n.nextSibling){ if(n.nodeType === 1 && n.localName !== 'math' && !/^(span|bdi)$/.test(n.localName)) return; t.push(n); }
     if(!t.length || !t.some(function(x){ return x.localName === 'math' || (x.querySelector && x.querySelector('math')); }) || WORD.test(t.map(words).join(''))) return;
     var d = document.createElement('div'); d.className = 'fs-use-m'; f.appendChild(d); t.forEach(function(x){ d.appendChild(x); });
-  }); }; window.amMid(document);
+  }); };
   function boxes(root){ var S = new Set(); [].forEach.call(root.querySelectorAll('math'), function(m){ S.add(blockOf(m)); }); return S; }
   var io = window.IntersectionObserver ? new IntersectionObserver(function(es){
     var G = new Set(); es.forEach(function(e){ if(e.isIntersecting) G.add(e.target._amG); });
     G.forEach(function(g){ g.forEach(function(b){ if(b.isConnected && b.offsetWidth) fit(b); }); });
   }, {rootMargin: '300px'}) : null;
   window.amFit = function(root){ kvs(root); boxes(root).forEach(function(b){ b._amW = 0; fit(b); }); };
-  function watch(){
-    if(!io) return; io.disconnect(); var M = new Map();
-    boxes(document.body).forEach(function(b){ var r = b.closest('.sample, h3.q, section, article') || document.body; if(!M.has(r)) M.set(r, []); M.get(r).push(b); });
-    M.forEach(function(g){ g.forEach(function(b){ b._amG = g; io.observe(b); }); });
+  function watch(root){
+    if(!io) return; var M = new Map();
+    boxes(root).forEach(function(b){ var r = b.closest('.sample, h3.q, section, article') || document.body; if(!M.has(r)) M.set(r, []); M.get(r).push(b); });
+    M.forEach(function(g){ g.forEach(function(b){ b._amG = g; io.unobserve(b); io.observe(b); }); });
   }
+  // כל חלק של העמוד מוכן פעם אחת: מה שמוצג - מיד, השאר ברגעים פנויים. כך הכניסה לעמוד לא נתקעת על יחידות שלא רואים
+  var ROOTS = [], ready = new Set(), box = document.querySelector('.content');
+  [].forEach.call(document.body.children, function(x){ if(/^(SCRIPT|STYLE|TEMPLATE)$/.test(x.tagName)) return; if(!box || !x.contains(box)) ROOTS.push(x); });
+  if(box){ [].push.apply(ROOTS, box.children); [].forEach.call(document.querySelectorAll('.sidebar, .am-rail'), function(x){ if(ROOTS.indexOf(x) < 0) ROOTS.push(x); }); }
+  function prep(root){ if(ready.has(root)) return; ready.add(root); bars(root); kvs(root); mids(root); window.amMid(root); watch(root); }
+  function shown(){ ROOTS.forEach(function(r){ if(!ready.has(r) && r.offsetWidth) prep(r); }); }
+  window.amPrep = shown;
+  var idle = window.requestIdleCallback ? function(f){ requestIdleCallback(f, {timeout: 1500}); } : function(f){ setTimeout(f, 60); };
+  function rest(){ var r = ROOTS.filter(function(x){ return !ready.has(x); })[0]; if(!r) return; prep(r); idle(rest); }
   var W = window.innerWidth, t = 0;
-  window.addEventListener('resize', function(){ if(window.innerWidth === W) return; W = window.innerWidth; clearTimeout(t); t = setTimeout(function(){ kvs(document); watch(); }, 200); });
-  watch(); if(document.fonts && document.fonts.ready) document.fonts.ready.then(watch);
+  window.addEventListener('resize', function(){ if(window.innerWidth === W) return; W = window.innerWidth; clearTimeout(t); t = setTimeout(function(){ ready.forEach(function(r){ kvs(r); watch(r); }); }, 200); });
+  shown(); setTimeout(function(){ idle(rest); }, 400);
+  new MutationObserver(shown).observe(document.body, {attributes: true, attributeFilter: ['class']});
 })();

@@ -45,10 +45,14 @@ SVG_ASK = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="curr
            '<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.6-2.6A7.5 7.5 0 1 1 20 11.5z"/><path d="M10.2 9.6a2.2 2.2 0 1 1 3.2 2c-.7.4-1 .8-1 1.4"/><path d="M12.4 15.4v.01"/></svg>')
 
 
-def ask_btn(site):
-    """שאלה חופשית ל-Gemini. באתר החומר אין חלון שיחה, ולכן שם זה קישור לחלון שבאתר התרגול"""
-    a = 'class="am-icon am-ask" aria-label="שאלה חופשית ל-Gemini" title="שאלה חופשית ל-Gemini"'
-    return f'<a {a} href="../algebra-solutions/#ask">{SVG_ASK}</a>' if site == 'algebra-theory' else f'<button type="button" {a} data-ask>{SVG_ASK}</button>'
+def gemini_menu(site):
+    """כל מה שקשור ל-Gemini במקום אחד. באתר החומר אין חלון שיחה, ולכן השאלה החופשית נפתחת באתר התרגול"""
+    ask = ('<a href="../algebra-solutions/#ask" role="menuitem">שאלה חופשית</a>' if site == 'algebra-theory' else
+           '<button type="button" data-ask role="menuitem">שאלה חופשית</button><button type="button" data-talks role="menuitem">השיחות שלי</button>')
+    return ('<details class="am-drop am-gem"><summary aria-label="Gemini: עזרה עם תרגיל"><span aria-hidden="true">✨</span><span class="am-lbl">Gemini</span></summary>'
+            '<div class="am-drop-menu" role="menu"><button type="button" data-ai-open role="menuitem">העלאת תרגיל</button>' + ask +
+            '<a href="../#key" role="menuitem">הגדרת המפתח</a></div></details>')
+
 
 HOME_SVG = ('<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" '
             'stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>')
@@ -71,11 +75,17 @@ def courses_menu(cur, rel='../'):
 
 
 def header(site):
-    tools = ''.join(f'<a href="#{t}" data-tool="{t}" role="menuitem">{TOOL_LABEL[t]}</a>' for t in TOOLS[site])
-    main_nav = ('<nav class="am-nav" aria-label="ניווט ראשי"><a href="../">דף הבית</a>' + courses_menu(site)
-                + '<a href="#review" data-tool="review">תרגול ומבחנים</a>'
-                + ('<a href="#plan" data-tool="plan">לוח למידה</a>' if 'plan' in TOOLS[site] else '<a href="#files" data-tool="files">קבצי הקורס</a>')
-                + '</nav>')
+    """כל יעד מופיע פעם אחת: במחשב בשורה העליונה, ובטלפון בכפתור אחד (הריבועים)"""
+    L = {'plan': 'לוח למידה', 'files': 'קבצים', 'shorten': 'קיצור מצגת'}
+    link = lambda x, txt: f'<a href="#{x}" data-tool="{x if x != "intro" else "guide"}">{txt}</a>'
+    main_nav = ('<nav class="am-nav" aria-label="ניווט ראשי">' + courses_menu(site) + link('intro', 'המדריך')
+                + (link('plan', L['plan']) if 'plan' in TOOLS[site] else '')
+                + '<details class="am-drop am-tests"><summary>מבחנים</summary><div class="am-drop-menu" role="menu">'
+                '<a href="#review" data-tool="review" role="menuitem">מבחנים קודמים</a><button type="button" class="am-exam" data-exam-open role="menuitem">מחולל מבחנים</button></div></details>'
+                + link('files', L['files']) + (link('shorten', L['shorten']) if 'shorten' in TOOLS[site] else '') + '</nav>')
+    menu = (link('intro', 'המדריך') + (link('plan', L['plan']) if 'plan' in TOOLS[site] else '') + link('review', 'מבחנים קודמים')
+            + '<button type="button" class="am-exam" data-exam-open>מחולל מבחנים</button>' + link('files', L['files'])
+            + (link('shorten', L['shorten']) if 'shorten' in TOOLS[site] else ''))
     return ('<!-- hub:topbar:start -->\n'
             '<header class="hub-topbar am-top">'
             f'<label for="menuToggle" class="am-icon am-menu" role="button" tabindex="0" aria-label="פתיחת הניווט בקורס">{SVG_MENU}</label>'
@@ -83,13 +93,9 @@ def header(site):
             '<div class="am-search-slot" id="amSearchSlot"></div>'
             '<span class="hub-actions am-actions">'
             f'<button type="button" class="am-icon am-search-btn" id="amSearchBtn" aria-label="חיפוש בקורס">{SVG_SEARCH}</button>'
-            '<button type="button" class="am-ai" data-ai-open aria-label="חיפוש חכם - העלאת תרגיל"><span aria-hidden="true">✨</span><span class="am-lbl">חיפוש חכם</span></button>'
-            + ask_btn(site) +
-            f'<details class="am-tools" id="amTools"><summary aria-label="כלי הקורס">{SVG_TOOLS}<span class="am-lbl">כלים</span></summary>'
-            '<div class="am-tools-menu" role="menu"><p class="am-tools-h">כלי הקורס</p>'
-            '<a href="#intro" data-tool="guide" role="menuitem">📘 המדריך</a>' + tools +
-            EXAM_SIDEBAR.replace('class="exam-open-btn"', 'class="am-exam" role="menuitem"') + '</div></details>'
-            f'<a class="am-icon am-settings" href="../#key" aria-label="הגדרות: מפתח החיפוש החכם" title="הגדרות">{SVG_GEAR}</a>'
+            + gemini_menu(site) +
+            f'<details class="am-tools" id="amTools"><summary aria-label="לוח, מבחנים וקבצים">{SVG_TOOLS}</summary>'
+            '<div class="am-tools-menu" role="menu">' + menu + '</div></details>'
             '<button type="button" class="hub-refresh am-icon" id="hubRefresh" aria-label="רענון: טעינת הגרסה העדכנית של האתר" title="רענון">'
             + SVG_REFRESH + '<span>רענון</span></button>'
             '</span></header>\n<!-- hub:topbar:end -->\n')
@@ -103,14 +109,8 @@ def course_pick(site):
             f'<div class="acp-menu">{items}</div></details><p class="am-side-h">תוכן הקורס</p>')
 
 
-RAIL_TOOLS = {'plan': ('🗓️', 'לוח למידה'), 'files': ('📄', 'קבצי הקורס'), 'review': ('📝', 'מבחני חזרה'), 'shorten': ('✂️', 'קיצור מצגת')}
-
-
 def rail(site):
-    """העמודה השמאלית: התקדמות אמיתית (מהלוח), כלים שימושיים, והדבר החשוב ביחידה הנוכחית"""
-    tools = ''.join(f'<li><a href="#{t}" data-tool="{t}"><span aria-hidden="true">{RAIL_TOOLS[t][0]}</span>{RAIL_TOOLS[t][1]}</a></li>' for t in TOOLS[site])
-    tools += ('<li><button type="button" data-exam-open class="rail-btn"><span aria-hidden="true">🧪</span>מחולל מבחנים</button></li>'
-              '<li><button type="button" class="rail-btn" data-ai-open><span aria-hidden="true">✨</span>חיפוש חכם</button></li>')
+    """העמודה השמאלית: התקדמות אמיתית (מהלוח) והדבר החשוב ביחידה הנוכחית"""
     prog = ''
     if True:
         prog = ('<section class="rail-card rail-progress" id="amProgress" hidden aria-labelledby="amProgH"><h2 id="amProgH">התקדמות בקורס</h2>'
@@ -118,7 +118,6 @@ def rail(site):
                 '<circle cx="22" cy="22" r="18" class="ring-fg" id="amRing" pathLength="100" stroke-dasharray="0 100"/></svg>'
                 '<b class="ring-pct" id="amProgPct">0%</b><p id="amProgTxt"></p></div>' + ('<a class="rail-more" href="#plan">ללוח הלמידה ←</a>' if 'plan' in TOOLS[site] else '') + '</section>')
     return ('<!-- am:rail:start -->\n  <aside class="am-rail" aria-label="התקדמות וכלים">' + prog +
-            f'<section class="rail-card rail-tools" aria-labelledby="amToolsH"><h2 id="amToolsH">כלים שימושיים</h2><ul>{tools}</ul></section>'
             '<section class="rail-card rail-tip" id="amTip" hidden aria-labelledby="amTipH"><h2 id="amTipH">טיפ ללמידה</h2><div id="amTipBody"></div></section>'
             '</aside>\n  <!-- am:rail:end -->\n')
 
@@ -195,8 +194,9 @@ DESC = {'calculus-1': 'חדו״א 1 למבחן: שיטות פתרון לכל ס�
 # רץ לפני שהעמוד מצויר: איזו יחידה להציג (לפי הכתובת, או המקום האחרון שבו עצרת). layout.js ממשיך משם.
 BOOT = """<script id="amBoot">(function(){var u='intro';try{var h=decodeURIComponent(location.hash.slice(1)),m=/^(?:hl:)?(ex\\d+)(?:-|~|$)/.exec(h);
 if(m)u=m[1];else if(!h||!/^intro$/.test(h)){var s=JSON.parse(localStorage.getItem('mathPlace_v1:'+location.pathname)||'null');m=s&&/^(ex\\d+)(?:-|$)/.exec(s.a||'');if(m)u=m[1];}}catch(e){}
-window.__amUnit=u;var c=document.createElement('style');c.id='amBootCss';c.textContent='.content>.exercise:not(#'+u+')'+(u==='intro'?'':',.content>#intro')+'{display:none}';document.head.appendChild(c);
-window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})();</script>"""
+window.__amUnit=u;var c=document.createElement('style'),T=/^#(plan|files|review|shorten|fs)\b/.exec(location.hash);c.id='amBootCss';c.textContent=T?'.content>*,.am-rail{display:none!important}.content::before{content:"רגע, פותחים את '+({plan:'לוח הלמידה',files:'הקבצים',review:'המבחנים'}[T[1]]||'העמוד')+'...";display:block;padding:20vh 16px;text-align:center;font-size:1.15rem;color:#5B6B7C}':'.content>.exercise:not(#'+u+')'+(u==='intro'?'':',.content>#intro')+'{display:none}';document.head.appendChild(c);
+window.addEventListener('hashchange',function(){if(window.amHash)amHash();});})();</script>
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.pdf"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/sync/*"}}]},"eagerness":"moderate"}]}</script>"""
 
 
 def units_grid(page):
@@ -269,13 +269,12 @@ def apply(site, page, v):
     # 3. כפתור הניווט הצף - הוחלף בכפתור ☰ שבסרגל העליון
     page = re.sub(r'\n?[ \t]*<label for="menuToggle" class="menu-fab"[^>]*>.*?</label>', '', page, flags=re.S)
     # 4. פתיחת הקורס: פירורי לחם ושורת הקשר
-    page = re.sub(r'\n\s*<nav class="crumbs am-hero-ctx".*?</nav>\n\s*<(p|div) class="unit-kicker am-hero-kicker">.*?</\1>', '', page, count=1, flags=re.S)
+    page = re.sub(r'(?:\n\s*<nav class="crumbs am-hero-ctx".*?</nav>)?\n\s*<(p|div) class="unit-kicker am-hero-kicker">.*?</\1>', '', page, count=1, flags=re.S)
     if True:
         course = next(full for slug, s, full in COURSES if slug == site)
         n = len(re.findall(r'<section class="exercise" id="ex\d+"', page))
-        ctx = (f'\n      <nav class="crumbs am-hero-ctx" aria-label="מיקום"><a href="../" class="crumb-home" aria-label="AllMath - דף הבית">{HOME_SVG}</a><span aria-hidden="true">‹</span>'
-               f'<span aria-current="page">{course}</span></nav>'
-               f'\n      <div class="unit-kicker am-hero-kicker"><span class="unit-of">{course} · {n} יחידות</span></div>')
+        ctx = f'\n      <div class="unit-kicker am-hero-kicker"><span class="unit-of">{course} · {n} יחידות</span></div>'
+        page = re.sub(r'\n[ \t]*<button type="button" class="ai-hero-btn".*?</button>', '', page, flags=re.S)
         page = page.replace('<section class="hero" id="intro">', '<section class="hero" id="intro">' + ctx, 1)
     # 5. תיקון באג קיים בסימון הנושא הפעיל בתוכן העניינים: עמודי הכלים המוסתרים (לוח, קבצים...) נספרו כאילו הם
     #    בראש העמוד (offsetTop = 0), ולכן אף נושא לא סומן. סופרים רק אלמנטים שמוצגים, וקישורים שעדיין בעמוד.
@@ -298,6 +297,7 @@ def apply(site, page, v):
     page = page.replace('אפשר לחפש בעמוד עם Ctrl+F - כל התוכן נמצא באותו דף אחד', 'שדה החיפוש מחפש בכל היחידות של הקורס')
     page = re.sub(r'\s*<meta name="description"[^>]*>', '', page)
     page = re.sub(r'\s*<script id="amBoot">.*?</script>', '', page, flags=re.S)
+    page = re.sub(r'\s*<script type="speculationrules">.*?</script>', '', page, flags=re.S)
     page = page.replace('</title>', f'</title>\n<meta name="description" content="{DESC[site]}">', 1)
     page = page.replace('</head>', '  ' + BOOT + '\n</head>', 1)
     # 6. הסקריפט של הפריסה

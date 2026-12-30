@@ -489,8 +489,8 @@ def card(s):
     sources = ''.join(f'<li>{e(x)}</li>' for x in s.get('sources', []))
     src_box = ''
     if s.get('sources_summary') or sources:
-        src_box = (f'<span class="site-sources"><b>{e(s.get("sources_summary", "מבוסס על"))}:</b>'
-                   + (f'<ul>{sources}</ul>' if sources else '') + '</span>')
+        src_box = (f'<span class="site-sources"><b>{e(s.get("sources_summary", "מבוסס על")).rstrip(": ")}</b>'
+                   + '</span>')
     meta = []
     if s['date']:
         meta.append('עודכן ' + hebrew_date(s['date']))
