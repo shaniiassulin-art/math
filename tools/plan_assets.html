@@ -123,6 +123,9 @@
   .xa-from{ margin:0 0 12px; }
   .xa-hist, .is-list .xa-info, .is-list .xa-quote, .is-list .xa-chat, .is-list .xa-more{ display:none!important; }
   .is-list .xa-hist{ display:grid!important; gap:10px; }
+  .xa-tabs{ display:flex; gap:4px; padding:4px; margin:0 0 12px; background:#EDF1F5; border-radius:12px; }
+  .xa-tabs button{ flex:1 1 auto; min-height:44px; padding:6px 4px; white-space:nowrap; border:0; border-radius:9px; background:none; color:#4A5A6A; font:inherit; font-weight:600; cursor:pointer; }
+  .xa-tabs button[aria-selected="true"]{ background:#fff; color:#253B56; box-shadow:0 1px 3px rgba(37,59,86,.18); } .xa-tabs button:focus-visible{ outline:2px solid #355C85; outline-offset:1px; }
   .xa-row{ display:flex; align-items:center; gap:8px; padding:6px 6px 6px 10px; border:1px solid #DCE3EA; border-radius:10px; }
   .xa-go{ flex:1; min-width:0; min-height:44px; padding:6px 8px; border:0!important; background:none!important; color:#1F2A3A!important; font:inherit; text-align:start; cursor:pointer; }
   .xa-go b{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-weight:700; line-height:1.5; } .xa-go small{ display:block; color:#5B6B7C; font-size:.84rem; line-height:1.5; } .xa-go .xa-m{ white-space:normal; }
@@ -2581,29 +2584,38 @@
       return (d.toDateString() === n.toDateString() ? 'היום' : d.toDateString() === y.toDateString() ? 'אתמול' : d.getDate() + '.' + (d.getMonth() + 1) + (d.getFullYear() === n.getFullYear() ? '' : '.' + d.getFullYear())) + ' ' + h; }
     function mode(list){ modal.classList.toggle('is-list', list); H1.textContent = list ? '🕘 השיחות שלי עם Gemini' : rec && rec.free ? '💬 שאלה ל-Gemini' : rec && rec.check ? '📷 בדיקת הפתרון שלי' : '✨ הסבר מ-Gemini'; qd.hidden = !list && !!(rec && rec.free); old.hidden = list; }
     function open(){ modal.hidden = false; document.body.classList.add('xa-open'); }
-    function list(msg){
+    var TAB = null;      // 0 = שאלות, 1 = בדיקת פתרונות. בפתיחה הראשונה: החלק של השיחה האחרונה
+    function list(msg, tab){
+      if(tab != null) TAB = tab;
       mode(true); open(); box.textContent = 'טוען…'; modal.querySelector('.xa-body').scrollTop = 0;
       tx('readonly', function(o){ return o.getAll(); }).then(function(all){
         all.sort(function(a, b){ return b.t - a.t; }); box.textContent = '';
         if(msg) box.appendChild(mk('p', 'xa-hint', msg)).setAttribute('role', 'status');
         if(!all.length){ box.appendChild(mk('p', 'xa-hint', 'אין שיחות שמורות. לוחצים למעלה על 💬 ושואלים שאלה, או מסמנים קטע לא ברור במדריך, לוחצים "✨ להסביר לי את מה שסימנתי", והשיחה תישמר כאן לבד.')); return; }
+        if(TAB == null) TAB = all[0].check ? 1 : 0;
+        var by = [[], []], tabs = mk('div', 'xa-tabs'); all.forEach(function(C){ by[C.check ? 1 : 0].push(C); }); tabs.setAttribute('role', 'tablist');
+        ['💬 שאלות', '📷 בדיקת פתרונות'].forEach(function(n, i){ var t = mk('button', '', n + ' (' + by[i].length + ')'); t.setAttribute('role', 'tab'); t.setAttribute('aria-selected', String(i === TAB)); t.tabIndex = i === TAB ? 0 : -1;
+          t.addEventListener('click', function(){ if(i !== TAB) list('', i); });
+          t.addEventListener('keydown', function(e){ if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ e.preventDefault(); tabs.children[1 - i].focus(); list('', 1 - i); } }); tabs.appendChild(t); });
+        box.appendChild(tabs); all = by[TAB];
+        if(!all.length){ box.appendChild(mk('p', 'xa-hint', TAB ? 'אין עדיין בדיקות שמורות. כשמעלים פתרון לבדיקה, בתרגיל או במבחן, הוא נשמר כאן לבד.' : 'אין עדיין שאלות שמורות. לוחצים למעלה על 💬 ושואלים, או מסמנים קטע לא ברור במדריך, והשיחה תישמר כאן לבד.')); return; }
         box.appendChild(mk('p', 'xa-hint', 'לחיצה על שיחה פותחת אותה, ואפשר להמשיך לשאול. השיחות שמורות רק בדפדפן הזה.'));
         all.forEach(function(C){
           var row = mk('div', 'xa-row'), b = mk('button', 'xa-go'), q = C.h[0] && C.h[0].q;
-          b.innerHTML = '<b>' + (q ? esc(q) : (C.check ? 'בדיקת הפתרון שלי: ' : 'הסבר: ') + ltr((C.text || '').replace(/\s+/g, ' ').slice(0, 90))) + '</b><small>' + esc((C.course ? C.course + ' · ' : '') + C.title) + '</small><small>' + esc(when(C.t)) + '</small>';
+          b.innerHTML = '<b>' + (q ? esc(q) : (C.check ? '' : 'הסבר: ') + ltr((C.text || '').replace(/\s+/g, ' ').replace(/ \| (?=שאלה)/g, ', ').slice(0, 90))) + '</b><small>' + esc((C.course ? C.course + ' · ' : '') + C.title) + '</small><small>' + esc(when(C.t)) + '</small>';
           b.addEventListener('click', function(){ resume(C); });
           var x = mk('button', 'xa-tb xa-del', '🗑 מחיקה'); x.setAttribute('aria-label', 'מחיקת השיחה: ' + (q || C.title));
           sure(x, 'למחוק?', function(){ drop(C.id).then(function(){ list('✓ השיחה נמחקה.'); }); });
           row.appendChild(b); row.appendChild(x); box.appendChild(row);
         });
-        var z = mk('button', 'xa-tb xa-del xa-all', '🗑 מחיקת כל השיחות'); box.appendChild(z);
-        sure(z, 'למחוק את כל ' + all.length + ' השיחות? לחיצה נוספת מאשרת', function(){ if(rec) rec.gone = 1; if(ctl && busy) ctl.abort(); tx('readwrite', function(o){ return o.clear(); }).then(function(){ list('✓ כל השיחות נמחקו.'); }); });
+        var z = mk('button', 'xa-tb xa-del xa-all', TAB ? '🗑 מחיקת כל הבדיקות' : '🗑 מחיקת כל השאלות'); box.appendChild(z);
+        sure(z, (all.length === 1 ? (TAB ? 'למחוק את הבדיקה' : 'למחוק את השאלה') : 'למחוק את כל ' + all.length + (TAB ? ' הבדיקות' : ' השאלות')) + '? לחיצה נוספת מאשרת', function(){ var w = TAB; Promise.all(all.map(function(C){ return drop(C.id); })).then(function(){ list(w ? '✓ כל הבדיקות נמחקו.' : '✓ כל השאלות נמחקו.', w); }); });
       }).catch(function(){ box.textContent = 'הדפדפן לא מאפשר לשמור שיחות (למשל בחלון פרטי).'; });
     }
     function head(C){       // מאיפה השיחה + קישור לסעיף + מחיקה
       info.textContent = ''; info.classList.remove('is-bad');
       var a = C.free ? mk('b', '', 'שאלה חופשית · ' + C.course) : mk('a', '', (C.site === HERE ? '' : C.course + ' · ') + C.title); if(!C.free){ a.href = (C.site === HERE ? '' : '../' + C.site + '/') + '#' + C.sec; a.addEventListener('click', close); } info.appendChild(a);
-      var x = mk('button', 'xa-tb xa-del', '🗑 מחיקה'); sure(x, 'למחוק את השיחה?', function(){ drop(C.id).then(function(){ list('✓ השיחה נמחקה.'); }); }); info.appendChild(x);
+      var x = mk('button', 'xa-tb xa-del', '🗑 מחיקה'); sure(x, 'למחוק את השיחה?', function(){ drop(C.id).then(function(){ list('✓ השיחה נמחקה.', C.check ? 1 : 0); }); }); info.appendChild(x);
     }
     function resume(C){
       if(rec && rec.id === C.id && !rec.gone){ mode(false); chat.lastElementChild && chat.lastElementChild.scrollIntoView({block: 'start'}); return; }      // כבר פתוחה (אולי עוד נכתבת)
@@ -2618,7 +2630,7 @@
         tip(); if(last) last.scrollIntoView({block: 'start'});
       });
     }
-    old.addEventListener('click', function(){ list(); });
+    old.addEventListener('click', function(){ list('', rec ? (rec.check ? 1 : 0) : null); });      // נפתח בחלק של השיחה שממנה באו
     // כניסה לשיחות גם בלי לסמן קטע: מהתפריט, מסרגל הכלים ומהחלון של החיפוש החכם
     [].forEach.call(document.querySelectorAll('#aiOverlay .ai-sub'), function(n){
       var b = mk('button', n.classList.contains('ai-sub') ? 'xa-tb xa-from' : n.className, ''), li = n.parentNode.localName === 'li' ? n.parentNode : null;
