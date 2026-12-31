@@ -15,23 +15,25 @@
   var ROW = '.formula, .kv-v, .kv-k, .fl-step, .sol-bul, .sol-title, .sol-sub, .sol-ans, .ls-st, .ls-sub, .ls-h, .ls-bh, .qg-r, .tip-h, .box-title, .callout-title, .tline, .sol-line, p, li, td, h3.q';
   // שורות שנוספו אחר כך: רשימה נפרדת, כדי שהמספרים של הסימונים השמורים לא יזוזו
   var ROW2 = '.fs-use-f, .fs-use-n, .fs-use-w, .fs-use-h, .us-f, .rv-opt, .sx-r, .fl-arr, .us-h, .us-t, .us-k, .us-s, dd, dt', ANY = ROW + ', ' + ROW2;
+  // כל שאר הטקסט: כיתוב של גרף, הסברים ברקע אפור, כותרות ומסגרות. רשימה שלישית, מאותה סיבה
+  var ROW3 = '.dia-cap, .tip-t, .pr-row, .src-tag, .key-idea, .sol-gh, figcaption, h1, h2, h3:not(.q), h4, .sc-why, .dia-legend, .summary-sheet-title, .mline, .fq-row, .fq-part, .slide-note, .tags, .unit-goal, .callout, .rv-fh, .hero-sub', LIST = {'': ROW, b: ROW2, c: ROW3};
   function load(){ try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e){ return {}; } }
   function row(t){
-    if(!t || !t.closest || t.closest('a, button, input, select, textarea, summary, label, .plan-section, .plt, #aiOverlay, .xa-modal, nav')) return null;
-    var e = t.closest(ANY); if(!e || !e.closest('section.exercise, .review-section')) return null;
+    if(!t || !t.closest || t.closest('a, button, input, select, textarea, summary, label, .plan-section, .plt, #aiOverlay, .xa-modal, .ink, nav')) return null;
+    var e = t.closest(ANY); if(!e || !e.closest('.content') || e.contains(t.closest('.dia-cap, .pr-row, .mline, .sc-why')) && e.matches('li, td')) e = t.closest(ROW3) || e; if(!e || !e.closest('.content')) return null;
     var h = e.closest('.sol-title, .sol-sub, .sol-bul, .fl-step, .kv-v, .kv-k, .formula, .qg-r'); return h || e;
   }
   // תווית וערך באותה שורה מסומנים יחד
   function pair(e){ var o = e.classList.contains('kv-v') ? e.previousElementSibling : e.classList.contains('kv-k') ? e.nextElementSibling : null; return o && o.matches(e.classList.contains('kv-v') ? '.kv-k' : '.kv-v') ? [e, o] : [e]; }
   // מזהה קבוע: האלמנט הקרוב שיש לו id, והמספר של השורה בתוכו
-  function idOf(e){ var a = e.parentElement.closest('[id]'); if(!a) return ''; var old = e.matches(ROW); return 'mk:' + SITE + ':' + a.id + ':' + (old ? '' : 'b') + [].indexOf.call(a.querySelectorAll(old ? ROW : ROW2), e); }
+  function idOf(e){ var a = e.parentElement.closest('[id]'); if(!a) return ''; var g = e.matches(ROW) ? '' : e.matches(ROW2) ? 'b' : 'c'; return 'mk:' + SITE + ':' + a.id + ':' + g + [].indexOf.call(a.querySelectorAll(LIST[g]), e); }
   function lead(e){ var p = pair(e); return p.length > 1 && e.classList.contains('kv-v') ? p[1] : e; }
   // הסימון נשמר עם תחילת הטקסט של השורה: אם נוספו שורות להסבר, הסימון נשאר על אותה שורה ולא על אותו מספר
   function txt(e){ return e.textContent.replace(/[\s\u2060]+/g, '').slice(0, 28); }
   var KEYS = new Map(), OLD = null;      // KEYS: שורה מסומנת -> המפתח השמור שלה. OLD: הטקסטים של השורות לפני 29.12, לסימונים שנשמרו בלי טקסט
   function find(k, v, pre){
-    var m = /^(.+):(b?)(\d+)$/.exec(k.slice(pre.length)), a = m && document.getElementById(m[1]); if(!a) return null;
-    var R = a.querySelectorAll(m[2] ? ROW2 : ROW), n = +m[3], s = typeof v === 'string' ? v : !m[2] && OLD && OLD[m[1]] ? OLD[m[1]][n] : '', best = -1;
+    var m = /^(.+):([bc]?)(\d+)$/.exec(k.slice(pre.length)), a = m && document.getElementById(m[1]); if(!a) return null;
+    var R = a.querySelectorAll(LIST[m[2]]), n = +m[3], s = typeof v === 'string' ? v : !m[2] && OLD && OLD[m[1]] ? OLD[m[1]][n] : '', best = -1;
     if(!s || (R[n] && txt(R[n]) === s)) return R[n] || null;
     [].forEach.call(R, function(x, i){ if(txt(x) === s && (best < 0 || Math.abs(i - n) < Math.abs(best - n))) best = i; }); return best < 0 ? null : R[best];
   }

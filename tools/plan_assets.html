@@ -2254,9 +2254,10 @@
       if(!el || el.closest('.plan-section, .xa-modal, #aiOverlay, header, nav, .plt-modal, input, textarea')) return null;
       var rv = el.closest('.review-section .box.sample[id]');      // שאלה ממבחן: אין לה סעיף במדריך, אז הכותרת היא של השאלה עצמה
       if(rv){ var bt = rv.querySelector('.box-title'), e0 = document.createElement('b'); e0.id = rv.id; e0.textContent = 'שאלה ממבחן: ' + (bt ? bt.textContent.replace(/\s+/g, ' ').trim().slice(0, 90) : ''); return {el: el, h3: e0, sec: rv}; }
-      var sec = el.closest('section.exercise'); if(!sec) return null;
+      var sec = el.closest('section.exercise');
+      if(!sec){ sec = el.closest('.content') && el.closest('section[id], [id]'); if(!sec || el.closest('.ink')) return null; var hh = sec.querySelector('h1, h2, h3'), e1 = document.createElement('b'); e1.id = sec.id; e1.textContent = hh ? hh.textContent.replace(/\s+/g, ' ').trim().slice(0, 90) : 'המדריך'; return {el: el, h3: e1, sec: sec}; }
       var h3 = null; [].forEach.call(sec.querySelectorAll('h3.q'), function(h){ if(h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING || h === el || h.contains(el)) h3 = h; });
-      h3 = h3 || sec.querySelector('h3.q'); return h3 ? {el: el, h3: h3, sec: sec} : null;
+      h3 = h3 || sec.querySelector('h3.q') || sec.querySelector('h2, h3'); return h3 ? {el: el, h3: h3, sec: sec} : null;
     }
     document.addEventListener('selectionchange', function(){
       clearTimeout(tmr);

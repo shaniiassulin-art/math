@@ -6,6 +6,26 @@
   document.addEventListener('touchstart', function(e){ if(e.touches.length > 1) no(e); }, {passive: false});
   document.addEventListener('wheel', function(e){ if(e.ctrlKey) no(e); }, {passive: false});
 })();
+// החלקה "אחורה" (או "קדימה") מקצה המסך מבוטלת בכל האתר. הכפתור "אחורה" של הדפדפן והקישורים עובדים כרגיל
+(function(){
+  var TOUCH = navigator.maxTouchPoints > 0, S = function(){ try { return history.state || {}; } catch(e){ return {}; } }, cur = S(), href = location.href, tT = 0, lk = 0, y = window.scrollY, sy = 0, pop = 0, back = 0;
+  var see = function(){ cur = S(); href = location.href; };
+  ['pushState', 'replaceState'].forEach(function(n){ var f = history[n]; history[n] = function(){ var r = f.apply(history, arguments); see(); return r; }; });
+  // צעד נוסף בתחילת כל דף: החלקה נעצרת בו ולא יוצאת מהדף
+  window.amHold = function(){ if(!S().base) try { history.pushState({base: 1}, ''); } catch(e){} };
+  if(TOUCH) window.amHold();
+  ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(function(n){ window.addEventListener(n, function(){ tT = Date.now(); if(tT - pop > 600) y = window.scrollY; }, {capture: true, passive: true}); });
+  window.addEventListener('scroll', function(){ clearTimeout(sy); sy = setTimeout(function(){ if(Date.now() - pop > 1200) y = window.scrollY; }, 150); }, {passive: true});
+  window.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('a, button, summary')) lk = Date.now(); }, true);
+  window.addEventListener('popstate', function(e){
+    var n = Date.now(), was = cur, same = location.href === href;
+    if(back && n - back < 1500){ back = 0; see(); [0, 60, 350].forEach(function(d){ setTimeout(function(){ window.scrollTo({top: y, behavior: 'instant'}); }, d); }); return; }
+    if(was.fv || n - lk < 700){ see(); return; }      // סגירת קובץ, או לחיצה על קישור
+    if(e.hasUAVisualTransition || TOUCH && n - tT < 1000 || window.amBusy && window.amBusy()){ back = pop = n; history.forward(); return; }
+    if(was.base && !S().base && same){ history.back(); return; }
+    see(); });
+})();
+
 // סנכרון הסימונים של לוח הלמידה, תוצאות המבחנים והשיחות עם Gemini בין המכשירים. שרת: netlify/functions/sync.mjs (המקור: tools/sync/).
 // עובד רק אחרי שמפעילים אותו בלוח ומחברים מכשירים עם קוד. מפתח ה-Gemini לא נשלח.
 (function(){
