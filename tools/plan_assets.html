@@ -1397,7 +1397,7 @@
       if(!src){ q.insertAdjacentHTML('beforeend', '<a href="files/' + esc(it.f) + '-solution.pdf" target="_blank" rel="noopener">הפתרון הרשמי ↗</a>'); return; }
       s = src.cloneNode(true);
       var o = src.querySelectorAll('.am-br'); [].forEach.call(s.querySelectorAll('.am-br'), function(x, n){ if(o[n] && o[n]._math) x.replaceWith(o[n]._math.cloneNode(true)); });
-      [].forEach.call(s.querySelectorAll('.box-title, .sample-btn, .xa-chk, .sample-hint, .fx'), function(x){ x.remove(); });
+      [].forEach.call(s.querySelectorAll('.box-title, .ink, .sample-btn, .xa-chk, .sample-hint, .fx'), function(x){ x.remove(); });
       s.removeAttribute('id'); [].forEach.call(s.querySelectorAll('[id]'), function(x){ x.id = 'sol-' + x.id; }); [].forEach.call(s.querySelectorAll('[aria-controls]'), function(x){ x.setAttribute('aria-controls', 'sol-' + x.getAttribute('aria-controls')); });
       var so = s.querySelector('.sample-sol'); if(so) so.hidden = false;
       q.appendChild(s);
@@ -2636,7 +2636,7 @@
     function list(msg, tab, then){
       if(tab != null) TAB = tab;
       mode(true); open(); if(!then){ box.textContent = 'טוען…'; modal.querySelector('.xa-body').scrollTop = 0; if(synced() && !msg) amChats.now(); }
-      tx('readonly', function(o){ return o.getAll(); }).then(function(all){
+      tx('readonly', function(o){ return o.getAll(); }).then(function(all){ all = all.filter(function(C){ return !C.ink; });      // דפי המחברת שמורים באותו מקום
         all.sort(function(a, b){ return b.t - a.t; }); box.textContent = '';
         if(msg) box.appendChild(mk('p', 'xa-hint', msg)).setAttribute('role', 'status');
         if(!all.length){ box.appendChild(mk('p', 'xa-hint', 'אין שיחות שמורות. לוחצים למעלה על 💬 ושואלים שאלה, או מסמנים קטע לא ברור במדריך, לוחצים "✨ להסביר לי את מה שסימנתי", והשיחה תישמר כאן לבד.')); return; }
@@ -2764,7 +2764,7 @@
     function check(b){
       if(ctl && busy) ctl.abort(); busy = false; sub.disabled = !!reading; loadTex(); clearPics();
       var q = b.querySelector('.sample-q'), t = b.querySelector('.box-title'), rv = /^rv-/.test(b.id), w = rv ? null : where(b), qc = document.createElement('div'), sib = q.nextElementSibling;
-      qc.appendChild(q.cloneNode(true)); while(sib && !sib.matches('.sample-btn, .xa-chk, .sample-sol, .tline')){ qc.appendChild(sib.cloneNode(true)); sib = sib.nextElementSibling; }
+      qc.appendChild(q.cloneNode(true)); while(sib && !sib.matches('.ink, .sample-btn, .xa-chk, .sample-sol, .tline')){ qc.appendChild(sib.cloneNode(true)); sib = sib.nextElementSibling; }
       [].forEach.call(qc.querySelectorAll('annotation, button, input, script'), function(x){ x.remove(); }); [].forEach.call(qc.querySelectorAll('[id]'), function(x){ x.removeAttribute('id'); });
       var qt = text(qc), n = /-q(\d+)-sample$/.exec(b.id), ti = w ? w.h3.textContent.replace(/\s+/g, ' ').trim() + ' · שאלה ' + (n ? n[1] : 1) : (t ? t.textContent.replace(/\s+/g, ' ').trim().slice(0, 90) : 'שאלה ממבחן');
       qd.innerHTML = ''; while(qc.firstChild) qd.appendChild(qc.firstChild); var qh = qd.innerHTML;
@@ -2773,6 +2773,7 @@
       mode(false); info.textContent = ''; info.classList.remove('is-bad'); open(); modal.querySelector('.xa-body').scrollTop = 0; modal.classList.add('xa-ask'); setIn(''); inp.placeholder = 'רוצה להוסיף משהו? (לא חובה)'; sub.textContent = 'לבדוק';
       chat.innerHTML = '<div><p class="xa-hint">צלמי את הפתרון שכתבת, גם אם הוא לא גמור. Gemini ישווה אותו לפתרון שבאתר ויגיד מה חסר.</p><button type="button" class="xa-up">📷 לצרף תמונות של הפתרון</button></div>';
       chat.querySelector('.xa-up').addEventListener('click', choose);
+      if(window.amInk && amInk.has(b)){ var C1 = rec; amInk.image(b).then(function(d){ if(!d || rec !== C1 || pics.length) return; pics = [{part: {inline_data: {mime_type: 'image/jpeg', data: d}}}]; paintPics(); var h = chat.querySelector('.xa-hint'); if(h) h.textContent = 'מה שכתבת בדף המחברת כבר מצורף. לוחצים "לבדוק", ו-Gemini ישווה אותו לפתרון שבאתר ויגיד מה חסר.'; chat.querySelector('.xa-up').textContent = '📷 לצרף גם תמונה'; }); }
     }
     [].forEach.call(document.querySelectorAll('.box.sample'), function(b){ var s = b.querySelector('.sample-btn'); if(!s || !b.querySelector('.sample-q') || !b.querySelector('.sample-sol')) return;
       var c = mk('button', 'xa-chk', '📷 לבדוק את הפתרון שלי'); c.addEventListener('click', function(){ check(b); }); s.insertAdjacentElement('afterend', c); });

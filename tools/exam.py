@@ -278,7 +278,7 @@ EXAM_ASSETS = r"""<!-- exam:start -->
     });
     var d = document.createElement('div'); d.innerHTML = html;
     var box = d.firstElementChild;
-    box.querySelectorAll('.xm-badges').forEach(function(b){ b.remove(); });
+    box.querySelectorAll('.xm-badges, .ink, .ink-open').forEach(function(b){ b.remove(); });
     box.querySelectorAll('.sample-sol').forEach(function(s){ s.hidden = true; });
     box.querySelectorAll('.sample-btn').forEach(function(b){
       b.setAttribute('aria-expanded', 'false');

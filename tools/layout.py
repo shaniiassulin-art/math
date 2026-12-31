@@ -304,8 +304,8 @@ def apply(site, page, v):
     page = page.replace('</head>', '  ' + BOOT + '\n</head>', 1)
     # 6. הסקריפט של הפריסה
     page = re.sub(r'\s*<link rel="stylesheet" href="\.\./layout\.css\?v=[^"]*">', '', page)
-    page = re.sub(r'\s*<script src="\.\./(?:layout|sync)\.js\?v=[^"]*" defer></script>', '', page)
-    page = page.replace('</head>', f'  <link rel="stylesheet" href="../layout.css?v={v}">\n  <script src="../layout.js?v={v}" defer></script>\n  <script src="../sync.js?v={v}" defer></script>\n</head>', 1)
+    page = re.sub(r'\s*<script src="\.\./(?:layout|sync|ink)\.js\?v=[^"]*" defer></script>', '', page)
+    page = page.replace('</head>', f'  <link rel="stylesheet" href="../layout.css?v={v}">\n  <script src="../ink.js?v={v}" defer></script>\n  <script src="../layout.js?v={v}" defer></script>\n  <script src="../sync.js?v={v}" defer></script>\n</head>', 1)
     page = page.replace('<body>', '<body class="am">', 1) if '<body>' in page else page
     return page
 

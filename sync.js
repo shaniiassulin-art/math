@@ -138,6 +138,7 @@
     return each(I, function(i){ return miss ? 0 : api({chat: 'get', id: id, t: t, i: i}).then(function(j){ if(j.d) P[i] = j.d; else miss = true; }); }).then(function(){ return miss ? null : unlock(P.join('')); }).then(function(C){
       if(!C || C.id !== id || !Array.isArray(C.h)) return false;
       return ctx('readwrite', function(s, o){ s.get(id).onsuccess = function(e){ var L = e.target.result; o.v = null; if(L && L.t >= C.t) return;
+        if(L && dirty && C.ink && window.amInkMerge){ var M = window.amInkMerge(L, C); M.t = Math.max(Date.now(), C.t + 1); s.put(M); o.v = M; return; }      // דף מחברת שכתבו בו בשני מכשירים: מאחדים את הקווים
         if(L && dirty && !goesOn(L, C)){ L.id = id.slice(0, 30) + '-' + rnd(4, 'abcdefghijkmnpqrstuvwxyz'); s.put(L); o.v = L; } s.put(C); o.v = o.v || 1; }; }).then(function(v){ if(!v) return false; LOC[id] = C.t; if(v !== 1){ LOC[v.id] = v.t; cAgain = true; } return true; }); }); }
   function chatRun(){
     var c = code(); if(!c || !window.amKeepChat || !window.indexedDB || !(window.crypto && crypto.subtle)) return Promise.resolve();
