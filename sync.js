@@ -20,6 +20,8 @@
   var meta = function(id){ return id === '__pushed' || /^[dpnc]:/.test(id); };
   // c:<תאריך> = הסימונים בזמן השקלול האחרון של אותו יום (studyPlan_v2:plan). לפיהם הלוח מסודר, ושקלול במכשיר אחד מסדר את כולם
   // n:<תאריך> = המספרים של השאלות ביום, לפי הסדר. זמן = הזמן של הרשימה + האורך: רשימה ארוכה יותר של אותו יום מנצחת
+  // יום הלימוד מתחיל ב-6:00 בבוקר (216e5 = שש שעות): עד אז זה עדיין היום הקודם
+  function now6(){ return new Date(Date.now() - 216e5); }
   function iso(n){ return n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2); }
   function dayOfId(id){ return id.slice(2, 12); }
   // מה השתנה כאן מאז הפעם הקודמת -> נרשם עם שעה
@@ -34,7 +36,7 @@
     var cur = {}; Object.keys(L).forEach(function(id){ if(!derived(id) && L[id]) cur[id] = typeof L[id] === 'string' ? L[id] : 1; });
     if(p) cur.__pushed = p;
     var B = load(BASE, {}); Object.keys(B).forEach(function(d){ var x = B[d], id = 'p:' + d; if(x[0] > 0 && (!T[id] || x[0] > T[id][0])) T[id] = [x[0], x[1].join('|')]; });
-    var C = load(PLAN, {}); Object.keys(T).forEach(function(id){ if(id.slice(0, 2) === 'c:' && !C[dayOfId(id)] && dayOfId(id) < iso(new Date())) delete T[id]; });
+    var C = load(PLAN, {}); Object.keys(T).forEach(function(id){ if(id.slice(0, 2) === 'c:' && !C[dayOfId(id)] && dayOfId(id) < iso(now6())) delete T[id]; });
     Object.keys(C).forEach(function(d){ var id = 'c:' + d; if(C[d][0] > 0 && C[d][1] && (!T[id] || C[d][0] > T[id][0])) T[id] = C[d].slice(); });
     var NM = load(NUMS, {}); Object.keys(NM).forEach(function(d){ var id = 'n:' + d, t = B[d] && B[d][0] > 0 && B[d][0] + NM[d].length; if(t && NM[d].length && (!T[id] || t > T[id][0])) T[id] = [t, NM[d].join('|')]; });
     if(raw(DAYS) === null) Object.keys(T).forEach(function(id){ if(id.slice(0, 2) === 'd:' && T[id][1]) cur[id] = 1; });
@@ -51,7 +53,7 @@
     Object.keys(L).forEach(function(id){ if(derived(id)) N[id] = L[id]; });
     Object.keys(T).forEach(function(id){ if(!meta(id) && T[id][1]) N[id] = T[id][1]; });
     var ids = Object.keys(N); if(ids.length !== Object.keys(L).filter(function(i){ return L[i]; }).length || ids.some(function(i){ return N[i] !== L[i]; })){ put(KEY, N); ch = true; }
-    var p = T.__pushed && T.__pushed[1] || '', d = new Date(), td = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    var p = T.__pushed && T.__pushed[1] || '', d = now6(), td = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     var D0 = load(DAYS, {}), D1 = {}; Object.keys(T).sort().forEach(function(id){ var m = /^d:(\d{4}-\d\d-\d\d):(.+)$/.exec(id); if(m && T[id][1]) (D1[m[1]] = D1[m[1]] || []).push(m[2]); });
     var B = load(BASE, {}), bc = false, NM = load(NUMS, {}), NM0 = load(NUMS, {}), nc = false; Object.keys(D0).forEach(function(d){ if(B[d] || T['p:' + d]) D1[d] = D0[d]; });
     Object.keys(T).forEach(function(id){ if(id.slice(0, 2) !== 'p:' || !T[id][1]) return; var d2 = dayOfId(id), l = T[id][1].split('|'); if(B[d2] && B[d2][0] >= T[id][0]){ D1[d2] = D0[d2] || l; return; }
@@ -86,9 +88,9 @@
       var ch = false;
       if(!j.same){ var T2 = mergeIn(stamp(), j.m); put(LOG, T2); ch = apply(T2, j.r); }
       // הרשימה של היום נבנתה כאן לפני שהגיעו הסימונים מהמכשירים האחרים: אם הגיע משהו חדש - בונים אותה שוב, אחרת היא נקבעת
-      var B9 = load(BASE, {}), n9 = new Date(), k9 = n9.getFullYear() + '-' + ('0' + (n9.getMonth() + 1)).slice(-2) + '-' + ('0' + n9.getDate()).slice(-2);
-      var C9 = load(PLAN, {}); if(C9[k9] && !C9[k9][0]){ if(ch) put(PLAN, null); else { var m8 = new Date(n9); m8.setHours(0, 0, 0, 0); C9[k9][0] = 2 * m8.getTime() - n9.getTime(); again = true; put(PLAN, C9); } }
-      if(B9[k9] && !B9[k9][0]){ if(ch){ delete B9[k9]; var D9 = load(DAYS, {}); delete D9[k9]; put(DAYS, D9); var N9 = load(NUMS, {}); delete N9[k9]; put(NUMS, N9); } else { var m9 = new Date(n9); m9.setHours(0, 0, 0, 0); B9[k9][0] = 2 * m9.getTime() - n9.getTime(); again = true; } put(BASE, B9); }
+      var B9 = load(BASE, {}), n9 = now6(), k9 = n9.getFullYear() + '-' + ('0' + (n9.getMonth() + 1)).slice(-2) + '-' + ('0' + n9.getDate()).slice(-2);
+      var C9 = load(PLAN, {}); if(C9[k9] && !C9[k9][0]){ if(ch) put(PLAN, null); else { var m8 = new Date(n9); m8.setHours(0, 0, 0, 0); C9[k9][0] = 2 * m8.getTime() - Date.now(); again = true; put(PLAN, C9); } }
+      if(B9[k9] && !B9[k9][0]){ if(ch){ delete B9[k9]; var D9 = load(DAYS, {}); delete D9[k9]; put(DAYS, D9); var N9 = load(NUMS, {}); delete N9[k9]; put(NUMS, N9); } else { var m9 = new Date(n9); m9.setHours(0, 0, 0, 0); B9[k9][0] = 2 * m9.getTime() - Date.now(); again = true; } put(BASE, B9); }
       if(body.m) put(SENT, sig);
       if(!j.same){ var T3 = load(LOG, {}), R3 = load(RES, {}); if(sigOf(mergeIn({}, j.m), j.r) === sigOf(sorted(T3), R3)) put(SENT, sigOf(T3, R3)); }
       put(VER, j.v); put(LAST, String(Date.now())); say('ok');
@@ -169,7 +171,7 @@
     dropped: function(ids){ var D = load(CDEL, {}), n = Date.now(); if(code()){ ids.forEach(function(id){ D[id] = n; }); put(CDEL, D); } ids.forEach(function(id){ if(LOC) delete LOC[id]; }); soon(300); }};
 
   function stop(){ [CS, CDEL, CODE, LOG, VER, SENT, LAST].forEach(function(k){ put(k, null); }); say('off'); }
-  function start(c){ var jn = norm(c); c = jn || rnd(16, AB); if(c !== code()){ if(jn){ [BASE, PLAN, NUMS].forEach(function(k){ put(k, null); }); var dj = load(DAYS, {}); delete dj[iso(new Date())]; put(DAYS, dj); }      // מצטרפים למכשיר אחר: הסידור של היום מגיע ממנו
+  function start(c){ var jn = norm(c); c = jn || rnd(16, AB); if(c !== code()){ if(jn){ [BASE, PLAN, NUMS].forEach(function(k){ put(k, null); }); var dj = load(DAYS, {}); delete dj[iso(now6())]; put(DAYS, dj); }      // מצטרפים למכשיר אחר: הסידור של היום מגיע ממנו
       [LOG, VER, SENT].forEach(function(k){ put(k, null); }); if(!put(CODE, c)) return Promise.resolve(false); } return sync(); }
   function link(){ return location.origin + '/sync/#' + code(); }
   function wipe(){ return fetch('/api/sync', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({code: code(), dev: dev(), wipe: true})}).then(function(r){ if(!r.ok) throw new Error('wipe'); stop(); }); }

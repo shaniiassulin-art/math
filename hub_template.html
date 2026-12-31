@@ -130,10 +130,10 @@
   .today-key{ margin:12px 0 0; padding:10px 12px; border-radius:10px; background:#FCF1F1; color:var(--rust); font-weight:700; font-size:.92rem; }
   .today-key a, .today-late a{ color:inherit; }
 </style>
-  <link rel="stylesheet" href="redesign.css?v=20261231F">
-  <link rel="stylesheet" href="site-fixes.css?v=20261231F">
-  <link rel="stylesheet" href="layout.css?v=20261231F">
-  <script src="sync.js?v=20261231F" defer></script>
+  <link rel="stylesheet" href="redesign.css?v=20261231H">
+  <link rel="stylesheet" href="site-fixes.css?v=20261231H">
+  <link rel="stylesheet" href="layout.css?v=20261231H">
+  <script src="sync.js?v=20261231H" defer></script>
 </head>
 <body class="am am-hub">
 {{TOPBAR}}  <header class="top hub-hero">
@@ -220,7 +220,7 @@
     if(!P || !P.days || !P.days.length) return;
     var done = load('studyPlan_v2', {}), res = load('studyPlan_v2:tests', {});
     var isDone = function(t){ return t.test ? !!res[t.id] : !!done[t.id]; };
-    var pad = function(n){ return (n < 10 ? '0' : '') + n; }, d0 = new Date();
+    var pad = function(n){ return (n < 10 ? '0' : '') + n; }, d0 = new Date(Date.now() - 216e5);      // יום הלימוד מתחיל ב-6:00
     var today = d0.getFullYear() + '-' + pad(d0.getMonth() + 1) + '-' + pad(d0.getDate());
     var days = P.days, first = days[0].date, last = days[days.length - 1].date;
     var day = days.filter(function(d){ return d.date >= today; })[0] || days[days.length - 1];

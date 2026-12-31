@@ -135,6 +135,8 @@ function amPlanAll(Ls, ts, done, dates, today, cut, snap){
 }
 // שאלה שהציון האחרון שלה במבחן פחות מ-70 חוזרת במבחן יומי של אותו קורס, 3 ימים אחרי ההגשה או במבחן הראשון שאחרי זה (עד 4 חוזרות במבחן, השאר במבחן שאחריו).
 // T = {מבחן: {subj, kind, items}}. kind: daily / exam (מבחן מלא, לא מוסיפים לו) / back (מבחן יומי בסוף הלוח, רק משאלות שחזרו) / old (מבחן טעויות ישן שהוגש).
+// היום שבו נעשה משהו: יום הלימוד מתחיל ב-6:00 בבוקר. מה שנעשה לפני שהכלל הזה נכנס (31.12.2026) נשאר בתאריך שלו
+function amDay(t){ return new Date(t < 1798720000000 ? t : t - 216e5); }
 // מחזיר {מבחן: [{id, from: תאריך הטעות}]}. במבחן שכבר הוגש - מה שהיה בו בפועל, מעבר לשאלות הקבועות שלו.
 function amBack(T, res, today){
   var GAP = 3, CAP = 4, FROM = '2026-12-28', out = {}, last = {}, known = {};
@@ -147,7 +149,7 @@ function amBack(T, res, today){
     if(more.length) out[k] = more.map(function(id){ return {id: id, from: ''}; }); });
   var eff = function(k){ var d = k.slice(0, 10); return d < today ? today : d; };
   Object.keys(last).map(function(x){ return last[x]; }).filter(function(x){ return x.s < 70; }).sort(function(a, b){ return a.at - b.at || (a.id < b.id ? -1 : 1); }).forEach(function(x){
-    var d = new Date(x.at), day = iso(d), due = iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + GAP, 12)); if(due < FROM) due = FROM;
+    var d = amDay(x.at), day = iso(d), due = iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + GAP, 12)); if(due < FROM) due = FROM;
     var c = Object.keys(T).filter(function(k){ return T[k].subj === x.c && !res[k] && (T[k].kind === 'daily' || T[k].kind === 'back'); })
       .sort(function(a, b){ var p = eff(a), q = eff(b); return p < q ? -1 : p > q ? 1 : a < b ? 1 : -1; });
     if(c.some(function(k){ return T[k].items.indexOf(x.id) >= 0; })) return;
@@ -171,7 +173,7 @@ function amSelfRes(T, res, done, today){
 }
 // השאלות שנשארו למבחן ביום שבו הוא מופיע: בלי מה שנעשה ביום קודם (או היום, אם סומן "לא בוצע" והוא עובר למחר)
 function amTqLeft(key, ids, done, today, r){
-  var d = r ? new Date(r.at) : null, D = d ? d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) : today, mv = !r && done[amMoveKey(key)] === today;
+  var d = r ? amDay(r.at) : null, D = d ? d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) : today, mv = !r && done[amMoveKey(key)] === today;
   return ids.filter(function(id){ var v = done[amTq(key, id)]; return !v || (typeof v === 'string' && (mv ? v > D : v >= D)); });
 }
 // הזמן של מה שנשאר. שאלה אמריקאית קצרה משאלה פתוחה
@@ -196,7 +198,7 @@ function amTestDay(key, r, dates, cut, mv){
   var orig = key.slice(0, 10), d, iso, home = null;
   if(!r){ home = orig >= cut ? orig : dates.filter(function(x){ return x >= cut; })[0] || orig;
     return mv && mv >= home ? dates.filter(function(x){ return x > mv; })[0] || home : home; }
-  d = new Date(r.first || r.at); iso = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  d = amDay(r.first || r.at); iso = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   dates.forEach(function(x){ if(x <= iso) home = x; });
   return home && home > orig ? home : orig;
 }

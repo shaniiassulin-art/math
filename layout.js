@@ -191,7 +191,7 @@
         b.addEventListener('click', function(){
           var id = K + '-sec-' + h.id, on = !read()[id], li = document.querySelector('#plan li.pl-sec[data-id="' + id + '"] .pl-cb-s input');
           if(li){ li.checked = on; li.dispatchEvent(new Event('change', {bubbles: true})); }
-          else { var st = read(), d = new Date(), p2 = function(x){ return (x < 10 ? '0' : '') + x; };
+          else { var st = read(), d = new Date(Date.now() - 216e5), p2 = function(x){ return (x < 10 ? '0' : '') + x; };
             if(on) st[id] = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); else delete st[id];
             try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} }
           paint(); btnPaint();

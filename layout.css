@@ -763,3 +763,8 @@ body.am .content .sample.sample > .sample-q{ margin:24px 0!important; padding:18
 /* הכותרת של דף המחברת: אותו רווח מעליה ומתחתיה */
 body.am .content .sample.sample .nb.nb{ margin:0!important; padding:0!important; } body.am .content .sample.sample .nb.nb > figcaption{ margin:0!important; padding:23px 0 21.5px!important; line-height:1.4; }
 body.am .content .sample.sample > .sample-q + .sample-btn, body.am .content .sample.sample > .sample-q ~ .xa-chk{ margin-top:0!important; } body.am .content .sample.sample > .rv-opts{ margin-bottom:24px!important; }
+
+/* ההסבר שלפני השאלה: רקע תכלת, כדי להבדיל אותו מהשאלות ומהפתרונות. בקובץ היומי הוא נשאר לבן */
+body.am .content .ls{ background:#E9F1FA!important; border-color:#C3D5EA!important; }
+body.am .content .ls :is(.ls-q,.ls-box,.ls-alt){ background:#fff!important; }
+body.am .content .ls .ls-go{ border-color:#C3D5EA!important; }

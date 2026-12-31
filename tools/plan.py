@@ -1208,7 +1208,7 @@ def build(site, data):
          '<li>רק אחרי שניסית, פותחים את הפתרון.</li>'
          '<li>בסוף היום, אם יש, מבחן יומי: פותרים על דף, מצלמים ומקבלים ציון ומשוב.</li>'
          '<li>שאלה עם ציון מתחת ל-70 חוזרת אחרי כמה ימים, במבחן של אותו היום.</li>'
-         '<li>מה שלא סומן עד חצות עובר ליום הלמידה הבא.</li></ol></section></div>',
+         '<li>יום חדש מתחיל ב-6:00 בבוקר. מה שלא סומן עד אז עובר ליום הלמידה הבא.</li></ol></section></div>',
          '<div class="pl-top">'
          + ''.join(f'<div class="pl-prog" data-s="{k}"><div class="pl-prog-h">{SUBJ[k]["icon"]} {SUBJ[k]["name"]} <b class="pl-pc">0%</b></div>'
                    f'<div class="pl-bar"><i></i></div><div class="pl-pn"></div></div>' for k in ['C', 'A'])
@@ -1302,7 +1302,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20261231F"
+THEME_V = "20261231H"
 
 
 def ver():
