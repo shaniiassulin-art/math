@@ -14,16 +14,16 @@
   var L = SITE[location.pathname.split('/').filter(Boolean)[0]]; if(!L) return;
   function load(k, d){ try { return JSON.parse(localStorage.getItem(k)) || d; } catch(e){ return d; } }
   function put(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
-  var UA = navigator.userAgent, IPAD = navigator.maxTouchPoints > 1 && /Macintosh|iPad/.test(UA), TAB = IPAD || (/Android/.test(UA) && !/Mobile/.test(UA)), idx = load(IDX, {}), PADS = {};
+  var UA = navigator.userAgent, IPAD = navigator.maxTouchPoints > 1 && /Macintosh|iPad/.test(UA), TAB = IPAD || (/Android/.test(UA) && !/Mobile/.test(UA)), PHONE = !TAB && /iPhone|iPod|Mobile/.test(UA), idx = load(IDX, {}), PADS = {};      // בכל המכשירים אותו דבר: כפתור מעל "הצגת הפתרון" פותח וסוגר את הדף
   var COL = {k: ['#1B2733', 'שחור'], b: ['#1F55C4', 'כחול'], r: ['#D22F2F', 'אדום'], g: ['#1C7F4A', 'ירוק']}, HCOL = {k: '#FFE14A', b: '#8CC8FF', r: '#FFA9B8', g: '#9BE8A8'}, HN = {k: 'צהוב', b: 'תכלת', r: 'ורוד', g: 'ירוק'}, WID = {1: 1.4, 2: 2.1, 3: 3.6}, HW = {1: 18, 2: 28, 3: 42}, ER = {1: 9, 2: 18, 3: 36};
-  var S = Object.assign({tool: 'pen', c: 'k', w: 2, hc: 'k', hw: 2, ew: 2, whole: 0, finger: TAB ? 0 : 1}, load(SET, {}));
+  var S = Object.assign({tool: 'pen', c: 'k', w: 2, hc: 'k', hw: 2, ew: 2, whole: 0, finger: PHONE ? 1 : 0}, load(SET, {}));
   function setS(o){ Object.assign(S, o); put(SET, S); Object.keys(PADS).forEach(function(k){ if(PADS[k].bar) paintBar(PADS[k]); }); }
 
   // ---------- שמירה ----------
   var DB = null;
   function db(){ return DB || (DB = new Promise(function(ok, no){ var q = indexedDB.open('amChats_v1', 1); q.onupgradeneeded = function(){ q.result.createObjectStore('c', {keyPath: 'id'}); }; q.onsuccess = function(){ ok(q.result); }; q.onerror = function(){ DB = null; no(q.error); }; })); }
   function tx(mode, f){ return db().then(function(d){ return new Promise(function(ok, no){ var t = d.transaction('c', mode), o = {}; f(t.objectStore('c'), o); t.oncomplete = function(){ ok(o.v); }; t.onerror = t.onabort = function(){ no(t.error); }; }); }); }
-  function mark(P){ var on = P.D.s.length > 0; if(on ? idx[P.id] !== P.D.H : idx[P.id]){ idx = load(IDX, {}); if(on) idx[P.id] = P.D.H; else delete idx[P.id]; put(IDX, idx); } }
+  function mark(P){ var on = P.D.s.length > 0; if(on ? idx[P.id] !== P.D.H : idx[P.id]){ idx = load(IDX, {}); if(on) idx[P.id] = P.D.H; else delete idx[P.id]; put(IDX, idx); label(P.id); } }
   function save(P){
     clearTimeout(P.tm); P.tm = 0; if(!P.dirty || P.saving) return P.saving || Promise.resolve(); P.dirty = false; P.since = 0; var D = P.D, base = P.base, rv = P.rev;
     return P.saving = tx('readwrite', function(o, r){ o.get(P.id).onsuccess = function(e){ var c = e.target.result, n = D, mg = false;
@@ -132,7 +132,7 @@
     function add(e, a){ var v = at(e), p = a.s.p, n = p.length, x = Math.round(Math.max(0, Math.min(W, v[0])) * 10), y = Math.round(Math.max(0, Math.min(P.D.H, v[1])) * 10), pr = e.pointerType === 'pen' && e.pressure ? e.pressure : .5; if(n && Math.hypot(x - p[n - 3], y - p[n - 2]) < 9) return;
       a.pr = a.pr == null ? pr : a.pr * .65 + pr * .35; p.push(x, y, Math.round(a.pr * 100)); }
     c.addEventListener('pointerdown', function(e){
-      if(e.pointerType === 'pen'){ penAt = Date.now(); penDown = true; if(S.finger && TAB) setS({finger: 0}); }
+      if(e.pointerType === 'pen'){ penAt = Date.now(); penDown = true; if(S.finger && !PHONE) setS({finger: 0}); }
       if(id !== null || (e.button > 0 && e.button !== 5)) return; var v = at(e), hs = inSel(v);
       if(e.pointerType === 'touch' && !hs && (!S.finger || !e.isPrimary || penDown || Date.now() - penAt < 600)) return;
       e.preventDefault(); e.stopPropagation(); id = e.pointerId; try { c.setPointerCapture(id); } catch(x){} P.last = Date.now();
@@ -164,7 +164,7 @@
   function ic(k, f){ var b = el('button', 'ink-b'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + I[k] + '"/></svg>'; b.title = NAME[k]; b.setAttribute('aria-label', NAME[k]); b.addEventListener('click', f); return b; }
   function mkBar(P){ var b = P.bar = el('div', 'ink-bar'); b.setAttribute('role', 'toolbar'); b.setAttribute('aria-label', 'כלי כתיבה');
     P.t = {}; var g = el('div', 'ink-g'); ['pen', 'hl', 'era', 'lasso'].forEach(function(k){ g.appendChild(P.t[k] = ic(k, function(){ if(P.sel && k !== 'lasso'){ P.sel = null; draw(P); } setS({tool: k}); })); }); b.appendChild(g);
-    P.opt = el('div', 'ink-g ink-opt'); b.appendChild(P.opt); var u = el('div', 'ink-g ink-end'); P.t.fin = ic('fin', function(){ setS({finger: S.finger ? 0 : 1}); }); if(TAB) u.appendChild(P.t.fin);
+    P.opt = el('div', 'ink-g ink-opt'); b.appendChild(P.opt); var u = el('div', 'ink-g ink-end'); P.t.fin = ic('fin', function(){ setS({finger: S.finger ? 0 : 1}); }); if(!PHONE && navigator.maxTouchPoints) u.appendChild(P.t.fin);
     u.appendChild(P.t.un = ic('un', function(){ step(P, -1); })); u.appendChild(P.t.re = ic('re', function(){ step(P, 1); })); b.appendChild(u); P.box.insertBefore(b, P.pg); paintBar(P); }
   function paintBar(P){ if(!P.bar) return; ['pen', 'hl', 'era', 'lasso'].forEach(function(k){ P.t[k].setAttribute('aria-pressed', String(S.tool === k)); }); P.t.fin.setAttribute('aria-pressed', String(!!S.finger)); P.t.un.disabled = !P.un.length; P.t.re.disabled = !P.re.length; P.ov.style.touchAction = S.finger ? 'pinch-zoom' : 'pan-y pinch-zoom';
     var key = P.sel ? 'sel' : [S.tool, S.c, S.w, S.hc, S.hw, S.ew, S.whole].join(); if(P.ok === key) return; P.ok = key; var o = P.opt; o.textContent = '';
@@ -189,20 +189,25 @@
     if(e.isIntersecting && !P.live){ P.live = true; if(!P.bar) mkBar(P); size(P); draw(P); read(P); } else if(!e.isIntersecting && P.live && !P.act){ if(P.dirty) save(P); P.live = false; P.cv.width = P.cv.height = P.ov.width = P.ov.height = 1; } }); }, {rootMargin: '500px 0px'});
   function init(){
     [].forEach.call(document.querySelectorAll('.box.sample'), function(b){ var s = b.querySelector(':scope > .sample-btn'); if(!s || !b.id || !b.querySelector('.sample-q')) return; var id = ('ink-' + L + '-' + b.id.replace(/-sample$/, '')).slice(0, 40); b._ink = id;
-      if(TAB || idx[id]){ mkPad(b, id); return; } btn(b, id); });
+      btn(b, id); });
     window.addEventListener('am-chats', function(e){ var got = e.detail.filter(function(i){ return i.indexOf('ink-' + L + '-') === 0; }); if(!got.length) return;
-      got.forEach(function(id){ var P = PADS[id]; if(P){ read(P); return; } var b = [].filter.call(document.querySelectorAll('.box.sample'), function(x){ return x._ink === id; })[0]; if(!b) return; var o = b.querySelector(':scope > .ink-open'); if(o) o.remove(); read(mkPad(b, id)); }); });
+      got.forEach(function(id){ var P = PADS[id]; if(P){ read(P); return; } get(id).then(function(c){ idx = load(IDX, {}); if(c && c.s && c.s.length) idx[id] = c.H; else delete idx[id]; put(IDX, idx); label(id); }); }); });
     var rz = 0; window.addEventListener('resize', function(){ clearTimeout(rz); rz = setTimeout(function(){ Object.keys(PADS).forEach(function(k){ if(PADS[k].live){ size(PADS[k]); draw(PADS[k]); } }); }, 150); });
     document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') flush(); }); window.addEventListener('pagehide', flush);
     document.addEventListener('keydown', function(e){ if(!(e.ctrlKey || e.metaKey) || e.altKey || !/^[zyZY]$/.test(e.key) || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) return; var P = Object.keys(PADS).map(function(k){ return PADS[k]; }).filter(function(p){ return p.live && p.last; }).sort(function(a, b){ return b.last - a.last; })[0]; if(!P) return; var r = P.box.getBoundingClientRect(); if(r.bottom < 0 || r.top > innerHeight) return; e.preventDefault(); step(P, e.shiftKey || /y/i.test(e.key) ? 1 : -1); });
   }
-  function btn(b, id){ var o = el('button', 'xa-chk ink-open', '✏️ לפתור כאן בדף מחברת'), s = b.querySelector(':scope > .xa-chk') || b.querySelector(':scope > .sample-btn'); o.addEventListener('click', function(){ o.remove(); var P = mkPad(b, id); P.box.scrollIntoView({block: 'nearest'}); }); s.insertAdjacentElement('afterend', o); }
+  function get(id){ return tx('readonly', function(o, r){ o.get(id).onsuccess = function(e){ r.v = e.target.result; }; }); }
+  var BTN = {};
+  function label(id){ var o = BTN[id], P = PADS[id]; if(!o) return; var op = !!P && !P.box.hidden; o.setAttribute('aria-expanded', String(op)); o.textContent = op ? '✏️ לסגור את המחברת' : idx[id] ? '✏️ לפתוח את המחברת · כבר כתבת כאן' : '✏️ לפתוח את המחברת'; }
+  function btn(b, id){ var o = BTN[id] = el('button', 'ink-open'); b.insertBefore(o, b.querySelector(':scope > .sample-btn')); label(id);
+    o.addEventListener('click', function(){ var P = PADS[id]; if(!P) mkPad(b, id); else { P.box.hidden = !P.box.hidden; if(P.box.hidden && P.dirty) save(P); } label(id); }); }
   // התמונה של הדף, לבדיקת הפתרון עם Gemini
   window.amInk = {has: function(b){ return !!(b._ink && idx[b._ink]); },
-    image: function(b){ var P = PADS[b._ink]; if(!P) return Promise.resolve(null); return Promise.resolve(P.live ? 0 : read(P)).then(function(){ if(!P.D.s.length) return null; var y = 0; P.D.s.forEach(function(s){ y = Math.max(y, bb(s)[3]); }); y = Math.min(P.D.H, y + 40); var k = Math.min(1.5, 3000 / y), c = el('canvas'); c.width = W * k; c.height = Math.ceil(y * k); var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); P.D.s.forEach(function(s){ path(g, s, k); }); return c.toDataURL('image/jpeg', .85).split(',')[1]; }); },
+    image: function(b){ var P = PADS[b._ink]; return (P && (P.live || P.dirty) ? Promise.resolve(P.D) : get(b._ink)).then(function(c){ P = {D: c || {s: []}}; if(!P.D.s.length) return null; var y = 0; P.D.s.forEach(function(s){ y = Math.max(y, bb(s)[3]); }); y = Math.min(P.D.H, y + 40); var k = Math.min(1.5, 3000 / y), c = el('canvas'); c.width = W * k; c.height = Math.ceil(y * k); var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); P.D.s.forEach(function(s){ path(g, s, k); }); return c.toDataURL('image/jpeg', .85).split(',')[1]; }); },
     flush: flush, pads: PADS};
 
   var css = el('style'); css.textContent = `
+  .ink-open{ display:block; width:fit-content; min-height:44px; margin:0 0 12px; padding:0 18px; border:1px solid #3A5F86; border-radius:10px; background:#fff; color:#1E3A5F; font:inherit; font-weight:700; cursor:pointer; } .ink-open:focus-visible{ outline:3px solid #A8C4E2; outline-offset:2px; } .ink[hidden]{ display:none; }
   .ink{ margin:0 0 24px; border:1px solid #C9D6E4; border-radius:12px; background:#fff; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   .ink-bar{ position:sticky; top:var(--top-h,0); z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; padding:6px 12px; border-bottom:1px solid #DDE4EC; border-radius:12px 12px 0 0; background:#F7F9FB; }
   .ink-g{ display:flex; align-items:center; gap:2px; } .ink-end{ margin-inline-start:auto; }
@@ -218,7 +223,7 @@
   .ink-hint{ position:absolute; inset-inline-start:20px; top:1.4cqw; font-size:.95rem; line-height:1.4; color:#7C8A99; pointer-events:none; } .ink-hint[hidden],.ink-msg[hidden]{ display:none; }
   .ink-ft{ display:flex; flex-wrap:wrap; gap:8px; padding:8px 12px; border-top:1px solid #DDE4EC; } .ink-ft[hidden]{ display:none; } .ink-ft button{ min-height:44px; padding:0 14px; border:1px solid #CBD5DF; border-radius:10px; background:#fff; color:#1E3A5F; font:600 .95rem/1.2 inherit; font-family:inherit; cursor:pointer; }
   .ink-msg{ margin:0; padding:8px 16px; color:#9A3412; font-size:.92rem; }
-  @media (max-width:560px){ .ink-bar{ gap:2px 8px; padding:4px 8px; } .ink-opt{ order:3; flex:1 0 100%; } body.am .content .box.sample > .ink-open{ margin:0 0 12px !important; } }
+  @media (max-width:560px){ .ink-bar{ gap:2px 8px; padding:4px 8px; } .ink-opt{ order:3; flex:1 0 100%; } }
   @media print{ .ink,.ink-open{ display:none !important; } }`; document.head.appendChild(css);
   init();
 })();
