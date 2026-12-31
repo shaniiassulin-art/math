@@ -1,3 +1,11 @@
+// האתר עצמו לא גדל בצביטה (רק דף המחברת, קבצים פתוחים וגרף מוגדל). אם המסך כבר מוגדל - תמיד אפשר להקטין בחזרה
+(function(){
+  var ok = function(e){ return (window.visualViewport && visualViewport.scale > 1.02) || !!(e.target.closest && e.target.closest('.fv, .am-zoom')); }, no = function(e){ if(!ok(e) && e.cancelable) e.preventDefault(); };
+  document.documentElement.style.touchAction = 'manipulation';
+  ['gesturestart', 'gesturechange'].forEach(function(n){ document.addEventListener(n, no, {passive: false}); });
+  document.addEventListener('touchstart', function(e){ if(e.touches.length > 1) no(e); }, {passive: false});
+  document.addEventListener('wheel', function(e){ if(e.ctrlKey) no(e); }, {passive: false});
+})();
 // סנכרון הסימונים של לוח הלמידה, תוצאות המבחנים והשיחות עם Gemini בין המכשירים. שרת: netlify/functions/sync.mjs (המקור: tools/sync/).
 // עובד רק אחרי שמפעילים אותו בלוח ומחברים מכשירים עם קוד. מפתח ה-Gemini לא נשלח.
 (function(){
@@ -100,19 +108,13 @@
       .then(function(x){ busy = false; if(again){ again = false; setTimeout(sync, 200); } return x; });
   }
   function sorted(o){ var x = {}; Object.keys(o).sort().forEach(function(k){ x[k] = o[k]; }); return x; }
-  // הגיעו סימונים ממכשיר אחר: בפתיחת הדף - טוענים מחדש כדי שהתוכנית תתחלק נכון; באמצע עבודה - רק כפתור
+  // הגיעו סימונים ממכשיר אחר: בפתיחת הדף - טוענים מחדש כדי שהתוכנית תתחלק נכון; באמצע עבודה - בלי הודעה, זה יופיע ברענון הבא
   function planView(){ return document.body.classList.contains('plan-mode') || !!document.getElementById('todayCols'); }
   function safe(){ return !document.body.classList.contains('plt-open') && !document.body.classList.contains('xm-on') && !document.querySelector('.pl-learned, .pl-file:disabled'); }
   function reload(){ put('syncReload_v1', String(Date.now())); location.reload(); }
   function changed(){
     stale = true;
     if(planView() && safe() && Date.now() - t0 < 8000 && Date.now() - (+raw('syncReload_v1') || 0) > 15000){ reload(); return; }
-    if(planView()) banner();
-  }
-  function banner(){
-    if(document.querySelector('.am-syncbar')) return;
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'am-syncbar'; b.textContent = '🔄 התקבלו עדכונים ממכשיר אחר · להצגה';
-    b.addEventListener('click', reload); document.body.appendChild(b);
   }
 
   // ---------- השיחות עם Gemini (שאלות ובדיקת פתרונות). נשמרות בדפדפן ב-IndexedDB; לשרת הן עולות מוצפנות ----------
@@ -184,7 +186,6 @@
   setInterval(function(){
     if(!code() || document.visibilityState === 'hidden') return;
     var s = snap(); if(s !== lastSeen){ lastSeen = s; sync(); }
-    if(stale && document.body.classList.contains('plan-mode') && !document.querySelector('.am-syncbar')) banner();
   }, 1500);
   setInterval(function(){ if(document.visibilityState !== 'hidden'){ sync(); chatRun(); } }, 45000);
   setTimeout(chatRun, 2500);
