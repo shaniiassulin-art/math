@@ -173,6 +173,15 @@
     if(soft) return null; if(!force && (dg < 110 || C.length > 3 || !ax(C[0], C[1], 9) || !ax(C[1], C[2], 9))) return null;
     C = C.map(function(v){ return v.slice(); }); for(i = 0; i < C.length - 1; i++){ var e = ax(C[i], C[i + 1], 9); if(e === 'h') C[i + 1][1] = C[i][1]; else if(e === 'v') C[i + 1][0] = C[i][0]; }
     return C; }
+  // החזקה בסוף הקו: תמיד מיישרת. קודם מורידים את הרעד של היד מהרגע שהעט עמד במקום, ואם זו לא צורה מוכרת - זה קו ישר
+  function held(raw, onlyLine, hi){
+    var n = raw.length, i = Math.max(0, Math.min(hi, n - 3)), hx = raw[i], hy = raw[i + 1]; while(i > 3 && Math.hypot(raw[i - 3] - hx, raw[i - 2] - hy) < 110) i -= 3;
+    var p = raw.slice(0, i + 3); if(p.length < 6) p = raw.slice(0, 3).concat(raw.slice(n - 3)); else { var k = 0, x = 0, y = 0; for(var j = i; j < n; j += 3){ x += raw[j]; y += raw[j + 1]; k++; } p[p.length - 3] = x / k; p[p.length - 2] = y / k; }
+    var A = [p[0] / 10, p[1] / 10], B = [p[p.length - 3] / 10, p[p.length - 2] / 10], ch = Math.hypot(A[0] - B[0], A[1] - B[1]), dev = 0, len = 0; for(j = 0; j < p.length; j += 3){ dev = Math.max(dev, near(p[j] / 10, p[j + 1] / 10, A, B)); if(j) len += Math.hypot(p[j] - p[j - 3], p[j + 1] - p[j - 2]) / 10; }
+    var o = geo(p, 1, onlyLine), line = ch >= 10 && (dev < Math.max(4, ch * .17) && len < ch * 1.35 || !o && dev < ch * .4 && len < ch * 1.6 || onlyLine);
+    if(ch < 40 && len < ch * 1.3 && !(o && o.length > 5)) line = ch >= 10;
+    if(line && !(o && (o.length === 4 || o.length === 2))){ var g = Math.abs(Math.atan2(B[1] - A[1], B[0] - A[0])) * 180 / Math.PI, m; if(g < 8 || g > 172){ m = (A[1] + B[1]) / 2; return [[A[0], m], [B[0], m]]; } if(Math.abs(g - 90) < 8){ m = (A[0] + B[0]) / 2; return [[m, A[1]], [m, B[1]]]; } return [A, B]; }
+    return o; }
   function flat(o){ var p = []; o.forEach(function(v){ p.push(Math.round(Math.max(0, Math.min(W, v[0])) * 10), Math.round(Math.max(0, v[1]) * 10), 45); }); return p; }
 
   // ---------- סימון ----------
@@ -229,7 +238,7 @@
       hint(P); });
     c.addEventListener('pointermove', function(e){ if(e.pointerId !== id || !P.act) return; if(e.pointerType === 'pen') penAt = Date.now(); e.preventDefault(); e.stopPropagation(); var a = P.act, v = at(e);
       if(a.t === 'pen' && a.raw) return;
-      if(a.t === 'pen' && S.sh && (!a.hp || Math.hypot(v[0] - a.hp[0], v[1] - a.hp[1]) > 5 / P.z)){ a.hp = v; clearTimeout(a.ht); a.ht = setTimeout(function(){ if(P.act !== a || a.sc) return; var o = geo(a.s.p, 1, a.s.k === 'h'); if(!o) return; a.raw = a.s.p; a.s.p = flat(o); a.s.g = 1; over(P); }, 450); }
+      if(a.t === 'pen' && (!a.hp || Math.hypot(v[0] - a.hp[0], v[1] - a.hp[1]) > 18 / P.z)){ a.hp = v; a.hi = a.s.p.length; clearTimeout(a.ht); a.ht = setTimeout(function(){ if(P.act !== a || a.sc) return; var o = held(a.s.p, a.s.k === 'h', a.hi); if(!o) return; a.raw = a.s.p; a.s.p = flat(o); a.s.g = 1; over(P); }, 380); }
       if(a.t === 'pen'){ var l = e.getCoalescedEvents ? e.getCoalescedEvents() : []; (l.length ? l : [e]).forEach(function(x){ add(x, a); }); if(a.s.k === 'p' && ++a.n % 3 === 0){ var h = scribble(P, a.s, a.sc ? 2 : 3); if(h){ if(!a.sc){ a.sc = 1; begin(P); } P.D.s = P.D.s.filter(function(s){ return !h.has(s); }); draw(P); } }
         live(P); }
       else if(a.t === 'era'){ var hit = erase(P, a.at, v); a.at = v; if(hit) soonDraw(P); else over(P); }
