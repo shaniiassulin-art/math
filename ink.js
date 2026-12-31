@@ -132,7 +132,8 @@
     for(i = 1; i < n; i++) len += D(q[i], q[i - 1]); if(dg < 14) return null;
     var ax = function(a, b, t){ var g = Math.abs(Math.atan2(b[1] - a[1], b[0] - a[0])) * 180 / Math.PI; return g < t || g > 180 - t ? 'h' : Math.abs(g - 90) < t ? 'v' : ''; };
     var a = q[0], b = q[n - 1], ch = D(a, b), dev = 0; q.forEach(function(v){ dev = Math.max(dev, near(v[0], v[1], a, b)); });
-    if(dev < Math.max(force ? 3 : 2.5, ch * (force ? .08 : .04)) && len < ch * 1.12){ if(!force && ch < 90) return null; var k = ax(a, b, 6), m; if(k === 'h'){ m = (a[1] + b[1]) / 2; return [[a[0], m], [b[0], m]]; } if(k === 'v'){ m = (a[0] + b[0]) / 2; return [[m, a[1]], [m, b[1]]]; } return [a, b]; }
+    // קו: מתיישר גם כשהוא קצת גלי או מקושת. קו אופקי (שבר, חיצים, קו תחתון) כבר מאורך קטן; קו עומד או אלכסוני קצר נשאר, כי הוא בדרך כלל חלק מאות או ספרה
+    if(dev < Math.max(3, ch * (force ? .09 : .065)) && len < ch * 1.15){ if(!force && ch < (ax(a, b, 15) === 'h' ? 34 : 64)) return null; var k = ax(a, b, 8), m; if(k === 'h'){ m = (a[1] + b[1]) / 2; return [[a[0], m], [b[0], m]]; } if(k === 'v'){ m = (a[0] + b[0]) / 2; return [[m, a[1]], [m, b[1]]]; } return [a, b]; }
     if(onlyLine) return null;
     // סוגר מרובע ומלבן כמו שכותבים אותם באמת: צלעות קצת עקומות, נטויות ומקושתות, ופינה מעוגלת. מה שקובע הוא שהקו באמת נשבר בפינות (ב-C ובסוגר עגול הוא לא)
     var bw = x1 - x0 || 1, bh = y1 - y0 || 1, best = function(sx, sy, f, t){ var k = f, m = 1e9; for(var j = f; j <= t; j++){ var d = sx * (q[j][0] - x0) / bw + sy * (q[j][1] - y0) / bh; if(d < m){ m = d; k = j; } } return k; },
