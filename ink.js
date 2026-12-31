@@ -16,7 +16,7 @@
   function put(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
   var UA = navigator.userAgent, IPAD = navigator.maxTouchPoints > 1 && /Macintosh|iPad/.test(UA), TAB = IPAD || (/Android/.test(UA) && !/Mobile/.test(UA)), PHONE = !TAB && /iPhone|iPod|Mobile/.test(UA), idx = load(IDX, {}), PADS = {};      // בכל המכשירים אותו דבר: כפתור מעל "הצגת הפתרון" פותח וסוגר את הדף
   var COL = {k: ['#0E151D', 'שחור'], b: ['#1F55C4', 'כחול'], r: ['#D22F2F', 'אדום'], g: ['#1C7F4A', 'ירוק']}, HCOL = {k: '#FFE14A', b: '#8CC8FF', r: '#FFA9B8', g: '#9BE8A8'}, HN = {k: 'צהוב', b: 'תכלת', r: 'ורוד', g: 'ירוק'}, WID = {1: 1.4, 2: 2.1, 3: 3.6}, HW = {1: 18, 2: 28, 3: 42}, ER = {1: 9, 2: 18, 3: 36};
-  var S = Object.assign({tool: 'pen', c: 'k', w: 2, hc: 'k', hw: 2, ew: 2, whole: 0, finger: PHONE ? 1 : 0}, load(SET, {}));
+  var S = Object.assign({tool: 'pen', c: 'k', w: 2, hc: 'k', hw: 2, ew: 2, whole: 0, sh: 1, finger: PHONE ? 1 : 0}, load(SET, {}));
   function setS(o){ Object.assign(S, o); put(SET, S); Object.keys(PADS).forEach(function(k){ if(PADS[k].bar) paintBar(PADS[k]); }); }
 
   // ---------- שמירה ----------
@@ -50,9 +50,10 @@
     for(i = 0; i < n - 1; i++){ var p0 = q[i ? i - 1 : 0], p1 = q[i], p2 = q[i + 1], p3 = q[i + 2 < n ? i + 2 : n - 1], m = Math.max(1, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / st));
       for(j = 0; j < m; j++){ var t = j / m, t2 = t * t, t3 = t2 * t, f = function(d){ return .5 * (2 * p1[d] + (p2[d] - p0[d]) * t + (2 * p0[d] - 5 * p1[d] + 4 * p2[d] - p3[d]) * t2 + (3 * p1[d] - p0[d] - 3 * p2[d] + p3[d]) * t3); }; o.push([f(0), f(1), p1[2] + (p2[2] - p1[2]) * t]); } }
     o.push(q[n - 1]); return o; }
+  function pts(s, st){ if(!s.g) return dense(s.p, st); var o = []; for(var i = 0; i < s.p.length; i += 3) o.push([s.p[i] / 10, s.p[i + 1] / 10, s.p[i + 2] / 100]); return o; }
   function shape(s){ if(s._p) return s._p; var P = new Path2D(), i, o;
-    if(s.k === 'h'){ o = dense(s.p, 4); P.moveTo(o[0][0], o[0][1]); if(o.length < 2) P.lineTo(o[0][0] + .1, o[0][1]); for(i = 1; i < o.length; i++) P.lineTo(o[i][0], o[i][1]); }
-    else { o = dense(s.p, 1.6); var w = OLD[s.w] || s.w, n = o.length, rs = o.map(function(v){ return w * .6 * (.9 + .25 * Math.min(1, v[2])); });
+    if(s.k === 'h'){ o = pts(s, 4); P.moveTo(o[0][0], o[0][1]); if(o.length < 2) P.lineTo(o[0][0] + .1, o[0][1]); for(i = 1; i < o.length; i++) P.lineTo(o[i][0], o[i][1]); }
+    else { o = pts(s, 1.6); var w = OLD[s.w] || s.w, n = o.length, rs = o.map(function(v){ return w * .6 * (.9 + .25 * Math.min(1, v[2])); });
       if(n === 1){ P.arc(o[0][0], o[0][1], rs[0] * 1.25, 0, 7); }
       else { for(i = 0; i < n; i++){ var x = o[i][0], y = o[i][1], r = rs[i]; P.moveTo(x + r, y); P.arc(x, y, r, 0, 6.2832); if(!i) continue; var u = o[i - 1], q = rs[i - 1], dx = x - u[0], dy = y - u[1], l = Math.hypot(dx, dy); if(l < .01) continue; dx /= l; dy /= l;
           P.moveTo(u[0] + dy * q, u[1] - dx * q); P.lineTo(x + dy * r, y - dx * r); P.lineTo(x - dy * r, y + dx * r); P.lineTo(u[0] - dy * q, u[1] + dx * q); P.closePath(); } } }
@@ -106,7 +107,7 @@
   function erase(P, a, b){ var R = ER[S.ew] / P.z, hit = false, out = [];
     P.D.s.forEach(function(s){ var r = R + s.w / 2, q = bb(s); if(Math.max(a[0], b[0]) < q[0] - r || Math.min(a[0], b[0]) > q[2] + r || Math.max(a[1], b[1]) < q[1] - r || Math.min(a[1], b[1]) > q[3] + r){ out.push(s); return; }
       var p = fine(s.p), n = p.length / 3, runs = [], run = [], any = false; for(var i = 0; i < n; i++){ if(near(p[i * 3] / 10, p[i * 3 + 1] / 10, a, b) < r){ any = true; if(run.length) runs.push(run); run = []; } else run.push(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]); } if(run.length) runs.push(run);
-      if(!any){ out.push(s); return; } hit = true; if(!S.whole) runs.forEach(function(u){ if(u.length > 3) out.push({i: uid(), z: s.z, k: s.k, c: s.c, w: s.w, p: u}); }); });
+      if(!any){ out.push(s); return; } hit = true; if(!S.whole) runs.forEach(function(u){ if(u.length > 3) out.push({i: uid(), z: s.z, k: s.k, c: s.c, w: s.w, p: u, g: s.g}); }); });
     if(hit) P.D.s = out; return hit; }
 
   // ---------- קשקוש על מה שכתוב = מחיקה ----------
@@ -120,6 +121,42 @@
     if(!ok) return null; var H = hull(o), hit = P.D.s.filter(function(q){ var r = bb(q), h = bb(s); if(r[2] < h[0] || r[0] > h[2] || r[3] < h[1] || r[1] > h[3]) return false; var p = fine(q.p), m = p.length / 3, k = 0; for(var j = 0; j < m; j++) if(inside(p[j * 3] / 10, p[j * 3 + 1] / 10, H)) k++; return k >= m * .45; });
     return hit.length ? new Set(hit) : null; }
 
+  // ---------- יישור אוטומטי: קו, סוגר מרובע, משולש, מלבן, מצולע, עיגול ואליפסה ----------
+  // בכתיבה רגילה מיישרים רק צורה גדולה וברורה, כדי שאותיות ומספרים לא ישתנו. מי שמחזיק את העט במקום בסוף הקו - מיישר בכל גודל (force)
+  function geo(raw, force, onlyLine){
+    var q = dense(raw, 3).map(function(v){ return [v[0], v[1]]; }), n = q.length; if(n < 5) return null;
+    var D = function(a, b){ return Math.hypot(a[0] - b[0], a[1] - b[1]); }, xs = q.map(function(v){ return v[0]; }), ys = q.map(function(v){ return v[1]; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), dg = Math.hypot(x1 - x0, y1 - y0), len = 0, i;
+    for(i = 1; i < n; i++) len += D(q[i], q[i - 1]); if(dg < 14) return null;
+    var ax = function(a, b, t){ var g = Math.abs(Math.atan2(b[1] - a[1], b[0] - a[0])) * 180 / Math.PI; return g < t || g > 180 - t ? 'h' : Math.abs(g - 90) < t ? 'v' : ''; };
+    var a = q[0], b = q[n - 1], ch = D(a, b), dev = 0; q.forEach(function(v){ dev = Math.max(dev, near(v[0], v[1], a, b)); });
+    if(dev < Math.max(force ? 3 : 2.5, ch * (force ? .08 : .04)) && len < ch * 1.12){ if(!force && ch < 90) return null; var k = ax(a, b, 6), m; if(k === 'h'){ m = (a[1] + b[1]) / 2; return [[a[0], m], [b[0], m]]; } if(k === 'v'){ m = (a[0] + b[0]) / 2; return [[m, a[1]], [m, b[1]]]; } return [a, b]; }
+    if(onlyLine) return null;
+    var closed = ch < Math.max(10, len * .13) && len > dg * 1.7; if(closed && !force && dg < 90) return null;
+    // פינות: הנקודות שבהן הקו באמת נשבר, ולא מתעגל
+    var eps = Math.max(4, dg * .055), rdp = function(l){ var A = l[0], B = l[l.length - 1], w = 0, bd = 0; for(var j = 1; j < l.length - 1; j++){ var d = near(l[j][0], l[j][1], A, B); if(d > bd){ bd = d; w = j; } } return bd <= eps ? [A, B] : rdp(l.slice(0, w + 1)).slice(0, -1).concat(rdp(l.slice(w))); };
+    var path0 = q; if(closed){ var cx = 0, cy = 0, far = 0, fi = 0; q.forEach(function(v){ cx += v[0] / n; cy += v[1] / n; }); q.forEach(function(v, j){ var d = D(v, [cx, cy]); if(d > far){ far = d; fi = j; } }); path0 = q.slice(fi).concat(q.slice(0, fi + 1)); }
+    var V = rdp(path0), N = path0.length, st = Math.max(3, Math.round(N * .06)), idx0 = V.map(function(v){ return path0.indexOf(v); }); if(closed) idx0[V.length - 1] = N - 1;
+    var turn = function(A, B, C){ var t = Math.abs(Math.atan2(C[1] - B[1], C[0] - B[0]) - Math.atan2(B[1] - A[1], B[0] - A[0])); return t > Math.PI ? 2 * Math.PI - t : t; };
+    var at = function(j){ return closed ? path0[(j + N * 2) % N] : path0[Math.max(0, Math.min(N - 1, j))]; }, C = [], soft = 0;
+    V.forEach(function(v, j){ if(!closed && (!j || j === V.length - 1)){ C.push(v); return; } if(closed && j === V.length - 1) return; var pr = V[j ? j - 1 : V.length - 2], nx = V[j + 1], t = turn(pr, v, nx), w = idx0[j], lt = turn(at(w - st), v, at(w + st)); if(t < .35) return; if(lt < t * .6) soft++; C.push(v); });
+    if(closed){ C = C.filter(function(v, j){ var u = C[(j + 1) % C.length]; return D(u, v) > dg * .12; });
+      var mx = (x0 + x1) / 2, my = (y0 + y1) / 2, rx = (x1 - x0) / 2, ry = (y1 - y0) / 2, er = 0, em = 0; q.forEach(function(v){ var d = Math.abs(Math.hypot((v[0] - mx) / rx, (v[1] - my) / ry) - 1); er += d / n; em = Math.max(em, d); });
+      if(rx > 6 && ry > 6 && er < .085 && em < .27){ if(Math.abs(rx - ry) < Math.max(rx, ry) * .16) rx = ry = (rx + ry) / 2; var M = Math.max(40, Math.round((rx + ry) * 3.2 / 5)), o = []; for(i = 0; i <= M; i++) o.push([mx + rx * Math.cos(i / M * 2 * Math.PI), my + ry * Math.sin(i / M * 2 * Math.PI)]); return o; }
+      if(soft > 1 || C.length < 3 || C.length > 6) return null;
+      var E = C.map(function(v, j){ return ax(v, C[(j + 1) % C.length], C.length === 4 ? 14 : 8); });
+      if(C.length === 4 && E.every(Boolean) && E[0] !== E[1]){ var X = C.map(function(v){ return v[0]; }).sort(function(p, r){ return p - r; }), Y = C.map(function(v){ return v[1]; }).sort(function(p, r){ return p - r; }), l = (X[0] + X[1]) / 2, R = (X[2] + X[3]) / 2, t = (Y[0] + Y[1]) / 2, B = (Y[2] + Y[3]) / 2; return [[l, t], [R, t], [R, B], [l, B], [l, t]]; }
+      C = C.map(function(v){ return v.slice(); }); E.forEach(function(e, j){ var u = C[j], v = C[(j + 1) % C.length], m; if(e === 'h'){ m = (u[1] + v[1]) / 2; u[1] = v[1] = m; } else if(e === 'v'){ m = (u[0] + v[0]) / 2; u[0] = v[0] = m; } });
+      return C.concat([C[0].slice()]); }
+    // פינה שיצאה קצת מעוגלת מתפצלת לשתי נקודות קרובות: מאחדים
+    for(i = 1; i < C.length - 2; i++) if(D(C[i], C[i + 1]) < dg * .13){ C.splice(i, 2, [(C[i][0] + C[i + 1][0]) / 2, (C[i][1] + C[i + 1][1]) / 2]); i--; }
+    if(C.length < 3 || C.length > 6) return null;
+    if(C.length === 4){ var s1 = D(C[0], C[1]), s2 = D(C[1], C[2]), s3 = D(C[2], C[3]), w1 = C[0][0] - C[1][0], w2 = C[3][0] - C[2][0];      // סוגר מרובע
+      if(ax(C[1], C[2], 16) === 'v' && ax(C[0], C[1], soft ? 32 : 38) === 'h' && ax(C[2], C[3], soft ? 32 : 38) === 'h' && w1 * w2 > 0 && s2 > (soft ? 2 : 1.5) * Math.max(s1, s3) && (force || s2 >= 30)){ var vx = (C[1][0] + C[2][0]) / 2, h = (Math.abs(w1) + Math.abs(w2)) / 2 * (w1 > 0 ? 1 : -1); return [[vx + h, C[1][1]], [vx, C[1][1]], [vx, C[2][1]], [vx + h, C[2][1]]]; } }
+    if(soft) return null; if(!force && (dg < 110 || C.length > 3 || !ax(C[0], C[1], 9) || !ax(C[1], C[2], 9))) return null;
+    C = C.map(function(v){ return v.slice(); }); for(i = 0; i < C.length - 1; i++){ var e = ax(C[i], C[i + 1], 9); if(e === 'h') C[i + 1][1] = C[i][1]; else if(e === 'v') C[i + 1][0] = C[i][0]; }
+    return C; }
+  function flat(o){ var p = []; o.forEach(function(v){ p.push(Math.round(Math.max(0, Math.min(W, v[0])) * 10), Math.round(Math.max(0, v[1]) * 10), 45); }); return p; }
+
   // ---------- סימון ----------
   function inside(x, y, poly){ var c = false; for(var i = 0, j = poly.length - 1; i < poly.length; j = i++){ var a = poly[i], b = poly[j]; if((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
   function pick(P, poly){ var s = P.D.s.filter(function(s){ var p = fine(s.p), n = p.length / 3, k = 0; for(var i = 0; i < n; i++) if(inside(p[i * 3] / 10, p[i * 3 + 1] / 10, poly)) k++; return k > n / 2; });
@@ -127,7 +164,7 @@
     select(P, s); }
   function select(P, s){ if(!s.length){ P.sel = null; } else { var b = [1e9, 1e9, -1e9, -1e9]; s.forEach(function(q){ var r = bb(q), m = q.w / 2 + 6; b = [Math.min(b[0], r[0] - m), Math.min(b[1], r[1] - m), Math.max(b[2], r[2] + m), Math.max(b[3], r[3] + m)]; }); P.sel = {s: s, b: b, dx: 0, dy: 0, f: 1}; } draw(P); paintBar(P); }
   function box(q){ return [q.b[0] + q.dx, q.b[1] + q.dy, q.b[0] + q.dx + (q.b[2] - q.b[0]) * q.f, q.b[1] + q.dy + (q.b[3] - q.b[1]) * q.f]; }
-  function moved(q, nid, col){ if(!q.dx && !q.dy && q.f === 1 && !nid) return q.s; return q.s.map(function(s){ var p = s.p.slice(); for(var i = 0; i < p.length; i += 3){ p[i] = Math.round((q.b[0] + q.dx + (p[i] / 10 - q.b[0]) * q.f) * 10); p[i + 1] = Math.round((q.b[1] + q.dy + (p[i + 1] / 10 - q.b[1]) * q.f) * 10); } return {i: nid ? uid() : s.i, z: nid === 2 ? znext() : s.z, k: s.k, c: col || s.c, w: Math.max(.8, Math.round(s.w * q.f * 10) / 10), p: p}; }); }
+  function moved(q, nid, col){ if(!q.dx && !q.dy && q.f === 1 && !nid) return q.s; return q.s.map(function(s){ var p = s.p.slice(); for(var i = 0; i < p.length; i += 3){ p[i] = Math.round((q.b[0] + q.dx + (p[i] / 10 - q.b[0]) * q.f) * 10); p[i + 1] = Math.round((q.b[1] + q.dy + (p[i + 1] / 10 - q.b[1]) * q.f) * 10); } return {i: nid ? uid() : s.i, z: nid === 2 ? znext() : s.z, k: s.k, c: col || s.c, w: Math.max(.8, Math.round(s.w * q.f * 10) / 10), p: p, g: s.g}; }); }
   function drop(P, col){ var q = P.sel; if(!q || (!q.dx && !q.dy && q.f === 1 && !col)) return; begin(P); var n = moved(q, 1, col), old = new Set(q.s); P.D.s = P.D.s.filter(function(s){ return !old.has(s); }).concat(n).sort(function(a, b){ return a.z - b.z; }); room(P, box(q)[3]); commit(P); select(P, n); }
   function del(P){ var q = P.sel; if(!q) return; begin(P); var old = new Set(q.s); P.D.s = P.D.s.filter(function(s){ return !old.has(s); }); P.sel = null; commit(P); draw(P); }
   function dup(P){ var q = P.sel; if(!q) return; begin(P); var n = moved({s: q.s, b: q.b, dx: 24, dy: 24, f: 1}, 2); P.D.s = P.D.s.concat(n); room(P, q.b[3] + 24); commit(P); select(P, n); }
@@ -174,13 +211,18 @@
       else P.act = {t: 'lasso', p: [v]};
       hint(P); });
     c.addEventListener('pointermove', function(e){ if(e.pointerId !== id || !P.act) return; if(e.pointerType === 'pen') penAt = Date.now(); e.preventDefault(); e.stopPropagation(); var a = P.act, v = at(e);
+      if(a.t === 'pen' && a.raw) return;
+      if(a.t === 'pen' && S.sh && (!a.hp || Math.hypot(v[0] - a.hp[0], v[1] - a.hp[1]) > 5 / P.z)){ a.hp = v; clearTimeout(a.ht); a.ht = setTimeout(function(){ if(P.act !== a || a.sc) return; var o = geo(a.s.p, 1, a.s.k === 'h'); if(!o) return; a.raw = a.s.p; a.s.p = flat(o); a.s.g = 1; over(P); }, 450); }
       if(a.t === 'pen'){ var l = e.getCoalescedEvents ? e.getCoalescedEvents() : []; (l.length ? l : [e]).forEach(function(x){ add(x, a); }); if(a.s.k === 'p' && ++a.n % 3 === 0){ var h = scribble(P, a.s, a.sc ? 2 : 3); if(h){ if(!a.sc){ a.sc = 1; begin(P); } P.D.s = P.D.s.filter(function(s){ return !h.has(s); }); draw(P); } }
         live(P); }
       else if(a.t === 'era'){ var hit = erase(P, a.at, v); a.at = v; if(hit) soonDraw(P); else over(P); }
       else if(a.t === 'lasso'){ var z = a.p[a.p.length - 1]; if(Math.hypot(v[0] - z[0], v[1] - z[1]) > 3){ a.p.push(v); over(P); } }
       else { var q = P.sel; if(a.h === 2){ q.f = Math.max(.25, Math.min(4, Math.max((v[0] - q.b[0] - q.dx) / (q.b[2] - q.b[0]), (v[1] - q.b[1] - q.dy) / (q.b[3] - q.b[1])))); } else { q.dx = Math.max(-q.b[0], Math.min(W - q.b[2], a.dx + v[0] - a.from[0])); q.dy = Math.max(-q.b[1], a.dy + v[1] - a.from[1]); } over(P); } });
-    function up(e){ if(e.pointerType === 'pen'){ penDown = false; penAt = Date.now(); } if(e.pointerId !== id) return; id = null; var a = P.act; P.act = null; if(!a) return; e.stopPropagation();
-      if(a.t === 'pen'){ if(e.type === 'pointercancel' && a.s.p.length < 12){ draw(P); return; } delete a.s.live; var sc = a.s.k === 'p' && scribble(P, a.s, 2); if(!a.sc) begin(P); if(sc || a.sc){ if(sc) P.D.s = P.D.s.filter(function(s){ return !sc.has(s); }); commit(P); draw(P); hint(P); return; } P.D.s.push(a.s); path(P.cv.getContext('2d'), a.s, kk(P)); over(P); commit(P); room(P, bb(a.s)[3]); }
+    function up(e){ if(e.pointerType === 'pen'){ penDown = false; penAt = Date.now(); } if(e.pointerId !== id) return; id = null; var a = P.act; P.act = null; if(!a) return; clearTimeout(a.ht); e.stopPropagation();
+      if(a.t === 'pen'){ if(e.type === 'pointercancel' && a.s.p.length < 12){ draw(P); return; } delete a.s.live; var sc = a.s.k === 'p' && !a.raw && scribble(P, a.s, 2); if(!a.sc) begin(P); if(sc || a.sc){ if(sc) P.D.s = P.D.s.filter(function(s){ return !sc.has(s); }); commit(P); draw(P); hint(P); return; } var G = a.raw ? a.s : null, F = a.s; if(G) F = {i: uid(), z: G.z, k: G.k, c: G.c, w: G.w, p: a.raw}; else if(S.sh){ var o = geo(F.p, 0, F.k === 'h'); if(o) G = {i: uid(), z: F.z, k: F.k, c: F.c, w: F.w, p: flat(o), g: 1}; }
+        P.D.s.push(F); path(P.cv.getContext('2d'), F, kk(P)); over(P); commit(P);
+        if(G){ begin(P); P.D.s = P.D.s.filter(function(s){ return s !== F; }).concat(G); commit(P); draw(P); }      // שני צעדים: "ביטול" מחזיר קודם את מה שצויר ביד
+        room(P, bb(G || F)[3]); }
       else if(a.t === 'era'){ commit(P); draw(P); }
       else if(a.t === 'lasso') pick(P, a.p);
       else drop(P); hint(P); }
@@ -188,8 +230,8 @@
   }
 
   // ---------- סרגל הכלים ----------
-  var I = {pen: 'M4 20l1-4L16 5l3 3L8 19l-4 1zM14 7l3 3', hl: 'M9 15l-3 3H3l3-5L15 4l5 5-9 8zM12 20h9', era: 'M8 19l-5-5L13 4l7 7-8 8zM8 19h12M8 9l7 7', lasso: 'M12 4c5 0 9 2.5 9 6s-4 6-9 6-9-2.5-9-6 4-6 9-6zM7 15c-2 1-2 4 0 5', un: 'M9 5L4 10l5 5M4 10h10a6 6 0 010 12h-3', re: 'M15 5l5 5-5 5M20 10H10a6 6 0 000 12h3', fin: 'M9 11V5a1.5 1.5 0 013 0v5l5 1.5c1.5.5 2 1.5 1.7 3L17.5 20H10l-4-6c1-1.5 2-1 3 0z'};
-  var NAME = {pen: 'עט', hl: 'מרקר', era: 'מחק', lasso: 'סימון והזזה', un: 'ביטול', re: 'חזרה', fin: 'כתיבה באצבע'};
+  var I = {pen: 'M4 20l1-4L16 5l3 3L8 19l-4 1zM14 7l3 3', hl: 'M9 15l-3 3H3l3-5L15 4l5 5-9 8zM12 20h9', era: 'M8 19l-5-5L13 4l7 7-8 8zM8 19h12M8 9l7 7', lasso: 'M12 4c5 0 9 2.5 9 6s-4 6-9 6-9-2.5-9-6 4-6 9-6zM7 15c-2 1-2 4 0 5', un: 'M9 5L4 10l5 5M4 10h10a6 6 0 010 12h-3', re: 'M15 5l5 5-5 5M20 10H10a6 6 0 000 12h3', sh: 'M3 20h9l-4.500-8zM14 4h7v7h-7zM4 8L10 3', fin: 'M9 11V5a1.5 1.5 0 013 0v5l5 1.5c1.5.5 2 1.5 1.7 3L17.5 20H10l-4-6c1-1.5 2-1 3 0z'};
+  var NAME = {pen: 'עט', hl: 'מרקר', era: 'מחק', lasso: 'סימון והזזה', un: 'ביטול', re: 'חזרה', fin: 'כתיבה באצבע', sh: 'יישור אוטומטי של קווים וצורות'};
   function el(t, c, x){ var e = document.createElement(t); if(t === 'button') e.type = 'button'; if(c) e.className = c; if(x) e.textContent = x; return e; }
   function ic(k, f){ var b = el('button', 'ink-b'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + I[k] + '"/></svg>'; b.title = NAME[k]; b.setAttribute('aria-label', NAME[k]); b.addEventListener('click', f); return b; }
   function mkBar(P){ var b = P.bar = el('div', 'ink-bar'); b.setAttribute('role', 'toolbar'); b.setAttribute('aria-label', 'כלי כתיבה');
@@ -200,12 +242,12 @@
     P.zo = zb('−', 'הקטנת הדף', function(){ zoomTo(P, P.z / 1.25); }); P.zp = zb('100%', 'חזרה לגודל רגיל', function(){ zoomTo(P, 1); }); P.zi = zb('+', 'הגדלת הדף', function(){ zoomTo(P, P.z * 1.25); }); b.insertBefore(z, u); zbar(P);
     P.box.insertBefore(b, P.pg); paintBar(P); }
   function paintBar(P){ if(!P.bar) return; ['pen', 'hl', 'era', 'lasso'].forEach(function(k){ P.t[k].setAttribute('aria-pressed', String(S.tool === k)); }); P.t.fin.setAttribute('aria-pressed', String(!!S.finger)); P.t.un.disabled = !P.un.length; P.t.re.disabled = !P.re.length; P.ov.style.touchAction = S.finger ? 'none' : 'pan-y';
-    var key = P.sel ? 'sel' : [S.tool, S.c, S.w, S.hc, S.hw, S.ew, S.whole].join(); if(P.ok === key) return; P.ok = key; var o = P.opt; o.textContent = '';
+    var key = P.sel ? 'sel' : [S.tool, S.c, S.w, S.hc, S.hw, S.ew, S.whole, S.sh].join(); if(P.ok === key) return; P.ok = key; var o = P.opt; o.textContent = '';
     var dots = function(cur, f, hl){ Object.keys(COL).forEach(function(c){ var d = el('button', 'ink-c'); d.style.setProperty('--c', hl ? HCOL[c] : COL[c][0]); d.title = hl ? HN[c] : COL[c][1]; d.setAttribute('aria-label', 'צבע ' + d.title); d.setAttribute('aria-pressed', String(cur === c)); d.addEventListener('click', function(){ f(c); }); o.appendChild(d); }); };
     var wid = function(cur, f){ [1, 2, 3].forEach(function(w){ var d = el('button', 'ink-w'); d.style.setProperty('--w', [0, 4, 8, 13][w] + 'px'); d.title = ['', 'דק', 'בינוני', 'עבה'][w]; d.setAttribute('aria-label', 'עובי ' + d.title); d.setAttribute('aria-pressed', String(cur === w)); d.addEventListener('click', function(){ f(w); }); o.appendChild(d); }); };
     var tx = function(t, f, on){ var d = el('button', 'ink-t', t); if(on != null) d.setAttribute('aria-pressed', String(on)); d.addEventListener('click', f); o.appendChild(d); };
     if(P.sel){ tx('מחיקה', function(){ del(P); }); tx('שכפול', function(){ dup(P); }); if(P.sel.s.every(function(s){ return s.k === 'p'; })) dots('', function(c){ drop(P, c); }); }
-    else if(S.tool === 'pen'){ dots(S.c, function(c){ setS({c: c}); }); wid(S.w, function(w){ setS({w: w}); }); }
+    else if(S.tool === 'pen'){ dots(S.c, function(c){ setS({c: c}); }); wid(S.w, function(w){ setS({w: w}); }); var sb = ic('sh', function(){ setS({sh: S.sh ? 0 : 1}); }); sb.setAttribute('aria-pressed', String(!!S.sh)); o.appendChild(sb); }
     else if(S.tool === 'hl'){ dots(S.hc, function(c){ setS({hc: c}); }, 1); wid(S.hw, function(w){ setS({hw: w}); }); }
     else if(S.tool === 'era'){ wid(S.ew, function(w){ setS({ew: w}); }); tx('למחוק קו שלם', function(){ setS({whole: S.whole ? 0 : 1}); }, !!S.whole); }
     else o.appendChild(el('span', 'ink-tip', 'מקיפים בעט מה שרוצים להזיז')); }
