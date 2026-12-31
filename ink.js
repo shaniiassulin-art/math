@@ -85,7 +85,7 @@
 
   // ---------- הגדלה והקטנה של הדף בלבד (האתר עצמו לא גדל) ----------
   // z = הגדלה, ox ו-oy = כמה גללו בתוך המחברת
-  var ZMIN = .5, ZMAX = 4;
+  var ZMIN = 1, ZMAX = 4;
   function off(P){ var u = P.cv.width / W; [P.cv, P.ov].forEach(function(c){ c._x = -P.ox * u; c._y = -P.oy * u; }); var t = P.pg.style; t.setProperty('--z', P.z); t.setProperty('--x', Math.max(0, -P.ox / W * 100) + '%'); t.setProperty('--y', -P.oy / W * 100 + 'cqw'); }
   // הנקודה v של הדף נשארת במקום c במסך
   function view(P, z, v, c){ P.z = Math.max(ZMIN, Math.min(ZMAX, z)); if(Math.abs(P.z - 1) < .04) P.z = 1; var w = P.pg.clientWidth; P.wr.style.height = Math.max(P.pg.clientHeight, P.D.H * P.z * P.u) + 'px'; P.wr.style.width = Math.max(1, P.z) * w + 'px'; P.pg.scrollLeft = (v[0] * P.z - c[0]) * P.u; P.pg.scrollTop = (v[1] * P.z - c[1]) * P.u; pos(P); soonDraw(P); }
