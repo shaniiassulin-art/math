@@ -2571,10 +2571,11 @@
     function db(){ return DB || (DB = new Promise(function(ok, no){ var q = indexedDB.open('amChats_v1', 1);
       q.onupgradeneeded = function(){ q.result.createObjectStore('c', {keyPath: 'id'}); }; q.onsuccess = function(){ ok(q.result); }; q.onerror = function(){ DB = null; no(q.error); }; })); }
     function tx(mode, f){ return db().then(function(d){ return new Promise(function(ok, no){ var t = d.transaction('c', mode), r = f(t.objectStore('c')); t.oncomplete = function(){ ok(r && r.result); }; t.onerror = t.onabort = function(){ no(t.error); }; }); }); }
-    function keep(C){ if(!C || C.gone) return; C.t = Date.now();
-      tx('readwrite', function(o){ return o.put(JSON.parse(JSON.stringify(C))); }).catch(function(){ info.classList.add('is-bad'); info.textContent = '⚠️ הדפדפן לא הצליח לשמור את השיחה הזאת (חלון פרטי, או שאין מקום).'; }); }
+    function keep(C){ if(!C || C.gone) return; C.t = Math.max(Date.now(), (C.t || 0) + 1); var t = C.t;
+      tx('readwrite', function(o){ return o.put(JSON.parse(JSON.stringify(C))); }).then(function(){ if(window.amChats) amChats.kept(C.id, t); }).catch(function(){ info.classList.add('is-bad'); info.textContent = '⚠️ הדפדפן לא הצליח לשמור את השיחה הזאת (חלון פרטי, או שאין מקום).'; }); }
     window.amKeepChat = function(C){ C.id = Date.now() + '-' + Math.random().toString(36).slice(2, 7); C.site = HERE; keep(C); };
-    function drop(id){ if(rec && rec.id === id){ rec.gone = 1; if(ctl && busy) ctl.abort(); } return tx('readwrite', function(o){ return o.delete(id); }); }
+    function drop(id){ if(rec && rec.id === id){ rec.gone = 1; if(ctl && busy) ctl.abort(); } return tx('readwrite', function(o){ return o.delete(id); }).then(function(){ if(window.amChats) amChats.dropped([id]); }); }
+    function synced(){ return !!(window.amChats && amChats.on()); }
     var box = modal.querySelector('.xa-hist'), info = modal.querySelector('.xa-info'), qd = modal.querySelector('.xa-quote'), old = modal.querySelector('.xa-old'), H1 = modal.querySelector('#xaH');
     // מחיקה בשתי לחיצות, כדי שלא יימחק בטעות
     function sure(b, ask, f){ var t0 = b.textContent, tm; b.addEventListener('click', function(e){ e.stopPropagation(); if(b.dataset.sure){ clearTimeout(tm); f(); return; }
@@ -2585,9 +2586,17 @@
     function mode(list){ modal.classList.toggle('is-list', list); H1.textContent = list ? '🕘 השיחות שלי עם Gemini' : rec && rec.free ? '💬 שאלה ל-Gemini' : rec && rec.check ? '📷 בדיקת הפתרון שלי' : '✨ הסבר מ-Gemini'; qd.hidden = !list && !!(rec && rec.free); old.hidden = list; }
     function open(){ modal.hidden = false; document.body.classList.add('xa-open'); }
     var TAB = null;      // 0 = שאלות, 1 = בדיקת פתרונות. בפתיחה הראשונה: החלק של השיחה האחרונה
-    function list(msg, tab){
+    // הגיעו שיחות ממכשיר אחר: מרעננים את הרשימה, או את השיחה הפתוחה
+    window.addEventListener('am-chats', function(e){
+      var vis = !modal.hidden;
+      if(vis && modal.classList.contains('is-list')){ if(!box.querySelector('[data-sure]')){ var bd = modal.querySelector('.xa-body'), y = bd.scrollTop; list('', null, function(){ bd.scrollTop = y; }); } return; }
+      if(!rec || rec.gone || e.detail.indexOf(rec.id) < 0 || (busy && hist === rec.h)) return;
+      if(!vis || pics.length){ rec.old = 1; return; }
+      var id = rec.id, tx0 = inp.value; tx('readonly', function(o){ return o.get(id); }).then(function(C){ if(!rec || rec.id !== id || busy) return; if(!C){ list('השיחה נמחקה במכשיר אחר.'); return; } rec.old = 1; resume(C); if(tx0) setIn(tx0); });
+    });
+    function list(msg, tab, then){
       if(tab != null) TAB = tab;
-      mode(true); open(); box.textContent = 'טוען…'; modal.querySelector('.xa-body').scrollTop = 0;
+      mode(true); open(); if(!then){ box.textContent = 'טוען…'; modal.querySelector('.xa-body').scrollTop = 0; if(synced() && !msg) amChats.now(); }
       tx('readonly', function(o){ return o.getAll(); }).then(function(all){
         all.sort(function(a, b){ return b.t - a.t; }); box.textContent = '';
         if(msg) box.appendChild(mk('p', 'xa-hint', msg)).setAttribute('role', 'status');
@@ -2599,26 +2608,26 @@
           t.addEventListener('keydown', function(e){ if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ e.preventDefault(); tabs.children[1 - i].focus(); list('', 1 - i); } }); tabs.appendChild(t); });
         box.appendChild(tabs); all = by[TAB];
         if(!all.length){ box.appendChild(mk('p', 'xa-hint', TAB ? 'אין עדיין בדיקות שמורות. כשמעלים פתרון לבדיקה, בתרגיל או במבחן, הוא נשמר כאן לבד.' : 'אין עדיין שאלות שמורות. לוחצים למעלה על 💬 ושואלים, או מסמנים קטע לא ברור במדריך, והשיחה תישמר כאן לבד.')); return; }
-        box.appendChild(mk('p', 'xa-hint', 'לחיצה על שיחה פותחת אותה, ואפשר להמשיך לשאול. השיחות שמורות רק בדפדפן הזה.'));
+        box.appendChild(mk('p', 'xa-hint', 'לחיצה על שיחה פותחת אותה, ואפשר להמשיך לשאול. ' + (!synced() ? 'השיחות שמורות רק בדפדפן הזה. כדי לראות אותן בכל המכשירים: לוח הלמידה, "כלים והסברים", "סנכרון בין המכשירים".' : amChats.bad() ? '⚠️ הסנכרון לא הצליח כרגע, ננסה שוב לבד.' : 'השיחות מסונכרנות בין המכשירים המחוברים.')));
         all.forEach(function(C){
           var row = mk('div', 'xa-row'), b = mk('button', 'xa-go'), q = C.h[0] && C.h[0].q;
           b.innerHTML = '<b>' + (q ? esc(q) : (C.check ? '' : 'הסבר: ') + ltr((C.text || '').replace(/\s+/g, ' ').replace(/ \| (?=שאלה)/g, ', ').slice(0, 90))) + '</b><small>' + esc((C.course ? C.course + ' · ' : '') + C.title) + '</small><small>' + esc(when(C.t)) + '</small>';
           b.addEventListener('click', function(){ resume(C); });
           var x = mk('button', 'xa-tb xa-del', '🗑 מחיקה'); x.setAttribute('aria-label', 'מחיקת השיחה: ' + (q || C.title));
-          sure(x, 'למחוק?', function(){ drop(C.id).then(function(){ list('✓ השיחה נמחקה.'); }); });
+          sure(x, synced() ? 'למחוק מכל המכשירים?' : 'למחוק?', function(){ drop(C.id).then(function(){ list('✓ השיחה נמחקה.'); }); });
           row.appendChild(b); row.appendChild(x); box.appendChild(row);
         });
         var z = mk('button', 'xa-tb xa-del xa-all', TAB ? '🗑 מחיקת כל הבדיקות' : '🗑 מחיקת כל השאלות'); box.appendChild(z);
-        sure(z, (all.length === 1 ? (TAB ? 'למחוק את הבדיקה' : 'למחוק את השאלה') : 'למחוק את כל ' + all.length + (TAB ? ' הבדיקות' : ' השאלות')) + '? לחיצה נוספת מאשרת', function(){ var w = TAB; Promise.all(all.map(function(C){ return drop(C.id); })).then(function(){ list(w ? '✓ כל הבדיקות נמחקו.' : '✓ כל השאלות נמחקו.', w); }); });
+        sure(z, (all.length === 1 ? (TAB ? 'למחוק את הבדיקה' : 'למחוק את השאלה') : 'למחוק את כל ' + all.length + (TAB ? ' הבדיקות' : ' השאלות')) + (synced() ? ' מכל המכשירים' : '') + '? לחיצה נוספת מאשרת', function(){ var w = TAB; Promise.all(all.map(function(C){ return drop(C.id); })).then(function(){ list(w ? '✓ כל הבדיקות נמחקו.' : '✓ כל השאלות נמחקו.', w); }); }); if(then) then();
       }).catch(function(){ box.textContent = 'הדפדפן לא מאפשר לשמור שיחות (למשל בחלון פרטי).'; });
     }
     function head(C){       // מאיפה השיחה + קישור לסעיף + מחיקה
       info.textContent = ''; info.classList.remove('is-bad');
       var a = C.free ? mk('b', '', 'שאלה חופשית · ' + C.course) : mk('a', '', (C.site === HERE ? '' : C.course + ' · ') + C.title); if(!C.free){ a.href = (C.site === HERE ? '' : '../' + C.site + '/') + '#' + C.sec; a.addEventListener('click', close); } info.appendChild(a);
-      var x = mk('button', 'xa-tb xa-del', '🗑 מחיקה'); sure(x, 'למחוק את השיחה?', function(){ drop(C.id).then(function(){ list('✓ השיחה נמחקה.', C.check ? 1 : 0); }); }); info.appendChild(x);
+      var x = mk('button', 'xa-tb xa-del', '🗑 מחיקה'); sure(x, synced() ? 'למחוק מכל המכשירים?' : 'למחוק את השיחה?', function(){ drop(C.id).then(function(){ list('✓ השיחה נמחקה.', C.check ? 1 : 0); }); }); info.appendChild(x);
     }
     function resume(C){
-      if(rec && rec.id === C.id && !rec.gone){ mode(false); chat.lastElementChild && chat.lastElementChild.scrollIntoView({block: 'start'}); return; }      // כבר פתוחה (אולי עוד נכתבת)
+      if(rec && rec.id === C.id && !rec.gone && !rec.old){ mode(false); chat.lastElementChild && chat.lastElementChild.scrollIntoView({block: 'start'}); return; }      // כבר פתוחה (אולי עוד נכתבת)
       if(ctl && busy) ctl.abort(); busy = false; sub.disabled = false;
       clearPics(); rec = C; hist = C.h; first = ''; mode(false); head(C); modal.classList.remove('xa-ask');
       qd.innerHTML = C.html || ''; if(!C.html || [].some.call(qd.querySelectorAll('mrow, mfrac, mi, mo, mn, msup, msub, mover, msqrt'), function(x){ return !x.closest('math'); })) qd.textContent = C.text;

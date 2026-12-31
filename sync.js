@@ -1,4 +1,4 @@
-// סנכרון הסימונים של לוח הלמידה (ותוצאות המבחנים) בין המכשירים. שרת: netlify/functions/sync.mjs (המקור: tools/sync/).
+// סנכרון הסימונים של לוח הלמידה, תוצאות המבחנים והשיחות עם Gemini בין המכשירים. שרת: netlify/functions/sync.mjs (המקור: tools/sync/).
 // עובד רק אחרי שמפעילים אותו בלוח ומחברים מכשירים עם קוד. מפתח ה-Gemini לא נשלח.
 (function(){
   try {
@@ -91,7 +91,62 @@
     var b = document.createElement('button'); b.type = 'button'; b.className = 'am-syncbar'; b.textContent = '🔄 התקבלו סימונים ממכשיר אחר · לעדכון התוכנית';
     b.addEventListener('click', reload); document.body.appendChild(b);
   }
-  function stop(){ [CODE, LOG, VER, SENT, LAST].forEach(function(k){ put(k, null); }); say('off'); }
+
+  // ---------- השיחות עם Gemini (שאלות ובדיקת פתרונות). נשמרות בדפדפן ב-IndexedDB; לשרת הן עולות מוצפנות ----------
+  // לכל שיחה מזהה וזמן עדכון, והגרסה החדשה מנצחת. מחיקה עוברת רק אם מחקו בכוונה (CDEL), לא אם הדפדפן איבד את הנתונים
+  var CS = 'syncChats_v1', CDEL = 'syncChatsDel_v1', LOC = null, cBusy = null, cAgain = false, cTmr = 0, cBad = false, PART = 1900000;
+  function cdb(){ return new Promise(function(ok, no){ var q = indexedDB.open('amChats_v1', 1); q.onupgradeneeded = function(){ q.result.createObjectStore('c', {keyPath: 'id'}); }; q.onsuccess = function(){ ok(q.result); }; q.onerror = function(){ no(q.error); }; }); }
+  function ctx(mode, f){ return cdb().then(function(d){ return new Promise(function(ok, no){ var t = d.transaction('c', mode), o = {}; f(t.objectStore('c'), o); t.oncomplete = function(){ d.close(); ok(o.v); }; t.onerror = t.onabort = function(){ d.close(); no(t.error); }; }); }); }
+  function cget(id){ return ctx('readonly', function(s, o){ s.get(id).onsuccess = function(e){ o.v = e.target.result; }; }); }
+  function scanLoc(){ return ctx('readonly', function(s, o){ o.v = {}; s.openCursor().onsuccess = function(e){ var c = e.target.result; if(c){ o.v[c.key] = c.value.t; c.continue(); } }; }); }
+  function api(o){ o.code = code(); o.dev = dev(); return fetch('/api/sync', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(o)}).then(function(r){ if(!r.ok) throw new Error('chat ' + r.status); return r.json(); }).then(function(j){ if(j.gone){ stop(); say('gone'); throw new Error('gone'); } return j; }); }
+  var ckey = {}; function aes(){ var c = code(); if(ckey.c === c) return Promise.resolve(ckey.k); return crypto.subtle.digest('SHA-256', new TextEncoder().encode('allmath-chats:' + c)).then(function(h){ return crypto.subtle.importKey('raw', h, 'AES-GCM', false, ['encrypt', 'decrypt']); }).then(function(k){ ckey = {c: c, k: k}; return k; }); }
+  function to64(u){ var s = [], N = 24576; for(var i = 0; i < u.length; i += N) s.push(btoa(String.fromCharCode.apply(null, u.subarray(i, i + N)))); return s.join(''); }
+  function of64(s){ var b = atob(s), u = new Uint8Array(b.length); for(var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function lock(C){ return aes().then(function(k){ var iv = crypto.getRandomValues(new Uint8Array(12)); return crypto.subtle.encrypt({name: 'AES-GCM', iv: iv}, k, new TextEncoder().encode(JSON.stringify(C))).then(function(e){ var u = new Uint8Array(12 + e.byteLength); u.set(iv); u.set(new Uint8Array(e), 12); return to64(u); }); }); }
+  function unlock(s){ var u = of64(s); return aes().then(function(k){ return crypto.subtle.decrypt({name: 'AES-GCM', iv: u.subarray(0, 12)}, k, u.subarray(12)); }).then(function(b){ return JSON.parse(new TextDecoder().decode(b)); }); }
+  function each(a, f){ return a.reduce(function(p, x){ return p.then(function(){ return f(x); }); }, Promise.resolve()); }
+  function push(id){ return cget(id).then(function(C){
+    if(!C) return; var z = C.h[C.h.length - 1];
+    if(z && z.role === 'user' && Date.now() - C.t < 180000){ soon(30000); return; }      // התשובה עוד נכתבת: מעלים פעם אחת, אחרי שהגיעה
+    return lock(C).then(function(s){ var n = Math.ceil(s.length / PART), I = []; for(var i = 0; i < n; i++) I.push(i); if(n > 30) return;
+      return each(I, function(i){ return api({chat: 'put', id: id, t: C.t, i: i, n: n, d: s.substr(i * PART, PART)}); }).then(function(){ return C.t; }); }); }); }
+  // האם השיחה שהגיעה ממשיכה את מה שיש כאן, או שהמשיכו אותה בנפרד בשני מכשירים
+  function goesOn(a, b){ return a.h.every(function(m, i){ var y = b.h[i]; return y && y.role === m.role && (y.q || '') === (m.q || '') && (y.parts[0] || {}).text === (m.parts[0] || {}).text; }); }
+  function pull(id, t, n, dirty){ var I = []; for(var i = 0; i < n; i++) I.push(i); var P = [], miss = false;
+    return each(I, function(i){ return miss ? 0 : api({chat: 'get', id: id, t: t, i: i}).then(function(j){ if(j.d) P[i] = j.d; else miss = true; }); }).then(function(){ return miss ? null : unlock(P.join('')); }).then(function(C){
+      if(!C || C.id !== id || !Array.isArray(C.h)) return false;
+      return ctx('readwrite', function(s, o){ s.get(id).onsuccess = function(e){ var L = e.target.result; o.v = null; if(L && L.t >= C.t) return;
+        if(L && dirty && !goesOn(L, C)){ L.id = id.slice(0, 30) + '-' + rnd(4, 'abcdefghijkmnpqrstuvwxyz'); s.put(L); o.v = L; } s.put(C); o.v = o.v || 1; }; }).then(function(v){ if(!v) return false; LOC[id] = C.t; if(v !== 1){ LOC[v.id] = v.t; cAgain = true; } return true; }); }); }
+  function chatRun(){
+    var c = code(); if(!c || !window.amKeepChat || !window.indexedDB || !(window.crypto && crypto.subtle)) return Promise.resolve();
+    if(cBusy){ cAgain = true; return cBusy; }
+    var S = load(CS, {}), ch = [], hc = hash(c); if(S.c !== hc) S = {c: hc, m: {}};
+    var done = function(id, t){ if(t) S.m[id] = t; else delete S.m[id]; if(code() === c) put(CS, S); };
+    var work = function(){ return (LOC ? Promise.resolve(LOC) : scanLoc()).then(function(L){ LOC = L; return api({chat: 'list'}); }).then(function(j){
+      var R = j.chats || {}, D = load(CDEL, {}), dl = Object.keys(D).filter(function(id){ return !LOC[id] && R[id] && R[id][1] && R[id][0] <= D[id]; }).slice(0, 50);
+      return (dl.length ? api({chat: 'del', ids: dl.map(function(id){ return [id, D[id]]; })}) : Promise.resolve()).then(function(){
+        var D2 = load(CDEL, {}); Object.keys(D).forEach(function(id){ if(D2[id] !== D[id]) return; if(dl.indexOf(id) >= 0){ R[id] = [D[id], 0]; delete D2[id]; } else if(!R[id] || !R[id][1] || R[id][0] > D[id] || LOC[id]) delete D2[id]; }); put(CDEL, Object.keys(D2).length ? D2 : null);
+        var ids = Object.keys(Object.assign({}, R, LOC)).sort(function(a, b){ return (R[b] || [LOC[b]])[0] - (R[a] || [LOC[a]])[0]; });
+        return each(ids, function(id){
+          if(code() !== c) throw new Error('off'); var r = R[id], l = LOC[id];
+          if(r && (!l || r[0] > l) && (load(CDEL, {})[id] || 0) < r[0]){
+            if(!r[1]){ if(!l){ return; } return ctx('readwrite', function(s, o){ s.get(id).onsuccess = function(e){ if(e.target.result && e.target.result.t < r[0]){ s.delete(id); o.v = 1; } }; }).then(function(v){ if(v){ delete LOC[id]; done(id, 0); ch.push(id); } }); }
+            return pull(id, r[0], r[1], !!l && S.m[id] !== l).then(function(ok){ if(ok){ done(id, r[0]); ch.push(id); } }); }
+          if(l && (!r || l > r[0])) return push(id).then(function(t){ if(t) done(id, t); });
+          if(l && r && S.m[id] !== l) done(id, l);
+        }); }); }); };
+    var end = function(){ cBusy = null; if(ch.length) window.dispatchEvent(new CustomEvent('am-chats', {detail: ch})); if(cAgain){ cAgain = false; soon(1500); } };
+    // שתי לשוניות פתוחות: רק אחת מעלה ומורידה בכל רגע
+    var one = navigator.locks ? navigator.locks.request('amChatSync', {ifAvailable: true}, function(k){ if(!k){ cAgain = true; return; } return work(); }) : work();
+    return cBusy = one.then(function(){ cBad = false; end(); }, function(e){ cBad = !/gone|off/.test(e && e.message); LOC = null; if(window.console) console.warn('chats', e && e.message); end(); });
+  }
+  function soon(ms){ clearTimeout(cTmr); cTmr = setTimeout(chatRun, ms); }
+  window.amChats = {now: chatRun, on: function(){ return !!code(); }, bad: function(){ return cBad; },
+    kept: function(id, t){ if(LOC) LOC[id] = t; soon(4000); },
+    dropped: function(ids){ var D = load(CDEL, {}), n = Date.now(); if(code()){ ids.forEach(function(id){ D[id] = n; }); put(CDEL, D); } ids.forEach(function(id){ if(LOC) delete LOC[id]; }); soon(300); }};
+
+  function stop(){ [CS, CDEL, CODE, LOG, VER, SENT, LAST].forEach(function(k){ put(k, null); }); say('off'); }
   function start(c){ c = norm(c) || rnd(16, AB); if(c !== code()){ [LOG, VER, SENT].forEach(function(k){ put(k, null); }); if(!put(CODE, c)) return Promise.resolve(false); } return sync(); }
   function link(){ return location.origin + '/sync/#' + code(); }
   function wipe(){ return fetch('/api/sync', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({code: code(), dev: dev(), wipe: true})}).then(function(r){ if(!r.ok) throw new Error('wipe'); stop(); }); }
@@ -106,10 +161,11 @@
     var s = snap(); if(s !== lastSeen){ lastSeen = s; sync(); }
     if(stale && document.body.classList.contains('plan-mode') && !document.querySelector('.am-syncbar')) banner();
   }, 1500);
-  setInterval(function(){ if(document.visibilityState !== 'hidden') sync(); }, 45000);
-  document.addEventListener('visibilitychange', function(){ sync(document.visibilityState === 'hidden'); });
+  setInterval(function(){ if(document.visibilityState !== 'hidden'){ sync(); chatRun(); } }, 45000);
+  setTimeout(chatRun, 2500);
+  document.addEventListener('visibilitychange', function(){ sync(document.visibilityState === 'hidden'); if(document.visibilityState !== 'hidden') chatRun(); });
   window.addEventListener('pagehide', function(){ sync(true); });
-  window.addEventListener('online', function(){ sync(); });
+  window.addEventListener('online', function(){ sync(); chatRun(); });
 
   // סריקת הברקוד מתוך האתר. התמונה מהמצלמה מפוענחת במכשיר עצמו ולא נשלחת לשום מקום
   function scan(){
@@ -177,9 +233,9 @@
         + '<div class="am-qr" role="img" aria-label="קוד לסריקה שמחבר מכשיר נוסף"></div>'
         + '<div class="pl-row"><button type="button" class="pl-btn" data-a="copy">🔗 העתקת הקישור</button></div>'
         + '<p class="pl-how">או להקליד במכשיר השני את הקוד: <b dir="ltr" class="am-code">' + c.replace(/(.{4})(?=.)/g, '$1-') + '</b></p>'
-        + '<p class="pl-how">הקישור והקוד אישיים: מי שיש לו אותם יכול לראות ולשנות את הסימונים שלך.</p>'
-        + '<div class="pl-row"><button type="button" class="pl-chip" data-a="scan">חיבור לברקוד ממכשיר אחר</button><button type="button" class="pl-chip" data-a="off">ניתוק המכשיר הזה</button><button type="button" class="pl-chip" data-a="wipe">מחיקת הסימונים מהשרת</button></div>'
-      : '<p class="pl-how">מה שמסמנים במכשיר אחד יופיע בכל המכשירים המחוברים. בשרת נשמרים רק הסימונים ותוצאות המבחנים, בלי שם ובלי מייל.</p>'
+        + '<p class="pl-how">הקישור והקוד אישיים: מי שיש לו אותם יכול לראות ולשנות את הסימונים ואת השיחות שלך.</p>'
+        + '<div class="pl-row"><button type="button" class="pl-chip" data-a="scan">חיבור לברקוד ממכשיר אחר</button><button type="button" class="pl-chip" data-a="off">ניתוק המכשיר הזה</button><button type="button" class="pl-chip" data-a="wipe">מחיקת הכול מהשרת</button></div>'
+      : '<p class="pl-how">מה שמסמנים במכשיר אחד יופיע בכל המכשירים המחוברים, וגם השיחות עם Gemini. בשרת נשמרים הסימונים, תוצאות המבחנים והשיחות (מוצפנות), בלי שם ובלי מייל.</p>'
         + '<p class="pl-how"><b>כבר הפעלת במכשיר אחר?</b> סורקים את הברקוד שמופיע בו:</p><div class="pl-row"><button type="button" class="pl-btn" data-a="scan">📷 סריקת הברקוד</button></div>'
         + '<p class="pl-how"><b>זה המכשיר הראשון?</b></p><div class="pl-row"><button type="button" class="pl-btn" data-a="on">הפעלת הסנכרון</button></div>'
         + '<label class="am-codein"><span>אפשר גם להדביק את הקוד או הקישור:</span><input type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label>'
@@ -197,8 +253,8 @@
       if(a === 'on') start().then(function(){ draw(status === 'ok' ? '✓ הסנכרון פועל. עכשיו מחברים את המכשיר השני.' : 'לא הצלחתי להתחבר לשרת. ננסה שוב לבד בעוד רגע.'); });
       if(a === 'join'){ var c = norm(bx.querySelector('input').value); if(!c){ bx.querySelector('.am-syncmsg').textContent = 'הקוד לא מלא. צריך 16 אותיות ומספרים.'; return; } start(c).then(function(){ location.reload(); }); }
       if(a === 'copy'){ var u = link(), m = bx.querySelector('.am-syncmsg'); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function(){ m.textContent = '✓ הקישור הועתק. שולחים אותו לעצמך ופותחים במכשיר השני.'; }, function(){ m.innerHTML = '<span dir="ltr">' + esc(u) + '</span>'; }); }
-      if(a === 'off'){ stop(); draw('המכשיר נותק. הסימונים נשארו כאן, ולא יתעדכנו יותר מהמכשירים האחרים.'); }
-      if(a === 'wipe'){ if(e.target.dataset.sure){ wipe().then(function(){ draw('✓ נמחק מהשרת. הסימונים נשארו בכל מכשיר בנפרד.'); }, function(){ bx.querySelector('.am-syncmsg').textContent = 'המחיקה לא הצליחה. לנסות שוב.'; }); } else { e.target.dataset.sure = '1'; e.target.textContent = 'למחוק? לחיצה נוספת מאשרת'; } }
+      if(a === 'off'){ stop(); draw('המכשיר נותק. הסימונים והשיחות נשארו כאן, ולא יתעדכנו יותר מהמכשירים האחרים.'); }
+      if(a === 'wipe'){ if(e.target.dataset.sure){ wipe().then(function(){ draw('✓ נמחק מהשרת. הסימונים והשיחות נשארו בכל מכשיר בנפרד.'); }, function(){ bx.querySelector('.am-syncmsg').textContent = 'המחיקה לא הצליחה. לנסות שוב.'; }); } else { e.target.dataset.sure = '1'; e.target.textContent = 'למחוק? לחיצה נוספת מאשרת'; } }
     });
   });
   } catch(err){ if(window.console) console.error('sync', err); }

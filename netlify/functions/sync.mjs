@@ -1,5 +1,4 @@
 // נבנה מ-tools/sync/entry.mjs עם esbuild (כולל @netlify/blobs). לא לערוך כאן.
-
 // node_modules/@netlify/runtime-utils/dist/main.js
 var getString = (input) => typeof input === "string" ? input : JSON.stringify(input);
 var base64Decode = globalThis.Buffer ? (input) => Buffer.from(input, "base64").toString() : (input) => atob(input);
@@ -925,6 +924,47 @@ function clean(b) {
   }
   return { m, r };
 }
+var CID = /^[\w-]{5,40}$/;
+var T = (t) => Number.isSafeInteger(t) && t > 1e12 && t < 1e13;
+async function chats(store, pre, b) {
+  const list = async () => {
+    const { blobs } = await store.list({ prefix: pre + "m/" }), o = {};
+    for (const x of blobs) {
+      const [id, t, n] = x.key.slice(pre.length + 2).split("~");
+      if (!o[id] || +t > o[id][0]) o[id] = [+t, +n];
+    }
+    return o;
+  };
+  const sweep = async (id, t) => {
+    const olds = [...(await store.list({ prefix: `${pre}m/${id}~` })).blobs, ...(await store.list({ prefix: `${pre}d/${id}~` })).blobs];
+    for (const x of olds) if (+x.key.slice(pre.length + 2).split("~")[1].split("/")[0] < t) await store.delete(x.key);
+  };
+  if (b.chat === "list") return json({ chats: await list() });
+  if (b.chat === "del") {
+    if (!Array.isArray(b.ids) || b.ids.length > 50 || !b.ids.every((x) => Array.isArray(x) && CID.test(x[0]) && T(x[1]))) return json({ error: "del" }, 400);
+    for (const [id, t] of b.ids) {
+      await store.setJSON(`${pre}m/${id}~${t}~0`, 0);
+      await sweep(id, t);
+    }
+    return json({ ok: true });
+  }
+  if (!CID.test(b.id || "") || !T(b.t) || !Number.isInteger(b.i) || b.i < 0 || b.i > 30) return json({ error: "chat" }, 400);
+  const part = `${pre}d/${b.id}~${b.t}/${b.i}`;
+  if (b.chat === "get") {
+    const d = await store.get(part, { type: "json" });
+    return d ? json({ d }) : json({ none: true });
+  }
+  if (b.chat === "put") {
+    if (typeof b.d !== "string" || !/^[A-Za-z0-9+/=]+$/.test(b.d) || !Number.isInteger(b.n) || b.n < 1 || b.n > 30 || b.i >= b.n) return json({ error: "put" }, 400);
+    await store.setJSON(part, b.d);
+    if (b.i === b.n - 1) {
+      await store.setJSON(`${pre}m/${b.id}~${b.t}~${b.n}`, 0);
+      await sweep(b.id, b.t);
+    }
+    return json({ ok: true });
+  }
+  return json({ error: "op" }, 400);
+}
 var handler = (getStore2) => async (req) => {
   if (req.method !== "POST") return json({ error: "method" }, 405);
   const raw = await req.text();
@@ -936,11 +976,13 @@ var handler = (getStore2) => async (req) => {
     return json({ error: "json" }, 400);
   }
   if (!b || !/^[A-Z2-9]{16}$/.test(b.code || "") || !/^[a-z0-9]{8,24}$/.test(b.dev || "")) return json({ error: "code" }, 400);
-  const store = getStore2(), pre = sha("allmath-sync:" + b.code) + "/";
+  const store = getStore2(), pre = sha("allmath-sync:" + b.code) + "/", cpre = "chat/" + pre;
+  if (b.chat) return await store.get(pre + "GONE", { type: "json" }) ? json({ gone: true }) : chats(store, cpre, b);
   if (b.wipe) {
     const { blobs: blobs2 } = await store.list({ prefix: pre });
     await store.setJSON(pre + "GONE", { at: Date.now() });
     for (const x of blobs2) if (!x.key.endsWith("/GONE")) await store.delete(x.key);
+    for (const x of (await store.list({ prefix: cpre })).blobs) await store.delete(x.key);
     return json({ gone: true });
   }
   if (b.m || b.r) {
