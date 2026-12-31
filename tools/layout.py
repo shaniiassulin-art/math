@@ -11,7 +11,7 @@
   * layout.js נטען בכל עמוד (שדה החיפוש: בסרגל העליון במחשב ובמגירה במובייל; תפריט הכלים; ✓ התקדמות מהלוח; הגדלת גרפים).
 התוכן, המזהים, הקישורים והסקריפטים הקיימים לא משתנים.
 """
-import os, re, sys
+import html, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -307,7 +307,70 @@ def apply(site, page, v):
     page = re.sub(r'\s*<script src="\.\./(?:layout|sync|ink)\.js\?v=[^"]*" defer></script>', '', page)
     page = page.replace('</head>', f'  <link rel="stylesheet" href="../layout.css?v={v}">\n  <script src="../ink.js?v={v}" defer></script>\n  <script src="../layout.js?v={v}" defer></script>\n  <script src="../sync.js?v={v}" defer></script>\n</head>', 1)
     page = page.replace('<body>', '<body class="am">', 1) if '<body>' in page else page
-    return page
+    return rtl_arrows(page)
+
+
+_TOK = re.compile(r'<!--.*?-->|<(?:script|style|svg|title|textarea)\b.*?</(?:script|style|svg|title|textarea)>|<math\b.*?</math>|</?[A-Za-z][^>]*>|<![^>]*>|[^<]+|<', re.S)
+_VOID = {'br', 'img', 'input', 'meta', 'link', 'hr', 'source', 'col', 'wbr', 'area'}
+_FLIP = {'\u21d2': '\u21d0', '\u27f9': '\u27f8', '\u2192': '\u2190'}
+_AR = r'<mo[^>]*>\s*(&#x021D2;|&#x027F9;|&#x02192;|[\u21d2\u27f9\u2192])\s*</mo>'
+
+
+def rtl_arrows(page):
+    """בטקסט בעברית קוראים מימין לשמאל, ולכן "גורר" ו"שואף" מצביעים שמאלה (\u21d0). בתוך נוסחה, ובשורה שכולה נוסחאות, נשאר \u21d2"""
+    kv = lambda m: f'<div class="{m.group(1)} heb{m.group(2)}">' + m.group(3)
+    page = re.sub(r'<div class="(kv-v)((?: (?!heb)[\w-]+)*)">(\u27f9</div>)', kv, page)
+    page = re.sub(r'<div class="(kv-v)((?: (?!heb)[\w-]+)*)">(<math[^>]*><mrow><mo>(?:&#x021D2;|\u21d2)</mo>)', kv, page)
+    out, st, prev = [], [], ''          # st: (תגית, האם שמאל-לימין); prev: הטקסט שלפני, באותה שורה
+    toks = _TOK.findall(page)
+    ltr = lambda: st[-1][1] if st else False
+    for n, t in enumerate(toks):
+        if t.startswith('<math'):
+            if not ltr() and re.search('021D2|02192|027F9|[\u21d2\u27f9\u2192]', t):
+                ch = lambda x: html.unescape(x)
+                only = re.fullmatch(r'<math[^>]*><mrow>' + _AR + r'</mrow></math>', t)
+                if only and ch(only.group(1)) != '\u2192':
+                    t = _FLIP[ch(only.group(1))]
+                elif not only:
+                    m = re.match(r'(<math[^>]*><mrow>)' + _AR, t)
+                    p = prev.strip()
+                    if m and (ch(m.group(2)) == '\u21d2' and (p or (st and 'kv-v heb' in st[-1][2])) or ch(m.group(2)) == '\u2192' and re.search('[\u05d0-\u05ea]$', p)):
+                        t = _FLIP[ch(m.group(2))] + ' ' + m.group(1) + t[m.end():]
+                    m = re.search(_AR + r'(</mrow></math>)$', t)
+                    if m and ch(m.group(1)) == '\u21d2':
+                        t = t[:m.start()] + m.group(2) + ' \u21d0'
+            if not ltr() and toks[n + 1:] and re.match(r'\s*או ', toks[n + 1]):      # "A גורר B או C": ה-B וה-C באותו צד של החץ
+                m = re.fullmatch(r'(<math[^>]*><mrow>)(.*?)<mo[^>]*>(?:&#x021D2;|\u21d2)</mo>(.*)(</mrow></math>)', t, re.S)
+                if m and all(len(re.findall(r'<\w', x)) - len(re.findall(r'/>', x)) == x.count('</') for x in m.group(2, 3)):
+                    t = m.group(1) + m.group(2) + m.group(4) + ' \u21d0 ' + m.group(1) + m.group(3) + m.group(4)
+            prev += 'x'
+        elif t[0] != '<' or t == '<':
+            if not ltr():
+                t = re.sub('[\u21d2\u21d0]\\s\u2190(\\s*)$', '\u2190\\1', t).replace('\u21d2', '\u21d0').replace('\u27f9', '\u27f8')
+            prev += t
+        elif t.startswith('</'):
+            tag = t[2:-1].strip().lower()
+            for i in range(len(st) - 1, -1, -1):
+                if st[i][0] == tag:
+                    del st[i:]
+                    break
+            if tag not in ('b', 'i', 'span', 'a', 'bdi', 'em', 'strong'):
+                prev = ''
+        elif t[1] not in '!?' and not t.startswith(('<script', '<style', '<svg', '<title', '<textarea')):
+            tag = re.match(r'<([\w-]+)', t).group(1).lower()
+            if tag not in ('b', 'i', 'span', 'a', 'bdi', 'em', 'strong') or 'class="tline"' in t:
+                prev = ''
+            if tag not in _VOID and not t.endswith('/>'):
+                c = re.search(r'\bclass="([^"]*)"', t)
+                c = c.group(1).split() if c else []
+                d = ltr()
+                if 'dir="ltr"' in t or 'kv-v' in c and 'heb' not in c:
+                    d = True
+                elif 'dir="rtl"' in t or 'heb' in c or 'kv-k' in c:
+                    d = False
+                st.append((tag, d, ' '.join(c)))
+        out.append(t)
+    return ''.join(out)
 
 
 def hub_assets(page, v):

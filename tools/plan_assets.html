@@ -170,6 +170,8 @@
   .xa-more button.xa-att{ flex:none; width:44px; padding:0; border:1.5px solid #CBD5DF; background:#fff !important; color:#34445E; font-size:1.2rem; } .xa-att[hidden]{ display:none; }
   .xa-imgs{ display:flex; flex-wrap:wrap; gap:8px; } .xa-imgs img{ width:96px; height:120px; object-fit:cover; border:1px solid #CBD5DF; border-radius:8px; background:#fff; } .xa-me .xa-imgs + p{ margin-top:8px; }
   .xa-up{ display:flex; align-items:center; justify-content:center; width:100%; min-height:64px; margin-top:12px; border:1.5px dashed #8FA3B8; border-radius:12px; background:#fff; color:#1E3A5F; font:inherit; font-weight:700; cursor:pointer; }
+  .q-back{ display:block; width:fit-content; min-height:44px; margin:16px 0 0; padding:0 18px; border:1px solid #34745B; border-radius:10px; background:#EFF6F1; color:#24533F; font:inherit; font-weight:700; cursor:pointer; } .q-back:focus-visible{ outline:3px solid #A9CDB9; outline-offset:2px; } @media print{ .q-back{ display:none; } }
+  #plan .pl-qd.pl-here{ outline:3px solid #3A5F86; outline-offset:3px; }
   .xa-chk{ min-height:44px; margin:8px 0; margin-inline-start:8px; padding:0 16px; border:1px solid #CBD5DF; border-radius:10px; background:#fff; color:#1E3A5F; font:inherit; font-weight:700; cursor:pointer; }
   .xa-chat p.xa-det{ color:#5B6B80; font-size:.8rem; text-align:left; overflow-wrap:anywhere; }
   @media (max-width:560px){ body.am .content .box.sample > .sample-btn + .xa-chk{ margin:12px 0 8px !important; } } @media print{ .xa-chk{ display:none; } }
@@ -554,7 +556,9 @@
 (function(){
   try {
   var sec = document.getElementById('plan'); if(!sec) return;
-  var DATA = JSON.parse(document.getElementById('planData').textContent);
+  // בטקסט בעברית "גורר" מצביע שמאלה, כמו כיוון הקריאה (אותו כלל כמו rtl_arrows ב-layout.py). בתוך נוסחה ובשורה שכולה נוסחאות - לא נוגעים
+  var DATA = JSON.parse(document.getElementById('planData').textContent, function(k, v){ if(typeof v !== 'string' || v.indexOf('\u21d2') < 0) return v;
+    return v.split(/(\n| \/ | \| )/).map(function(x, i, a){ if(a[i - 1] === ' | ' && !/[\u05d0-\u05ea]/.test(x)) return x; return x.split('$').map(function(y, j){ return j % 2 ? y : y.replace(/\u21d2 \u2190(\s*)$/, '\u2190$1').replace(/\u21d2/g, '\u21d0'); }).join('$'); }).join(''); });
   var host = sec.parentElement; host.classList.add('plan-host');
   var KEY = 'studyPlan_v2', RES = 'studyPlan_v2:tests', OPEN = 'studyPlan_v2:open', AIPREF = 'studyPlan_v2:ai';
   function load(k, d){ try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch(e){ return d; } }
@@ -1349,6 +1353,18 @@
     var h = /^#plan-(\d{4}-\d\d-\d\d)$/.exec(location.hash);
     selectDay(h ? h[1] : (sv && days.some(function(x){ return x.dataset.date === sv; }) ? sv : defaultDate())); })();
 
+  // ---------- בסוף כל שאלה במדריך: חזרה ללוח, ישר לשאלה הזאת כדי לסמן אותה. אם היא כבר מסומנת - לשאלה הבאה שנשארה ----------
+  function toBoard(id){
+    var P = location.pathname, seen = function(a){ var q = a.closest('.pl-qd'), l = a.closest('li'); return !!q && !q.hidden && !!l && !l.hidden; }, left = function(a){ var q = a.closest('.pl-qd'), i = q.querySelector('input'); return seen(a) && !q.matches('.on, .no, .opt') && !(i && i.checked); };
+    var all = [].slice.call(sec.querySelectorAll('.pl-day a.pl-qc')), day = function(a){ return a.closest('.pl-day').dataset.date; }, now = defaultDate();
+    var mine = all.filter(function(a){ return a.pathname === P && decodeURIComponent(a.hash).replace(/^#(hl:)?/, '') === id && seen(a); });
+    var open = mine.filter(function(a){ var i = a.closest('.pl-qd').querySelector('input'); return !(i && i.checked); }), a = open.filter(function(x){ return day(x) === now; })[0] || open[0];
+    if(!a){ var from = mine.filter(function(x){ return day(x) === now; })[0], td = all.filter(function(x){ return day(x) === now; }); a = (from ? td.slice(td.indexOf(from)).filter(left)[0] : null) || td.filter(left)[0] || mine[0]; }
+    location.hash = '#plan'; if(a) selectDay(day(a)); else selectDay(now);
+    setTimeout(function(){ if(!a) return; var q = a.closest('.pl-qd'), l = a.closest('li'); if(!q.offsetHeight) return; [].forEach.call(sec.querySelectorAll('.pl-here'), function(x){ x.classList.remove('pl-here'); }); q.classList.add('pl-here'); window.scrollTo({top: Math.max(0, l.getBoundingClientRect().top + window.scrollY - innerHeight * .3), behavior: 'instant'}); setTimeout(function(){ q.classList.remove('pl-here'); }, 6000); }, 120);
+  }
+  [].forEach.call(document.querySelectorAll('.box.sample'), function(b){ if(!b.id || !b.querySelector('.sample-q')) return; var c = document.createElement('button'); c.type = 'button'; c.className = 'q-back'; c.textContent = '✓ סיימתי · לסמן בלוח הלמידה'; c.addEventListener('click', function(){ toBoard(b.id); }); b.appendChild(c); });
+
   // =====================================================================================
   // ---------- המבחן היומי ----------
   var modal = document.createElement('div'); modal.className = 'plt'; modal.hidden = true;
@@ -1399,7 +1415,7 @@
       if(!src){ q.insertAdjacentHTML('beforeend', '<a href="files/' + esc(it.f) + '-solution.pdf" target="_blank" rel="noopener">הפתרון הרשמי ↗</a>'); return; }
       s = src.cloneNode(true);
       var o = src.querySelectorAll('.am-br'); [].forEach.call(s.querySelectorAll('.am-br'), function(x, n){ if(o[n] && o[n]._math) x.replaceWith(o[n]._math.cloneNode(true)); });
-      [].forEach.call(s.querySelectorAll('.box-title, .ink, .ink-open, .sample-btn, .xa-chk, .sample-hint, .fx'), function(x){ x.remove(); });
+      [].forEach.call(s.querySelectorAll('.box-title, .ink, .ink-open, .q-back, .sample-btn, .xa-chk, .sample-hint, .fx'), function(x){ x.remove(); });
       s.removeAttribute('id'); [].forEach.call(s.querySelectorAll('[id]'), function(x){ x.id = 'sol-' + x.id; }); [].forEach.call(s.querySelectorAll('[aria-controls]'), function(x){ x.setAttribute('aria-controls', 'sol-' + x.getAttribute('aria-controls')); });
       var so = s.querySelector('.sample-sol'); if(so) so.hidden = false;
       q.appendChild(s);
@@ -2772,7 +2788,7 @@
     function check(b, ask){
       if(ctl && busy) ctl.abort(); busy = false; sub.disabled = !!reading; loadTex(); clearPics();
       var q = b.querySelector('.sample-q'), t = b.querySelector('.box-title'), rv = /^rv-/.test(b.id), w = rv ? null : where(b), qc = document.createElement('div'), sib = q.nextElementSibling;
-      qc.appendChild(q.cloneNode(true)); while(sib && !sib.matches('.ink, .ink-open, .sample-btn, .xa-chk, .sample-sol, .tline')){ qc.appendChild(sib.cloneNode(true)); sib = sib.nextElementSibling; }
+      qc.appendChild(q.cloneNode(true)); while(sib && !sib.matches('.ink, .ink-open, .q-back, .sample-btn, .xa-chk, .sample-sol, .tline')){ qc.appendChild(sib.cloneNode(true)); sib = sib.nextElementSibling; }
       [].forEach.call(qc.querySelectorAll('annotation, button, input, script'), function(x){ x.remove(); }); [].forEach.call(qc.querySelectorAll('[id]'), function(x){ x.removeAttribute('id'); });
       var qt = text(qc), n = /-q(\d+)-sample$/.exec(b.id), ti = w ? w.h3.textContent.replace(/\s+/g, ' ').trim() + ' · שאלה ' + (n ? n[1] : 1) : (t ? t.textContent.replace(/\s+/g, ' ').trim().slice(0, 90) : 'שאלה ממבחן');
       qd.innerHTML = ''; while(qc.firstChild) qd.appendChild(qc.firstChild); var qh = qd.innerHTML;
