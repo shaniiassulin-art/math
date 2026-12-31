@@ -130,10 +130,10 @@
   .today-key{ margin:12px 0 0; padding:10px 12px; border-radius:10px; background:#FCF1F1; color:var(--rust); font-weight:700; font-size:.92rem; }
   .today-key a, .today-late a{ color:inherit; }
 </style>
-  <link rel="stylesheet" href="redesign.css?v=20261231C">
-  <link rel="stylesheet" href="site-fixes.css?v=20261231C">
-  <link rel="stylesheet" href="layout.css?v=20261231C">
-  <script src="sync.js?v=20261231C" defer></script>
+  <link rel="stylesheet" href="redesign.css?v=20261231E">
+  <link rel="stylesheet" href="site-fixes.css?v=20261231E">
+  <link rel="stylesheet" href="layout.css?v=20261231E">
+  <script src="sync.js?v=20261231E" defer></script>
 </head>
 <body class="am am-hub">
 {{TOPBAR}}  <header class="top hub-hero">
@@ -238,22 +238,23 @@
     // שאלות שחזרו ממבחנים קודמים (amBack): נכנסות למבחן היומי, ומבחן בלי שאלות לא מוצג
     var T = {}, MC = {}; (P.mc || []).forEach(function(i){ MC[i] = 1; });
     days.forEach(function(d){ ['C', 'A'].forEach(function(k){ d[k].tasks.forEach(function(t){ if(t.test) T[t.id] = {subj: k, kind: t.kind, items: t.items}; }); }); });
-    res = amSelfRes(T, res, done, today); var back = amBack(T, res, today);
+    var X = amPlanOpen(load('studyPlan_v2:plan', {})[today], done, res), PD = X.done, PR = amSelfRes(T, X.res, PD, today);      // הסידור לפי השקלול האחרון, הסימונים לפי עכשיו
+    res = amSelfRes(T, res, done, today); var back = amBack(T, PR, today);
     days.forEach(function(d){ ['C', 'A'].forEach(function(k){ d[k].tasks = d[k].tasks.filter(function(t){
       if(!t.test) return true; var b = back[t.id] || []; if(!t.items.length && !b.length && !res[t.id]) return false;
       t.m += amBackMin(T[t.id], b, function(i){ return MC[i]; }); if(b.length) t.sub = t.items.length ? t.sub + ' · ' + amBackTxt(b.length) : amBackTxt(b.length, true);
-      var all = t.items.concat(b.map(function(x){ return x.id; })), left = amTqLeft(t.id, all, done, today, res[t.id]), n = all.filter(function(i){ return !done[amTq(t.id, i)]; }).length; t.m = amTqMin(t.m, all, left, function(i){ return MC[i]; });
+      var all = t.items.concat(b.map(function(x){ return x.id; })), left = amTqLeft(t.id, all, PD, today, PR[t.id]), n = all.filter(function(i){ return !done[amTq(t.id, i)]; }).length; t.m = amTqMin(t.m, all, left, function(i){ return MC[i]; });
       if(n < all.length && !res[t.id]) t.sub = 'נשארו ' + n + ' מתוך ' + all.length + ' שאלות';
-      if(t.nq) t.need = [].concat.apply([], t.nq.filter(function(x, i){ return !done[amTq(t.id, t.items[i])]; }));
+      if(t.nq) t.need = [].concat.apply([], t.nq.filter(function(x, i){ return !PD[amTq(t.id, t.items[i])]; }));
       return true; }); }); });
     var both = {tests: {}}, testDay = function(t){ return both.tests[t.id] || t.id.slice(0, 10); };
-    var taskDay = function(t){ return t.test ? testDay(t) : t.secs ? t.id.slice(0, 10) : amTaskDay(t.id, done[t.id], done[amMoveKey(t.id)], dates, cut); };
+    var taskDay = function(t){ return t.test ? testDay(t) : t.secs ? t.id.slice(0, 10) : amTaskDay(t.id, PD[t.id], PD[amMoveKey(t.id)], dates, cut); };
     // אותו חישוב כמו בלוח: כל הימים מסתיימים בערך באותה שעה
     var Ls = {}, ts = [];
     ['C', 'A'].forEach(function(k){ days.forEach(function(d){ d[k].tasks.forEach(function(t){
-      if(t.secs){ t.secs.forEach(function(x){ if(x.per) x.min = amSecMin(x.per, x.nq, x.refs, k, done); }); (Ls[k] = Ls[k] || []).push({date: d.date, secs: t.secs}); return; }
-      if(t.m) ts.push({id: t.id, m: t.m, test: t.test, need: t.need, r: t.test && res[t.id]}); }); }); });
-    both = amPlanAll(Ls, ts, done, dates, today, cut, load('studyPlan_v2:days', {}));
+      if(t.secs){ t.secs.forEach(function(x){ if(x.per) x.min = amSecMin(x.per, x.nq, x.refs, k, PD); }); (Ls[k] = Ls[k] || []).push({date: d.date, secs: t.secs}); return; }
+      if(t.m) ts.push({id: t.id, m: t.m, test: t.test, need: t.need, r: t.test && PR[t.id]}); }); }); });
+    both = amLayOpen(load('studyPlan_v2:plan', {})[today], Ls, ts) || amPlanAll(Ls, ts, PD, dates, today, cut, load('studyPlan_v2:days', {}));
     ['C', 'A'].forEach(function(k){
       var site = P.sites[k], tot = 0, ok = 0;
       days.forEach(function(d){ d[k].tasks.forEach(function(t){

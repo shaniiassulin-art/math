@@ -569,7 +569,18 @@
   function put(id, v){ if(v) done[id] = v; else delete done[id]; changes[id] = v || 0; }
   // רשות שהיא לא רוצה לעשות: C-skip-<סעיף> / C-qskip-<שאלה> = היום שבו היא נשארת. נשמר ומסתנכרן כמו שאר הסימונים
   function skId(id){ return id.replace('-sec-', '-skip-').replace('-q-', '-qskip-'); }
+  // בזמן סידור הלוח done ו-res הם הסימונים של השקלול האחרון (carry), ולכן לא שומרים אותם
+  var LAY = false, CD = {}, PLAN = KEY + ':plan';
+  function planRec(){ return (load(PLAN, {}) || {})[today]; }
+  function commit(user){
+    var m0 = new Date(), lk = null, ls = 0, o = {}; m0.setHours(0, 0, 0, 0); try { lk = localStorage.getItem('syncCode_v1'); ls = +localStorage.getItem('syncLast_v1') || 0; } catch(e){}
+    o[today] = [user ? Date.now() : lk && Date.now() - ls > 600000 ? 0 : 2 * m0.getTime() - Date.now(), amPlanPack(done, res)]; store(PLAN, o); }
+  window.amPlanCommit = function(){ done = load(KEY, {}); changes = {}; commit(true); };
+  function laid(f){      // מריץ סידור לפי השקלול האחרון
+    if(LAY) return f(); var D = done, R = res, x = amPlanOpen(planRec(), D, R); LAY = true; CD = done = x.done; res = x.res; rx();
+    try { secItems.forEach(minOf); f(); } finally { done = D; res = R; LAY = false; rx(); } }
   function saveDone(){
+    if(LAY) return true;
     var cur = load(KEY, {});
     Object.keys(cur).forEach(function(id){ var m = /^\d{4}-\d\d-\d\d-([A-Z])-sec-(.+)$/.exec(id); if(m){ cur[m[1] + '-sec-' + m[2]] = 1; delete cur[id]; } });
     Object.keys(changes).forEach(function(id){ if(changes[id]) cur[id] = changes[id]; else delete cur[id]; });
@@ -655,10 +666,10 @@
     var op = optIds(li), on1 = op.filter(function(q){ return done[q.id]; }).length, tq = ids.length + op.filter(function(q){ return done[q.id] || !amDup(q.refs, li._k, done); }).length;
     pr.textContent = n + on1 && n + on1 < tq ? 'נעשו ' + (n + on1) + ' מתוך ' + tq : '';
     li.classList.toggle('pl-partial', n > 0 && n < ids.length && !sd);
-    var m0 = secMin(li);
-    li.dataset.min0 = m0;
-    li.dataset.min = sd || !ids.length ? m0 : Math.max(10, Math.round(m0 * (1 - 0.5 * n / ids.length) / 5) * 5);
   }
+  // הזמן של סעיף בלוח. מחושב רק בזמן סידור, ולכן השעות לא זזות באמצע היום
+  function minOf(li){ var ids = qIds(li), n = ids.filter(function(id){ return done[id]; }).length, m0 = secMin(li); li.dataset.min0 = m0;
+    li.dataset.min = done[li.dataset.id] || !ids.length ? m0 : Math.max(10, Math.round(m0 * (1 - 0.5 * n / ids.length) / 5) * 5); }
   secItems.forEach(function(li){
     var row = li.querySelector('.pl-qrow'); if(!row) return;
     [].forEach.call(row.querySelectorAll('a.pl-qc'), function(a){
@@ -737,7 +748,7 @@
     var here = dayOf(li), g = li.classList.contains('pl-gsec'), fin = g ? done[li.dataset.id] === here : !!done[li.dataset.id], s = !!done[skId(li.dataset.id)] && !fin;
     ctlPaint(li, fin, g);
     // שאלת רשות בתוך סעיף חובה: וי צהוב עד שפותרים (ואז ירוק). סעיף שעבר לבד - היא נשארת ביום המקורי; סעיף שסומן "לא בוצע" - היא אדומה ועוברת איתו (30.12)
-    var ex = !!done[amMoveKey(li.dataset.id)], red = ex && li.classList.contains('st-bad');
+    var ex = !!CD[amMoveKey(li.dataset.id)], red = ex && li.classList.contains('st-bad');
     var back = !g && !li.dataset.nv && !ex && li.querySelector('.pl-qd.opt') && [].filter.call(sec.querySelectorAll('li.pl-gsec'), function(x){ return x.dataset.id === li.dataset.id; })[0];
     var first = !g || [].filter.call(sec.querySelectorAll('li.pl-gsec'), function(x){ return x.dataset.id === li.dataset.id; })[0] === li;      // עבר יותר מפעם אחת: הרשות מופיעה רק ביום הראשון
     [].forEach.call(li.querySelectorAll('.pl-qd.opt'), function(w){
@@ -769,8 +780,10 @@
   }
   var PEND = document.createElement('div'), pendT = 0; PEND.className = 'pl-pend'; PEND.hidden = true; PEND.setAttribute('role', 'status');
   PEND.innerHTML = '<span></span><button type="button">לשקלל מחדש</button>'; document.body.appendChild(PEND); PEND.lastChild.addEventListener('click', recalc);
+  // סומן "לא בוצע" ועוד לא היה שקלול: גם אחרי רענון מזכירים שיש מה לשקלל
+  function waiting(){ var P = amPlanOpen(planRec(), done, res).done; return Object.keys(done).some(function(id){ return /-move-|^mv:/.test(id) && done[id] === today && P[id] !== today; }); }
   function pend(){ clearTimeout(pendT); PEND.firstChild.textContent = 'סיימת לסמן?'; PEND.lastChild.hidden = false; PEND.hidden = false; }
-  function recalc(){ var y = window.scrollY; saveDone(); rebuild(); saveDone(); window.scrollTo({top: y, behavior: 'instant'});
+  function recalc(){ var y = window.scrollY; saveDone(); commit(true); rebuild(); saveDone(); window.scrollTo({top: y, behavior: 'instant'});
     PEND.firstChild.textContent = '✓ הלוח סודר לפי הסימונים'; PEND.lastChild.hidden = true; PEND.hidden = false; clearTimeout(pendT); pendT = setTimeout(function(){ PEND.hidden = true; }, 2500); }
   function clrKey(id){ return 'clr:' + id; }      // "לא בוצע" שבוטל ביום שעבר: התיבה ריקה באותו יום
   sec.addEventListener('change', function(e){
@@ -802,6 +815,7 @@
   function isLearnParent(li){ return /-learn$/.test(li.dataset.id || '') && !!li.querySelector('li.pl-sec, li.pl-gsec'); }
   // המשימה "ללמוד" מסומנת כשכל הסעיפים שבה מסומנים (כך גם הלוח בעמוד הראשי רואה אותה)
   function syncLearn(){
+    if(LAY) return;
     tasks.forEach(function(lt){ if(!isLearnParent(lt)) return;
       var must = secsIn(lt).filter(function(x){ return !x.dataset.nv; }), all = (must.length ? must : secsIn(lt)).every(function(x){ return done[x.dataset.id] || (x.dataset.nv && done[skId(x.dataset.id)]); });
       if(all !== !!done[lt.dataset.id]) mark(lt.dataset.id, all); });
@@ -826,7 +840,7 @@
     if(/\d{1,2}:\d\d/.test(el.textContent)) el.textContent = el.textContent.replace(/\d{1,2}:\d\d(?: \(אחרי חצות\))?-\d{1,2}:\d\d(?: \(אחרי חצות\))?/, t); else el.textContent = t; }
   function ownTime(li){ var b = li.querySelector(':scope > .pl-body > .pl-time'); return b || li.querySelector(':scope > .pl-time'); }
   function brkLi(a, z, lunch){ var x = document.createElement('li'); x.className = 'pl-brk-in'; x.innerHTML = '<span class="pl-st-t">' + fmtM(a) + '-' + fmtM(z) + '</span> ' + (lunch ? 'הפסקת צהריים' : 'הפסקה'); return x; }
-  function relayout(day){
+  function relayout(day){ if(!LAY) return laid(function(){ relayout(day); });
     var items = [].slice.call(day.querySelectorAll(':scope > ul.pl-day-list > li'));
     var first = null; items.some(function(it){ var r = rng(ownTime(it)); if(r){ first = r[0]; return true; } return false; });
     if(first === null) return; first = 9 * 60;      // כל יום מתחיל ב-9:00
@@ -1006,7 +1020,12 @@
         L.push({date: d.dataset.date, secs: ownSecs(lt).map(function(li){ byId[li.dataset.id] = li; return {id: li.dataset.id, nv: !!li.dataset.nv, min: secMin(li), q: qIds(li)}; })}); });
       if(L.length) Ls[k] = L;
     });
-    var both = amPlanAll(Ls, TS, done, DATES, today, cut, snap); TDAY = both.tests;
+    // סידור שמור - משתמשים בו. אין (שקלול או יום חדש) - מחשבים עד שהתוצאה לא משתנה יותר, ושומרים
+    var rec = planRec(), both = amLayOpen(rec, Ls, TS);
+    if(!both){ var S1 = Object.assign({}, snap), was = ''; for(var tn = 0; tn < 6; tn++){ both = amPlanAll(Ls, TS, done, DATES, today, cut, S1); var pk = amLayPack(both); if(pk === was) break; was = pk; if(DATES.indexOf(today) < 0) break;
+        var nw = []; TS.forEach(function(t){ if(t.test && (both.tests[t.id] === today || (!t.r && done[amMoveKey(t.id)] === today))) nw.push('T-' + t.id); }); ['C', 'A'].forEach(function(k){ if(both[k]) nw = nw.concat(both[k][today] || [], both[k].ghosts[today] || []); }); S1[today] = nw; }
+      if(rec){ var o1 = {}; o1[today] = [rec[0], rec[1].split('|').filter(function(x){ return !/^[LGT]~/.test(x); }).concat(was).join('|')]; store(PLAN, o1); } }
+    TDAY = both.tests;
     TS.forEach(function(t){ if(t.test && (TDAY[t.id] === today || (!t.r && done[amMoveKey(t.id)] === today))) now.push('T-' + t.id); });
     Object.keys(Ls).forEach(function(k){
       var L = Ls[k], split = both[k], pos = {}, np = 0; L.forEach(function(d){ d.secs.forEach(function(x){ pos[x.id] = np++; }); });
@@ -1154,7 +1173,7 @@
     });
     touched.forEach(function(d){ relayout(byDate[d]); });
   }
-  var carry = function(){ NREADY = false; reflow(); days.forEach(interleave); moveTests(); days.forEach(numberDay); NREADY = true;
+  var carry = function(){ NREADY = false; if(!planRec()) commit(false); laid(function(){ reflow(); days.forEach(interleave); moveTests(); }); syncLearn(); saveDone(); days.forEach(numberDay); NREADY = true;
     days.forEach(function(d){ var x = d.querySelector('.pl-dayfile'); if(x) x.hidden = !d.querySelector('li.pl-sec .pl-qc:not(.pl-qc-opt), li.pl-gsec .pl-qc:not(.pl-qc-opt), .pl-task:not(.pl-gtest) .pl-row .pl-qc, .pl-task[data-id$="-sheet"]') && ![].some.call(d.querySelectorAll('.pl-test'), function(t){ return anyTestItems(t.dataset.test).length; }); }); };
   // כל הכלים וההסברים בשורה אחת שנפתחת. למעלה נשארים רק "היום" והסינון
   setTimeout(function(){
@@ -1785,7 +1804,7 @@
       var r1 = load(RES, {}), nd = 0, nr = 0;
       Object.keys(j.done).forEach(function(k){ var m = /^\d{4}-\d\d-\d\d-([A-Z])-sec-(.+)$/.exec(k), id = m ? m[1] + '-sec-' + m[2] : k; if(!done[id]){ mark(id, true); nd++; } });
       Object.keys(j.res).forEach(function(k){ var x = j.res[k]; if(x && typeof x.at === 'number' && (!r1[k] || r1[k].at < x.at)){ r1[k] = x; nr++; } });
-      saveDone(); store(RES, r1); res = r1; paint();
+      saveDone(); store(RES, r1); res = r1; commit(true); rebuild();
       msg.textContent = '✅ שוחזר: ' + nd + ' סימונים ו-' + nr + ' מבחנים.';
     }).catch(function(){ msg.textContent = 'הקובץ הזה לא נראה כמו גיבוי של הלוח.'; });
   });
@@ -1989,11 +2008,14 @@
     // הנוסחאות של השלבים, כתמונות מוכנות (tools/formula_images.js)
     var FM = {C: {}, A: {}}, need = [];
     Q.forEach(function(q){ if(q.s) ((q.s[6] || {})[String(qNo(q.id))] || []).forEach(function(x){ (x[2] || []).forEach(function(f){ if(!FM[q.k][f]){ FM[q.k][f] = {}; need.push([q.k, f]); } }); }); });
-    // ההסבר שלפני השאלה (tools/lesson_images.js): בעמוד נפרד, לפני השאלה הראשונה בנושא ולפני שאלה שיש בה משהו חדש
-    var LS = {}, seenS = {}, lsn = [];
-    Q.forEach(function(q){ if(q.t !== 'learn') return; var x = q.id.replace(/-sample$/, ''), sid = x.replace(/-q\d+$/, ''); q.ls = seenS[q.k + sid] || x === sid ? [] : [sid]; if(!seenS[q.k + sid] && x === sid) q.ls = [sid]; else if(x !== sid) q.ls.push(x); seenS[q.k + sid] = 1; });
-    function lessonImgs(k){ var u = BASE[k] + 'lesson-img/'; return idx(u + 'index.json').then(function(inf){ return Promise.all(Q.filter(function(q){ return q.k === k && q.ls; }).map(function(q){ return Promise.all(q.ls.concat(q.sum || [], 'ans-' + q.id.replace(/-sample$/, '')).map(function(x){ return !inf.q[x] ? null
-      : Promise.all(inf.q[x].map(function(sz, i){ return jpg(u + x + '-' + (i + 1) + '.jpg?' + inf.v, sz); })).then(function(a){ LS[k + x] = a; }); })); })); }, function(){}); }
+    // ההסבר שלפני השאלה (tools/lesson_images.js), בעמוד נפרד. בכל פעם שמתחיל סעיף, או שחוזרים אליו מהקורס השני, ההסבר שלו מופיע לפני השאלה הראשונה,
+    // ואם השאלה צריכה גם משהו שהוסבר בשאלה קודמת של הסעיף - גם ההסבר הזה. שאלה באמצע הסעיף מקבלת הסבר רק אם יש בה משהו חדש
+    var LS = {};
+    function setLs(k, inf){ var sec0 = '', shown = ''; Q.forEach(function(q){ if(!q.s){ sec0 = ''; return; } var x = q.id.replace(/-sample$/, ''), sid = x.replace(/-q\d+$/, ''), key = q.k + sid, all = (q.s[8] || []).map(function(i){ return i.replace(/-sample$/, ''); });
+      var own = all.slice(0, all.indexOf(x) + 1).filter(function(i){ return i !== sid && inf.q[i]; }).pop() || '', nw = key !== sec0; sec0 = key; if(q.k !== k) return;
+      q.ls = (nw ? [sid] : []).concat(own && (nw || own !== shown) ? [own] : []); shown = own; }); }
+    function lessonImgs(k){ var u = BASE[k] + 'lesson-img/'; return idx(u + 'index.json').then(function(inf){ setLs(k, inf); return Promise.all(Q.filter(function(q){ return q.k === k && q.ls; }).map(function(q){ return Promise.all(q.ls.concat(q.sum || [], 'ans-' + q.id.replace(/-sample$/, '')).map(function(x){ return !inf.q[x] ? null
+      : Promise.all(inf.q[x].map(function(sz, i){ return jpg(u + x + '-' + (i + 1) + '.jpg?' + inf.v, sz); })).then(function(a){ LS[k + x] = a.filter(function(m){ return m.h > 40; }); }); })); })); }, function(){}); }
     function formula(a){ var u = BASE[a[0]] + '../fs-img/' + a[0] + '/'; return idx(u + 'index.json').then(function(inf){ var z = inf.q[a[1]]; if(!z) throw new Error('formula ' + a[1]); return Promise.all([jpg(u + a[1] + '.jpg?' + inf.v, z), jpg(u + a[1] + '_h.jpg?' + inf.v, z.slice(3))]).then(function(m){ FM[a[0]][a[1]] = {im: m[0], how: m[1], ex: z[2]}; }); }); }
     // ביום שיש בו מעבר על דף הנוסחאות - הדף עצמו נכנס לסוף הקובץ
     var SI = {}, shp = []; SH.forEach(function(k){ SI[k] = []; for(var i = 1; i <= (DATA.fsPages[k] || 0); i++) shp.push([k, i]); });
@@ -2807,7 +2829,8 @@
     var gm = document.createElement('p'); gm.className = 'pl-got'; gm.textContent = gotN ? '✓ התווספו ' + gotN + ' נושאים שלמדת, והתוכנית עודכנה.' : 'כל הנושאים שבקישור כבר היו מסומנים כאן.';
     sec.querySelector('.pl-tools').insertAdjacentElement('beforebegin', gm);
   }
-  keepOrig(); carry();
+  if(gotN) commit(true);
+  keepOrig(); carry(); setTimeout(function(){ if(isOn() && waiting()) pend(); }, 0);
   // ---------- "מה כבר למדתי": כל הנושאים במקום אחד - מסמנים הכול בבת אחת, והתוכנית מתעדכנת ----------
   (function(){
     var SEEN = 'studyPlan_v2:learnedSeen', num = function(li){ return li.querySelector('.pl-sn').textContent.trim(); };
@@ -2838,7 +2861,7 @@
           if(i.checked && !done[id]){ done[id] = 1; changes[id] = 1; } else if(!i.checked && done[id]) mark(id, false); });
         store(SEEN, 1); return saveDone(); }
       bx.addEventListener('click', function(e){
-        if(e.target.dataset.save){ if(keep()) location.reload(); }
+        if(e.target.dataset.save){ if(keep()){ if(window.amPlanCommit) amPlanCommit(); location.reload(); } }
       });
       bx.scrollIntoView({block: 'start'});
     }

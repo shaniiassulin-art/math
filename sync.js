@@ -2,7 +2,7 @@
 // עובד רק אחרי שמפעילים אותו בלוח ומחברים מכשירים עם קוד. מפתח ה-Gemini לא נשלח.
 (function(){
   try {
-  var KEY = 'studyPlan_v2', RES = KEY + ':tests', PUSH = KEY + ':pushed', DAYS = KEY + ':days', BASE = KEY + ':base', NUMS = KEY + ':nums', CODE = 'syncCode_v1', DEV = 'syncDev_v1', LOG = 'syncLog_v1', VER = 'syncVer_v1', SENT = 'syncSent_v1', LAST = 'syncLast_v1';
+  var KEY = 'studyPlan_v2', RES = KEY + ':tests', PUSH = KEY + ':pushed', DAYS = KEY + ':days', BASE = KEY + ':base', NUMS = KEY + ':nums', PLAN = KEY + ':plan', CODE = 'syncCode_v1', DEV = 'syncDev_v1', LOG = 'syncLog_v1', VER = 'syncVer_v1', SENT = 'syncSent_v1', LAST = 'syncLast_v1';
   function raw(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
   function load(k, d){ try { var v = JSON.parse(raw(k) || 'null'); return v == null ? d : v; } catch(e){ return d; } }
   function put(k, v){ try { if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); return true; } catch(e){ return false; } }
@@ -17,8 +17,10 @@
 
   // מה שהופיע בלוח בכל יום (studyPlan_v2:days) נשלח כמזהים d:<תאריך>:<סעיף>
   // הרשימה של כל יום (studyPlan_v2:base) נשלחת כמזהה אחד p:<תאריך> = כל הסעיפים. כך יש רשימה אחת לכל המכשירים, ולא איחוד של שתי רשימות שונות
-  var meta = function(id){ return id === '__pushed' || /^[dpn]:/.test(id); };
+  var meta = function(id){ return id === '__pushed' || /^[dpnc]:/.test(id); };
+  // c:<תאריך> = הסימונים בזמן השקלול האחרון של אותו יום (studyPlan_v2:plan). לפיהם הלוח מסודר, ושקלול במכשיר אחד מסדר את כולם
   // n:<תאריך> = המספרים של השאלות ביום, לפי הסדר. זמן = הזמן של הרשימה + האורך: רשימה ארוכה יותר של אותו יום מנצחת
+  function iso(n){ return n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2); }
   function dayOfId(id){ return id.slice(2, 12); }
   // מה השתנה כאן מאז הפעם הקודמת -> נרשם עם שעה
   var restored = false, opened = true;   // הבדיקה הראשונה אחרי פתיחת הדף
@@ -32,11 +34,13 @@
     var cur = {}; Object.keys(L).forEach(function(id){ if(!derived(id) && L[id]) cur[id] = typeof L[id] === 'string' ? L[id] : 1; });
     if(p) cur.__pushed = p;
     var B = load(BASE, {}); Object.keys(B).forEach(function(d){ var x = B[d], id = 'p:' + d; if(x[0] > 0 && (!T[id] || x[0] > T[id][0])) T[id] = [x[0], x[1].join('|')]; });
+    var C = load(PLAN, {}); Object.keys(T).forEach(function(id){ if(id.slice(0, 2) === 'c:' && !C[dayOfId(id)] && dayOfId(id) < iso(new Date())) delete T[id]; });
+    Object.keys(C).forEach(function(d){ var id = 'c:' + d; if(C[d][0] > 0 && C[d][1] && (!T[id] || C[d][0] > T[id][0])) T[id] = C[d].slice(); });
     var NM = load(NUMS, {}); Object.keys(NM).forEach(function(d){ var id = 'n:' + d, t = B[d] && B[d][0] > 0 && B[d][0] + NM[d].length; if(t && NM[d].length && (!T[id] || t > T[id][0])) T[id] = [t, NM[d].join('|')]; });
     if(raw(DAYS) === null) Object.keys(T).forEach(function(id){ if(id.slice(0, 2) === 'd:' && T[id][1]) cur[id] = 1; });
     else { var D = load(DAYS, {}); Object.keys(D).forEach(function(d){ if(!T['p:' + d] && !B[d]) D[d].forEach(function(id){ cur['d:' + d + ':' + id] = 1; }); }); }
     Object.keys(cur).forEach(function(id){ if(!T[id] || T[id][1] !== cur[id]) T[id] = [first ? 1 : now, cur[id]]; });
-    Object.keys(T).forEach(function(id){ if(T[id][1] && !cur[id] && !/^[pn]:/.test(id) && !(id.slice(0, 2) === 'd:' && (T['p:' + dayOfId(id)] || B[dayOfId(id)]))) T[id] = [now, 0]; });
+    Object.keys(T).forEach(function(id){ if(T[id][1] && !cur[id] && !/^[pnc]:/.test(id) && !(id.slice(0, 2) === 'd:' && (T['p:' + dayOfId(id)] || B[dayOfId(id)]))) T[id] = [now, 0]; });
     put(LOG, T); return T;
   }
   function mergeIn(T, M){ Object.keys(M || {}).forEach(function(id){ var a = T[id], b = M[id]; if(!a || b[0] > a[0] || (b[0] === a[0] && rank(b[1]) > rank(a[1]))) T[id] = b; }); return T; }
@@ -56,6 +60,7 @@
     Object.keys(T).forEach(function(id){ if(id.slice(0, 2) !== 'n:' || !T[id][1]) return; var d2 = dayOfId(id), l = T[id][1], my = (NM0[d2] || []).join('|'), t = B[d2] && B[d2][0]; if(!t || T[id][0] < t || (NM[d2] && t + NM[d2].length >= T[id][0])) return;
       NM[d2] = l.split('|'); nc = true; if(d2 <= td && my && (l + '|').indexOf(my + '|') !== 0) ch = true; });      // המספרים שהוצגו כאן שונים: טוענים מחדש
     if(nc) put(NUMS, NM);
+    var CM = load(PLAN, {}), ct = T['c:' + td]; if(ct && ct[1] && !(CM[td] && CM[td][0] >= ct[0])){ if(!CM[td] || CM[td][1] !== ct[1]) ch = true; var c1 = {}; c1[td] = ct.slice(); put(PLAN, c1); }
     var same = function(x, y){ return (x || []).slice().sort().join() === (y || []).slice().sort().join(); }, dd = Object.keys(Object.assign({}, D0, D1)).filter(function(k){ return !same(D0[k], D1[k]); });
     if(dd.length){ put(DAYS, D1); if(dd.some(function(k){ return k < td; })) ch = true; }
     if(p !== (load(PUSH, '') || '')){ if(p === td || load(PUSH, '') === td) ch = true; put(PUSH, p ? JSON.stringify(p) : null); }
@@ -82,6 +87,7 @@
       if(!j.same){ var T2 = mergeIn(stamp(), j.m); put(LOG, T2); ch = apply(T2, j.r); }
       // הרשימה של היום נבנתה כאן לפני שהגיעו הסימונים מהמכשירים האחרים: אם הגיע משהו חדש - בונים אותה שוב, אחרת היא נקבעת
       var B9 = load(BASE, {}), n9 = new Date(), k9 = n9.getFullYear() + '-' + ('0' + (n9.getMonth() + 1)).slice(-2) + '-' + ('0' + n9.getDate()).slice(-2);
+      var C9 = load(PLAN, {}); if(C9[k9] && !C9[k9][0]){ if(ch) put(PLAN, null); else { var m8 = new Date(n9); m8.setHours(0, 0, 0, 0); C9[k9][0] = 2 * m8.getTime() - n9.getTime(); again = true; put(PLAN, C9); } }
       if(B9[k9] && !B9[k9][0]){ if(ch){ delete B9[k9]; var D9 = load(DAYS, {}); delete D9[k9]; put(DAYS, D9); var N9 = load(NUMS, {}); delete N9[k9]; put(NUMS, N9); } else { var m9 = new Date(n9); m9.setHours(0, 0, 0, 0); B9[k9][0] = 2 * m9.getTime() - n9.getTime(); again = true; } put(BASE, B9); }
       if(body.m) put(SENT, sig);
       if(!j.same){ var T3 = load(LOG, {}), R3 = load(RES, {}); if(sigOf(mergeIn({}, j.m), j.r) === sigOf(sorted(T3), R3)) put(SENT, sigOf(T3, R3)); }
@@ -103,7 +109,7 @@
   }
   function banner(){
     if(document.querySelector('.am-syncbar')) return;
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'am-syncbar'; b.textContent = '🔄 התקבלו סימונים ממכשיר אחר · לעדכון התוכנית';
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'am-syncbar'; b.textContent = '🔄 התקבלו עדכונים ממכשיר אחר · להצגה';
     b.addEventListener('click', reload); document.body.appendChild(b);
   }
 
@@ -162,14 +168,15 @@
     dropped: function(ids){ var D = load(CDEL, {}), n = Date.now(); if(code()){ ids.forEach(function(id){ D[id] = n; }); put(CDEL, D); } ids.forEach(function(id){ if(LOC) delete LOC[id]; }); soon(300); }};
 
   function stop(){ [CS, CDEL, CODE, LOG, VER, SENT, LAST].forEach(function(k){ put(k, null); }); say('off'); }
-  function start(c){ c = norm(c) || rnd(16, AB); if(c !== code()){ [LOG, VER, SENT].forEach(function(k){ put(k, null); }); if(!put(CODE, c)) return Promise.resolve(false); } return sync(); }
+  function start(c){ var jn = norm(c); c = jn || rnd(16, AB); if(c !== code()){ if(jn){ [BASE, PLAN, NUMS].forEach(function(k){ put(k, null); }); var dj = load(DAYS, {}); delete dj[iso(new Date())]; put(DAYS, dj); }      // מצטרפים למכשיר אחר: הסידור של היום מגיע ממנו
+      [LOG, VER, SENT].forEach(function(k){ put(k, null); }); if(!put(CODE, c)) return Promise.resolve(false); } return sync(); }
   function link(){ return location.origin + '/sync/#' + code(); }
   function wipe(){ return fetch('/api/sync', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({code: code(), dev: dev(), wipe: true})}).then(function(r){ if(!r.ok) throw new Error('wipe'); stop(); }); }
   window.amSync = {start: start, stop: stop, now: sync, link: link, code: code, wipe: wipe, norm: norm};
 
   if(document.documentElement.hasAttribute('data-sync-page')) return;   // עמוד החיבור מפעיל לבד
   sync();
-  var lastSeen = '', snap = function(){ return (raw(KEY) || '') + (raw(PUSH) || '') + (raw(RES) || '').length; };
+  var lastSeen = '', snap = function(){ return (raw(KEY) || '') + (raw(PUSH) || '') + (raw(RES) || '').length + (raw(PLAN) || '') + (raw(NUMS) || '').length; };
   lastSeen = snap();
   setInterval(function(){
     if(!code() || document.visibilityState === 'hidden') return;

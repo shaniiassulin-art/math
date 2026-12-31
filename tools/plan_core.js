@@ -66,6 +66,34 @@ function amPlanBoth(Ls, fix, due, done, today, cut, snap){
   });
   return res;
 }
+// ---------- הלוח מסתדר מחדש רק בשקלול (או ביום חדש) ----------
+// studyPlan_v2:plan = {היום: [זמן, "מזהה|מזהה~20261231|R~<מבחן>"]} = הסימונים כפי שהיו בשקלול האחרון. לפיהם מחשבים מה מופיע בכל יום,
+// וכל מה שסומן אחר כך מוצג מסומן במקומו ולא מזיז כלום. בלי רשומה להיום - לפי הסימונים עכשיו.
+function amPlanPack(done, res){
+  return Object.keys(done).filter(function(id){ return done[id] && !/-learn$|:r\d+$|^clr:|^__/.test(id); }).sort().map(function(id){ return id + (typeof done[id] === 'string' ? '~' + done[id].replace(/-/g, '') : ''); })
+    .concat(Object.keys(res).sort().map(function(k){ return 'R~' + k; })).join('|');
+}
+function amPlanOpen(rec, done, res){
+  if(!rec) return {done: done, res: res}; var D = {}, R = {};
+  rec[1].split('|').forEach(function(x){ if(!x) return; var i = x.indexOf('~'); if(/^[LGT]~/.test(x)) return; if(x.slice(0, 2) === 'R~'){ var k = x.slice(2); if(res[k]) R[k] = res[k]; return; }
+    if(i < 0) D[x] = 1; else { var v = x.slice(i + 1); D[x.slice(0, i)] = v.slice(0, 4) + '-' + v.slice(4, 6) + '-' + v.slice(6); } });
+  return {done: D, res: R};
+}
+// הסידור עצמו נשמר יחד עם השקלול (L = הסעיפים של כל יום, G = מה שהיה ביום ועבר, T = היום של כל מבחן), ולכן כל פתיחה וכל מכשיר מציגים בדיוק אותו לוח
+function amLayPack(both){
+  var o = []; ['C', 'A'].forEach(function(k){ var b = both[k]; if(!b) return; Object.keys(b).sort().forEach(function(d){ if(d !== 'ghosts' && b[d].length) o.push(['L', k, d].concat(b[d]).join('~')); });
+    Object.keys(b.ghosts || {}).sort().forEach(function(d){ o.push(['G', k, d].concat(b.ghosts[d]).join('~')); }); });
+  Object.keys(both.tests).sort().forEach(function(t){ o.push(['T', t, both.tests[t]].join('~')); }); return o.join('|');
+}
+// null = אין סידור שמור, או שהאתר התעדכן ויש בו סעיפים או מבחנים שלא היו
+function amLayOpen(rec, Ls, ts){
+  if(!rec || !/(^|\|)L~/.test(rec[1])) return null; var out = {tests: {}}, seen = {}, n = 0, ok = true;
+  Object.keys(Ls).forEach(function(k){ out[k] = {ghosts: {}}; Ls[k].forEach(function(d){ out[k][d.date] = []; d.secs.forEach(function(s){ seen[s.id] = 0; n++; }); }); });
+  rec[1].split('|').forEach(function(x){ var a = x.split('~'); if(a[0] === 'T'){ out.tests[a[1]] = a[2]; return; } if(a[0] !== 'L' && a[0] !== 'G') return;
+    if(!out[a[1]] || (a[0] === 'L' && !out[a[1]][a[2]])){ ok = false; return; } var ids = a.slice(3); if(a[0] === 'G'){ out[a[1]].ghosts[a[2]] = ids.filter(function(i){ return i in seen; }); return; }
+    ids.forEach(function(i){ if(seen[i] !== 0){ ok = false; return; } seen[i] = 1; n--; out[a[1]][a[2]].push(i); }); });
+  return ok && !n && ts.every(function(t){ return !t.test || out.tests[t.id]; }) ? out : null;
+}
 // הלוח המלא: סעיפים + מבחנים + משימות. ts = [{id, m: דקות, test, empty, r: תוצאה, need: [סעיפים שהמבחן בודק]}]. מחזיר {C, A: כמו amPlanBoth, tests: {מבחן: היום שלו}}
 // מבחן אף פעם לא לפני הסעיפים שהוא בודק: אם סעיף נדחה, גם המבחן נדחה ליום של הסעיף.
 // מבחנים שעברו מיום אחר מתפזרים על הימים הבאים (עד 100 דקות ביום, ועד 240 דקות מבחנים בסך הכול), ולא נערמים כולם ביום אחד.

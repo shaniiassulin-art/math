@@ -896,7 +896,7 @@ var getStore = (input, options) => {
 // core.mjs
 import { createHash } from "node:crypto";
 var ID = /^[\w.:-]{1,90}$/;
-var LIST = /^[\w|:.-]{1,8000}$/;
+var LIST = /^[\w|:.~-]{1,60000}$/;
 var VAL = (v) => v === 0 || v === 1 || typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v);
 var sha = (s) => createHash("sha256").update(s).digest("hex");
 var json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -917,7 +917,7 @@ function clean(b) {
   const now = Date.now(), m = {}, r = {};
   if (b.m && typeof b.m === "object") {
     for (const [id, x] of Object.entries(b.m).slice(0, 4e3))
-      if (ID.test(id) && id !== "__proto__" && Array.isArray(x) && Number.isFinite(x[0]) && x[0] > 0 && (VAL(x[1]) || /^[pn]:\d{4}-\d\d-\d\d$/.test(id) && typeof x[1] === "string" && LIST.test(x[1]))) m[id] = [Math.min(Math.round(x[0]), now), x[1]];
+      if (ID.test(id) && id !== "__proto__" && Array.isArray(x) && Number.isFinite(x[0]) && x[0] > 0 && (VAL(x[1]) || /^[pnc]:\d{4}-\d\d-\d\d$/.test(id) && typeof x[1] === "string" && LIST.test(x[1]))) m[id] = [Math.min(Math.round(x[0]), now), x[1]];
   }
   if (b.r && typeof b.r === "object") {
     for (const [k, x] of Object.entries(b.r).slice(0, 200))
