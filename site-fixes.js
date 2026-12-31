@@ -23,6 +23,16 @@
     var e = t.closest(ANY); if(!e || !e.closest('.content') || e.contains(t.closest('.dia-cap, .pr-row, .mline, .sc-why')) && e.matches('li, td')) e = t.closest(ROW3) || e; if(!e || !e.closest('.content')) return null;
     var h = e.closest('.sol-title, .sol-sub, .sol-bul, .fl-step, .kv-v, .kv-k, .formula, .qg-r'); return h || e;
   }
+  // נגיעה ליד הטקסט (ברקע האפור, ברווח בין השורות או בשוליים) מסמנת את השורה שבאותו גובה. באייפד קשה לפגוע פעמיים בדיוק במספר קטן
+  var ALL = ANY + ', ' + ROW3;
+  function near(t, x, y){
+    if(!t || !t.closest || t.closest('a, button, input, select, textarea, summary, label, .plan-section, .plt, #aiOverlay, .xa-modal, .ink, nav')) return null;
+    var e = row(t); if(e && !e.querySelector(ALL)) return e;
+    var box = t.closest('.kv, .flow, .qg, .sol-line, .sol-ans, .callout, .ls-p, .sol-step, .ls, .sample-sol, .box, li, section.exercise'); if(!box) return e;
+    var best = null, bd = 25, bx = 0; [].forEach.call(box.querySelectorAll(ALL), function(q){ if(q.closest('.ink, a, button, summary, label') || q.querySelector(ALL)) return; var c = q.getBoundingClientRect(); if(!c.height || !q.textContent.trim()) return;
+      var d = y < c.top ? c.top - y : y > c.bottom ? y - c.bottom : 0, h = x < c.left ? c.left - x : x > c.right ? x - c.right : 0; if(d < bd || d === bd && h < bx){ bd = d; bx = h; best = q; } });
+    return best ? row(best) || best : e;
+  }
   // תווית וערך באותה שורה מסומנים יחד
   function pair(e){ var o = e.classList.contains('kv-v') ? e.previousElementSibling : e.classList.contains('kv-k') ? e.nextElementSibling : null; return o && o.matches(e.classList.contains('kv-v') ? '.kv-k' : '.kv-v') ? [e, o] : [e]; }
   // מזהה קבוע: האלמנט הקרוב שיש לו id, והמספר של השורה בתוכו
@@ -43,8 +53,8 @@
     [].forEach.call(document.querySelectorAll('.mk-row'), function(x){ x.classList.remove('mk-row'); }); KEYS.clear();
     ks.forEach(function(k){ var e = find(k, L[k], pre); if(e){ KEYS.set(e, k); pair(e).forEach(function(x){ x.classList.add('mk-row'); }); } });
   }
-  function toggle(t){
-    var e = row(t); if(!e) return false; e = lead(e); var id = KEYS.get(e) || idOf(e); if(!id) return false;
+  function toggle(e){
+    if(!e) return false; e = lead(e); var id = KEYS.get(e) || idOf(e); if(!id) return false;
     var L = load(); if(KEYS.has(e)) delete L[id]; else { while(L[id]) id = id.replace(/\d+$/, function(n){ return +n + 1000; }); L[id] = txt(e) || 1; }
     try { localStorage.setItem(KEY, JSON.stringify(L)); } catch(x){ return false; }
     try { window.getSelection().removeAllRanges(); } catch(x){}
@@ -54,13 +64,13 @@
   var tch = 0, last = null;
   // לחיצות מהירות (שלוש, ארבע) הן סימון אחד. הדפדפן לא בוחר לבד רק חלק מהשורה
   var dbl = 0;
-  document.addEventListener('mousedown', function(e){ if(e.button === 0 && e.detail > 1 && row(e.target)) e.preventDefault(); });
-  document.addEventListener('dblclick', function(e){ var n = Date.now(); if(n - tch < 800 || n - dbl < 700) return; if(toggle(e.target)) dbl = n; });
+  document.addEventListener('mousedown', function(e){ if(e.button === 0 && e.detail > 1 && near(e.target, e.clientX, e.clientY)) e.preventDefault(); });
+  document.addEventListener('dblclick', function(e){ var n = Date.now(); if(n - tch < 800 || n - dbl < 700) return; if(toggle(near(e.target, e.clientX, e.clientY))) dbl = n; });
   window.amPair = pair;
   document.addEventListener('touchend', function(e){
     var t = e.changedTouches && e.changedTouches[0]; if(!t || e.touches.length){ last = null; return; }
-    var now = Date.now(), r = row(e.target);
-    if(last && r && r === last.r && now - last.t < 380 && Math.abs(t.clientX - last.x) < 24 && Math.abs(t.clientY - last.y) < 24){ last = null; tch = now; if(toggle(e.target) && e.cancelable) e.preventDefault(); return; }
+    var now = Date.now(), r = near(e.target, t.clientX, t.clientY); if(r) r = lead(r);
+    if(last && r && r === last.r && now - last.t < 450 && Math.abs(t.clientX - last.x) < 36 && Math.abs(t.clientY - last.y) < 36){ last = null; tch = now; if(toggle(r) && e.cancelable) e.preventDefault(); return; }
     last = r ? {r: r, t: now, x: t.clientX, y: t.clientY} : null; if(r) tch = now;
   }, {passive: false});
   window.addEventListener('storage', function(e){ if(!e.key || e.key === KEY) paint(); });
