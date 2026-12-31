@@ -126,13 +126,28 @@
   // ---------- יישור אוטומטי: קו, סוגר מרובע, משולש, מלבן, מצולע, עיגול ואליפסה ----------
   // בכתיבה רגילה מיישרים רק צורה גדולה וברורה, כדי שאותיות ומספרים לא ישתנו. מי שמחזיק את העט במקום בסוף הקו - מיישר בכל גודל (force)
   function geo(raw, force, onlyLine){
-    var q = dense(raw, 3).map(function(v){ return [v[0], v[1]]; }), n = q.length; if(n < 5) return null;
+    var g0 = [], q; for(var z0 = 0; z0 < raw.length; z0 += 3){ var X0 = raw[z0] / 10, Y0 = raw[z0 + 1] / 10, pv = g0[g0.length - 1]; if(pv){ var sx = pv[0], sy = pv[1], m0 = Math.ceil(Math.hypot(X0 - sx, Y0 - sy) / 3); for(var j0 = 1; j0 <= m0; j0++) g0.push([sx + (X0 - sx) * j0 / m0, sy + (Y0 - sy) * j0 / m0]); } else g0.push([X0, Y0]); }      // בלי החלקה של נקודות רחוקות: בכתיבה מהירה היא מעגלת את הפינות
+    q = g0.map(function(v, j){ var a = g0[Math.max(0, j - 1)], b = g0[Math.min(g0.length - 1, j + 1)]; return [(a[0] + 2 * v[0] + b[0]) / 4, (a[1] + 2 * v[1] + b[1]) / 4]; }); var n = q.length; if(n < 5) return null;
     var D = function(a, b){ return Math.hypot(a[0] - b[0], a[1] - b[1]); }, xs = q.map(function(v){ return v[0]; }), ys = q.map(function(v){ return v[1]; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), dg = Math.hypot(x1 - x0, y1 - y0), len = 0, i;
     for(i = 1; i < n; i++) len += D(q[i], q[i - 1]); if(dg < 14) return null;
     var ax = function(a, b, t){ var g = Math.abs(Math.atan2(b[1] - a[1], b[0] - a[0])) * 180 / Math.PI; return g < t || g > 180 - t ? 'h' : Math.abs(g - 90) < t ? 'v' : ''; };
     var a = q[0], b = q[n - 1], ch = D(a, b), dev = 0; q.forEach(function(v){ dev = Math.max(dev, near(v[0], v[1], a, b)); });
     if(dev < Math.max(force ? 3 : 2.5, ch * (force ? .08 : .04)) && len < ch * 1.12){ if(!force && ch < 90) return null; var k = ax(a, b, 6), m; if(k === 'h'){ m = (a[1] + b[1]) / 2; return [[a[0], m], [b[0], m]]; } if(k === 'v'){ m = (a[0] + b[0]) / 2; return [[m, a[1]], [m, b[1]]]; } return [a, b]; }
     if(onlyLine) return null;
+    // סוגר מרובע ומלבן כמו שכותבים אותם באמת: צלעות קצת עקומות, נטויות ומקושתות, ופינה מעוגלת. מה שקובע הוא שהקו באמת נשבר בפינות (ב-C ובסוגר עגול הוא לא)
+    var bw = x1 - x0 || 1, bh = y1 - y0 || 1, best = function(sx, sy, f, t){ var k = f, m = 1e9; for(var j = f; j <= t; j++){ var d = sx * (q[j][0] - x0) / bw + sy * (q[j][1] - y0) / bh; if(d < m){ m = d; k = j; } } return k; },
+      walk = function(f, t){ var l = 0; for(var j = f + 1; j <= t; j++) l += D(q[j], q[j - 1]); return l; }, devi = function(f, t){ var m = 0; for(var j = f; j <= t; j++) m = Math.max(m, near(q[j][0], q[j][1], q[f], q[t])); return m; },
+      bend = function(k, R){ var i0 = k, i1 = k; while(i0 > 0 && D(q[i0], q[k]) < R) i0--; while(i1 < n - 1 && D(q[i1], q[k]) < R) i1++; if(i0 === k || i1 === k) return 0; var t = Math.abs(Math.atan2(q[i1][1] - q[k][1], q[i1][0] - q[k][0]) - Math.atan2(q[k][1] - q[i0][1], q[k][0] - q[i0][0])); return (t > Math.PI ? 2 * Math.PI - t : t) * 180 / Math.PI; };
+    var br = null; [1, -1].forEach(function(o){ if(br) return; var a1 = best(o, 1, 0, n - 1), a2 = best(o, -1, 0, n - 1), f = Math.min(a1, a2), t = Math.max(a1, a2), A = q[f], B = q[t], h = D(A, B); if(Math.abs(B[1] - A[1]) < (force ? 14 : 28)) return;
+      if(ax(A, B, 0) || Math.abs(Math.atan2(B[0] - A[0], Math.abs(B[1] - A[1]))) > .5 || devi(f, t) > h * .17 || walk(f, t) > h * 1.2) return;
+      var leg = function(c, e){ var C = q[c], far = c, d = e > c ? 1 : -1; for(var j = c; j !== e + d; j += d) if((q[j][0] - C[0]) * o > (q[far][0] - C[0]) * o) far = j; var l = (q[far][0] - C[0]) * o, u = Math.min(c, far), v = Math.max(c, far), z = D(q[u], q[v]); if(l < Math.max(5, h * .1) || l > h * 1.5 || Math.abs(q[far][1] - C[1]) > l * .85 || devi(u, v) > z * .22 || walk(Math.min(far, e), Math.max(far, e)) > Math.max(6, z * .4)) return 0; return l; };
+      var l1 = leg(f, 0), l2 = leg(t, n - 1); if(!l1 || !l2 || Math.max(l1, l2) > Math.min(l1, l2) * 3.5) return;
+      var b1 = bend(f, Math.min(h * .16, l1 * .8)), b2 = bend(t, Math.min(h * .16, l2 * .8)); if(Math.min(b1, b2) < 42 || b1 + b2 < 105) return;
+      var bx = 0; for(var j = f; j <= t; j++) bx += q[j][0] / (t - f + 1); var L = (l1 + l2) / 2 * o; br = [[bx + L, A[1]], [bx, A[1]], [bx, B[1]], [bx + L, B[1]]]; });
+    if(br) return br;
+    if(ch < dg * .24 && (force || dg > 80) && Math.min(bw, bh) > dg * .15){ var K = [best(1, 1, 0, n - 1), best(-1, 1, 0, n - 1), best(-1, -1, 0, n - 1), best(1, -1, 0, n - 1)], c4 = K.map(function(k){ return q[k]; }), okS = c4.every(function(v, j){ return ax(v, c4[(j + 1) % 4], 15) === (j % 2 ? 'v' : 'h'); });
+      if(okS){ var ds = q.map(function(v){ return Math.min.apply(null, c4.map(function(u, j){ return near(v[0], v[1], u, c4[(j + 1) % 4]); })); }), av = ds.reduce(function(x, y){ return x + y; }, 0) / n, sharp = K.filter(function(k){ return bend(k, Math.min(bw, bh) * .2) > 48; }).length;
+        if(av < dg * .03 && Math.max.apply(null, ds) < dg * .1 && sharp >= 3 && len < 2.35 * (bw + bh)){ var lx = (c4[0][0] + c4[3][0]) / 2, Rx = (c4[1][0] + c4[2][0]) / 2, ty = (c4[0][1] + c4[1][1]) / 2, by = (c4[2][1] + c4[3][1]) / 2; return [[lx, ty], [Rx, ty], [Rx, by], [lx, by], [lx, ty]]; } } }
     var closed = ch < Math.max(10, len * .13) && len > dg * 1.7; if(closed && !force && dg < 90) return null;
     // פינות: הנקודות שבהן הקו באמת נשבר, ולא מתעגל
     var eps = Math.max(4, dg * .055), rdp = function(l){ var A = l[0], B = l[l.length - 1], w = 0, bd = 0; for(var j = 1; j < l.length - 1; j++){ var d = near(l[j][0], l[j][1], A, B); if(d > bd){ bd = d; w = j; } } return bd <= eps ? [A, B] : rdp(l.slice(0, w + 1)).slice(0, -1).concat(rdp(l.slice(w))); };
