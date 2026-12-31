@@ -728,6 +728,20 @@ def like_of(k, x):
     return exam_like.info(k, sid, x, review.data(SUBJ[k]['rv']), status(k, sid), (p.get(sid, (0, 0))[0], tot), final)
 
 
+# שאלות באלגברה·תרגול שהחומר שלהן לא נלמד במצגות המקוצרות (נבדק מול כל המצגות, 31.12): סעיף -> מה חסר.
+# שאלה שמשלבת כללים שכן מופיעים במצגות לא נמצאת כאן, גם אם אין במצגות דוגמה זהה לה.
+NO_DECK = {
+    'ex1-s4': 'במצגות מופיע רק הכלל <span dir="ltr">i² = −1</span>, בלי זה שהחזקות של i חוזרות על עצמן כל 4',
+    'ex3-s1': 'חילוק ארוך מופיע במצגות רק כשלב בתוך פתרון, ותמיד בלי שארית',
+    'ex3-s3': 'המשפט על שורשים רציונליים (מחלק של האיבר החופשי חלקי מחלק של המקדם המוביל) לא מופיע במצגות',
+}
+
+
+def no_deck(k, x):
+    m = re.match(r'ex\d+-s\d+', x)
+    return NO_DECK.get(m[0]) if k == 'A' and m else None
+
+
 def ex_tag(k, x):
     """התגית ליד כל שאלה בלוח: מה הקשר שלה למבחנים (לכל שאלה יש תגית)"""
     return {'like': 'דומה למבחן', 'topic': 'נושא מהמבחן', 'base': 'בסיס למבחן'}.get(like_of(k, x)[0], 'לא במבחן')
@@ -756,11 +770,16 @@ def inject_like(k, page):
         else:
             t = like_txt(k, x)
             r = f'<div class="sx-r{" sx-like" if t[0] else ""}">{"🎓" if t[0] else {"topic": "📝", "base": "🧰"}.get(a[0], "⚪")} {t[1]}.</div>'
+        nd, head = no_deck(k, x), h[:m.end()]
+        if nd:
+            r += f'<div class="sx-r"><b>לא מופיע במצגות.</b> {nd}.</div>'
+            head = re.sub(r'(<span class="sample-num">[^<]*</span>)(</span><span class="sample-from">)', r'\1<span class="sample-num sample-nd">לא במצגות</span>\2', head, count=1)
+            assert 'sample-nd' in head, x
         end = h.find('<div class="sol-ans', m.end())
         fs = [i for i, st in enumerate(h[m.end():end if end > 0 else len(h)].split('<div class="sol-step">')[1:], 1) if '<!--fu-->' in st]
         r += ('<div class="sx-r">📄 <b>בשאלה הזאת משתמשים בדף הנוסחאות</b> (' + ('שלב ' if len(fs) == 1 else 'שלבים ') + ', '.join(map(str, fs)) + ').</div>' if fs
               else '<div class="sx-r">📄 בשאלה הזאת אין נוסחה לקחת מדף הנוסחאות.</div>')
-        parts[n] = h[:m.end()] + '<!--sx--><div class="sx">' + r + '</div><!--/sx-->' + h[m.end():]
+        parts[n] = head + '<!--sx--><div class="sx">' + r + '</div><!--/sx-->' + h[m.end():]
     return ''.join(parts)
 
 
@@ -1038,7 +1057,7 @@ def build(site, data):
             for n, x in enumerate(ids, 1):
                 qn += 1
                 rs = opt_reason(k, sid, x)
-                qs.append(f'<a class="pl-qc{" pl-qc-opt" if rs else ""}{" pl-qc-ex" if like_txt(k, x)[0] else ""}{" pl-qc-hot" if prio_tier(k, sid) and not rs else ""}" href="{b}#hl:{x}" data-ex="{ex_tag(k, x)}"{f' data-refs="{"|".join(",".join(g) for g in opt_refs(k, x))}"' if rs and PF.reason(k, x) else ""} title="שאלה {qn} בקובץ השאלות = '
+                qs.append(f'<a class="pl-qc{" pl-qc-opt" if rs else ""}{" pl-qc-ex" if like_txt(k, x)[0] else ""}{" pl-qc-hot" if prio_tier(k, sid) and not rs else ""}" href="{b}#hl:{x}" data-ex="{ex_tag(k, x)}"{' data-nd="לא במצגות"' if no_deck(k, x) else ''}{f' data-refs="{"|".join(",".join(g) for g in opt_refs(k, x))}"' if rs and PF.reason(k, x) else ""} title="שאלה {qn} בקובץ השאלות = '
                           + (f'שאלה לדוגמה {n} מתוך {len(ids)} בסעיף' if len(ids) > 1 else 'השאלה לדוגמה בסעיף') + (' (לא חובה)' if rs else '') + f'">{qn}</a>'
                           + (why(rs) if rs else ''))
             out.append(f'<li class="pl-sec" data-sid="{sid}" data-min="{sec_min(k, u, sid)}"{' data-nv="1"' if status(k, sid) == 'skip' else ''}{f' data-per="{sec_per(k, u)}"' if ids else ''}><label class="pl-cb pl-cb-s"><input type="checkbox" aria-label="סיימתי את סעיף {u}.{j}"></label><div class="pl-sec-b"><a href="{b}#{sid}">' + (f'<span class="pl-st-t">{hm(SCH[0][2][(k, sid)])}</span>' if (k, sid) in SCH[0][2] else '')
@@ -1183,7 +1202,7 @@ def build(site, data):
          '<li><span><b>דומה למבחן</b>הייתה שאלה דומה מאוד במבחן.</span></li>'
          '<li><span><b>נושא מהמבחן</b>הנושא נשאל במבחנים, והשאלה מתרגלת את השיטה.</span></li>'
          '<li><span><b>בסיס למבחן</b>לא נשאל ישירות, אבל צריך את זה כדי לפתור שאלות מבחן.</span></li>'
-         '<li><span><b>לא במבחן</b>הנושא לא הופיע באף מבחן.</span></li></ul></section>'
+         '<li><span><b>לא במבחן</b>הנושא לא הופיע באף מבחן.</span></li><li><span><b>לא במצגות</b>רק באלגברה: החומר של השאלה לא נלמד במצגות של הקורס.</span></li></ul></section>'
          '<section><h4>איך עובד יום</h4><ol class="pl-steps">'
          '<li>קוראים את ההסבר, ופותרים לבד את השאלות של הסעיף.</li>'
          '<li>רק אחרי שניסית, פותחים את הפתרון.</li>'

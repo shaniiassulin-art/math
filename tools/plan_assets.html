@@ -543,7 +543,7 @@
   #plan .pl-qd.opt.no, #plan .pl-qd.opt.no a.pl-qc{ background:#fff !important; border-color:#D3DAE2 !important; color:var(--t1) !important; }
   #plan .pl-qd.opt.no a.pl-qc{ background:transparent !important; } #plan .pl-qprog:empty{ display:none; } #plan .pl-qprog{ order:3; }
   #plan .pl-help .pl-key-t > li{ display:block; } #plan .pl-help .pl-key + h4{ margin-top:22px; }
-  #plan .pl-qd a.pl-qc[data-ex]::after{ content:attr(data-ex); margin-inline-start:8px; padding-inline-start:8px; border-inline-start:1px solid #CBD3DD; font-size:.86rem; font-weight:500; line-height:1; letter-spacing:0; color:#5B6B7C; white-space:nowrap; } #plan .pl-qd a.pl-qc-ex[data-ex]::after{ color:#1E3A5F; font-weight:700; } #plan .pl-qd a.pl-qc[data-ex]{ padding-inline-end:12px; }
+  #plan .pl-qd a.pl-qc[data-ex]::after{ content:attr(data-ex); margin-inline-start:8px; padding-inline-start:8px; border-inline-start:1px solid #CBD3DD; font-size:.86rem; font-weight:500; line-height:1; letter-spacing:0; color:#5B6B7C; white-space:nowrap; } #plan .pl-qd a.pl-qc-ex[data-ex]::after{ color:#1E3A5F; font-weight:700; } #plan .pl-qd a.pl-qc[data-ex]{ padding-inline-end:12px; } #plan .pl-qd a.pl-qc[data-nd]::before{ content:attr(data-nd); order:2; margin-inline-start:8px; padding:4px 8px; border-radius:6px; background:#EFEAF6; font-size:.8rem; font-weight:700; line-height:1; color:#54407F; white-space:nowrap; } .sample-num.sample-nd{ background:#EFEAF6 !important; color:#54407F !important; }
   #plan .pl-qd .pl-o{ margin-inline-start:8px; padding-inline-start:8px; border-inline-start:1px solid currentColor; font-size:.88rem; font-weight:500; line-height:1; }
   @media (max-width:389px){ #plan .pl-tools{ gap:8px; } #plan .pl-tools > .pl-btn, #plan .pl-tools > .pl-chip{ padding:0 10px; font-size:.9rem; } }
 </style>
@@ -779,12 +779,9 @@
     carry(); paint();
   }
   var PEND = document.createElement('div'), pendT = 0; PEND.className = 'pl-pend'; PEND.hidden = true; PEND.setAttribute('role', 'status');
-  PEND.innerHTML = '<span></span><button type="button">לשקלל מחדש</button>'; document.body.appendChild(PEND); PEND.lastChild.addEventListener('click', recalc);
-  // סומן "לא בוצע" ועוד לא היה שקלול: גם אחרי רענון מזכירים שיש מה לשקלל
-  function waiting(){ var P = amPlanOpen(planRec(), done, res).done; return Object.keys(done).some(function(id){ return /-move-|^mv:/.test(id) && done[id] === today && P[id] !== today; }); }
-  function pend(){ clearTimeout(pendT); PEND.firstChild.textContent = 'סיימת לסמן?'; PEND.lastChild.hidden = false; PEND.hidden = false; }
+  document.body.appendChild(PEND);      // רק אישור קצר אחרי שהיא לחצה על הכפתור. לא שואלים אותה אם לשקלל (בקשת הסטודנטית, 31.12)
   function recalc(){ var y = window.scrollY; saveDone(); commit(true); rebuild(); saveDone(); window.scrollTo({top: y, behavior: 'instant'});
-    PEND.firstChild.textContent = '✓ הלוח סודר לפי הסימונים'; PEND.lastChild.hidden = true; PEND.hidden = false; clearTimeout(pendT); pendT = setTimeout(function(){ PEND.hidden = true; }, 2500); }
+    PEND.textContent = '✓ הלוח סודר לפי הסימונים'; PEND.hidden = false; clearTimeout(pendT); pendT = setTimeout(function(){ PEND.hidden = true; }, 2500); }
   function clrKey(id){ return 'clr:' + id; }      // "לא בוצע" שבוטל ביום שעבר: התיבה ריקה באותו יום
   sec.addEventListener('change', function(e){
     var x = e.target, k = x.dataset.x;
@@ -792,14 +789,14 @@
       var id = x.closest('.pl-ctl').dataset.id, here = dayOf(x), host = x.closest('li.pl-gsec, .pl-gtest');
       if(x.checked){ put(amMoveKey(id), here); if(done[skId(id)]) put(skId(id), 0); if(done[clrKey(id)]) put(clrKey(id), 0); }
       else { if(done[amMoveKey(id)] === here) put(amMoveKey(id), 0); if(here < today) put(clrKey(id), here); }
-      saveDone(); paint(); pend();
+      saveDone(); paint();
       saveDone(); return;
     }
     if(x.dataset.skip){ put(skId(x.dataset.skip), x.checked ? dayOf(x) : 0); saveDone(); paint(); return; }
     var gs = x.dataset.q && x.closest('li.pl-gsec');
     if(gs){ var gd = dayOf(x), sid = gs.dataset.id; put(x.dataset.q, x.checked ? gd : 0);
       if(!x.dataset.opt){ var all = qIds(gs).every(function(q){ return typeof done[q] === 'string' && done[q] <= gd; }); if(all){ put(sid, gd); if(done[amMoveKey(sid)]) put(amMoveKey(sid), 0); } else if(done[sid] === gd) put(sid, 0); }
-      saveDone(); paint(); if(!x.dataset.opt) pend(); return; }
+      saveDone(); paint(); return; }
     if(x.dataset.r) return;
     // סימנת שבוצע - הסימונים האחרים של אותו יום מתבטלים
     if(!x.checked) return; var li = x.closest('li.pl-sec, li.pl-gsec, .pl-task'); if(!li) return;
@@ -929,7 +926,7 @@
       skipPaint(g); };
     g.querySelector('.pl-meta').appendChild(t); cb.title = 'שכחת לסמן? סימון כאן אומר שזה כן נעשה ביום הזה';
     // סימון ביום שעבר = זה כן נעשה אז. הסעיף חוזר ליום הזה
-    cb.addEventListener('change', function(){ put(g.dataset.id, cb.checked ? date : 0); qIds(g).forEach(function(id){ if(cb.checked){ if(!done[id]) put(id, date); } }); if(cb.checked && done[amMoveKey(g.dataset.id)]) put(amMoveKey(g.dataset.id), 0); saveDone(); paint(); pend(); });
+    cb.addEventListener('change', function(){ put(g.dataset.id, cb.checked ? date : 0); qIds(g).forEach(function(id){ if(cb.checked){ if(!done[id]) put(id, date); } }); if(cb.checked && done[amMoveKey(g.dataset.id)]) put(amMoveKey(g.dataset.id), 0); saveDone(); paint(); });
     return g;
   }
   // מבחן שנעשה בחלקו: RX = התוצאות, כולל מבחנים שכל השאלות שלהם סומנו. שאלה שכבר נעשתה לא דורשת יותר את הסעיפים שלה
@@ -2830,7 +2827,7 @@
     sec.querySelector('.pl-tools').insertAdjacentElement('beforebegin', gm);
   }
   if(gotN) commit(true);
-  keepOrig(); carry(); setTimeout(function(){ if(isOn() && waiting()) pend(); }, 0);
+  keepOrig(); carry();
   // ---------- "מה כבר למדתי": כל הנושאים במקום אחד - מסמנים הכול בבת אחת, והתוכנית מתעדכנת ----------
   (function(){
     var SEEN = 'studyPlan_v2:learnedSeen', num = function(li){ return li.querySelector('.pl-sn').textContent.trim(); };
