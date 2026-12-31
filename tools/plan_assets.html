@@ -481,7 +481,7 @@
   #plan .pl-tools .pl-saved{ order:9; margin-inline-start:auto; font-size:.82rem; font-weight:500; white-space:nowrap; }
   #plan .pl-dh{ flex-wrap:wrap; gap:2px 10px; padding:16px 16px 4px; border:0 !important; } #plan .pl-dn, #plan .pl-dd{ font-size:1.25rem; font-weight:700; color:var(--t1); } #plan .pl-dh{ align-items:center; } #plan .pl-dt{ margin-inline-start:4px; padding:2px 12px; border-radius:8px; background:#E8EFF7; font-size:1.1rem; font-weight:700 !important; color:#1E3A5F !important; white-space:nowrap; }
   #plan .pl-badge{ flex-basis:100%; margin:0; padding:0; background:none !important; color:var(--t2) !important; font-size:.9rem; font-weight:500; } #plan .pl-day.is-today .pl-badge{ display:none; }
-  #plan .pl-cnt{ display:grid; gap:2px; padding:4px 16px 0; font-size:.95rem; color:var(--t2); } #plan .pl-cnt b{ font-size:1.05rem; font-weight:700; color:var(--t1); } #plan .pl-cnt b.all{ color:#1E6B3A; } #plan .pl-cnt-s{ display:flex; flex-wrap:wrap; gap:0 20px; } #plan .pl-cnt-o{ color:var(--t2); } #plan .pl-cnt-s span{ white-space:nowrap; }
+  #plan .pl-cnt{ display:grid; gap:2px; padding:4px 16px 0; font-size:.95rem; color:var(--t2); } #plan .pl-cnt b{ font-size:1.05rem; font-weight:700; color:var(--t1); } #plan .pl-cnt b.all{ color:#1E6B3A; } #plan .pl-cnt-s{ display:flex; flex-wrap:wrap; gap:0 20px; } #plan .pl-cnt-s span{ white-space:nowrap; }
   #plan .pl-dayfile{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; margin:12px 16px 4px; padding:0; border:0; background:none; } #plan .pl-dayfile[hidden]{ display:none; } #plan .pl-dayfile-s{ margin:0; font-size:.88rem; color:var(--t2); }
   #plan .pl-tasks.pl-day-list{ gap:0; padding:8px 16px 16px; }
   #plan .pl-task, #plan .pl-none{ padding:12px 0; border:0; } #plan .pl-task:has(ol.pl-secs) > .pl-cb{ display:none; }
@@ -637,6 +637,8 @@
   // נשמר באותו מקום כמו הסעיפים (studyPlan_v2, מזהה C-q-<שאלה>) - כך זה נכלל בשמירה, בגיבוי ובשחזור.
   // סעיף שחלק מהשאלות בו נעשו: הזמן שלו בלוח קטן בהתאם, ואם כל השאלות סומנו - הסעיף כולו מסומן.
   function qIds(li, all){ return [].slice.call(li.querySelectorAll('.pl-qd input')).filter(function(x){ return x.dataset.q && (all || !x.dataset.opt); }).map(function(x){ return x.dataset.q; }); }
+  // שאלות הרשות שמוצגות בסעיף
+  function optIds(li){ return [].slice.call(li.querySelectorAll('.pl-qd.opt')).filter(function(w){ return !w.hidden; }).map(function(w){ return {id: w.querySelector('input').dataset.q, refs: w.querySelector('a.pl-qc').dataset.refs}; }); }
   function refsOf(li){ return [].map.call(li.querySelectorAll('a.pl-qc[data-refs]'), function(a){ return a.dataset.refs; }); }
   function secMin(li){ if(li.dataset.per) return amSecMin(+li.dataset.per, li.querySelectorAll('a.pl-qc').length, refsOf(li), li._k, done); return +(li.dataset.min0 || li.dataset.min || 15); }      // 0 = הכול כבר תורגל, בלי זמן
   // שאלת רשות: כתומה, או אפורה אם סימנת שעשית שאלה באותה שיטה
@@ -647,10 +649,11 @@
   function qPaint(li){
     var ids = qIds(li), allIds = qIds(li, true); if(!allIds.length) return; dupPaint(li);
     var n = ids.filter(function(id){ return done[id]; }).length, sd = !!done[li.dataset.id];
-    [].forEach.call(li.querySelectorAll('.pl-qd'), function(w){ var on = !!done[w.firstChild.dataset.q]; w.firstChild.checked = on; w.classList.toggle('on', on); });
+    [].forEach.call(li.querySelectorAll('.pl-qd'), function(w){ var on = !!done[w.firstChild.dataset.q] || (sd && !w.firstChild.dataset.opt); w.firstChild.checked = on; w.classList.toggle('on', on); });
     var pr = li.querySelector('.pl-qprog');
     if(!pr){ pr = document.createElement('span'); pr.className = 'pl-qprog'; li.querySelector('.pl-qrow').appendChild(pr); }
-    pr.textContent = n && !sd && ids.length ? 'נעשו ' + n + ' מתוך ' + ids.length + (allIds.length > ids.length ? ' שאלות החובה' : '') : '';
+    var op = optIds(li), on1 = op.filter(function(q){ return done[q.id]; }).length, tq = ids.length + op.filter(function(q){ return done[q.id] || !amDup(q.refs, li._k, done); }).length;
+    pr.textContent = n + on1 && n + on1 < tq ? 'נעשו ' + (n + on1) + ' מתוך ' + tq : '';
     li.classList.toggle('pl-partial', n > 0 && n < ids.length && !sd);
     var m0 = secMin(li);
     li.dataset.min0 = m0;
@@ -885,11 +888,20 @@
     var row = li.querySelector('.pl-qrow'); if(!row) return; [].forEach.call(row.querySelectorAll('.pl-same'), function(x){ x.remove(); });
     [].forEach.call(row.querySelectorAll('a.pl-qc[data-refs]'), function(a){ var w = a.closest('.pl-qd'); if(!w || w.hidden || w.firstChild.checked) return;
       var d = document.createElement('span'), x = sameTxt(a, li._k, day); d.className = 'pl-same'; d.textContent = 'שאלה ' + a.dataset.no + ': ' + (w.classList.contains('dup') ? 'עשית את ' + x + ', וזה מספיק. אפשר לדלג' : 'פחות כדאי. אם עשית את ' + x + ', זה מספיק'); row.appendChild(d); }); }
-  function numberDay(day){ var n = 0; [].forEach.call(day.querySelectorAll('li.pl-sec .pl-qc, li.pl-gsec .pl-qc, .pl-task:not(.pl-gtest) > .pl-body li.pl-row .pl-qc'), function(c){
-    var w = c.closest('.pl-qd'); if(w && w.hidden) return;      // רשות שנשארה ביום אחר לא נספרת, כדי שהמספרים יהיו רצופים
-    n++; c.dataset.no = n;
-    if(c.classList.contains('pl-qc-opt')){ c.innerHTML = n + '<span class="pl-o"></span>'; var L = c.closest('li.pl-sec, li.pl-gsec'); if(L) dupPaint(L); return; }
-    c.textContent = n; c.title = 'שאלה ' + n + ' בקובץ השאלות של היום'; }); [].forEach.call(day.querySelectorAll('li.pl-sec, li.pl-gsec'), function(li){ samePaint(li, day); }); }
+  // המספר של שאלה ביום לא משתנה אף פעם: הרשימה (studyPlan_v2:nums, לפי היום) נקבעת פעם אחת, ושאלה שנוספה ליום מקבלת מספר חדש בסוף.
+  // כך קובץ שכבר הורדת ממשיך להתאים ללוח. ביום שעוד לא הגיע המספרים לפי הסדר, ולא נשמרים
+  var NUMS = KEY + ':nums', NREADY = false;
+  function qKey(c){ var li = c.closest('li.pl-sec, li.pl-gsec'), h = c.getAttribute('href') || '', rw = c.closest('.pl-row'); if(li) return li._k + '-' + h.split('#hl:')[1];
+    return rw && /#(hl:|rv-)/.test(h) ? 'r:' + rw.dataset.row : ''; }
+  function numberDay(day){
+    var d = day.dataset.date, all = load(NUMS, {}), fix = d <= today && !!load(KEY + ':base', {})[d], L = fix && all[d] ? all[d].slice() : [], n0 = L.length;
+    [].forEach.call(day.querySelectorAll('li.pl-sec .pl-qc, li.pl-gsec .pl-qc, .pl-task:not(.pl-gtest) > .pl-body li.pl-row .pl-qc'), function(c){
+      var w = c.closest('.pl-qd'), k = qKey(c); if((w && w.hidden) || !k) return;      // רשות שנשארה ביום אחר, או שורה של הסבר בחומר: בלי מספר
+      var n = L.indexOf(k) + 1; if(!n) n = L.push(k); c.dataset.no = n;
+      if(c.classList.contains('pl-qc-opt')){ c.innerHTML = n + '<span class="pl-o"></span>'; var S = c.closest('li.pl-sec, li.pl-gsec'); if(S) dupPaint(S); return; }
+      c.textContent = n; c.title = 'שאלה ' + n + ' בקובץ השאלות של היום'; });
+    if(fix && NREADY && L.length > n0){ all = load(NUMS, {}); all[d] = L; store(NUMS, all); }
+    [].forEach.call(day.querySelectorAll('li.pl-sec, li.pl-gsec'), function(li){ samePaint(li, day); }); }
   // מה שהופיע בכל יום נשמר, כדי שיום שעבר יישאר בדיוק כמו שהיה
   var SNAP = KEY + ':days', snap = load(SNAP, {});
   function ghostOf(li, lt, day){
@@ -1142,7 +1154,7 @@
     });
     touched.forEach(function(d){ relayout(byDate[d]); });
   }
-  var carry = function(){ reflow(); days.forEach(interleave); moveTests(); days.forEach(numberDay);
+  var carry = function(){ NREADY = false; reflow(); days.forEach(interleave); moveTests(); days.forEach(numberDay); NREADY = true;
     days.forEach(function(d){ var x = d.querySelector('.pl-dayfile'); if(x) x.hidden = !d.querySelector('li.pl-sec .pl-qc:not(.pl-qc-opt), li.pl-gsec .pl-qc:not(.pl-qc-opt), .pl-task:not(.pl-gtest) .pl-row .pl-qc, .pl-task[data-id$="-sheet"]') && ![].some.call(d.querySelectorAll('.pl-test'), function(t){ return anyTestItems(t.dataset.test).length; }); }); };
   // כל הכלים וההסברים בשורה אחת שנפתחת. למעלה נשארים רק "היום" והסינון
   setTimeout(function(){
@@ -1188,14 +1200,14 @@
     [].forEach.call(d.querySelectorAll('li.pl-gsec, .pl-gtest'), function(li){ if(!li.dataset.nv) c[of(li)][1]++; });
     return c;
   }
-  // בראש כל יום: כמה שאלות חובה מסומנות מתוך כל שאלות החובה של היום (אותן שאלות שבקובץ היומי: למידה, חזרה ומבחן יומי).
-  // נספר מה שמסומן בכרטיס של היום, גם אם סומן אחרי חצות או ביום אחר. רשות נספרת לחוד. מה שעבר הלאה נספר ביום המקורי כלא נעשה
+  // בראש כל יום: כמה שאלות מסומנות מתוך כל השאלות של היום, חובה ורשות (אותן שאלות שבקובץ היומי: למידה, חזרה ומבחן יומי).
+  // רשות שכבר תרגלת כמוה (אפורה) ולא סומנה יורדת מהספירה. נספר מה שמסומן בכרטיס של היום, גם אם סומן אחרי חצות או ביום אחר. מה שעבר הלאה נספר ביום המקורי כלא נעשה
   function qCounts(d){
-    var c = {C: [0, 0], A: [0, 0], opt: 0}, date = d.dataset.date, was = function(v){ return typeof v === 'string' && v <= date; };
+    var c = {C: [0, 0], A: [0, 0]}, date = d.dataset.date, was = function(v){ return typeof v === 'string' && v <= date; };
     [].forEach.call(d.querySelectorAll('li.pl-sec, li.pl-gsec'), function(li){
       var g = li.classList.contains('pl-gsec'), all = g ? done[li.dataset.id] === date : !!done[li.dataset.id], x = c[li._k], must = qIds(li), on = function(id){ return g ? was(done[id]) : !!done[id]; };
       must.forEach(function(id){ x[1]++; if(all || on(id)) x[0]++; });
-      qIds(li, true).forEach(function(id){ if(must.indexOf(id) < 0 && on(id)) c.opt++; }); });
+      optIds(li).forEach(function(q){ var y = on(q.id); if(!y && amDup(q.refs, li._k, done)) return; x[1]++; if(y || (all && !must.length)) x[0]++; }); });
     [].forEach.call(d.querySelectorAll('.pl-task:not(.pl-gone)'), function(li){
       if(li.hidden || ownSecs(li).length) return;
       var g = li.classList.contains('pl-gtest'), x = c[li.closest('[data-s]').dataset.s];
@@ -1207,7 +1219,7 @@
   function paintCount(d){
     var el = d.querySelector('.pl-cnt'), c = qCounts(d), n = c.C[0] + c.A[0], t = c.C[1] + c.A[1], w = ' שאלות';
     if(!el){ el = document.createElement('div'); el.className = 'pl-cnt'; d.querySelector('.pl-dh').insertAdjacentElement('afterend', el); }
-    if(t) el.innerHTML = '<b' + (n === t ? ' class="all"' : '') + '>' + (n === t ? '✓ ' : '') + 'עשית ' + n + ' מתוך ' + t + w + '</b>' + (c.opt ? '<span class="pl-cnt-o">ועוד ' + (c.opt === 1 ? 'שאלת רשות אחת' : c.opt + ' שאלות רשות') + '</span>' : '')
+    if(t) el.innerHTML = '<b' + (n === t ? ' class="all"' : '') + '>' + (n === t ? '✓ ' : '') + 'עשית ' + n + ' מתוך ' + t + w + '</b>'
       + (c.C[1] && c.A[1] ? '<div class="pl-cnt-s">' + ['C', 'A'].map(function(k){ return '<span>' + NAMES[k] + ': ' + c[k][0] + ' מתוך ' + c[k][1] + '</span>'; }).join('') + '</div>' : '');
     else { c = counts(d); el.innerHTML = ['C', 'A'].filter(function(k){ return c[k][1]; }).map(function(k){ return '<span>' + NAMES[k] + ': הושלמו ' + c[k][0] + ' מתוך ' + c[k][1] + ' ' + (c[k][1] === 1 ? 'משימה' : 'משימות') + '</span>'; }).join(''); }
     el.hidden = !el.innerHTML;
@@ -1952,21 +1964,22 @@
     if(left > 0) D.lines(left * LN, more); if(more){ next(); D.lines(left * LN); }
     D.text([[label || 'התשובה הסופית:', 26, true, '#1E6B3A']], 2); if(!label) D.lines(LN);
   }
+  function madeAt(){ var n = new Date(); return n.getDate() + '.' + (n.getMonth() + 1) + ' בשעה ' + n.getHours() + ':' + pad(n.getMinutes()); }
   function dayPdf(btn){
-    var dayEl = btn.closest('.pl-day'), day = dayTxt(dayEl.dataset.date), Q = [], SH = [], OPT = {}, NO = {}, SAME = {}, qn = 0, skip = 0, add = function(q, fin){ if(fin) skip++; else Q.push(q); };      // מה שכבר סומן שבוצע לא נכנס לקובץ. המספרים נשארים כמו בלוח
+    var dayEl = btn.closest('.pl-day'), day = dayTxt(dayEl.dataset.date), Q = [], SH = [], OPT = {}, NO = {}, SAME = {}, skip = 0, add = function(q, fin){ if(fin) skip++; else Q.push(q); };      // מה שכבר סומן שבוצע לא נכנס לקובץ. המספרים נשארים כמו בלוח
     [].forEach.call(dayEl.querySelectorAll('li.pl-sec a.pl-qc, li.pl-gsec a.pl-qc'), function(a){ var w = a.closest('.pl-qd'); if(!w || !w.hidden) NO[a.closest('li.pl-sec, li.pl-gsec')._k + a.getAttribute('href').split('#hl:')[1]] = +a.dataset.no; if(a.dataset.refs){ var L = a.closest('li.pl-sec, li.pl-gsec'); SAME[L._k + a.getAttribute('href').split('#hl:')[1]] = sameTxt(a, L._k, dayEl); } });
     [].forEach.call(dayEl.querySelectorAll('li.pl-sec a.pl-qc-opt, li.pl-gsec a.pl-qc-opt'), function(a){ var l = a.closest('li.pl-sec, li.pl-gsec'), w = a.closest('.pl-qd'); if(w && (w.hidden || w.classList.contains('dup'))) OPT[l._k + a.getAttribute('href').split('#hl:')[1]] = 1; });
     [].forEach.call(dayEl.querySelectorAll(':scope > ul.pl-day-list > li'), function(li){
       if(li.hidden || li.classList.contains('pl-gone')) return;
       var k = li.dataset.s, ss = ownSecs(li);
       if(ss.length) ss.forEach(function(x){ var e = ENT[k + x.dataset.sid]; if(!e) return;
-        (e[8] || []).forEach(function(id){ var no = NO[k + id]; if(no) qn = no; if(no && !OPT[k + id]) add({t: 'learn', k: k, id: id, s: e, n: qn, same: SAME[k + id]}, done[x.dataset.id] || done[k + '-q-' + id]); }); });
+        (e[8] || []).forEach(function(id){ var no = NO[k + id]; if(no && !OPT[k + id]) add({t: 'learn', k: k, id: id, s: e, n: no, same: SAME[k + id]}, done[k + '-q-' + id] || (done[x.dataset.id] && (!qIds(x).length || qIds(x).indexOf(k + '-q-' + id) >= 0))); }); });      // רשות כתומה נשארת בקובץ גם כששאלות החובה של הסעיף נעשו
       else if(li.dataset.test){ var ids = anyTestItems(li.dataset.test);
         ids.forEach(function(id, i){ add({t: 'test', k: k, id: id, key: li.dataset.test, n: i + 1, of: ids.length}, RX[li.dataset.test] || done[amTq(li.dataset.test, id)]); }); }
       else if(li.classList.contains('pl-gtest')) return;
       else if(/-sheet$/.test(li.dataset.id || '')){ if(done[li.dataset.id]) skip++; else SH.push(k); }
-      else [].forEach.call(li.querySelectorAll('.pl-row .pl-qc'), function(a){ var h = a.getAttribute('href'), x = /#rv-(.+)-sample$/.exec(h), id = x ? x[1] : h.split('#hl:')[1] || '', rw = a.closest('.pl-row'), fin = done[li.dataset.id] || done[rw.dataset.row];
-        if(x) add({t: 'exam', k: k, id: id, n: ++qn}, fin); else { var e = ENT[k + id.replace(/(-q\d+)?-sample$/, '')]; if(e) add({t: 'focus', k: k, id: id, s: e, n: ++qn}, fin); } });
+      else [].forEach.call(li.querySelectorAll('.pl-row .pl-qc'), function(a){ var h = a.getAttribute('href'), x = /#rv-(.+)-sample$/.exec(h), id = x ? x[1] : h.split('#hl:')[1] || '', rw = a.closest('.pl-row'), no = +a.dataset.no, fin = done[li.dataset.id] || done[rw.dataset.row]; if(!id || !no) return;      // אותו מספר כמו בלוח
+        if(x) add({t: 'exam', k: k, id: id, n: no}, fin); else { var e = ENT[k + id.replace(/(-q\d+)?-sample$/, '')]; if(e) add({t: 'focus', k: k, id: id, s: e, n: no}, fin); } });
     });
     if(!Q.length && !SH.length) return Promise.reject({msg: skip ? 'כבר סימנת שעשית את כל השאלות של היום הזה, אז אין מה להכניס לקובץ.' : 'אין שאלות ביום הזה.'});
     var UE = unitEnds(); Object.keys(UE).forEach(function(u){ if(dayOf(UE[u]) !== dayEl.dataset.date) return; var l = Q.filter(function(q){ return q.t === 'learn' && q.k + q.id.split('-')[0] === u; }).pop(); if(l) l.sum = 'sum-' + u.slice(1); });
@@ -1993,7 +2006,7 @@
     return Promise.all([worker(), worker(), worker(), worker(), worker(), worker(), lessonImgs('C'), lessonImgs('A'), loadRich(RK)].concat(Q.map(function(q){ return loadAsk(q.k, q.id).then(function(a){ AQ[q.k + q.id] = a; }); })).concat(need.map(formula), shp.map(sheet))).then(function(){
       var D = Doc(), cnt = function(t){ return Q.filter(function(x){ return x.t === t; }).length; };
       var has = [cnt('learn') ? cnt('learn') + ' שאלות ללמידה' : '', cnt('focus') ? cnt('focus') + ' שאלות לחזרה ממוקדת' : '', cnt('exam') ? cnt('exam') + ' שאלות ממבחנים' : '', cnt('test') ? cnt('test') + ' שאלות מבחן' : '', SH.length ? 'דף הנוסחאות' : ''].filter(Boolean).join(' · ');
-      D.text([['השאלות של ' + day, 40, true], [has + (Q.length ? ' · לפי סדר היום' : ''), 26, false, '#555']].concat(skip ? [['מה שכבר סימנת שעשית לא נכנס לקובץ. המספרים כמו בלוח הלמידה.', 24, false, '#555']] : []), 4);
+      D.text([['השאלות של ' + day, 40, true], [has + (Q.length ? ' · לפי סדר היום' : ''), 26, false, '#555'], ['הוכן ב-' + madeAt() + (dayEl.dataset.date > today ? '. היום הזה עוד לא הגיע, והלוח שלו יכול להשתנות. כדאי להכין שוב באותו יום.' : ''), 24, false, '#555']].concat(skip ? [['מה שכבר סימנת שעשית לא נכנס לקובץ. המספרים כמו בלוח הלמידה.', 24, false, '#555']] : []), 4);
       // בעמוד הראשון: תוכן עניינים. כל נושא מתחיל בעמוד חדש
       var T = [], tocAt = D.full + 40 - D.room() + 14, sec0 = '';
       Q.forEach(function(q, i){
@@ -2008,10 +2021,10 @@
           if(q.sum && LS[q.k + q.sum]){ D.page(); T.push(['סיכום הנושא', 'יחידה ' + q.sum.slice(6) + ' · ' + nm, D.at()]); D.text([['סיכום הנושא · ' + nm, 24, true, '#5B6B7C']], 4); var S = LS[q.k + q.sum], sc = D.pack(S.map(function(im){ return im.h * D.k; })); S.forEach(function(im){ D.put(im, 0, sc); }); }
           return; }
         var t = ALLT[q.key], it = ALLI[q.id], gl = (it.guide || []).map(function(g){ return g[0] + ' ' + g[2]; });
-        D.block([[t ? t.title + ' · ' + nm + ' · שאלה ' + q.n + ' מתוך ' + q.of : 'שאלה ' + q.n + ' · שאלה ממבחן · ' + nm, 34, true], [it.label + (it.subs ? '  ·  ' + subsTxt(it) : '') + (backTxt(q.key, q.id) ? '  ·  ' + backTxt(q.key, q.id) : ''), 24, false, '#24384F']]
+        D.block([[t ? t.title + ' · ' + nm + ' · שאלת מבחן ' + q.n + ' מתוך ' + q.of : 'שאלה ' + q.n + ' · שאלה ממבחן · ' + nm, 34, true], [it.label + (it.subs ? '  ·  ' + subsTxt(it) : '') + (backTxt(q.key, q.id) ? '  ·  ' + backTxt(q.key, q.id) : ''), 24, false, '#24384F']]
           .concat(!gl.length ? [] : TXM[gKey(it)] ? [TXM[gKey(it)]] : wrapLines(gKey(it), 22, false, '#2B4C8C')), im, 120);
         if(it.ef) D.link([['📄 קובץ המבחן המקורי, עמוד ' + it.ep + (it.es ? ' (כולל פתרון)' : '') + ' - לחיצה פותחת אותו', 22, true, '#1E3A5F']], new URL(BASE[q.k] + it.ef, location.href).href, 6);
-        solveRoom(D, it.ln || 6, it.mc ? 'התשובה שבחרתי: ______' : '', 'שאלה ' + q.n + ' · ' + nm, AQ[q.k + q.id]);
+        solveRoom(D, it.ln || 6, it.mc ? 'התשובה שבחרתי: ______' : '', (t ? 'שאלת מבחן ' : 'שאלה ') + q.n + ' · ' + nm, AQ[q.k + q.id]);
       });
       SH.forEach(function(k){ SI[k].forEach(function(im, i){ D.page(); if(!i) T.push(['דף הנוסחאות', NAMES[k], D.at()]); D.text([['דף הנוסחאות · ' + NAMES[k] + (SI[k].length > 1 ? ' · עמוד ' + (i + 1) : ''), 24, true]], 2); D.put(im); }); });
       // בסוף, כמו בספר: התשובות הסופיות של שאלות הלמידה (לא של המבחן)
@@ -2081,7 +2094,7 @@
     var btn = e.target.closest && e.target.closest('button.pl-file'); if(!btn) return;
     var msg = btn.parentElement.querySelector('.pl-file-msg');
     if(!msg){ msg = document.createElement('span'); msg.className = 'pl-file-msg'; msg.setAttribute('aria-live', 'polite'); btn.parentElement.appendChild(msg); }
-    var sg = JSON.stringify([done, Object.keys(res).map(function(k){ return k + res[k].at; })]);      // סימנת עוד משהו - הקובץ מוכן מחדש, בלי מה שסומן
+    var sg = JSON.stringify([done, Object.keys(res).map(function(k){ return k + res[k].at; }), [].map.call((btn.closest('.pl-day') || sec).querySelectorAll('.pl-qc'), function(a){ var w = a.closest('.pl-qd'); return a.dataset.no + a.getAttribute('href') + (w ? w.className + w.hidden : ''); }), [].map.call((btn.closest('.pl-day') || sec).querySelectorAll('.pl-test'), function(t){ return t.dataset.test + anyTestItems(t.dataset.test); })]);      // סימנת עוד משהו, או שהלוח השתנה - הקובץ מוכן מחדש, בלי מה שסומן
     if(btn._file && btn._sg === sg){ msg.textContent = ''; fileView(btn); return; }
     if(!window.MathPdf){ msg.textContent = 'לא הצלחתי להכין את הקובץ. נסי לרענן את הדף.'; return; }
     var label = btn.textContent; btn._sg = sg; btn.disabled = true; btn.textContent = '⏳ מכינה את הקובץ...'; msg.textContent = '';

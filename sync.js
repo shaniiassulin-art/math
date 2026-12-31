@@ -2,7 +2,7 @@
 // עובד רק אחרי שמפעילים אותו בלוח ומחברים מכשירים עם קוד. מפתח ה-Gemini לא נשלח.
 (function(){
   try {
-  var KEY = 'studyPlan_v2', RES = KEY + ':tests', PUSH = KEY + ':pushed', DAYS = KEY + ':days', BASE = KEY + ':base', CODE = 'syncCode_v1', DEV = 'syncDev_v1', LOG = 'syncLog_v1', VER = 'syncVer_v1', SENT = 'syncSent_v1', LAST = 'syncLast_v1';
+  var KEY = 'studyPlan_v2', RES = KEY + ':tests', PUSH = KEY + ':pushed', DAYS = KEY + ':days', BASE = KEY + ':base', NUMS = KEY + ':nums', CODE = 'syncCode_v1', DEV = 'syncDev_v1', LOG = 'syncLog_v1', VER = 'syncVer_v1', SENT = 'syncSent_v1', LAST = 'syncLast_v1';
   function raw(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
   function load(k, d){ try { var v = JSON.parse(raw(k) || 'null'); return v == null ? d : v; } catch(e){ return d; } }
   function put(k, v){ try { if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); return true; } catch(e){ return false; } }
@@ -17,7 +17,8 @@
 
   // מה שהופיע בלוח בכל יום (studyPlan_v2:days) נשלח כמזהים d:<תאריך>:<סעיף>
   // הרשימה של כל יום (studyPlan_v2:base) נשלחת כמזהה אחד p:<תאריך> = כל הסעיפים. כך יש רשימה אחת לכל המכשירים, ולא איחוד של שתי רשימות שונות
-  var meta = function(id){ return id === '__pushed' || /^[dp]:/.test(id); };
+  var meta = function(id){ return id === '__pushed' || /^[dpn]:/.test(id); };
+  // n:<תאריך> = המספרים של השאלות ביום, לפי הסדר. זמן = הזמן של הרשימה + האורך: רשימה ארוכה יותר של אותו יום מנצחת
   function dayOfId(id){ return id.slice(2, 12); }
   // מה השתנה כאן מאז הפעם הקודמת -> נרשם עם שעה
   var restored = false, opened = true;   // הבדיקה הראשונה אחרי פתיחת הדף
@@ -31,10 +32,11 @@
     var cur = {}; Object.keys(L).forEach(function(id){ if(!derived(id) && L[id]) cur[id] = typeof L[id] === 'string' ? L[id] : 1; });
     if(p) cur.__pushed = p;
     var B = load(BASE, {}); Object.keys(B).forEach(function(d){ var x = B[d], id = 'p:' + d; if(x[0] > 0 && (!T[id] || x[0] > T[id][0])) T[id] = [x[0], x[1].join('|')]; });
+    var NM = load(NUMS, {}); Object.keys(NM).forEach(function(d){ var id = 'n:' + d, t = B[d] && B[d][0] > 0 && B[d][0] + NM[d].length; if(t && NM[d].length && (!T[id] || t > T[id][0])) T[id] = [t, NM[d].join('|')]; });
     if(raw(DAYS) === null) Object.keys(T).forEach(function(id){ if(id.slice(0, 2) === 'd:' && T[id][1]) cur[id] = 1; });
     else { var D = load(DAYS, {}); Object.keys(D).forEach(function(d){ if(!T['p:' + d] && !B[d]) D[d].forEach(function(id){ cur['d:' + d + ':' + id] = 1; }); }); }
     Object.keys(cur).forEach(function(id){ if(!T[id] || T[id][1] !== cur[id]) T[id] = [first ? 1 : now, cur[id]]; });
-    Object.keys(T).forEach(function(id){ if(T[id][1] && !cur[id] && id.slice(0, 2) !== 'p:' && !(id.slice(0, 2) === 'd:' && (T['p:' + dayOfId(id)] || B[dayOfId(id)]))) T[id] = [now, 0]; });
+    Object.keys(T).forEach(function(id){ if(T[id][1] && !cur[id] && !/^[pn]:/.test(id) && !(id.slice(0, 2) === 'd:' && (T['p:' + dayOfId(id)] || B[dayOfId(id)]))) T[id] = [now, 0]; });
     put(LOG, T); return T;
   }
   function mergeIn(T, M){ Object.keys(M || {}).forEach(function(id){ var a = T[id], b = M[id]; if(!a || b[0] > a[0] || (b[0] === a[0] && rank(b[1]) > rank(a[1]))) T[id] = b; }); return T; }
@@ -47,10 +49,13 @@
     var ids = Object.keys(N); if(ids.length !== Object.keys(L).filter(function(i){ return L[i]; }).length || ids.some(function(i){ return N[i] !== L[i]; })){ put(KEY, N); ch = true; }
     var p = T.__pushed && T.__pushed[1] || '', d = new Date(), td = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     var D0 = load(DAYS, {}), D1 = {}; Object.keys(T).sort().forEach(function(id){ var m = /^d:(\d{4}-\d\d-\d\d):(.+)$/.exec(id); if(m && T[id][1]) (D1[m[1]] = D1[m[1]] || []).push(m[2]); });
-    var B = load(BASE, {}), bc = false; Object.keys(D0).forEach(function(d){ if(B[d] || T['p:' + d]) D1[d] = D0[d]; });
+    var B = load(BASE, {}), bc = false, NM = load(NUMS, {}), NM0 = load(NUMS, {}), nc = false; Object.keys(D0).forEach(function(d){ if(B[d] || T['p:' + d]) D1[d] = D0[d]; });
     Object.keys(T).forEach(function(id){ if(id.slice(0, 2) !== 'p:' || !T[id][1]) return; var d2 = dayOfId(id), l = T[id][1].split('|'); if(B[d2] && B[d2][0] >= T[id][0]){ D1[d2] = D0[d2] || l; return; }
-      var open = function(a){ return (a || []).filter(function(i){ return !/^T-/.test(i) && !N[i]; }).sort().join(); }; if(open(l) !== open(D0[d2])){ D1[d2] = l; if(d2 <= td) ch = true; } else D1[d2] = D0[d2]; B[d2] = [T[id][0], l]; bc = true; });
+      var open = function(a){ return (a || []).filter(function(i){ return !/^T-/.test(i) && !N[i]; }).sort().join(); }; if(open(l) !== open(D0[d2])){ D1[d2] = l; if(d2 <= td) ch = true; } else D1[d2] = D0[d2]; B[d2] = [T[id][0], l]; bc = true; if(NM[d2]){ delete NM[d2]; nc = true; } });
     if(bc) put(BASE, B);
+    Object.keys(T).forEach(function(id){ if(id.slice(0, 2) !== 'n:' || !T[id][1]) return; var d2 = dayOfId(id), l = T[id][1], my = (NM0[d2] || []).join('|'), t = B[d2] && B[d2][0]; if(!t || T[id][0] < t || (NM[d2] && t + NM[d2].length >= T[id][0])) return;
+      NM[d2] = l.split('|'); nc = true; if(d2 <= td && my && (l + '|').indexOf(my + '|') !== 0) ch = true; });      // המספרים שהוצגו כאן שונים: טוענים מחדש
+    if(nc) put(NUMS, NM);
     var same = function(x, y){ return (x || []).slice().sort().join() === (y || []).slice().sort().join(); }, dd = Object.keys(Object.assign({}, D0, D1)).filter(function(k){ return !same(D0[k], D1[k]); });
     if(dd.length){ put(DAYS, D1); if(dd.some(function(k){ return k < td; })) ch = true; }
     if(p !== (load(PUSH, '') || '')){ if(p === td || load(PUSH, '') === td) ch = true; put(PUSH, p ? JSON.stringify(p) : null); }
@@ -77,7 +82,7 @@
       if(!j.same){ var T2 = mergeIn(stamp(), j.m); put(LOG, T2); ch = apply(T2, j.r); }
       // הרשימה של היום נבנתה כאן לפני שהגיעו הסימונים מהמכשירים האחרים: אם הגיע משהו חדש - בונים אותה שוב, אחרת היא נקבעת
       var B9 = load(BASE, {}), n9 = new Date(), k9 = n9.getFullYear() + '-' + ('0' + (n9.getMonth() + 1)).slice(-2) + '-' + ('0' + n9.getDate()).slice(-2);
-      if(B9[k9] && !B9[k9][0]){ if(ch){ delete B9[k9]; var D9 = load(DAYS, {}); delete D9[k9]; put(DAYS, D9); } else { var m9 = new Date(n9); m9.setHours(0, 0, 0, 0); B9[k9][0] = 2 * m9.getTime() - n9.getTime(); again = true; } put(BASE, B9); }
+      if(B9[k9] && !B9[k9][0]){ if(ch){ delete B9[k9]; var D9 = load(DAYS, {}); delete D9[k9]; put(DAYS, D9); var N9 = load(NUMS, {}); delete N9[k9]; put(NUMS, N9); } else { var m9 = new Date(n9); m9.setHours(0, 0, 0, 0); B9[k9][0] = 2 * m9.getTime() - n9.getTime(); again = true; } put(BASE, B9); }
       if(body.m) put(SENT, sig);
       if(!j.same){ var T3 = load(LOG, {}), R3 = load(RES, {}); if(sigOf(mergeIn({}, j.m), j.r) === sigOf(sorted(T3), R3)) put(SENT, sigOf(T3, R3)); }
       put(VER, j.v); put(LAST, String(Date.now())); say('ok');
