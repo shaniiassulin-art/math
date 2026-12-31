@@ -106,7 +106,7 @@ dict(
     (r'דרגה', r'$rank(A)=\dim Row(A)=\dim Col(A)\le\min(n,p)$ = מספר השורות שאינן 0 אחרי דירוג.'),
     (r'ריבועית', r'הפיכה $\iff\det A\neq0\iff rank(A)=n\iff A\sim I_n$.'),
     (r'תכונות', r'$rank(A^t)=rank(A)$; $\ rank(AB)\le\min(rank\,A,rank\,B)$; $\ B,C$ הפיכות $\Rightarrow rank(CAB)=rank(A)$.'),
-    (r'לא נכון', r'$rank(AB)=rank(BA)$; $\ $שוויון דרגות $\Rightarrow$ שקולות שורות.'),
+    (r'לא נכון', r'$rank(AB)=rank(BA)$; שוויון דרגות $\Rightarrow$ שקולות שורות.'),
     (r'משפט המימדים', r'$\dim Null(A)+rank(A)=n$ (מספר הנעלמים).'),
   ],
   key=r'הדרגה היא "כמה מידע אמיתי יש במטריצה": <span class="hebrew-box">מספר השורות שאינן אפס אחרי דירוג - והוא שווה גם למימד מרחב העמודות</span>. ומה שלא נכנס לדרגה הולך למשתנים החופשיים: $\dim Null(A)=n-rank(A)$.',
