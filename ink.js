@@ -288,17 +288,26 @@
     var used0 = 0, y0 = 0, h0 = '', link = 0, back = 0, open1 = function(){ return Object.keys(PADS).some(function(k){ var q = PADS[k]; if(q.box.hidden) return false; var r = q.box.getBoundingClientRect(); return r.height && r.bottom > 0 && r.top < innerHeight; }); };
     ['pointerdown', 'pointermove', 'pointerup'].forEach(function(n){ document.addEventListener(n, function(e){ if(e.target.closest && e.target.closest('.ink') && (n !== 'pointermove' || e.buttons)){ used0 = Date.now(); y0 = scrollY; h0 = location.href; } }, true); });
     document.addEventListener('touchstart', function(e){ var t = e.touches[0]; if(e.touches.length === 1 && t.touchType !== 'stylus' && (t.clientX < 26 || t.clientX > innerWidth - 26) && e.cancelable && !e.target.closest('a, button, input, textarea') && open1()) e.preventDefault(); }, {passive: false});
-    document.addEventListener('click', function(e){ if(e.pointerType === 'touch' && (penDown || Date.now() - penAt < 700) && !e.target.closest('.ink')){ e.preventDefault(); e.stopPropagation(); return; } if(e.target.closest('a, button')) link = Date.now(); }, true);
-    window.addEventListener('popstate', function(){ var n = Date.now(); if(back && n - back < 1500){ back = 0; [60, 350].forEach(function(d){ setTimeout(function(){ window.scrollTo({top: y0, behavior: 'instant'}); }, d); }); return; } if(n - used0 < 2500 && n - link > 2500 && location.href !== h0){ back = n; history.forward(); } });
+    // גם גלילה בתוך המחברת נחשבת שימוש
+    ['scroll', 'touchmove'].forEach(function(n){ document.addEventListener(n, function(e){ var t = e.target; if(t && t.closest && t.closest('.ink')){ used0 = Date.now(); y0 = scrollY; h0 = location.href; } }, {capture: true, passive: true}); });
+    document.addEventListener('click', function(e){ if(e.pointerType === 'touch' && !e.target.closest('.ink') && (penDown || Date.now() - penAt < 1000 || Date.now() - used0 < 400)){ e.preventDefault(); e.stopPropagation(); return; } if(e.target.closest('a, button')) link = Date.now(); }, true);
+    // פתיחת מחברת מוסיפה צעד להיסטוריה של הדפדפן, כדי שהחלקת "אחורה" בטעות תישאר בשאלה (גם אם באו מאתר אחר). "אחורה" בכוונה, כשלא כותבים, ממשיכה כרגיל
+    var st = function(){ try { return !!(history.state && history.state.ink); } catch(x){ return false; } }, onS = st(), sH = onS ? location.href : '';
+    guard = function(){ if(st()) return; try { history.pushState({ink: 1}, ''); onS = true; sH = location.href; } catch(x){} };
+    window.addEventListener('hashchange', function(){ onS = st(); if(onS) sH = location.href; });
+    window.addEventListener('popstate', function(){ var n = Date.now(), was = onS, busy = n - used0 < 8000 && open1(); onS = st();
+      if(back && n - back < 1500){ back = 0; if(onS) sH = location.href; [0, 60, 350].forEach(function(d){ setTimeout(function(){ window.scrollTo({top: y0, behavior: 'instant'}); }, d); }); return; }
+      if(was && !onS && location.href === sH){ if(busy){ back = n; history.forward(); } else history.back(); return; }
+      if(n - used0 < 8000 && n - link > 2500 && location.href !== h0 && h0){ back = n; history.forward(); } });
     var rz = 0; window.addEventListener('resize', function(){ clearTimeout(rz); rz = setTimeout(function(){ Object.keys(PADS).forEach(function(k){ if(PADS[k].live){ size(PADS[k]); draw(PADS[k]); } }); }, 150); });
     document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') flush(); }); window.addEventListener('pagehide', flush);
     document.addEventListener('keydown', function(e){ if(!(e.ctrlKey || e.metaKey) || e.altKey || !/^[zyZY]$/.test(e.key) || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) return; var P = Object.keys(PADS).map(function(k){ return PADS[k]; }).filter(function(p){ return p.live && p.last; }).sort(function(a, b){ return b.last - a.last; })[0]; if(!P) return; var r = P.box.getBoundingClientRect(); if(r.bottom < 0 || r.top > innerHeight) return; e.preventDefault(); step(P, e.shiftKey || /y/i.test(e.key) ? 1 : -1); });
   }
   function get(id){ return tx('readonly', function(o, r){ o.get(id).onsuccess = function(e){ r.v = e.target.result; }; }); }
-  var BTN = {};
+  var BTN = {}, guard = function(){};
   function label(id){ var o = BTN[id], P = PADS[id]; if(!o) return; var op = !!P && !P.box.hidden; o.setAttribute('aria-expanded', String(op)); o.textContent = op ? '✏️ לסגור את המחברת' : idx[id] ? '✏️ לפתוח את המחברת · כבר כתבת כאן' : '✏️ לפתוח את המחברת'; }
   function btn(b, id){ var o = BTN[id] = el('button', 'ink-open'); b.insertBefore(o, b.querySelector(':scope > .sample-btn')); label(id);
-    o.addEventListener('click', function(){ var P = PADS[id]; if(!P) mkPad(b, id); else { P.box.hidden = !P.box.hidden; if(P.box.hidden && P.dirty) save(P); } label(id); }); }
+    o.addEventListener('click', function(){ var P = PADS[id]; if(!P) mkPad(b, id); else { P.box.hidden = !P.box.hidden; if(P.box.hidden && P.dirty) save(P); } label(id); if(!PADS[id].box.hidden) guard(); }); }
   // התמונה של הדף, לבדיקת הפתרון עם Gemini
   window.amInk = {has: function(b){ return !!(b._ink && idx[b._ink]); },
     image: function(b){ var P = PADS[b._ink]; return (P && (P.live || P.dirty) ? Promise.resolve(P.D) : get(b._ink)).then(function(c){ P = {D: c || {s: []}}; if(!P.D.s.length) return null; var y = 0; P.D.s.forEach(function(s){ y = Math.max(y, bb(s)[3]); }); y = Math.min(P.D.H, y + 40); var k = Math.min(1.5, 3000 / y), c = el('canvas'); c.width = W * k; c.height = Math.ceil(y * k); var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); P.D.s.forEach(function(s){ path(g, s, k); }); return c.toDataURL('image/jpeg', .85).split(',')[1]; }); },

@@ -1357,11 +1357,12 @@
   function toBoard(id){
     var P = location.pathname, seen = function(a){ var q = a.closest('.pl-qd'), l = a.closest('li'); return !!q && !q.hidden && !!l && !l.hidden; }, left = function(a){ var q = a.closest('.pl-qd'), i = q.querySelector('input'); return seen(a) && !q.matches('.on, .no, .opt') && !(i && i.checked); };
     var all = [].slice.call(sec.querySelectorAll('.pl-day a.pl-qc')), day = function(a){ return a.closest('.pl-day').dataset.date; }, now = defaultDate();
-    var mine = all.filter(function(a){ return a.pathname === P && decodeURIComponent(a.hash).replace(/^#(hl:)?/, '') === id && seen(a); });
-    var open = mine.filter(function(a){ var i = a.closest('.pl-qd').querySelector('input'); return !(i && i.checked); }), a = open.filter(function(x){ return day(x) === now; })[0] || open[0];
-    if(!a){ var from = mine.filter(function(x){ return day(x) === now; })[0], td = all.filter(function(x){ return day(x) === now; }); a = (from ? td.slice(td.indexOf(from)).filter(left)[0] : null) || td.filter(left)[0] || mine[0]; }
+    // רק מהיום והלאה. ביום שעבר מופיע איקס על כל מה שהועבר, ואין שם מה לסמן
+    all = all.filter(function(a){ return day(a) >= now; });
+    var td = all.filter(function(x){ return day(x) === now; }), mine = all.filter(function(a){ return a.pathname === P && decodeURIComponent(a.hash).replace(/^#(hl:)?/, '') === id && seen(a); }), here = mine.filter(function(x){ return day(x) === now; })[0];
+    var un = function(a){ var i = a.closest('.pl-qd').querySelector('input'); return !(i && i.checked); }, a = here && un(here) ? here : here ? td.slice(td.indexOf(here)).filter(left)[0] || td.filter(left)[0] || here : mine.filter(un)[0] || td.filter(left)[0];
     location.hash = '#plan'; if(a) selectDay(day(a)); else selectDay(now);
-    setTimeout(function(){ if(!a) return; var q = a.closest('.pl-qd'), l = a.closest('li'); if(!q.offsetHeight) return; [].forEach.call(sec.querySelectorAll('.pl-here'), function(x){ x.classList.remove('pl-here'); }); q.classList.add('pl-here'); window.scrollTo({top: Math.max(0, l.getBoundingClientRect().top + window.scrollY - innerHeight * .3), behavior: 'instant'}); setTimeout(function(){ q.classList.remove('pl-here'); }, 6000); }, 120);
+    setTimeout(function(){ if(a && !a.closest('.pl-qd').offsetHeight){ selectDay(now); a = td.filter(function(x){ return left(x) && x.closest('.pl-qd').offsetHeight; })[0]; } if(!a) return; var q = a.closest('.pl-qd'), l = a.closest('li'); [].forEach.call(sec.querySelectorAll('.pl-here'), function(x){ x.classList.remove('pl-here'); }); q.classList.add('pl-here'); window.scrollTo({top: Math.max(0, l.getBoundingClientRect().top + window.scrollY - innerHeight * .3), behavior: 'instant'}); setTimeout(function(){ q.classList.remove('pl-here'); }, 6000); }, 120);
   }
   [].forEach.call(document.querySelectorAll('.box.sample'), function(b){ if(!b.id || !b.querySelector('.sample-q')) return; var c = document.createElement('button'); c.type = 'button'; c.className = 'q-back'; c.textContent = '✓ סיימתי · לסמן בלוח הלמידה'; c.addEventListener('click', function(){ toBoard(b.id); }); b.appendChild(c); });
 
