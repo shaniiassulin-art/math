@@ -83,11 +83,13 @@ LEARN = {
 DAILY_EXAMS = {'C': {'21A', '22A', '22B', '23A', '23B', '24A', '24S', '25S', '26Q', '27Q', '27M', '25B'}, 'A': {'A', 'B'}}
 # אחרי ימי הלימוד - מבחנים שלא היו במבחנים היומיים (המבחנים החדשים ביותר)
 FINAL = {
-    'C': [('exam', ['25A'], 'מועד א תשפ״ה'), ('exam', ['26A', '27S'], 'מועד א תשפ״ו + בחינה לדוגמה תשפ״ז'),
-          ('exam', ['26B'], 'מועד ב תשפ״ו'), ('back', None, 'מבחן יומי')],
-    'A': [('exam', ['S'], 'מבחן הדוגמה'), ('back', None, 'מבחן יומי'), ('review', None, 'חזרה'),
+    # הלמידה נמשכת עד 12.1 (חדו״א) ו-11.1 (אלגברה), כדי שכל הימים יהיו באותו אורך (בקשה מ-1.1). לכן המבחנים המלאים של חדו״א ב-12-14.1 והמבחן לדוגמה באלגברה ב-11.1
+    'C': [('open', None, 'למידה'), ('exam', ['25A'], 'מועד א תשפ״ה'), ('exam', ['26A', '27S'], 'מועד א תשפ״ו + בחינה לדוגמה תשפ״ז'),
+          ('exam', ['26B'], 'מועד ב תשפ״ו')],
+    'A': [('back', None, 'מבחן יומי'), ('exam', ['S'], 'מבחן הדוגמה'), ('review', None, 'חזרה'),
           ('catchup', None, 'השלמות'), ('back', None, 'מבחן יומי')],
 }
+SHELL = {'C': {D(2027, 1, x) for x in (12, 13, 14)}, 'A': {D(2027, 1, x) for x in (10, 11, 12, 13, 14)}}      # ימים בלי סעיפים קבועים, שהלוח יכול להעביר אליהם סעיפים כשהוא מאזן את הימים
 CAP = 11
 CAP_END = 14      # בשני ימי הלימוד האחרונים (אינטגרל מסוים ומוכלל) מותר יותר - אין אחריהם ימי לימוד
 
@@ -438,6 +440,10 @@ def build_data():
                 qs = [q for q in m.Q if (set([q['exam']] + q.get('also', [])) & set(ex)) and learned(q) and q['id'] not in used]
                 tests[key] = dict(subj=k, kind='exam', items=[ex_item(k, q, m) for q in qs], title=title)
                 days[k].append(dict(t='exam', test=key, title=title))
+                if k == 'C' and j == len(FINAL[k]) - 1:      # ביום האחרון גם השאלות שחזרו ודף הנוסחאות
+                    tests[key + '-b'] = dict(subj=k, kind='back', items=[], title='מבחן יומי'); days[k][-1].update(quiz=key + '-b', sheet=True)
+            elif kind == 'open':
+                days[k].append(dict(t='learn', secs=[], spec=[], test=None, free=True))
             elif kind == 'back':
                 tests[key] = dict(subj=k, kind='back', items=[], title=title)
                 days[k].append(dict(t='back', test=key, title=title))
@@ -787,6 +793,7 @@ def inject_like(k, page):
 
 # ---------------------------------------------------------------- לו"ז שעתי לכל יום (מתחיל ב-9:00)
 DAY_START = 9 * 60
+def day_start(i): return 8 * 60 if QUIZ_ON[0] and DAYS[i] >= D(2027, 1, 1) else DAY_START      # מ-1.1.2027 מתחילים ב-8:00. החלוקה הבסיסית לימים לא משתנה
 BREAK, SWITCH, LUNCH, CHUNK = 10, 15, 45, 80      # הפסקה קצרה, מעבר בין קורסים, צהריים, הכי הרבה דקות למידה ברצף
 
 
@@ -891,7 +898,7 @@ def sec_range(d):
 def schedule(i, units, items, tests, days):
     """הלו"ז של יום i: שורות לראש היום, זמנים למשימות (לפי data-id) ושעת התחלה לכל סעיף"""
     rows, task, sec = [], {}, {}
-    t = [DAY_START]
+    t = [day_start(i)]
     lunch = [False]
 
     def add(kind, mins, text, tid=None, test=None):
@@ -943,6 +950,7 @@ def schedule(i, units, items, tests, days):
         key = f'{DAYS[i].isoformat()}-{k}'
         if d['t'] == 'exam':
             pause(BREAK); add('do', 45, f'{SUBJ[k]["icon"]} {SUBJ[k]["name"]}: לפתור שוב את מה שלא הצליח', f'{key}-redo')
+            if d.get('sheet'): pause(BREAK); add('do', 30, f'{SUBJ[k]["icon"]} {SUBJ[k]["name"]}: דף הנוסחאות', f'{key}-sheet')
         if d['t'] in ('back', 'review', 'catchup'):
             if d['t'] == 'catchup':
                 pause(BREAK); add('do', 120, f'{SUBJ[k]["icon"]} {SUBJ[k]["name"]}: השלמות', f'{key}-catch')
@@ -952,7 +960,7 @@ def schedule(i, units, items, tests, days):
 
     # יום אחד מתחיל בחדו״א והיום הבא באלגברה (23.12 חדו״א, 24.12 אלגברה...). החלוקה לחלקים לסירוגין בתוך היום - interleave ב-plan_assets.html
     order = ['C', 'A'] if i < FREEZE or i % 2 else ['A', 'C']
-    learning = [k for k in order if days[k][i]['t'] == 'learn']
+    learning = [k for k in order if days[k][i]['t'] == 'learn' and days[k][i]['secs']]
     exams = [k for k in order if days[k][i]['t'] in ('exam', 'back')]
     # שיעורי בית שצריך להתחיל מהם את היום
     early = [h for h in HW.get(DAYS[i], []) if h.get('first')]
@@ -1103,7 +1111,7 @@ def build(site, data):
                          f'📄 קובץ השאלות של היום, עם מקום לפתרון</button></div></div></li>')
             if d['test']:
                 steps.append(test_line(k, d['test']))
-            else:
+            elif not d.get('free'):
                 steps.append('<li class="pl-none"><span class="pl-st pl-st-none" aria-hidden="true"></span><div class="pl-body">'
                              '<span class="pl-t">📝 אין היום מבחן</span>'
                              '<div class="pl-how">אין במבחנים הקודמים שאלות שמתאימות לסעיפים של היום. השאלות עליהם יופיעו במבחנים של הימים הבאים.</div></div></li>')
@@ -1115,6 +1123,8 @@ def build(site, data):
             if d['t'] == 'exam': steps.append(f'<li class="pl-task" data-id="{key}-redo"><label class="pl-cb"><input type="checkbox" aria-label="בוצע"></label><div class="pl-body">{tm(key + "-redo")}'
                          f'<span class="pl-t">✏️ אחרי הבדיקה: לפתור שוב לבד כל שאלה שלא הצליחה</span>'
                          f'<div class="pl-how">לפי המשוב, ואז להשוות לפתרון המלא.</div></div></li>')
+            if d.get('quiz'): steps.append(test_line(k, d['quiz']))
+            if d.get('sheet'): steps.append(sheet_task(k, key))
             if d['t'] == 'back':
                 steps.append(sheet_task(k, key))
         elif d['t'] == 'catchup':
@@ -1166,6 +1176,9 @@ def build(site, data):
                          f'<div class="pl-files">בקבצי הקורס: <a href="{b}files/{h["id"]}.pdf" target="_blank" rel="noopener">השאלות</a> · '
                          f'<a href="{b}files/{h["id"]}-solution.pdf" target="_blank" rel="noopener">הפתרון המלא</a></div>'
                          f'<details class="pl-tq"><summary>השאלות ואיפה לומדים אותן במדריך</summary><ol class="pl-qs">{lis}</ol></details></div></li>')
+        if d.get('free') or day in SHELL[k]:
+            steps.append(f'<li class="pl-task pl-shell" data-id="{key}-learn"><label class="pl-cb"><input type="checkbox" aria-label="סיימתי ללמוד"></label><div class="pl-body"><span class="pl-time">⏰ 8:00-8:01</span>'
+                         f'<span class="pl-t">📖 ללמוד במדריך</span><ol class="pl-secs"></ol></div></li>')
         tag = f'<span class="pl-subj pl-subj-{k}">{SUBJ[k]["icon"]} {SUBJ[k]["name"]}</span>'
         out = []
         for x in steps:
@@ -1173,7 +1186,8 @@ def build(site, data):
             x = x.replace('<div class="pl-body">', '<div class="pl-body">' + tag, 1)
             mm = re.search(r'data-id="([^"]+)"', x)
             v = SCH[0][1].get(mm.group(1)) if mm else None
-            if v: t0 = v[0]
+            if 'pl-shell' in x: t0 = 0 if k == ('A' if i % 2 == 0 else 'C') else 1      # הלמידה לפני המבחן המלא
+            elif v: t0 = v[0]
             else:                                     # "אין היום מבחן" - מיד אחרי הלמידה של אותו קורס
                 lv = SCH[0][1].get(f'{key}-learn'); t0 = (lv[1] if lv else 24 * 60) + 0.5
             out.append((t0, x))
@@ -1274,6 +1288,7 @@ def build(site, data):
     def summary(k, i):
         d = days[k][i]
         if d['t'] == 'learn':
+            if d.get('free'): return 'למידה לפי הלוח'
             rng = sec_range(d)
             out = ['חימום 5 דקות'] if d.get('warm') else []
             out.append('ללמוד ' + rng)
@@ -1302,7 +1317,7 @@ def build(site, data):
 ASSETS = open(os.path.join(HERE, 'plan_assets.html'), encoding='utf-8').read().replace('{{PLAN_CORE}}', open(os.path.join(HERE, 'plan_core.js'), encoding='utf-8').read().strip()) if os.path.exists(os.path.join(HERE, 'plan_assets.html')) else ''
 
 
-THEME_V = "20270101C"
+THEME_V = "20270101E"
 
 
 def ver():

@@ -130,10 +130,10 @@
   .today-key{ margin:12px 0 0; padding:10px 12px; border-radius:10px; background:#FCF1F1; color:var(--rust); font-weight:700; font-size:.92rem; }
   .today-key a, .today-late a{ color:inherit; }
 </style>
-  <link rel="stylesheet" href="redesign.css?v=20270101C">
-  <link rel="stylesheet" href="site-fixes.css?v=20270101C">
-  <link rel="stylesheet" href="layout.css?v=20270101C">
-  <script src="sync.js?v=20270101C" defer></script>
+  <link rel="stylesheet" href="redesign.css?v=20270101E">
+  <link rel="stylesheet" href="site-fixes.css?v=20270101E">
+  <link rel="stylesheet" href="layout.css?v=20270101E">
+  <script src="sync.js?v=20270101E" defer></script>
 </head>
 <body class="am am-hub">
 <!-- hub:topbar:start -->
@@ -260,6 +260,8 @@
 // 4. סעיף שמבחן צריך (due = {סעיף: תאריך המבחן}) נכנס לפני המבחן, אם זה לא מאריך את היום ביותר מ-10 דקות (אחרת המבחן נדחה ליום של הסעיף).
 // nv = רשות: אם לא סומן הוא נשאר ביום שלו ולא עובר הלאה, אלא אם סומן "לא בוצע".
 // snap = {תאריך: [מה שהופיע בלוח באותו יום]}. out.ghosts = {תאריך: [מה שהיה באותו יום ועבר ליום אחר]}.
+// הימים האחרונים (amLate) נשארים בלי למידה חדשה. רק מה שלא הספיקו עד אז עובר אליהם
+function amLate(k, d){ return d > (k === 'C' ? '2027-01-12' : '2027-01-11'); }
 function amPlanBoth(Ls, fix, due, done, today, cut, snap){
   var res = {}, st = {}, keep = {}, BR = 1.16;      // כולל ההפסקות: 10 דקות בערך על כל שעה של למידה
   snap = snap || {};
@@ -285,7 +287,7 @@ function amPlanBoth(Ls, fix, due, done, today, cut, snap){
         : s.day < today ? s.day : last(today, true);
       at(to === null || !out[to] ? dates[0] : to, s, s.m0);
     });
-    var win = dates.filter(function(d){ return d >= cut && d !== frozen; });
+    var win = dates.filter(function(d){ return d >= cut && d !== frozen; }), w1 = win.filter(function(d){ return !amLate(k, d); }); if(w1.length) win = w1;
     st[k] = {un: un, win: win.length ? win : [dates[dates.length - 1]], order: order, all: all, dates: dates};
   });
   var ks = Object.keys(st).sort(function(a, b){ var x = st[a].win, y = st[b].win; x = x[x.length - 1]; y = y[y.length - 1]; return x < y ? -1 : x > y ? 1 : a < b ? -1 : 1; });
@@ -328,7 +330,7 @@ function amPlanPack(done, res){
 }
 function amPlanOpen(rec, done, res){
   if(!rec) return {done: done, res: res}; var D = {}, R = {};
-  rec[1].split('|').forEach(function(x){ if(!x) return; var i = x.indexOf('~'); if(/^[LGT]~/.test(x)) return; if(x.slice(0, 2) === 'R~'){ var k = x.slice(2); if(res[k]) R[k] = res[k]; return; }
+  rec[1].split('|').forEach(function(x){ if(!x) return; var i = x.indexOf('~'); if(/^[LGTV]~/.test(x)) return; if(x.slice(0, 2) === 'R~'){ var k = x.slice(2); if(res[k]) R[k] = res[k]; return; }
     if(i < 0) D[x] = 1; else { var v = x.slice(i + 1); D[x.slice(0, i)] = v.slice(0, 4) + '-' + v.slice(4, 6) + '-' + v.slice(6); } });
   return {done: D, res: R};
 }
@@ -336,11 +338,11 @@ function amPlanOpen(rec, done, res){
 function amLayPack(both){
   var o = []; ['C', 'A'].forEach(function(k){ var b = both[k]; if(!b) return; Object.keys(b).sort().forEach(function(d){ if(d !== 'ghosts' && b[d].length) o.push(['L', k, d].concat(b[d]).join('~')); });
     Object.keys(b.ghosts || {}).sort().forEach(function(d){ o.push(['G', k, d].concat(b.ghosts[d]).join('~')); }); });
-  Object.keys(both.tests).sort().forEach(function(t){ o.push(['T', t, both.tests[t]].join('~')); }); return o.join('|');
+  Object.keys(both.tests).sort().forEach(function(t){ o.push(['T', t, both.tests[t]].join('~')); }); o.push('V~2'); return o.join('|');      // V = גרסת החלוקה: סידור ששמור לפי חלוקה ישנה מחושב מחדש
 }
 // null = אין סידור שמור, או שהאתר התעדכן ויש בו סעיפים או מבחנים שלא היו
 function amLayOpen(rec, Ls, ts){
-  if(!rec || !/(^|\|)L~/.test(rec[1])) return null; var out = {tests: {}}, seen = {}, n = 0, ok = true;
+  if(!rec || !/(^|\|)L~/.test(rec[1]) || !/(^|\|)V~2(\||$)/.test(rec[1])) return null; var out = {tests: {}}, seen = {}, n = 0, ok = true;
   Object.keys(Ls).forEach(function(k){ out[k] = {ghosts: {}}; Ls[k].forEach(function(d){ out[k][d.date] = []; d.secs.forEach(function(s){ seen[s.id] = 0; n++; }); }); });
   rec[1].split('|').forEach(function(x){ var a = x.split('~'); if(a[0] === 'T'){ out.tests[a[1]] = a[2]; return; } if(a[0] !== 'L' && a[0] !== 'G') return;
     if(!out[a[1]] || (a[0] === 'L' && !out[a[1]][a[2]])){ ok = false; return; } var ids = a.slice(3); if(a[0] === 'G'){ out[a[1]].ghosts[a[2]] = ids.filter(function(i){ return i in seen; }); return; }
@@ -352,13 +354,15 @@ function amLayOpen(rec, Ls, ts){
 // מבחנים שעברו מיום אחר מתפזרים על הימים הבאים (עד 100 דקות ביום, ועד 240 דקות מבחנים בסך הכול), ולא נערמים כולם ביום אחד.
 function amPlanAll(Ls, ts, done, dates, today, cut, snap){
   var base = {}, day = {}, min = {}, open = [], nv = {}, both, n, LIM = 100, ALL = 240, lastL = '';
+  var LEFT = 0; Object.keys(Ls).forEach(function(k){ Ls[k].forEach(function(d){ d.secs.forEach(function(s){ if(!done[s.id] && !done[s.id.replace('-sec-', '-skip-')] && (!s.nv || d.date >= cut || done[amMoveKey(s.id)]) && !(cut === today && (snap[today] || []).indexOf(s.id) >= 0 && dates.indexOf(today) >= 0)) LEFT += amPlanMin(s, done); }); }); });      // כמה דקות למידה נשארו
   var shownT = cut === today && snap[today] && dates.indexOf(today) >= 0 ? snap[today] : null, hadT = shownT && shownT.some(function(x){ return /^T-/.test(x); });
-  Object.keys(Ls).forEach(function(k){ Ls[k].forEach(function(d){ if(d.date > lastL) lastL = d.date; d.secs.forEach(function(s){ if(s.nv) nv[s.id] = 1; }); }); });
+  Object.keys(Ls).forEach(function(k){ Ls[k].forEach(function(d){ if(d.date > lastL && !amLate(k, d.date)) lastL = d.date; d.secs.forEach(function(s){ if(s.nv) nv[s.id] = 1; }); }); });
+  if(lastL < cut) lastL = dates[dates.length - 1];
   ts.forEach(function(t){
     var mv = done[amMoveKey(t.id)], orig = t.id.slice(0, 10), d;
     if(t.test && !t.empty && !t.r){
       min[t.id] = d = amTestDay(t.id, null, dates, cut, mv);
-      open.push({id: t.id, m: t.m, orig: orig, need: t.need || [], keep: d === today && d !== orig && shownT && (!hadT || shownT.indexOf('T-' + t.id) >= 0)}); return; }
+      open.push({id: t.id, m: t.m, big: t.big, orig: orig, need: t.need || [], keep: d === today && d !== orig && shownT && (!hadT || shownT.indexOf('T-' + t.id) >= 0)}); return; }
     d = !t.test ? amTaskDay(t.id, done[t.id], mv, dates, cut) : t.empty ? orig : amTestDay(t.id, t.r, dates, cut, mv);
     if(t.test) day[t.id] = d; base[d] = (base[d] || 0) + t.m + 10;
   });
@@ -371,7 +375,14 @@ function amPlanAll(Ls, ts, done, dates, today, cut, snap){
       var d = c.filter(function(x){ return all(x) <= ALL && (!ext[x] || ext[x] + t.m + 10 <= LIM); })[0];
       if(!d) (c.filter(function(x){ return x <= lastL; }).length ? c.filter(function(x){ return x <= lastL; }) : c).forEach(function(x){ if(!d || all(x) < all(d)) d = x; });
       day[t.id] = d = d || min[t.id]; ext[d] = (ext[d] || 0) + t.m + 10; });
-    var f = Object.assign({}, own); Object.keys(ext).forEach(function(d){ f[d] = (f[d] || 0) + ext[d]; }); return f;
+    var f = Object.assign({}, own); Object.keys(ext).forEach(function(d){ f[d] = (f[d] || 0) + ext[d]; });
+    // הימים האחרונים, שאין בהם למידה: מבחנים יומיים עוברים אליהם, עד שהם נגמרים בערך באותה שעה כמו שאר הימים (בקשה מ-1.1)
+    var W = dates.filter(function(d){ return d >= cut && d <= lastL && !(shownT && d === today); }), Z = dates.filter(function(d){ return d > lastL && d >= cut; }), sum = function(){ return (LEFT * 1.16 + W.reduce(function(a, d){ return a + (f[d] || 0); }, 0)) / W.length; };
+    if(W.length && Z.length) for(var g = 0; g < 40; g++){
+      var z = Z.slice().sort(function(a, b){ return (f[a] || 0) - (f[b] || 0) || (a < b ? -1 : 1); })[0], gap = sum() - (f[z] || 0);
+      var c = open.filter(function(t){ return !t.big && day[t.id] <= lastL && !(shownT && day[t.id] === today) && t.m + 10 <= gap * 1.1; }).sort(function(a, b){ return day[a.id] < day[b.id] ? 1 : day[a.id] > day[b.id] ? -1 : b.m - a.m; })[0];
+      if(!c) break; f[day[c.id]] -= c.m + 10; day[c.id] = z; f[z] = (f[z] || 0) + c.m + 10; }
+    return f;
   };
   // היום של הסעיף האחרון שהמבחן צריך ועוד לא נלמד
   var learnt = function(t){ var r = ''; Object.keys(Ls).forEach(function(k){ dates.forEach(function(d){ (both[k][d] || []).forEach(function(id){
@@ -511,7 +522,7 @@ function amTestAfter(need, ids, done, nv){
     var Ls = {}, ts = [];
     ['C', 'A'].forEach(function(k){ days.forEach(function(d){ d[k].tasks.forEach(function(t){
       if(t.secs){ t.secs.forEach(function(x){ if(x.per) x.min = amSecMin(x.per, x.nq, x.refs, k, PD); }); (Ls[k] = Ls[k] || []).push({date: d.date, secs: t.secs}); return; }
-      if(t.m) ts.push({id: t.id, m: t.m, test: t.test, need: t.need, r: t.test && PR[t.id]}); }); }); });
+      if(t.m) ts.push({id: t.id, m: t.m, test: t.test, big: t.test && t.kind === 'exam', need: t.need, r: t.test && PR[t.id]}); }); }); });
     both = amLayOpen(load('studyPlan_v2:plan', {})[today], Ls, ts) || amPlanAll(Ls, ts, PD, dates, today, cut, load('studyPlan_v2:days', {}));
     ['C', 'A'].forEach(function(k){
       var site = P.sites[k], tot = 0, ok = 0;

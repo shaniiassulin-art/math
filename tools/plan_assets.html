@@ -754,7 +754,7 @@
     var here = dayOf(li), g = li.classList.contains('pl-gsec'), fin = g ? done[li.dataset.id] === here : !!done[li.dataset.id], s = !!done[skId(li.dataset.id)] && !fin;
     ctlPaint(li, fin, g);
     // שאלת רשות בתוך סעיף חובה: וי צהוב עד שפותרים (ואז ירוק). סעיף שעבר לבד - היא נשארת ביום המקורי; סעיף שסומן "לא בוצע" - היא אדומה ועוברת איתו (30.12)
-    var ex = !!CD[amMoveKey(li.dataset.id)], red = ex && li.classList.contains('st-bad');
+    var ex = !!CD[amMoveKey(li.dataset.id)], red = (ex || done[amMoveKey(li.dataset.id)] === here) && li.classList.contains('st-bad');      // האדום מופיע מיד עם הסימון, כדי שיהיה ברור שגם הרשות תעבור
     var back = !g && !li.dataset.nv && !ex && li.querySelector('.pl-qd.opt') && [].filter.call(sec.querySelectorAll('li.pl-gsec'), function(x){ return x.dataset.id === li.dataset.id; })[0];
     var first = !g || [].filter.call(sec.querySelectorAll('li.pl-gsec'), function(x){ return x.dataset.id === li.dataset.id; })[0] === li;      // עבר יותר מפעם אחת: הרשות מופיעה רק ביום הראשון
     [].forEach.call(li.querySelectorAll('.pl-qd.opt'), function(w){
@@ -815,7 +815,7 @@
   function ownSecs(li){ return [].slice.call(li.querySelectorAll('li.pl-sec, li.pl-gsec')); }
   // כל הסעיפים של הקורס באותו יום - גם אלה שבחלקי ההמשך (interleave)
   function secsIn(lt){ return ownSecs(lt.closest('.pl-day') || lt).filter(function(x){ return x._learn === lt; }); }
-  function isLearnParent(li){ return /-learn$/.test(li.dataset.id || '') && !!li.querySelector('li.pl-sec, li.pl-gsec'); }
+  function isLearnParent(li){ return /-learn$/.test(li.dataset.id || '') && (li.classList.contains('pl-shell') || !!li.querySelector('li.pl-sec, li.pl-gsec')); }
   // המשימה "ללמוד" מסומנת כשכל הסעיפים שבה מסומנים (כך גם הלוח בעמוד הראשי רואה אותה)
   function syncLearn(){
     if(LAY) return;
@@ -846,7 +846,7 @@
   function relayout(day){ if(!LAY) return laid(function(){ relayout(day); });
     var items = [].slice.call(day.querySelectorAll(':scope > ul.pl-day-list > li'));
     var first = null; items.some(function(it){ var r = rng(ownTime(it)); if(r){ first = r[0]; return true; } return false; });
-    if(first === null) return; first = 9 * 60;      // כל יום מתחיל ב-9:00
+    if(first === null) return; first = (day.dataset.date >= '2027-01-01' ? 8 : 9) * 60;      // כל יום מתחיל ב-8:00 (עד סוף דצמבר: ב-9:00)
     var t = first, lunch = false, lastBrk = null;
     items.forEach(function(it){
       if(it.classList.contains('pl-gone')) return;
@@ -1014,7 +1014,7 @@
     backs();
     var cut = cutDate(), now = [], Ls = {}, learnOf = {C: {}, A: {}}, byId = {};
     TS = tasks.slice(0, ORIG.n).filter(function(li){ return !li._off && li.dataset.id && !isLearnParent(li) && !li.classList.contains('pl-opt') && rng(ownTime(li)); }).map(function(li){
-      var q = rng(ownTime(li)); return {id: li.dataset.id, m: q[1] - q[0], test: !!li.dataset.test, need: li.dataset.test ? needOf(li) : null}; });
+      var q = rng(ownTime(li)); return {id: li.dataset.id, m: q[1] - q[0], test: !!li.dataset.test, big: li.dataset.test && ALLT[li.dataset.test] && ALLT[li.dataset.test].kind === 'exam', need: li.dataset.test ? needOf(li) : null}; });
     TS.forEach(function(t){ t.r = t.test && RX[t.id]; });
     ['C', 'A'].forEach(function(k){
       var L = [];
@@ -1027,7 +1027,7 @@
     var rec = planRec(), both = amLayOpen(rec, Ls, TS);
     if(!both){ var S1 = Object.assign({}, snap), was = ''; for(var tn = 0; tn < 6; tn++){ both = amPlanAll(Ls, TS, done, DATES, today, cut, S1); var pk = amLayPack(both); if(pk === was) break; was = pk; if(DATES.indexOf(today) < 0) break;
         var nw = []; TS.forEach(function(t){ if(t.test && (both.tests[t.id] === today || (!t.r && done[amMoveKey(t.id)] === today))) nw.push('T-' + t.id); }); ['C', 'A'].forEach(function(k){ if(both[k]) nw = nw.concat(both[k][today] || [], both[k].ghosts[today] || []); }); S1[today] = nw; }
-      if(rec){ var o1 = {}; o1[today] = [rec[0], rec[1].split('|').filter(function(x){ return !/^[LGT]~/.test(x); }).concat(was).join('|')]; store(PLAN, o1); } }
+      if(rec){ var o1 = {}; o1[today] = [rec[0], rec[1].split('|').filter(function(x){ return !/^[LGTV]~/.test(x); }).concat(was).join('|')]; store(PLAN, o1); } }
     TDAY = both.tests;
     TS.forEach(function(t){ if(t.test && (TDAY[t.id] === today || (!t.r && done[amMoveKey(t.id)] === today))) now.push('T-' + t.id); });
     Object.keys(Ls).forEach(function(k){
@@ -1042,7 +1042,8 @@
       L.forEach(function(d){ split[d.date].forEach(function(id){
         var fr = L.filter(function(x){ return x.date < d.date && (split.ghosts[x.date] || []).indexOf(id) >= 0; }).pop(); if(!fr) return;
         var t = document.createElement('span'); t.className = 'pl-gtag pl-from'; t.textContent = 'עבר מ-' + ddmm(fr.date); var mt = byId[id].querySelector('.pl-meta'), s0 = mt.querySelector('.pl-st-t'); if(s0) s0.after(t); else mt.prepend(t); }); });
-      L.forEach(function(d){ var lt = learnOf[k][d.date], none = !split[d.date].length && !(split.ghosts[d.date] || []).length; lt.classList.toggle('pl-gone', none); lt.hidden = none; });
+      L.forEach(function(d){ var lt = learnOf[k][d.date], none = !split[d.date].length && !(split.ghosts[d.date] || []).length; lt.classList.toggle('pl-gone', none); lt.hidden = none;
+        if(!none && lt.classList.contains('pl-shell') && lt.nextElementSibling && !lt.nextElementSibling.classList.contains('pl-brk')){ var bq = document.createElement('li'); bq.className = 'pl-brk'; bq.innerHTML = '<span class="pl-time">9:00-9:' + BRK + '</span> הפסקה'; lt.after(bq); } });
     });
     // הרשימה של היום נקבעת פעם אחת, והיא אחת לכל המכשירים (sync.js מעביר אותה): מי שפתח את היום ראשון קובע. [זמן, מזהים];
     // זמן גדול יותר = נקבעה מוקדם יותר. 0 = זמנית: המכשיר עוד לא קיבל היום את הסימונים מהמכשירים האחרים
@@ -1147,6 +1148,9 @@
         var r0 = null, r1 = rng(ownTime(li)); kids.some(function(x){ r0 = x.classList.contains('pl-gone') ? null : rng(ownTime(x)); return !!r0; });
         list.insertBefore(li, learn); list.insertBefore(newBrk(), learn);
         if(r0 && r1) setRng(ownTime(li), r0[0], r0[0] + r1[1] - r1[0]);
+      } else if(first && ALLT[first.dataset.test] && ALLT[first.dataset.test].kind === 'exam' && ALLT[first.dataset.test].items.length > 6){      // מבחן מלא פותח את היום, בראש צלול. המבחנים היומיים אחריו
+        var p1 = first; while(p1.nextElementSibling && p1.nextElementSibling.classList.contains('pl-brk') && p1.nextElementSibling.nextElementSibling && p1.nextElementSibling.nextElementSibling._moved) p1 = p1.nextElementSibling.nextElementSibling;
+        var b2 = newBrk(); p1.after(b2); b2.after(li);
       } else if(first){ list.insertBefore(li, first); list.insertBefore(newBrk(), first); } else { list.appendChild(newBrk()); list.appendChild(li); }
       [].forEach.call(list.querySelectorAll(':scope > .pl-none[data-s="' + k + '"]'), function(x){ x.remove(); });
       if(touched.indexOf(date) < 0) touched.push(date);
@@ -1362,7 +1366,7 @@
     var td = all.filter(function(x){ return day(x) === now; }), mine = all.filter(function(a){ return a.pathname === P && decodeURIComponent(a.hash).replace(/^#(hl:)?/, '') === id && seen(a); }), here = mine.filter(function(x){ return day(x) === now; })[0];
     var un = function(a){ var i = a.closest('.pl-qd').querySelector('input'); return !(i && i.checked); }, a = here && un(here) ? here : here ? td.slice(td.indexOf(here)).filter(left)[0] || td.filter(left)[0] || here : mine.filter(un)[0] || td.filter(left)[0];
     location.hash = '#plan'; if(a) selectDay(day(a)); else selectDay(now);
-    setTimeout(function(){ if(a && !a.closest('.pl-qd').offsetHeight){ selectDay(now); a = td.filter(function(x){ return left(x) && x.closest('.pl-qd').offsetHeight; })[0]; } if(!a) return; var q = a.closest('.pl-qd'), l = a.closest('li'); [].forEach.call(sec.querySelectorAll('.pl-here'), function(x){ x.classList.remove('pl-here'); }); q.classList.add('pl-here'); window.scrollTo({top: Math.max(0, l.getBoundingClientRect().top + window.scrollY - innerHeight * .3), behavior: 'instant'}); setTimeout(function(){ q.classList.remove('pl-here'); }, 6000); }, 120);
+    setTimeout(function(){ if(a && !a.closest('.pl-qd').offsetHeight){ selectDay(now); a = td.filter(function(x){ return left(x) && x.closest('.pl-qd').offsetHeight; })[0]; } if(!a) return; var q = a.closest('.pl-qd'), l = a.closest('li'); [].forEach.call(sec.querySelectorAll('.pl-here'), function(x){ x.classList.remove('pl-here'); }); q.classList.add('pl-here'); window.scrollTo({top: Math.max(0, l.getBoundingClientRect().top + window.scrollY - innerHeight * .3), behavior: 'instant'}); clearTimeout(toBoard.t); toBoard.t = setTimeout(function(){ q.classList.remove('pl-here'); }, 6000); }, 120);
   }
   [].forEach.call(document.querySelectorAll('.box.sample'), function(b){ if(!b.id || !b.querySelector('.sample-q')) return; var c = document.createElement('button'); c.type = 'button'; c.className = 'q-back'; c.textContent = '✓ סיימתי · לסמן בלוח הלמידה'; c.addEventListener('click', function(){ toBoard(b.id); }); b.appendChild(c); });
 

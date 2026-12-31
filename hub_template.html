@@ -130,10 +130,10 @@
   .today-key{ margin:12px 0 0; padding:10px 12px; border-radius:10px; background:#FCF1F1; color:var(--rust); font-weight:700; font-size:.92rem; }
   .today-key a, .today-late a{ color:inherit; }
 </style>
-  <link rel="stylesheet" href="redesign.css?v=20270101C">
-  <link rel="stylesheet" href="site-fixes.css?v=20270101C">
-  <link rel="stylesheet" href="layout.css?v=20270101C">
-  <script src="sync.js?v=20270101C" defer></script>
+  <link rel="stylesheet" href="redesign.css?v=20270101E">
+  <link rel="stylesheet" href="site-fixes.css?v=20270101E">
+  <link rel="stylesheet" href="layout.css?v=20270101E">
+  <script src="sync.js?v=20270101E" defer></script>
 </head>
 <body class="am am-hub">
 {{TOPBAR}}  <header class="top hub-hero">
@@ -253,7 +253,7 @@
     var Ls = {}, ts = [];
     ['C', 'A'].forEach(function(k){ days.forEach(function(d){ d[k].tasks.forEach(function(t){
       if(t.secs){ t.secs.forEach(function(x){ if(x.per) x.min = amSecMin(x.per, x.nq, x.refs, k, PD); }); (Ls[k] = Ls[k] || []).push({date: d.date, secs: t.secs}); return; }
-      if(t.m) ts.push({id: t.id, m: t.m, test: t.test, need: t.need, r: t.test && PR[t.id]}); }); }); });
+      if(t.m) ts.push({id: t.id, m: t.m, test: t.test, big: t.test && t.kind === 'exam', need: t.need, r: t.test && PR[t.id]}); }); }); });
     both = amLayOpen(load('studyPlan_v2:plan', {})[today], Ls, ts) || amPlanAll(Ls, ts, PD, dates, today, cut, load('studyPlan_v2:days', {}));
     ['C', 'A'].forEach(function(k){
       var site = P.sites[k], tot = 0, ok = 0;
